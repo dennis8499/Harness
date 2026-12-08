@@ -1,0 +1,37 @@
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+*.swp
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Local validation and disposable scratch
+/.test-run-tmp/
+/.tmp/
+/_review-temp/
+/_testtemp/
+/.validation-tmp/
+/tmp*/
+/dist/
+/.test-dependencies/

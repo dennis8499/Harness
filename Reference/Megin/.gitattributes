@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+.agents/skills/** text eol=lf
+docs/work/** text eol=lf
+.github/workflows/** text eol=lf
+
+megin-skills.zip binary
