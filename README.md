@@ -1,19 +1,16 @@
 # Skills 開發迴圈
 
-在單一 Repo 或一組會共同上版的本機 Repo 中，以五個 Skills 串起需求、架構、實作、驗證與回顧。每次交接都可以換人或換 AI。使用者核准計畫，另行決定是否採用共用 Skill 的變更。日常流程和 POC 共用同一個 `workflow.py`。
+在單一 Repo 或一組會共同上版的本機 Repo 中，以五個 Skills 串起需求、架構、實作、驗證與回顧。每次交接都可以換人或換 AI。使用者核准計畫，另行決定是否採用共用 Skill 的變更。
 
-## 先看一次真的跑過的流程
+## 執行回歸測試
 
-在專案根目錄使用 Python 3.10 以上及本機 Git 執行下列命令。POC 會在新的暫存目錄重建獨立 Git 庫、套用實際交付差異、核對原始憑據並重新測試。
+在專案根目錄使用 Python 3.10 以上及本機 Git 執行下列命令。測試會在暫存目錄建立 Git Repo，驗證計畫核准、工作樹快照、獨立審查與回顧。
 
 ```sh
-python poc/run.py
-python -m unittest discover -s tests -v
+python -B -m unittest discover -s tests -v
 ```
 
-要保留重建的工作區，可指定新的輸出目錄，例如 `python poc/run.py --output replay-stock`。執行報告分別呈現產品驗收、流程行為及候選 Skill 成效。真人決定和實際 AI 審查的原文隨採證紀錄保存。[POC 結果](poc/evidence/results.md) · [參考來源取捨](docs/reference-decisions.md)
-
-重建後，執行 `python workflow.py status replay-stock/round-2/work/round-2` 即可查看第二輪目前的版本、各項測試與回顧結論。
+[參考來源與設計取捨](docs/reference-decisions.md)
 
 ## 在自己的專案使用
 

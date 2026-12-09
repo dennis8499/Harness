@@ -1,23 +1,98 @@
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 
 import workflow
-from poc.lab import create, draft
 from worktree import inventory, snapshot
+
+
+GROUP = "git.example.invalid/warehouse"
+PRODUCER = """\
+import json
+import sys
+
+print(json.dumps(json.load(sys.stdin)))
+"""
+REPORT = """\
+from collections import Counter
+import json
+import sys
+
+print(json.dumps(Counter(json.load(sys.stdin))))
+"""
+ACCEPTANCE = """\
+import json
+import subprocess
+import sys
+
+
+def run(path, payload):
+    result = subprocess.run([sys.executable, "-B", path], input=payload,
+                            text=True, capture_output=True, check=True)
+    return result.stdout
+
+
+mode = sys.argv[1]
+payload, expected = {"empty": ("[]", {}), "single": ('["item"]', {"item": 1})}[mode]
+if mode == "single":
+    payload = run("../stock-events/events.py", payload)
+actual = json.loads(run("report.py", payload))
+if actual != expected:
+    raise SystemExit(f"expected {expected!r}, got {actual!r}")
+print(f"ACCEPTED {mode}")
+"""
+
+
+def create_test_repos(root):
+    env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+           "GIT_AUTHOR_NAME": "Workflow Tests", "GIT_AUTHOR_EMAIL": "tests@example.invalid",
+           "GIT_COMMITTER_NAME": "Workflow Tests", "GIT_COMMITTER_EMAIL": "tests@example.invalid"}
+    files = {"stock-events": {"events.py": PRODUCER},
+             "stock-report": {"report.py": REPORT, "acceptance.py": ACCEPTANCE}}
+    for name, sources in files.items():
+        repo = root / name
+        repo.mkdir(parents=True)
+        for filename, content in sources.items():
+            (repo / filename).write_bytes(content.encode("utf-8"))
+        (repo / ".gitignore").write_bytes(b"__pycache__/\n")
+        commands = [("init", "-q", "-b", "main"),
+                    ("remote", "add", "origin", f"https://{GROUP}/{name}.git"),
+                    ("add", "--", "."), ("commit", "-qm", "Workflow test baseline")]
+        for args in commands:
+            subprocess.run(["git", "-C", str(repo), "-c", "core.autocrlf=false",
+                            "-c", "core.fsmonitor=false", *args],
+                           env=env, capture_output=True, check=True)
+    return root
+
+
+def draft_plan(work_id, *, single=False):
+    repo_ids = ["stock-report"] if single else ["stock-events", "stock-report"]
+    check_id, ac, goal = ("empty", "empty", "An empty report has no entries") if single else (
+        "single", "business", "A source entry appears in the report")
+    files = {"stock-events": "events.py", "stock-report": "report.py"}
+    return {
+        "id": work_id, "mode": "repo" if single else "group", "group": GROUP, "goal": goal,
+        "requirements": [{"id": "R1", "text": goal, "acs": [ac]}],
+        "decisions": [goal], "acs": {ac: goal},
+        "repos": [{"id": name, "path": "../.." if single else f"../../{name}", "allow": [files[name]]}
+                  for name in repo_ids],
+        "checks": [{"id": check_id, "repo": "stock-report", "uses": repo_ids, "acs": [ac],
+                    "argv": ["{python}", "-B", "acceptance.py", check_id], "expect": f"ACCEPTED {check_id}"}],
+    }
 
 
 class WorkflowBoundaries(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
-        self.root = create(Path(self.scratch.name) / "lab")
+        self.root = create_test_repos(Path(self.scratch.name) / "lab")
         self.repo = self.root / "stock-report"
         self.work = self.repo / "work" / "one"
-        spec = draft("one", single=True)
-        spec["repos"][0].update(path="../..", allow=["report.py"])
+        spec = draft_plan("one", single=True)
         self.spec = spec
         self.saved = workflow.save_plan(self.work, spec)
         self.receipt = self.work / "receipts" / "case.txt"
@@ -69,7 +144,7 @@ class WorkflowBoundaries(unittest.TestCase):
         cfg = self.repo / "settings.local"
         cfg.write_bytes(b"v1")
         group_work = self.root / "work" / "group"
-        spec = draft("group")
+        spec = draft_plan("group")
         spec["repos"][1]["inputs"] = ["settings.local"]
         saved = workflow.save_plan(group_work, spec)
         plan, _ = workflow.load_plan(group_work)
@@ -87,7 +162,7 @@ class WorkflowBoundaries(unittest.TestCase):
         path.write_bytes(b'{"folders":[// roots\n{"path":"stock-events"},/* x */{"path":"stock-report"},],}')
         records = inventory(path)
         self.assertEqual(["stock-events", "stock-report"], [Path(r["path"]).name for r in records])
-        spec = draft("foreign")
+        spec = draft_plan("foreign")
         spec["group"] = "git.example.invalid/other"
         with self.assertRaisesRegex(ValueError, "group"):
             workflow.save_plan(self.root / "work" / "foreign", spec)
@@ -149,7 +224,7 @@ class EvidenceSemantics(unittest.TestCase):
             workflow.record(work, event)
             self.assertEqual("WAITING_DECISION", workflow.status(work)["delivery"])
             with self.assertRaisesRegex(ValueError, "unresolved"):
-                workflow.save_plan(work, draft("case"))
+                workflow.save_plan(work, draft_plan("case"))
             event["open_questions"] = []
             workflow.record(work, event)
             self.assertEqual("plan-architecture", workflow.status(work)["next"])
