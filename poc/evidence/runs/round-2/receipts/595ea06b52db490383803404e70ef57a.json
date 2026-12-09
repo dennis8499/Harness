@@ -1,0 +1,13 @@
+{
+  "command": [
+    "{python}",
+    "-B",
+    "acceptance.py",
+    "warehouses"
+  ],
+  "repo": "stock-report",
+  "exit": 0,
+  "stdout": "same-warehouse-retry expected={'A': 3} actual={'A': 3}\r\ndifferent-warehouse-same-id expected={'A': 6} actual={'A': 6}\r\nACCEPTED warehouses\r\n",
+  "stderr": "",
+  "count": null
+}

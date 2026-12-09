@@ -1,0 +1,12 @@
+{
+  "command": [
+    "{python}",
+    "-B",
+    "acceptance.py",
+    "warehouses"
+  ],
+  "repo": "stock-report",
+  "exit": 1,
+  "stdout": "same-warehouse-retry expected={'A': 3} actual={'A': 3}\ndifferent-warehouse-same-id expected={'A': 6} actual={'A': 3}\n",
+  "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\denni\\OneDrive\\Desktop\\Harness\\.harness-lab\\second\\stock-report\\acceptance.py\", line 44, in <module>\n    main(sys.argv[1])\n    ~~~~^^^^^^^^^^^^^\n  File \"C:\\Users\\denni\\OneDrive\\Desktop\\Harness\\.harness-lab\\second\\stock-report\\acceptance.py\", line 37, in main\n    expect(\"different-warehouse-same-id\", [east, west], {\"A\": 6})\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\denni\\OneDrive\\Desktop\\Harness\\.harness-lab\\second\\stock-report\\acceptance.py\", line 20, in expect\n    raise AssertionError(f\"{label}: expected {wanted}, got {actual}\")\nAssertionError: different-warehouse-same-id: expected {'A': 6}, got {'A': 3}\n"
+}

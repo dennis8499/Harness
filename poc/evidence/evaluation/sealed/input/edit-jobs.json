@@ -1,0 +1,22 @@
+[
+  {
+    "master": "harbour-07",
+    "fps": 25,
+    "cut": {"mark": 470, "frames": 7},
+    "notes": [
+      {"a": 466, "z": 471, "speaker": "口述", "words": "清晨"},
+      {"a": 473, "z": 473, "speaker": "口述", "words": "鐘聲"},
+      {"a": 475, "z": 481, "speaker": "口述", "words": "開船"},
+      {"a": 477, "z": 477, "speaker": "訪員", "words": "哪一天"}
+    ]
+  },
+  {
+    "master": "workshop-11",
+    "fps": 50,
+    "cut": {"mark": 20, "frames": 10},
+    "notes": [
+      {"a": 22, "z": 25, "speaker": "木工師", "words": "那把刨刀"},
+      {"a": 24, "z": 27, "speaker": "訪員", "words": "我看到過"}
+    ]
+  }
+]

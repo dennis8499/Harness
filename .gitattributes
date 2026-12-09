@@ -1,0 +1,5 @@
+/skills/** text eol=lf
+/poc/seed/** text eol=lf
+/poc/check_stock.py text eol=lf
+/poc/changes/** -text
+/poc/evidence/** -text

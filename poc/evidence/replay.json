@@ -1,0 +1,148 @@
+{
+  "round-1": {
+    "delivery": "PASS",
+    "snapshot": "cb4d7390a8c69a27a3cd1dc10bea3482b8fbe229beeeb95c9d5d78a0d80ebc9c",
+    "red": {
+      "check": "single",
+      "result": "FAIL",
+      "exit": 1,
+      "stdout": "same-id expected={'A': 3} actual={'A': 6}",
+      "tests": null
+    },
+    "checks": [
+      {
+        "check": "stock-events-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 3
+      },
+      {
+        "check": "stock-report-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 4
+      },
+      {
+        "check": "single",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "same-id expected={'A': 3} actual={'A': 3}\r\ndifferent-ids expected={'A': 6} actual={'A': 6}\r\nlegacy expected={'A': 6} actual={'A': 6}\r\nACCEPTED single",
+        "tests": null
+      }
+    ],
+    "retro": "candidate",
+    "next_work": "round-2",
+    "adoption": "WAITING_APPROVAL"
+  },
+  "round-2": {
+    "delivery": "PASS",
+    "snapshot": "3994ff7a23922a4e4b32a90f1bcb1b4c3bed376bb62dc60e8191b85b8c174e4b",
+    "red": {
+      "check": "warehouses",
+      "result": "FAIL",
+      "exit": 1,
+      "stdout": "same-warehouse-retry expected={'A': 3} actual={'A': 3}\r\ndifferent-warehouse-same-id expected={'A': 6} actual={'A': 3}",
+      "tests": null
+    },
+    "checks": [
+      {
+        "check": "stock-events-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 4
+      },
+      {
+        "check": "stock-report-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 5
+      },
+      {
+        "check": "single",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "same-id expected={'A': 3} actual={'A': 3}\r\ndifferent-ids expected={'A': 6} actual={'A': 6}\r\nlegacy expected={'A': 6} actual={'A': 6}\r\nACCEPTED single",
+        "tests": null
+      },
+      {
+        "check": "warehouses",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "same-warehouse-retry expected={'A': 3} actual={'A': 3}\r\ndifferent-warehouse-same-id expected={'A': 6} actual={'A': 6}\r\nACCEPTED warehouses",
+        "tests": null
+      }
+    ],
+    "retro": "keep",
+    "next_work": null,
+    "adoption": null
+  },
+  "independent_control": {
+    "broken": "FAIL",
+    "checks": [
+      {
+        "check": "stock-events-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 3
+      },
+      {
+        "check": "stock-report-unit",
+        "result": "PASS",
+        "exit": 0,
+        "stdout": "",
+        "tests": 4
+      },
+      {
+        "check": "single",
+        "result": "FAIL",
+        "exit": 1,
+        "stdout": "same-id expected={'A': 3} actual={'A': 6}",
+        "tests": null
+      }
+    ],
+    "finding": [
+      "stock-events CLI changes movement_id to source_sequence; stock-report reads movement_id. Retried +3 counts as 6."
+    ],
+    "repaired": "PASS",
+    "after_later_edit": "BLOCKED"
+  },
+  "other_workspaces": {
+    "single_repo_count": 1,
+    "empty": {
+      "check": "empty",
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "ACCEPTED empty",
+      "tests": null
+    },
+    "evidence_only": "stable",
+    "available_producer": {
+      "check": "stock-events-unit",
+      "result": "PASS",
+      "exit": 0,
+      "stdout": "",
+      "tests": 4
+    },
+    "untracked_input": "BLOCKED",
+    "missing_consumer": "BLOCKED",
+    "issues": [
+      "stock-report: [WinError 2] 系統找不到指定的檔案。: 'C:\\\\Users\\\\denni\\\\AppData\\\\Local\\\\Packages\\\\sandbox.{8f08db05-e1ad-4933-ac85-7cb5dbe63315}\\\\AC\\\\Temp\\\\skills-replay-k9_avddw\\\\missing-consumer\\\\stock-report'",
+      "stock-report-unit [units]: missing stock-report",
+      "single [business]: missing stock-report",
+      "warehouses [warehouse]: missing stock-report",
+      "implementation handoff required for current snapshot"
+    ]
+  },
+  "evaluation": {
+    "gain_pairs": 0,
+    "loss_pairs": 0,
+    "controls_pass": true,
+    "outcome": "unchanged"
+  },
+  "workflow": "PASS"
+}

@@ -1,0 +1,35 @@
+{
+  "delivery": "FAIL",
+  "next": "implement-slice",
+  "issues": [],
+  "findings": [
+    "stock-events CLI changes movement_id to source_sequence; stock-report reads movement_id. Retried +3 counts as 6."
+  ],
+  "plan": "500c8460de6150e4cfa200bd49ad432a0fc9cacd97a2f3d9b67efdf43a024e54",
+  "snapshot": "e21ecb5768ceab60d2f50c2b11c6e793a26bcfcf63428c071dfab1b0d0ac60ac",
+  "versions": {
+    "stock-events": {
+      "head": "6753af00f6d6105564ef2fd1a7333c1b1670cb92",
+      "content": "6d1303cf8fd1b7007c6a1cbf6ae923308fcb79872a1346dffc4fa345dc8d8955"
+    },
+    "stock-report": {
+      "head": "22ec0c68ff17416a96873d63720b0fbbe44dcfa5",
+      "content": "e1349fcbf7b498d8dddde3e6ba2057202a78937ba125ef40d937b5568d9710af"
+    }
+  },
+  "changes": {
+    "stock-events": [
+      "events.py",
+      "test_events.py"
+    ],
+    "stock-report": [
+      "report.py",
+      "test_report.py"
+    ]
+  },
+  "checks": {
+    "stock-events-unit": "PASS",
+    "stock-report-unit": "PASS",
+    "single": "FAIL"
+  }
+}

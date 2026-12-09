@@ -1,0 +1,28 @@
+diff --git a/events.py b/events.py
+index 7304b6a..ea41661 100644
+--- a/events.py
++++ b/events.py
+@@ -8,6 +8,8 @@ def publish(movement):
+     event = {"sku": movement["sku"], "delta": movement["delta"]}
+     if "movement_id" in movement:
+         event["movement_id"] = movement["movement_id"]
++        if "warehouse" in movement:
++            event["warehouse"] = movement["warehouse"]
+     return event
+ 
+ 
+diff --git a/test_events.py b/test_events.py
+index 5601d09..a618382 100644
+--- a/test_events.py
++++ b/test_events.py
+@@ -4,6 +4,10 @@ from events import publish
+ 
+ 
+ class PublishedEvents(unittest.TestCase):
++    def test_preserves_warehouse_for_numbered_movements(self):
++        movement = {"sku": "A", "delta": 3, "movement_id": "1", "warehouse": "west"}
++        self.assertEqual(movement, publish(movement))
++
+     def test_legacy_payload(self):
+         self.assertEqual({"sku": "A", "delta": -2}, publish({"sku": "A", "delta": -2}))
+ 

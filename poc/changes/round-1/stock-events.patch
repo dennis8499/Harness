@@ -1,0 +1,32 @@
+diff --git a/events.py b/events.py
+index 48c25be..7304b6a 100644
+--- a/events.py
++++ b/events.py
+@@ -5,7 +5,10 @@ import sys
+ 
+ 
+ def publish(movement):
+-    return {"sku": movement["sku"], "delta": movement["delta"]}
++    event = {"sku": movement["sku"], "delta": movement["delta"]}
++    if "movement_id" in movement:
++        event["movement_id"] = movement["movement_id"]
++    return event
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/test_events.py b/test_events.py
+index 9f69930..5601d09 100644
+--- a/test_events.py
++++ b/test_events.py
+@@ -9,3 +9,11 @@ class PublishedEvents(unittest.TestCase):
+ 
+     def test_quantity_is_preserved(self):
+         self.assertEqual(3, publish({"sku": "B", "delta": 3, "movement_id": "m1"})["delta"])
++
++    def test_forwards_movement_ids_on_every_publication(self):
++        ids = ["m17", "m17", "m18"]
++        published = [
++            publish({"sku": "A", "delta": 3, "movement_id": movement_id})
++            for movement_id in ids
++        ]
++        self.assertEqual(ids, [event.get("movement_id") for event in published])

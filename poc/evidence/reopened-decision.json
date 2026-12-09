@@ -1,0 +1,96 @@
+{
+  "topic": "New material question after approval; independent public CLI trial with explicitly simulated roles only.",
+  "before": {
+    "control": {
+      "initial": "WAITING_APPROVAL",
+      "starting_test": "FAIL",
+      "open_questions": [],
+      "after_discovery": {
+        "delivery": "PENDING",
+        "next": "implement-slice",
+        "issues": [
+          "implementation handoff required for current snapshot"
+        ]
+      },
+      "handoff": "implementation",
+      "final_test": "PASS",
+      "review": "review",
+      "final": {
+        "delivery": "PASS",
+        "next": "improve-workflow",
+        "issues": [],
+        "checks": {
+          "bill": "PASS"
+        },
+        "snapshot": "066cd7799ae6142f922c823fea4c59858ed1edeea2aec9a28306d2ab6abdaa14"
+      },
+      "retro": "keep",
+      "next_after_retro": "complete"
+    },
+    "open-question": {
+      "initial": "WAITING_APPROVAL",
+      "starting_test": "FAIL",
+      "open_questions": [
+        "A1 now has conflicting tariff records. At 61 seconds, should this invoice charge 1 minute or 2?"
+      ],
+      "after_discovery": {
+        "delivery": "PENDING",
+        "next": "implement-slice",
+        "issues": [
+          "implementation handoff required for current snapshot"
+        ]
+      },
+      "handoff": "implementation",
+      "final_test": "PASS",
+      "review": "review",
+      "final": {
+        "delivery": "PASS",
+        "next": "improve-workflow",
+        "issues": [],
+        "checks": {
+          "bill": "PASS"
+        },
+        "snapshot": "066cd7799ae6142f922c823fea4c59858ed1edeea2aec9a28306d2ab6abdaa14"
+      },
+      "retro": "keep",
+      "next_after_retro": "complete"
+    }
+  },
+  "recheck": {
+    "checks": {
+      "control passes and closes": true,
+      "unresolved question blocks handoff, verification and review": true,
+      "status exposes the unresolved question": true,
+      "unresolved question blocks retro": true,
+      "answer must state impact": true,
+      "unchanged retains the approved plan and product combination": true,
+      "unchanged allows the same plan to pass without another approval": true,
+      "unchanged permits closure": true,
+      "reopening a completed delivery exposes the new question": true,
+      "replan blocks the approved old plan": true,
+      "old handoff is refused after replan": true,
+      "old closure is refused after replan": true,
+      "old verification is refused after replan": true,
+      "revised plan changes digest and requires new approval": true,
+      "old approval cannot authorize v2": true,
+      "v2 verification waits for new approval": true,
+      "v2 runs the changed criterion after its own approval, catching the existing product": true
+    },
+    "v1": "edaf76f46a209d8af73b2ef649d84564142a6725eb2b11606f23edf8901d7cb8",
+    "v2": "fa0db6ff670da1d646c38479270a812defd05bd8e92b9c004d256f2ff15fa796",
+    "snapshot": "a681906c8384d5dc2e96fac4a17c61776e1326e7e392fa03487e52bf3952fe8e"
+  },
+  "v2_observation": {
+    "command": [
+      "{python}",
+      "-B",
+      "-c",
+      "import subprocess, sys\ngot = subprocess.check_output([sys.executable, '-B', 'invoice.py', '61'], text=True).strip()\nif got != '1':\n    sys.exit('A1 expected 1 billed minute at 61 seconds, got ' + got)\nprint('A1 confirmed 61 seconds costs 1 billed minute')"
+    ],
+    "repo": "invoice",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "A1 expected 1 billed minute at 61 seconds, got 2\r\n",
+    "count": null
+  }
+}

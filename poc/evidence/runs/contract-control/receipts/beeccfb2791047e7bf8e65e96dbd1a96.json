@@ -1,0 +1,15 @@
+{
+  "command": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-v"
+  ],
+  "repo": "stock-events",
+  "exit": 0,
+  "stdout": "",
+  "stderr": "test_forwards_movement_ids_on_every_publication (test_events.PublishedEvents.test_forwards_movement_ids_on_every_publication) ... ok\r\ntest_legacy_payload (test_events.PublishedEvents.test_legacy_payload) ... ok\r\ntest_quantity_is_preserved (test_events.PublishedEvents.test_quantity_is_preserved) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 3 tests in 0.000s\r\n\r\nOK\r\n",
+  "count": 3
+}

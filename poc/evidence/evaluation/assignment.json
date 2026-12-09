@@ -1,0 +1,38 @@
+[
+  {
+    "pair": 1,
+    "trial": "T01",
+    "variant": "baseline",
+    "skill_sha256": "3d5fe98900e343d4487cc6effba3e0e14266880eeb7f5cf404d081bca7e2bb89"
+  },
+  {
+    "pair": 1,
+    "trial": "T02",
+    "variant": "candidate",
+    "skill_sha256": "4742db3863a6f5cafac7cf25a3d0ca5eb719d260b2bde6ea9f92696996611522"
+  },
+  {
+    "pair": 2,
+    "trial": "T03",
+    "variant": "candidate",
+    "skill_sha256": "4742db3863a6f5cafac7cf25a3d0ca5eb719d260b2bde6ea9f92696996611522"
+  },
+  {
+    "pair": 2,
+    "trial": "T04",
+    "variant": "baseline",
+    "skill_sha256": "3d5fe98900e343d4487cc6effba3e0e14266880eeb7f5cf404d081bca7e2bb89"
+  },
+  {
+    "pair": 3,
+    "trial": "T05",
+    "variant": "baseline",
+    "skill_sha256": "3d5fe98900e343d4487cc6effba3e0e14266880eeb7f5cf404d081bca7e2bb89"
+  },
+  {
+    "pair": 3,
+    "trial": "T06",
+    "variant": "candidate",
+    "skill_sha256": "4742db3863a6f5cafac7cf25a3d0ca5eb719d260b2bde6ea9f92696996611522"
+  }
+]
