@@ -23,6 +23,7 @@ python -B -m unittest discover -s tests -v
 | 已取得計畫核准 | [implement-slice](skills/implement-slice/SKILL.md) | 最小差異、可觀察的紅燈及綠燈、實作者交接 |
 | 變更已可測試 | [verify-and-review](skills/verify-and-review/SKILL.md) | 同一組產品版本的實測與獨立審查 |
 | 已通過交付，準備回顧 | [improve-workflow](skills/improve-workflow/SKILL.md) | 採用、保留或拒絕建議的原因，以及下一輪要驗的事 |
+| 一般程式碼或 PR 差異審查 | [review-code](skills/review-code/SKILL.md) | 唯讀核對程式位置、契約依據及使用者影響 |
 
 ### 1. 找出受影響的庫
 
