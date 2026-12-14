@@ -1,0 +1,5 @@
+interface:
+  display_name: "需求可行性驗證"
+  short_description: "自動準備驗證環境，釐清新功能、重構與 Bug 修正需求並產生規格"
+policy:
+  allow_implicit_invocation: true
