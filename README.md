@@ -18,6 +18,10 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 - `$harness 重構匯出流程，保持 CSV 的欄位順序與日期語義。`
 - `$harness 依照 order-retry 已通過審查的計畫實作，完成驗證與回顧。`
 
+規劃期間若需要你補資料或做決定，`$harness` 會在對話中摘要說明，並在 `docs/specs/<工作代號>/FOLLOW-UP.md` 提供可分次填寫的[清單](skills/harness/assets/follow-up.md)。你可以交回檔案，也可以像下面這樣按編號回覆。必要事項答齊後，Agent 會一起修訂、重驗並重審計畫。
+
+> $harness 接續 order-retry，A-01 的紀錄已放在 evidence/retry.txt，Q-01 選 A。
+
 詳見[交接與版本](skills/harness/references/workflow.md)、[雙向對帳](skills/harness/references/double-entry.md)、[驗證引擎](skills/harness/references/verification.md)和[Python 安裝](skills/harness/references/installation.md)。若全域已裝同類技能，明確指定 `$harness`。未授權的共用檔、既有安裝或產品程式不會因啟動擴充套件而改動。
 
 ## 重跑測試及打包

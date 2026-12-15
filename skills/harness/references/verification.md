@@ -52,6 +52,6 @@
 
 ## 交付
 
-`VERIFIED` 退出碼為 0。`FAILED` 為 1，先處理反例或對帳缺漏。`UNVERIFIED` 為 2，待補技術證據。`WAITING_DECISION` 為 3，依[詰問指引](questioning.md)釐清決議。同時出現多項問題時查看全部檢查及待決問題。修訂 `ledger.json` 後重新產生開發文件。若有人工修改，先保留原稿，將決議合併回帳本再重跑。
+`VERIFIED` 退出碼為 0。`FAILED` 為 1，先處理反例或對帳缺漏。`UNVERIFIED` 為 2，待補技術證據。`WAITING_DECISION` 為 3，待釐清決議。查看全部檢查及待決問題，規劃時仍需使用者補件或決定的項目一併列入[交接清單](questioning.md)。修訂 `ledger.json` 後重新產生開發文件。若有人工修改，先保留原稿，將決議合併回帳本再重跑。
 
 若發布中斷，`--status` 會回報 `UNVERIFIED`。保留 `verification/.publish-pending.json`，排除寫入問題後重跑驗證。只有三份產物各自仍符合中斷前或預計寫入的版本，才會繼續發布。若另有修改，請先備份並合併決議，將受影響的產物還原到記錄的版本再重跑。產物比對容許 Git 轉換 LF 與 CRLF。輸入和人工實證仍按原始位元組核對。

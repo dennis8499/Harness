@@ -119,6 +119,38 @@ class Case(unittest.TestCase):
         report["checks"][1]["detail"] = "實證檔變更"
         self.assertTrue(readiness(self.ledger, report)[1])
 
+    def test_follow_up_replies_preserve_blocked_plan_until_replanned_and_reviewed(self):
+        skill = Path(install(self.root)["destination"])
+        self.manual(human=True)
+        self.ledger["questions"] = ["AC-1 要核對哪一種畫面？"]
+        blocked = self.prepare()
+        self.assertEqual(blocked["state"], "BLOCKED")
+        plan = self.work / "PLAN.md"
+        draft = plan.read_bytes()
+        sheet = self.work / "FOLLOW-UP.md"
+        self.assertFalse(sheet.exists())
+
+        # Only the agent edits the sheet. Even a fully answered copy cannot approve a plan.
+        replies = (skill / "assets/follow-up.md").read_bytes()
+        for answer in ("A-01 已提供倉庫清單", "Q-01 核對兩倉餘額畫面"):
+            replies += ("\n" + answer + "\n").encode()
+            write(sheet, replies)
+            self.assertEqual(self.op("status"), blocked)
+            self.assertEqual(plan.read_bytes(), draft)
+        with self.assertRaisesRegex(ValueError, "阻擋"):
+            self.review(blocked)
+
+        decision = "Q-01 依倉管回覆，AC-1 核對兩倉餘額畫面"
+        self.ledger["questions"].clear()
+        self.ledger["decisions"].append(decision)
+        self.ledger["acceptance"][0]["manual"] = "實作後核對兩倉餘額畫面"
+        revised = self.prepare()
+        self.assertNotEqual(revised["revision"], blocked["revision"])
+        self.assertEqual(revised["state"], "PENDING")
+        self.assertEqual(self.review(revised)["state"], "READY")
+        self.assertIn(decision, plan.read_text("utf-8"))
+        self.assertEqual(sheet.read_bytes(), replies)
+
     def test_human_receipt_and_source_freshness(self):
         self.manual(human=True)
         self.start()
