@@ -1,0 +1,42 @@
+test_CASE_01 (test_stock.WarehouseTransfer.test_CASE_01) ... ok
+test_CASE_02 (test_stock.WarehouseTransfer.test_CASE_02) ... ok
+test_CASE_03 (test_stock.WarehouseTransfer.test_CASE_03) ... ok
+test_CASE_04 (test_stock.WarehouseTransfer.test_CASE_04) ... FAIL
+test_CASE_05 (test_stock.WarehouseTransfer.test_CASE_05) ... FAIL
+
+======================================================================
+FAIL: test_CASE_04 (test_stock.WarehouseTransfer.test_CASE_04)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_stock.py", line 16, in run
+    self.assertEqual(actual, case["expect"], case["id"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [3, 0] != [0, 3]
+
+First differing element 0:
+3
+0
+
+- [3, 0]
++ [0, 3] : CASE-04
+
+======================================================================
+FAIL: test_CASE_05 (test_stock.WarehouseTransfer.test_CASE_05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_stock.py", line 16, in run
+    self.assertEqual(actual, case["expect"], case["id"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [5, 1] != [4, 2]
+
+First differing element 0:
+5
+4
+
+- [5, 1]
++ [4, 2] : CASE-05
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=2)

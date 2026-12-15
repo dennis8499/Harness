@@ -1,0 +1,10 @@
+test_CASE_01 (test_stock.WarehouseTransfer.test_CASE_01) ... ok
+test_CASE_02 (test_stock.WarehouseTransfer.test_CASE_02) ... ok
+test_CASE_03 (test_stock.WarehouseTransfer.test_CASE_03) ... ok
+test_CASE_04 (test_stock.WarehouseTransfer.test_CASE_04) ... ok
+test_CASE_05 (test_stock.WarehouseTransfer.test_CASE_05) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK

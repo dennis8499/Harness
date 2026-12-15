@@ -46,6 +46,11 @@ class Case(unittest.TestCase):
         self.work = self.root / "docs/specs/demo"
         self.v = self.work / "verification"
         self.op("example")
+        # Preserve the original three-case v1 lifecycle as a compatibility suite.
+        fixtures = ROOT / "tests/fixtures/v1"
+        write(self.v / "ledger.json", (fixtures / "ledger.json").read_bytes())
+        write(self.work / "plan.json", (fixtures / "example-plan.json").read_bytes())
+        (self.v / "mutants.py").unlink(missing_ok=True)
         self.plan = read_json(self.work / "plan.json")
         self.ledger = read_json(self.v / "ledger.json")
 

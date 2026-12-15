@@ -8,7 +8,7 @@
 
 ## 輸入
 
-參考[兩倉調撥帳本](../assets/ledger.json)的欄位，在工作目錄下建立 `verification/ledger.json`。儲存為 UTF-8。使用現有需求或工單編號，不重編歷史項目。
+參考[兩倉調撥帳本](../assets/ledger.json)的欄位，在工作目錄下建立 `verification/ledger.json`。儲存為 UTF-8。使用現有需求或工單編號，不重編歷史項目。新工作同時遵循 [v2 原話、CASE 與變異測試規則](contract-v2.md)。
 
 - `kind` 選 `feature`、`refactor` 或 `bugfix`。`title`、`goal`、`current`、`scope`、`design`、`limits` 供開發文件直接使用。寫入可觀察目標、現況證據與位置、範圍和排除事項、資料流及介面、模型邊界與未涵蓋風險。提出設計時交代依賴、相容性與錯誤處理，標明提案和已定事項。
 - `sources` 列出實際查過且與判定相關的本機檔案，路徑相對於 `docs/specs/<工作代號>/`，例如 `../../../src/stock.cs`。沒有現有系統時可為空。不要包含本次工具產物。`decisions` 保存決策來源、理由及受影響編號，`questions` 只列影響驗收的待決問題。這三個欄位均為字串清單。

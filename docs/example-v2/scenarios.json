@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "revision": "b9b4c28e9349459316440c1eeb2aa3158086cb71f61b9f5782b09a41d133e34d",
+  "subject": "21d505023b89e24966bdd5108ae1b2aee283e2d85f1667ee13d3287026e22c6b",
+  "scenarios": [
+    {
+      "id": "CASE-01",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "ac": "AC-1",
+      "risk": "足額未調撥",
+      "title": "足額時全數移轉",
+      "role": "target",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [],
+      "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+      "when": "申請調撥 3 件",
+      "then": "A 倉剩餘 2 件、B 倉有 4 件，合計仍為 6 件",
+      "args": [
+        5,
+        1,
+        3
+      ],
+      "expect": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "CASE-02",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "ac": "AC-1",
+      "risk": "剛好足額被拒絕",
+      "title": "剛好足額時可清空來源倉",
+      "role": "target",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-1"
+      ],
+      "given": "A 倉有 3 件庫存且 B 倉有 1 件",
+      "when": "申請調撥 3 件",
+      "then": "A 倉剩餘 0 件、B 倉有 4 件，合計仍為 4 件",
+      "args": [
+        3,
+        1,
+        3
+      ],
+      "expect": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "CASE-03",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "ac": "AC-1",
+      "risk": "不足時部分移轉",
+      "title": "不足時兩倉維持原值",
+      "role": "target",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-2"
+      ],
+      "given": "A 倉有 2 件庫存且 B 倉有 1 件",
+      "when": "申請調撥 3 件",
+      "then": "拒絕整筆調撥，兩倉分別保留 2 件及 1 件",
+      "args": [
+        2,
+        1,
+        3
+      ],
+      "expect": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "CASE-04",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "ac": "AC-1",
+      "risk": "忽略空的目的倉",
+      "title": "目的倉為空仍可正常調撥",
+      "role": "target",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-1",
+        "MUT-3"
+      ],
+      "given": "A 倉有 3 件庫存且 B 倉為空",
+      "when": "申請由 A 倉調撥 3 件至 B 倉",
+      "then": "A 倉剩餘 0 件、B 倉有 3 件，兩倉合計仍為 3 件",
+      "args": [
+        3,
+        0,
+        3
+      ],
+      "expect": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "CASE-05",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "ac": "AC-1",
+      "risk": "忽略最小調撥量",
+      "title": "一件也能調撥",
+      "role": "target",
+      "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-4"
+      ],
+      "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+      "when": "申請調撥 1 件",
+      "then": "A 倉剩餘 4 件、B 倉有 2 件，合計仍為 6 件",
+      "args": [
+        5,
+        1,
+        1
+      ],
+      "expect": [
+        4,
+        2
+      ]
+    }
+  ]
+}

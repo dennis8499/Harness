@@ -69,13 +69,15 @@ def render(ledger, report):
                 f"```sh\n{report['rerun_command']}\n```\n").encode()
     mapping, scenarios = [], []
     for ac in ledger["acceptance"]:
-        results = [r["engine"] + " " + r["status"] for r in checks if r["id"] == ac["id"]]
+        results = [r["engine"] + " " + r["status"] for r in checks
+                   if r["id"] == ac["id"] or r.get("ac") == ac["id"]]
         row = [", ".join(ac["req"]), ac["id"], ac.get("role", "manual"), " / ".join(results) or "未執行"]
         mapping.append("| " + " | ".join(map(cell, row)) + " |")
         example_lines = []
         for case in ac.get("examples", []):
             before = f" 原行為 {case['before']!r}，" if "before" in case else ""
-            example_lines.append(f"`{case['args']!r}` →{before} 預期 `{case['expect']!r}`")
+            label = f"{case['id']} {case['risk']}　" if ledger.get("version") == 2 else ""
+            example_lines.append(f"{label}`{case['args']!r}` →{before} 預期 `{case['expect']!r}`")
         if "manual" in ac:
             example_lines.append("實證方式　" + ac["manual"])
         scenarios.append(f"### {ac['id']} · {ac.get('check', '實證')}\n\n"

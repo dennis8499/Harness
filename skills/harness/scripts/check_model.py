@@ -134,9 +134,34 @@ def exercise(ac, module):
     return "PASS", f"{ac['role']} 固定算例 {len(movements)} 組，性質測試 {count} 次"
 
 
+def challenge(ac, item, module):
+    """A raised exception or invalid output is never a successful discrimination."""
+    row = dict(id=item["id"], engine="mutation", ac=ac["id"], killed_by=[])
+    try:
+        fn = getattr(module, item["function"])
+        observations = []
+        for case in ac["examples"]:
+            actual = fn(*deepcopy(case["args"]))
+            # Disallow accidental non-JSON results, including tuples that round-trip as lists.
+            require(equal(actual, json.loads(json.dumps(actual, allow_nan=False))),
+                    "錯誤版本的回傳值必須為 JSON 資料")
+            if not equal(actual, case["expect"]):
+                observations.append(dict(case=case["id"], actual=actual))
+        ids = [o["case"] for o in observations]
+        row.update(killed_by=ids, observations=observations, status="PASS" if ids else "FAILED",
+                   detail=item["risk"] + ("，辨認案例 " + ", ".join(ids) if ids else "，所有固定案例皆未辨認"))
+    except Exception as error:
+        row.update(status="UNVERIFIED", detail=f"{item['function']} {type(error).__name__} {error}")
+    return row
+
+
 def run(engine, directory):
-    cases = read_json(directory / "ledger.json")["acceptance"]
+    ledger = read_json(directory / "ledger.json")
+    cases = ledger["acceptance"]
     sys.path.insert(0, str(directory))
+    if engine == "mutation":
+        module = importlib.import_module("mutants")
+        return [challenge(ac, item, module) for ac, item in _rules.mutations(ledger)]
     if engine == "z3":
         checker, module = solve, importlib.import_module("constraints")
     else:

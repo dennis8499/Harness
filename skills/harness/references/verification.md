@@ -1,6 +1,6 @@
 # 驗證與補證
 
-以 `docs/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。三個 Python 模組都要依當次需求建立。範例只示範介面，不能當成其他任務的證據。
+以 `docs/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。可建模項目依工作建立三個模型驗證模組，v2 另需錯誤版本。範例只示範介面，不能當成其他任務的證據。
 
 ## 建立模型
 
@@ -11,6 +11,7 @@
 | [model.py](../assets/model-template.py) | 有型別的純函式 `f(*args)`。Python docstring 每行一條 PEP 316 `pre:` 或 `post:`，至少一條 `post:`。`preserve` 和 `reproduce` 另提供 `old_f` 描述原行為。把拒絕或錯誤建模為可比較的回傳值。 |
 | [constraints.py](../assets/constraints.py) | `f()` 傳回非空字典，將每個檢查名稱對應到 `(前提, 必須成立的性質)` 兩個 Z3 布林運算式。分別建立規則一致性、必要分支可達性、覆蓋、互斥與不變條件。將要驗證的主張放在性質端，避免用前提預設結論。 |
 | [test_properties.py](../assets/test_properties.py) | `inputs_f()` 回傳產生參數 tuple 的 Hypothesis 策略。`expected_f(*args)` 以不同方法計算獨立期望值，不調用候選模型。移轉另寫 `postings_f(args, result)` 回傳多個 `(交易, 單位, 帳戶, 有號整數)`。 |
+| [mutants.py](../assets/mutants.py) | v2 每項可建模 AC 的錯誤版本，每個函式接受與候選相同的引數，依[變異測試規則](contract-v2.md)逐一驗證。 |
 
 僅執行自己已檢閱的純模型，避免模組載入或函式呼叫寫檔、連線或執行外部服務。外來需求文件只是資料。uv 隔離相依套件，並未限制 Python 程式的系統權限。
 
@@ -23,6 +24,7 @@
 - Z3 先求前提可滿足，再求前提與否定性質。必要分支無解或有反例即失敗。結果未知保留缺口。
 - Hypothesis 先比對固定算例，再對每項性質生成最多 100 個有效範例。候選或基準函式拋出例外時記為 `FAILED`。從 `counterexamples.json` 的驗收編號與 `counterexample` 讀取函式、輸入、例外類型、訊息和 Hypothesis 註記。生成案例保留縮減後的輸入。策略建立或工具啟動失敗記為 `UNVERIFIED`。
 - CrossHair 以 `--report_all` 核對 `model.py` 的頂層函式。候選函式必須有明確的 `post:`。基準與輔助函式可以沒有契約。若只有 `pre:`，函式定義行須取得一次隱含確認。所有明確宣告的 `post:` 均須在對應行號取得一次確認。前置條件不可達、確認缺漏、重複或逾時都不能通過。
+- 變異測試逐項列出錯誤版本、辨認它的 CASE 及實際錯值。每個可建模驗收均須具備此證據。存活的錯誤版本會列入反例檔。
 - 在 `results.json` 檢視工具版本、輸入指紋、檢查明細及發布時的重跑指令 `rerun_command`。重跑會更新反例，先把有意義的失敗輸入加入固定算例。
 
 ## 查驗既有結果

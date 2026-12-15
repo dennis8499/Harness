@@ -1,6 +1,6 @@
 interface:
   display_name: "Harness｜開發計畫與驗證"
-  short_description: "雙向對帳需求、實跑模型並審查計畫，接續實作、驗收與回顧"
-  default_prompt: "使用 $harness 探索這項需求，驗證規格並交付完整的繁中計畫書。"
+  short_description: "開發前核對原話與基準、實跑模型與變異測試，交接可重用的 BDD 情境"
+  default_prompt: "使用 $harness 探索需求，驗證規格與算例辨錯能力，交付審查過的繁中計畫、JSON 和 Gherkin。"
 policy:
   allow_implicit_invocation: true

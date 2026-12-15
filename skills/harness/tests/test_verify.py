@@ -31,7 +31,8 @@ class WorkFixture(unittest.TestCase):
         self.v = self.work / "verification"
         self.v.mkdir(parents=True)
         for name in ("ledger.json", "model-template.py", "constraints.py", "test_properties.py"):
-            shutil.copyfile(ROOT / "assets" / name, self.v / name.replace("-template", ""))
+            source = ROOT / ("tests/fixtures/v1" if name == "ledger.json" else "assets") / name
+            shutil.copyfile(source, self.v / name.replace("-template", ""))
         self.model = self.v / "model.py"
         self.ledger = read_json(self.v / "ledger.json")
         self.ac = self.ledger["acceptance"][0]

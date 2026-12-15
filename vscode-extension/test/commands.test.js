@@ -56,6 +56,18 @@ test('specification command: cancel, run, retain historical work and fail closed
   const results=path.join(work,'verification','results.json');
   const raw=await fs.readFile(results,'utf8');
   assert.equal(JSON.parse(raw).status,'VERIFIED');
+  assert.equal(JSON.parse(raw).checks.filter(r=>r.engine==='mutation'&&r.status==='PASS').length,4);
+  const data=JSON.parse(await fs.readFile(path.join(work,'scenarios.json'),'utf8'));
+  assert.equal(data.scenarios.length,5);
+  assert.equal(data.revision,(await cmd('status')).revision);
+  assert.match(await fs.readFile(path.join(work,'scenarios.feature'),'utf8'),/@CASE-05/);
+  await cmd('scenarios');
+  await cmd('feature');
+  assert.equal(errors.length,1);
+  confirm=undefined;
+  assert.equal(await cmd('baseline'),undefined);
+  confirm='執行';
+  assert.equal((await cmd('baseline')).state,'MEASURED');
   await fs.writeFile(path.join(work,'progress.jsonl'),'incomplete\n');
   await cmd('verify');
   assert.equal(errors.length,2);

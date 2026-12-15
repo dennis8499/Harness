@@ -1,0 +1,17 @@
+{
+  "subject": "39ea0491cb4d5f15410f2073848ef8df00d53c754869dae677bf8d787d9258db",
+  "id": "TEST-1",
+  "result": "FAILED",
+  "count": 5,
+  "exit": 1,
+  "output_sha256": "46c1c0185631a643736216c337d4094e84b994c41c7ce837e437f87009f6ad00",
+  "success_match": false,
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_stock",
+    "-v"
+  ]
+}

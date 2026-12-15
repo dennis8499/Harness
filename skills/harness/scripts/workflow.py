@@ -11,13 +11,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 
+import baseline
+import handoff
 from delivery import (append, archive, archived, check_task_changes, human, journal, last,
                       receipts, review, run_product)
 from planning import initialize, readiness, render
 from reconcile import read_json, require, text
 from report import encode, file_hash, write
 from verify import existing, fingerprint, generated_hash, current_hash, evidence_files
-from workspace import child, delta, hash_object, identifier, load, matches, snapshot
+from workspace import child, coverage_ids, delta, hash_object, identifier, load, matches, snapshot
 
 
 def signature(work, ledger):
@@ -38,34 +40,51 @@ def finish_publication(work, events):
     pending = child(work, ".plan-pending.json")
     item = read_json(pending)
     require(item["event"] in ("plan", "plan-review"), "無效的暫存事件")
-    file = child(work, "PLAN.md")
-    data = item["text"].encode("utf-8")
-    target = generated_hash(data)
-    require(current_hash(file) in (item["before"], target), "中斷後 PLAN.md 有額外變更")
+    outputs = item.get("outputs") or {"PLAN.md": item}
+    require(set(outputs) in ({"PLAN.md"}, {"PLAN.md", "scenarios.json", "scenarios.feature"}),
+            "無效的計畫發布清單")
+    targets = {name: generated_hash(info["text"].encode()) for name, info in outputs.items()}
+    for name, info in outputs.items():
+        require(current_hash(child(work, name)) in (info["before"], targets[name]), f"中斷後 {name} 有額外變更")
     previous = events[-1] if events else {}
     if previous.get("digest") == item["previous"]:
-        write(file, data)
-        append(work, events, item["event"], document=target, **item["details"])
+        for name, info in outputs.items():
+            file = child(work, name)
+            require(current_hash(file) in (info["before"], targets[name]), f"發布期間 {name} 已改變")
+            write(file, info["text"].encode())
+        require(all(current_hash(child(work, n)) == h for n, h in targets.items()), "交接產物發布不完整")
+        append(work, events, item["event"], document=targets["PLAN.md"], documents=targets, **item["details"])
     else:
-        require(previous.get("document") == target and previous["previous"] == item["previous"]
-                and current_hash(file) == target, "中斷後歷程有額外變更")
+        require(previous.get("documents", {"PLAN.md": previous.get("document")}) == targets
+                and previous["previous"] == item["previous"]
+                and all(current_hash(child(work, n)) == h for n, h in targets.items()),
+                "中斷後歷程有額外變更")
     pending.unlink()
     return events[-1]
 
 
-def publish_plan(work, events, plan, ledger, report, revision, verdict, link=None, **details):
-    file = child(work, "PLAN.md")
+def publish_plan(work, events, plan, ledger, report, revision, verdict, link=None, *, baselines=None, **details):
     previous = next((e for e in reversed(events) if "document" in e), None)
-    require(not file.exists() or previous and previous["document"] == current_hash(file),
-            "PLAN.md 有人工修改，請先保存並合併至輸入再重跑")
-    document = render(work, plan, ledger, report, revision, verdict, link)
+    data, documents = None, {}
+    if plan["version"] == 2:
+        data = handoff.manifest(plan, ledger, report, revision, readiness(ledger, report)[0])
+        documents = handoff.artifacts(ledger, data)
+        handoff.check_feature(work, documents["scenarios.feature"], data)
+    documents["PLAN.md"] = render(work, plan, ledger, report, revision, verdict, link,
+                                  data=data, baselines=baselines)
+    recorded = previous.get("documents", {"PLAN.md": previous["document"]}) if previous else {}
+    outputs = {}
+    for name, content in documents.items():
+        before = current_hash(child(work, name))
+        require(before is None or recorded.get(name) == before, f"{name} 有人工修改，請先保存並合併至輸入再重跑")
+        outputs[name] = dict(before=before, text=content.decode())
     details.update(revision=revision)
     if link:
         details.update(proof=link, verdict=verdict)
     marker = child(work, ".plan-pending.json")
     require(not marker.exists(), "請先恢復中斷的計畫發布")
-    write(marker, encode(dict(before=current_hash(file), previous=events[-1]["digest"] if events else None,
-                              text=document.decode("utf-8"), event="plan-review" if link else "plan",
+    write(marker, encode(dict(outputs=outputs, previous=events[-1]["digest"] if events else None,
+                              event="plan-review" if link else "plan",
                               details=details)))
     return finish_publication(work, events)
 
@@ -103,6 +122,8 @@ def make_plan(work, events, plan, ledger, roots):
     record = dict(inputs=stamp, base=base, origin=initial_product(work, events, plan, base),
                   plan=plan, ledger=ledger, report=report,
                   context=(work/"context.md").read_text("utf-8-sig"))
+    if plan["version"] == 2:
+        record["baselines"] = baseline.check_baselines(work, plan, ledger, record["origin"])
     rev = hash_object(record)
     previous = last(events, "plan")
     if previous and previous["revision"] == rev:
@@ -112,7 +133,7 @@ def make_plan(work, events, plan, ledger, roots):
     frozen = archive(work, "evidence", record)
     require(existing(work) == report and signature(work, ledger) == stamp, "規劃中輸入已變動")
     publish_plan(work, events, plan, ledger, report, rev, "BLOCKED" if blockers else "PENDING",
-                 frozen=frozen, pending=pending, blockers=blockers)
+                 baselines=record.get("baselines"), frozen=frozen, pending=pending, blockers=blockers)
 
 
 def result(phase, state, **details):
@@ -133,11 +154,17 @@ def workflow(root, args):
         op = "status"
     first = last(events, "plan")
     active = bool(first and last(events[events.index(first):], "begin"))
-    if op == "preflight":
+    if op in ("preflight", "baseline"):
         require(not active, "已開工，請改用產品測試或由 Agent 重新規劃")
-        require(read_json(child(work, "plan.json")).get("version") == 1
+        version = read_json(child(work, "plan.json")).get("version")
+        require(type(version) is int and version in (1, 2)
                 and child(work, "context.md").is_file()
-                and child(work, "verification/ledger.json").is_file(), "僅能驗證 Harness v1 工作")
+                and child(work, "verification/ledger.json").is_file(), "僅能驗證 Harness v1 或 v2 工作")
+        require(read_json(child(work, "verification/ledger.json")).get("version", 1) == version,
+                "計畫與需求帳版本不同")
+        if op == "baseline":
+            state, receipts_by_repo = baseline.measure(work)
+            return result("context-engineering", state, observations=receipts_by_repo)
         return result("specification", "READY")
     if op == "status" and not first:
         draft = read_json(child(work, "verification/ledger.json"))
@@ -167,21 +194,27 @@ def workflow(root, args):
     frozen = archived(work, first["frozen"])
     require(hash_object(frozen) == rev and signature(work, ledger) == frozen["inputs"],
             "規格、工具、上下文或計畫輸入有變動，請複驗並重新規劃")
+    baseline.confirm_baselines(work, frozen)
     current = events[events.index(first):]
     reviewed = last(current, "plan-review")
-    doc = child(work, "PLAN.md")
-    require(current_hash(doc) == (reviewed or first)["document"], "PLAN.md 已修改或缺失")
+    latest = reviewed or first
+    documents = latest.get("documents", {"PLAN.md": latest["document"]})
+    if plan["version"] == 2:
+        data = handoff.manifest(plan, ledger, frozen["report"], rev, first["pending"])
+        expected = handoff.artifacts(ledger, data)
+        expected["PLAN.md"] = render(work, plan, ledger, frozen["report"], rev,
+                                     latest.get("verdict", "BLOCKED" if first["blockers"] else "PENDING"),
+                                     latest.get("proof"), data=data, baselines=frozen["baselines"])
+        require(documents == {name: generated_hash(b) for name, b in expected.items()}, "交接內容與本版輸入不符")
+    for name, checksum in documents.items():
+        require(current_hash(child(work, name)) == checksum, f"{name} 已修改或缺失")
     if reviewed:
         archived(work, reviewed["proof"])
     before = frozen["base"]
     after = snapshot(roots)
     start = last(current, "begin")
-    reqs = {r["id"] for r in ledger["requirements"]}
-    acs = {a["id"] for a in ledger["acceptance"]}
-    tasks = {t["id"] for t in plan["tasks"]}
     checks = {c["id"]: c for c in plan["checks"]}
-    require(len(reqs | acs | tasks | checks.keys()) == len(reqs)+len(acs)+len(tasks)+len(checks),
-            "需求、驗收、任務、檢查編號須互異")
+    all_ids = coverage_ids(plan, ledger, True)
     if not start:
         require(before == after, "產品基準已改變，回到 context-engineering 重新規劃")
         report = existing(work)
@@ -191,8 +224,10 @@ def workflow(root, args):
             return result("discovery" if ledger["questions"] else "specification",
                           "BLOCKED", blockers=blockers, revision=rev)
         if op == "review-plan":
-            verdict, link = review(work, current, args.file, "plan-review", rev, reqs | acs | tasks)
-            reviewed = publish_plan(work, events, plan, ledger, report, rev, verdict, link)
+            verdict, link = review(work, current, args.file, "plan-review", rev,
+                                   coverage_ids(plan, ledger), v2=plan["version"] == 2)
+            reviewed = publish_plan(work, events, plan, ledger, report, rev, verdict, link,
+                                    baselines=frozen.get("baselines"))
             op = "status"
         ready = reviewed and reviewed["verdict"] == "PASS"
         if op == "status":
@@ -243,8 +278,7 @@ def workflow(root, args):
     review_id = hash_object([subject, evidence])
     details.update(review_subject=review_id)
     if op == "review-implementation":
-        verdict, link = review(work, current, args.file, "implementation-review", review_id,
-                               reqs | acs | tasks | checks.keys())
+        verdict, link = review(work, current, args.file, "implementation-review", review_id, all_ids)
         append(work, events, "implementation-review", subject=review_id, proof=link, verdict=verdict)
         op = "status"
     reviewed = last(events[events.index(first):], "implementation-review", subject=review_id)
@@ -273,7 +307,7 @@ def workflow(root, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "example", "status", "preflight", "plan", "review-plan", "begin", "test",
+    for name in ("init", "example", "status", "preflight", "baseline", "plan", "review-plan", "begin", "test",
                  "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
         p.add_argument("work", help="工作代號，工作區根目錄下的 docs/specs/<id>")
@@ -296,7 +330,7 @@ def main():
     sys.stdout.buffer.write(encode(data))
     if data["state"] in ("FAILED", "FAIL"):
         return 1
-    if data["state"] == "BLOCKED" or (args.command == "test" and data["state"] == "UNVERIFIED"):
+    if data["state"] == "BLOCKED" or (args.command in ("test", "baseline") and data["state"] == "UNVERIFIED"):
         return 2
     return 0
 

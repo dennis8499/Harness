@@ -1,4 +1,4 @@
-# Harness｜需求驗證與開發計畫
+# Harness v2｜需求驗證與開發計畫
 
 從一項需求開始，獨立列出預期結果，檢查可建模的規則，再把架構決策、執行順序與產品驗收整理為繁體中文 PLAN.md。支援本機單一專案及位於共同根目錄下的多個 Repo。
 
@@ -7,13 +7,14 @@
 1. 從 VS Code 擴充功能面板的「從 VSIX 安裝」選擇安裝檔，開啟信任的專案根目錄。
 2. 在左側 Harness 點「安裝或更新專案 Skill」。它會在目前專案建立 `.agents/skills/harness`，保留其他 Skill。需要 Python 3.11 至 3.14。可在設定中指定 `harness.pythonPath`。
 3. 在此專案開啟新的 Codex 對話，輸入 `$harness 重送訂單會建立兩筆資料，請先交付修正計畫`。若已有工作，可選「複製 Codex 接續指令」並貼到對話。
-4. 在側欄展開工作，查詢階段、驗證規格或開啟計畫書。要修改產品時，明確告訴 Codex「請依這版計畫實作」。
+4. 側欄標示 v1 或 v2。新工作填好原話對照、各庫基準與情境後，先檢閱再選「執行現況基準檢查」。只有 local 會執行專案命令。record 需提供可核對的同版紀錄，new 限空白專案。
+5. 執行規格驗證，從側欄開啟計畫、情境 JSON 與 Gherkin。逐一核對 CASE 與預期行為。要修改產品時，明確告訴 Codex「請依這版計畫實作」。
 
 自然語言探索、決策訪談和獨立審查由支援 Skills 的 Agent 執行。擴充套件提供本機檔案及驗證工具，不內建模型服務。若同時安裝舊版 verify-requirements，請使用 `$harness` 指定入口。
 
 ## 不使用 Agent 體驗驗證
 
-在空白練習專案選「建立兩倉調撥範例」，展開 `transfer-demo`，檢閱 verification 下的 Python 檔案，再選「執行規格驗證並產生計畫」。首次驗證會在 `.verify-requirements/.venv` 安裝鎖定的 uv、Z3、Hypothesis 及 CrossHair，需要可用套件來源。結果見 Harness 輸出頻道和 `docs/specs/transfer-demo/PLAN.md`。三引擎通過後，草稿仍待審查。
+在空白練習專案選「建立兩倉調撥範例」，展開 `transfer-demo`，檢閱 verification 下的 Python 檔案，再選「執行規格驗證並產生計畫」。首次驗證會在專案專用環境安裝鎖定的 uv、Z3、Hypothesis、CrossHair 及 Gherkin 解析器。五組案例須辨認四種錯誤版本。驗證通過後，草稿仍待審查。
 
 ## 工作與驗證
 

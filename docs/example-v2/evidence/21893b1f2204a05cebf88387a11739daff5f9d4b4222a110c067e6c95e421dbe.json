@@ -1,0 +1,17 @@
+{
+  "subject": "70a6090982fa6bfe0264ff07dec0365610ad741bb9d9c727f649784043317147",
+  "id": "TEST-1",
+  "result": "PASS",
+  "count": 5,
+  "exit": 0,
+  "output_sha256": "b0d8b6c66efc205b455dbfa51b1bd06fcb29d7ec5ee7af320a33dfb2f2ae1a48",
+  "success_match": true,
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_stock",
+    "-v"
+  ]
+}

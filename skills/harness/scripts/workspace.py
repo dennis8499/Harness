@@ -7,7 +7,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 
-from reconcile import read_json, require, text, reconcile
+from reconcile import read_json, require, text, reconcile, scenarios, mutations
 from report import digest, encode, file_hash
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -75,11 +75,81 @@ def matches(path, patterns):
     return any(path == p or (p.endswith("/") and path.startswith(p)) for p in patterns)
 
 
+def validate_command(check, key):
+    argv = check.get("argv")
+    require(isinstance(argv, list) and argv and all(map(text, argv)), f"{key} 需要 argv")
+    fields(check, "success", "count")
+    require(re.compile(check["count"]).groups == 1, f"{key} count 須有一組測試數量")
+    require(not re.search(check["success"], ""), f"{key} 須能辨認成功輸出")
+    timeout = check.get("timeout", 120)
+    require(type(timeout) is int and 1 <= timeout <= 3600, f"{key} 逾時設定錯誤")
+    require(type(check.get("minimum", 1)) is int and check.get("minimum", 1) >= 1,
+            f"{key} 最少須有一項測試")
+
+
+def coverage_ids(plan, ledger, implementation=False):
+    ids = [item["id"] for item in ledger["requirements"] + ledger["acceptance"] + plan["tasks"]]
+    if implementation or plan["version"] == 2:
+        ids.extend(c["id"] for c in plan["checks"])
+    if plan["version"] == 2:
+        ids.extend(row["id"] for row in plan["source_map"])
+        ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
+        ids.extend(item["id"] for _, item in mutations(ledger))
+    require(len(ids) == len(set(ids)), "來源、需求、驗收、情境、錯誤版本、任務、檢查編號須互異")
+    return set(ids)
+
+
+def validate_sources(plan, ledger):
+    required = {r["id"] for r in ledger["requirements"]}
+    mapped = set()
+    offset = 0
+    for key, entry in rows(plan, "source_map").items():
+        fields(entry, "quote")
+        require(plan["request"].startswith(entry["quote"], offset), f"{key} 與原話順序或文字不符")
+        offset += len(entry["quote"])
+        options = {"req", "excluded", "question"} & entry.keys()
+        require(len(options) == 1, f"{key} 原話須連結需求、確認排除或待決事項")
+        if "req" in entry:
+            links = set(strings(entry["req"], key))
+            require(links <= required, f"{key} 原話引用未知需求")
+            mapped.update(links)
+        elif "excluded" in entry:
+            require(entry["excluded"] in ledger["decisions"], f"{key} 缺少確認排除的決議")
+        else:
+            require(entry["question"] in ledger["questions"], f"{key} 缺少待決問題")
+    require(offset == len(plan["request"]), f"原話有未對照內容，從第 {offset + 1} 字開始")
+    for req in ledger["requirements"]:
+        require(req["id"] in mapped or req["source"] in ledger["decisions"] + ledger["sources"],
+                f"{req['id']} 缺少原話、決議或現況來源")
+
+
+def validate_cases(plan, ledger, repos, tasks, checks):
+    validate_sources(plan, ledger)
+    coverage_ids(plan, ledger, True)
+    owner = {c["id"]: ac["id"] for ac in ledger["acceptance"] for c in scenarios(ac)}
+    covered = {key: set() for key in repos}
+    for key, check in checks.items():
+        ids = set(strings(check.get("cases"), f"{key} cases"))
+        require(ids <= owner.keys() and {owner[i] for i in ids} == set(check["ac"]),
+                f"{key} 情境與 AC 不符")
+        covered[check["repo"]].update(ids)
+    for key, repo in repos.items():
+        if repo["mode"] == "verify":
+            expected = set(strings(repo.get("ac"), f"{key} 消費端 AC"))
+            require(expected <= set(owner.values()), f"{key} 消費端引用未知驗收")
+        else:
+            expected = {a for t in tasks.values() if t["repo"] == key for a in t["ac"]}
+        required = {name for name, ac in owner.items() if ac in expected}
+        require(required <= covered[key], f"{key} 缺少情境檢查 {sorted(required - covered[key])}")
+
+
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and plan.get("version") == 1, "需要 v1 計畫")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] in (1, 2),
+            "需要 v1 或 v2 計畫")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
+    require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
     require(text((work / "context.md").read_text("utf-8-sig")), "上下文不可空白")
     for source in ledger["sources"]:
         path = (work / source).resolve()
@@ -133,21 +203,15 @@ def validate(work, plan, ledger, *, started=False):
         kind = check.get("kind")
         require(kind in ("auto", "human"), f"{key} 無效驗收方式")
         if kind == "auto":
-            argv = check.get("argv")
-            require(isinstance(argv, list) and argv and all(map(text, argv)), f"{key} 需要 argv")
-            fields(check, "success", "count")
-            require(re.compile(check["count"]).groups == 1, f"{key} count 須有一組測試數量")
-            require(not re.search(check["success"], ""), f"{key} 須能辨認成功輸出")
-            timeout = check.get("timeout", 120)
-            require(type(timeout) is int and 1 <= timeout <= 3600, f"{key} 逾時設定錯誤")
-            require(type(check.get("minimum", 1)) is int and check.get("minimum", 1) >= 1,
-                    f"{key} 最少須有一項測試")
+            validate_command(check, key)
         verified.update(ids)
         tested.add(ref)
     require(verified == acs.keys() and tested == repos.keys(), "必要驗收或 Repo 缺少產品檢查")
     for t in tasks.values():
         local = {a for c in checks.values() if c["repo"] == t["repo"] for a in c["ac"]}
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
+    if plan["version"] == 2:
+        validate_cases(plan, ledger, repos, tasks, checks)
     return roots
 
 

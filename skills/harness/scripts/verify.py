@@ -2,6 +2,7 @@
 # requires-python = ">=3.11,<3.15"
 # dependencies = [
 #   "crosshair-tool==0.0.118",
+#   "gherkin-official==43.1.1",
 #   "hypothesis==6.173.3",
 #   "z3-solver==5.5.0.0",
 # ]
@@ -22,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from engines import run_engine
-from reconcile import read_json, reconcile, require, text
+from reconcile import read_json, reconcile, require, text, mutations, required_checks, equal
 from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, write
 
 
@@ -44,6 +45,8 @@ def fingerprint(work, ledger):
                if p.is_file() and "__pycache__" not in p.relative_to(directory).parts}
     if any("check" in ac for ac in ledger["acceptance"]):
         modules.update(("model.py", "test_properties.py", "constraints.py"))
+        if ledger.get("version") == 2:
+            modules.add("mutants.py")
     for name in sorted(modules):
         # Preserve top-level names while keeping packages separate from skill/ and source/.
         key = "verification/" + name if "/" in name else name
@@ -115,7 +118,7 @@ def manual_rows(ledger, evidence, hashes, subject):
 
 def versions():
     result = {"python": platform.python_version()}
-    for tool in ("uv", "z3-solver", "hypothesis", "crosshair-tool"):
+    for tool in ("uv", "z3-solver", "hypothesis", "crosshair-tool", "gherkin-official"):
         try:
             result[tool] = metadata.version(tool)
         except metadata.PackageNotFoundError:
@@ -123,16 +126,38 @@ def versions():
     return result
 
 
+def valid_mutations(checks, ledger):
+    rows = {r["id"]: r for r in checks if r["engine"] == "mutation"}
+    for ac, item in mutations(ledger):
+        row = rows.get(item["id"])
+        if not row or row["status"] == "UNVERIFIED":
+            continue
+        observed = row.get("observations")
+        if row.get("ac") != ac["id"] or not isinstance(observed, list):
+            return False
+        expected = {c["id"]: c["expect"] for c in ac["examples"]}
+        ids = []
+        for record in observed:
+            if not isinstance(record, dict) or "actual" not in record:
+                return False
+            name = record.get("case")
+            if name not in expected or name in ids or equal(record["actual"], expected[name]):
+                return False
+            ids.append(name)
+        if ids != row.get("killed_by") or bool(ids) != (row["status"] == "PASS"):
+            return False
+    return True
+
+
 def outcome(checks, ledger):
+    if not valid_mutations(checks, ledger):
+        return "UNVERIFIED"
     states = {check["status"] for check in checks}
     if "FAILED" in states:
         return "FAILED"
     if ledger["questions"]:
         return "WAITING_DECISION"
-    required = {("ledger", "reconcile")}
-    for ac in ledger["acceptance"]:
-        engines = ("manual",) if "manual" in ac else ("z3", "hypothesis", "crosshair")
-        required.update((ac["id"], engine) for engine in engines)
+    required = required_checks(ledger)
     actual = {(row["id"], row["engine"]) for row in checks if text(row["detail"])}
     if states != {"PASS"} or actual != required or len(checks) != len(required):
         return "UNVERIFIED"
@@ -158,6 +183,9 @@ def generate(work, timeout):
     if cases:
         for engine in ("z3", "hypothesis", "crosshair"):
             checks.extend(run_engine(engine, directory, cases, timeout))
+        faults = [item for _, item in mutations(ledger)]
+        if faults:
+            checks.extend(run_engine("mutation", directory, faults, timeout))
     try:
         evidence, hashes = evidence_files(work, ledger)
     except (OSError, ValueError) as error:
@@ -251,6 +279,7 @@ def existing(work):
         check_hashes(report.get("evidence"), hashes)
         manual = manual_rows(ledger, evidence, hashes, subject)
         require(manual == [r for r in checks if r["engine"] == "manual"], stale)
+        require(valid_mutations(checks, ledger), "變異測試觀測不一致，請重新驗證")
         require(report.get("status") == outcome(checks, ledger), stale)
 
     # A file can match its saved hash yet contradict the saved checks. Require both.

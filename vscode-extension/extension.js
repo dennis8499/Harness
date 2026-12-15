@@ -8,7 +8,8 @@ const actions = {
   install:['安裝或更新專案 Skill','extensions'], create:['建立工作','add'],
   example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
   status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
-  plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
+  baseline:['執行現況基準檢查','history'], scenarios:['開啟情境 JSON','json'],
+  feature:['開啟 Gherkin','list-ordered'], plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
 };
 const folders = () => vscode.workspace.workspaceFolders || [];
 const directory = (root,id) => path.join(root,'docs','specs',workId(id));
@@ -23,13 +24,13 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(data.version!==1) continue;
+        if(![1,2].includes(data.version)) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
-        ids.push(e.name);
+        ids.push({id:e.name,version:data.version});
       } catch { /* Only complete Harness input sets appear here. */ }
     }
-    return ids.sort();
+    return ids.sort((a,b)=>a.id.localeCompare(b.id));
   } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
 }
 async function chooseRoot(arg) {
@@ -62,15 +63,20 @@ function activate(ctx) {
     onDidChangeTreeData:event.event,
     getTreeItem: node=>node,
     async getChildren(parent) {
-      if (parent) return ['status','prompt','verify','plan','test'].map(op=>item(op,parent.work));
+      if (parent) {
+        const ops=parent.work.version===2 ?
+          ['status','prompt','baseline','verify','plan','scenarios','feature','test'] :
+          ['status','prompt','verify','plan','test'];
+        return ops.map(op=>item(op,parent.work));
+      }
       const rows = ['install','create','example'].map(op=>item(op));
       for (const folder of folders()) {
         const root=folder.uri.fsPath;
-        for (const id of await cases(root)) {
+        for (const {id,version} of await cases(root)) {
           const row = new vscode.TreeItem(id,vscode.TreeItemCollapsibleState.Collapsed);
           row.iconPath = new vscode.ThemeIcon('folder-opened');
-          row.work = {root,id};
-          row.description = folders().length>1 ? folder.name : '';
+          row.work = {root,id,version};
+          row.description = (folders().length>1 ? folder.name+' · ' : '')+'v'+version;
           rows.push(row);
         }
       }
@@ -108,14 +114,21 @@ function activate(ctx) {
       return 'transfer-demo';
     }
     if (op!=='install') {
-      const ids=await cases(root);
+      const available=await cases(root);
+      const ids=available.map(job=>job.id);
       if (!ids.length) throw Error('請先建立工作或範例。');
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
       if (!ids.includes(id)) throw Error('找不到工作代號。');
+      if(['baseline','scenarios','feature'].includes(op)&&available.find(j=>j.id===id).version!==2)
+        throw Error('此功能需要 v2 工作。請先補齊新版資料並重新驗證。');
     }
     if (op==='plan') return open(path.join(directory(root,id),'PLAN.md'),true);
+    if (op==='scenarios'||op==='feature') {
+      await invoke('workflow','status',id);
+      return open(path.join(directory(root,id),op==='feature'?'scenarios.feature':'scenarios.json'));
+    }
     if (op==='prompt') {
       const request=await fs.readFile(path.join(directory(root,id),'plan.json'),'utf8');
       const p=JSON.parse(request.replace(/^\uFEFF/,''));
@@ -123,8 +136,9 @@ function activate(ctx) {
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
-    if (['test','verify'].includes(op)) {
-      const msg=op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型。':
+    if (['test','verify','baseline'].includes(op)) {
+      const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
+        op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
         '將執行此工作 plan.json 定義的產品測試指令。';
       if (await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},'執行')!=='執行') return;
     }

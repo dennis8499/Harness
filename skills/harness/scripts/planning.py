@@ -1,9 +1,11 @@
 """Create an editable case and render a self-contained, source-backed plan."""
 from pathlib import Path
 import shutil
+import handoff
 
 from report import cell, encode, write
-from reconcile import require, read_json
+from reconcile import require, read_json, required_checks
+from verify import valid_mutations
 from workspace import SKILL, child
 
 
@@ -14,16 +16,16 @@ def initialize(work, title, kind, example=False):
     v.mkdir()
     assets = SKILL / "assets"
     if example:
-        for name in ("model-template.py", "constraints.py", "test_properties.py", "ledger.json"):
+        for name in ("model-template.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json"):
             shutil.copyfile(assets / name, v / name.replace("-template", ""))
         shutil.copyfile(assets / "example-plan.json", work / "plan.json")
         context = ("這是獨立練習。來源為需求帳內的示例決議 D1，沒有既有倉儲程式。\n"
                    "假設以整件為單位，只有 A 與 B 兩倉，轉入倉無上限。重送與並發留待後續討論。")
     else:
-        data = dict(kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+        data = dict(version=2, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
                     sources=[], decisions=[], questions=[], requirements=[], acceptance=[])
-        plan = dict(version=1, request=title, audience="", outcome="", non_goals="", interfaces="",
-                    risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="")],
+        plan = dict(version=2, request=title, source_map=[], audience="", outcome="", non_goals="", interfaces="",
+                    risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
         write(work / "plan.json", encode(plan))
@@ -34,10 +36,9 @@ def initialize(work, title, kind, example=False):
 def readiness(ledger, report):
     """Only a missing, explicitly post-build observation may be postponed."""
     pending, blockers = [], list(ledger["questions"])
-    expected = {("ledger", "reconcile")}
-    for ac in ledger["acceptance"]:
-        engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
-        expected.update((ac["id"], e) for e in engines)
+    if not valid_mutations(report["checks"], ledger):
+        blockers.append("變異測試觀測不一致")
+    expected = required_checks(ledger)
     seen = set()
     for r in report["checks"]:
         k = r["id"], r["engine"]
@@ -58,7 +59,7 @@ def readiness(ledger, report):
     return pending, blockers
 
 
-def render(work, plan, ledger, report, revision, verdict, review_link=None):
+def render(work, plan, ledger, report, revision, verdict, review_link=None, *, data=None, baselines=None):
     pending, blockers = readiness(ledger, report)
     state = "正式計畫" if verdict == "PASS" and not blockers else "草稿"
     lines = [f"# {ledger['title']}｜開發計畫", "",
@@ -85,6 +86,8 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None):
             r["engine"] + " " + r["status"] for r in report["checks"] if r["id"] == name)
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
+    if data is not None:
+        lines.extend(handoff.tables(plan, data, baselines))
     lines += ["", "## 6. 架構與介面", "", ledger["design"], "", plan["interfaces"],
               "", "## 7. 開發順序與交付", ""]
     for t in plan["tasks"]:
@@ -126,6 +129,11 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None):
     if review_link:
         review = read_json(child(work, review_link))
         lines += ["", f"[{review['by']} 的審查紀錄]({review_link})　{review['mode']}　{review['summary']}"]
+        if data is not None:
+            if review["mode"] == "self":
+                lines.append(f"- 自審原因　{review['reason']}")
+            lines += [f"- 從原話推導　{review['derivation']}", f"- 反例查核　{review['challenges']}",
+                      f"- 審查限制　{review['limits']}"]
     lines += ["", "取得實作指示後，按任務順序開發，保留測試及差異，逐項驗證同一候選版本。"
               "所有必要檢查及實作審查通過後才能驗收。", "",
               "[上下文](context.md) · [計畫資料](plan.json) · [工作紀錄](progress.jsonl)"]

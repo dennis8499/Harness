@@ -66,7 +66,7 @@ def last(events, kind, **criteria):
                  and all(e.get(k) == v for k, v in criteria.items())), None)
 
 
-def review(work, events, file, stage, subject, required):
+def review(work, events, file, stage, subject, required, *, v2=False):
     data = read_json(child(work, file))
     fields(data, "by", "summary", "subject", "mode", "verdict")
     require(data["subject"] == subject, "審查版本不符")
@@ -74,6 +74,8 @@ def review(work, events, file, stage, subject, required):
             "無效審查方式或結論")
     if data["mode"] == "self":
         fields(data, "reason")
+    if v2 and stage == "plan-review":
+        fields(data, "derivation", "challenges", "limits")
     require(isinstance(data.get("coverage"), dict) and set(data["coverage"]) == required
             and all(map(text, data["coverage"].values())), "須列出每個必要項目的審查依據")
     findings = data["findings"]
@@ -101,7 +103,7 @@ def evaluate(check, output, code):
     return "PASS" if ok else "FAILED", n
 
 
-def run_product(check, root):
+def run_product(check, root, *, baseline=False):
     argv = [sys.executable if s == "{python}" else s for s in check["argv"]]
     try:
         with tempfile.TemporaryDirectory(prefix="harness-pyc-") as cache:
@@ -115,8 +117,14 @@ def run_product(check, root):
     output = (proc.stdout + b"\n" + proc.stderr).decode("utf-8", "replace")
     status, count = evaluate(check, output, proc.returncode)
     # Store the matching summary, not complete logs or inherited environment values.
-    return dict(result=status, count=count, exit=proc.returncode, output_sha256=digest(output.encode()),
-                success_match=bool(re.search(check["success"], output)), argv=check["argv"])
+    success = re.search(check["success"], output)
+    info = dict(result=status, count=count, exit=proc.returncode, output_sha256=digest(output.encode()),
+                success_match=bool(success), argv=check["argv"])
+    if baseline:
+        # Keep only the reviewed, non-sensitive assertion and count selected by the plan.
+        info["observed"] = [match.group(0).strip() for match in
+                            (success, re.search(check["count"], output)) if match]
+    return info
 
 
 def human(work, file, checks, subject):

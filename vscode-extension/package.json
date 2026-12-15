@@ -1,8 +1,8 @@
 {
   "name": "harness-workflow",
   "displayName": "Harness｜需求驗證與開發計畫",
-  "description": "在 VS Code 安裝 $harness、管理十一階段工作，執行需求對帳、模型與產品驗證。",
-  "version": "1.0.0",
+  "description": "開發前核對原話、基準、模型及變異測試，交付同版計畫、JSON 與 Gherkin。",
+  "version": "2.0.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],
@@ -21,6 +21,9 @@
       "harness": [{"id":"harness.work","name":"工作與驗證","when":"workbenchState != empty"}]
     },
     "commands": [
+      {"command":"harness.baseline","title":"執行現況基準檢查","category":"Harness"},
+      {"command":"harness.scenarios","title":"開啟情境 JSON","category":"Harness"},
+      {"command":"harness.feature","title":"開啟 Gherkin","category":"Harness"},
       {"command":"harness.install","title":"安裝或更新專案 Skill","category":"Harness"},
       {"command":"harness.create","title":"建立工作","category":"Harness","icon":"$(add)"},
       {"command":"harness.example","title":"建立兩倉調撥範例","category":"Harness"},

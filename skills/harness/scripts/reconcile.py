@@ -48,6 +48,8 @@ def _items(ledger, key):
 def reconcile(ledger):
     """Fail on broken links. Technical evidence is evaluated separately."""
     require(isinstance(ledger, dict), "需求帳必須是 JSON 物件")
+    version = ledger.get("version", 1)
+    require(type(version) is int and version in (1, 2), "不支援的需求帳版本")
     kind = ledger.get("kind")
     require(kind in ("feature", "refactor", "bugfix"), "kind 應為 feature、refactor 或 bugfix")
     for key in ("title", "goal", "current", "scope", "design", "limits"):
@@ -105,6 +107,63 @@ def reconcile(ledger):
     require(required == covered, f"沒有驗收的需求 {sorted(required - covered)}")
     if kind == "bugfix":
         require({"reproduce", "preserve"} <= roles, "Bug 修正需要錯誤重現與回歸案例")
+    if version == 2:
+        validate_scenarios(ledger)
+
+
+def scenarios(ac):
+    if "manual" in ac:
+        return [dict(id=ac["case_id"], risk=ac["risk"])]
+    return ac["examples"]
+
+
+def mutations(ledger):
+    if ledger.get("version") == 2:
+        for ac in ledger["acceptance"]:
+            for item in ac.get("mutations", []):
+                yield ac, item
+
+
+def required_checks(ledger):
+    keys = {("ledger", "reconcile")}
+    for ac in ledger["acceptance"]:
+        engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
+        keys.update((ac["id"], e) for e in engines)
+    keys.update((item["id"], "mutation") for ac, item in mutations(ledger))
+    return keys
+
+
+def validate_scenarios(ledger):
+    used, functions = {"ledger"}, set()
+
+    def register(name):
+        require(text(name) and re.fullmatch(r"[\w][\w.-]{0,79}", name)
+                and name not in used, f"情境或規則編號缺漏、重複或無效 {name}")
+        used.add(name)
+
+    for req in ledger["requirements"]:
+        register(req["id"])
+    for ac in ledger["acceptance"]:
+        register(ac["id"])
+        require(len(set(ac["req"])) == len(ac["req"]), f"{ac['id']} 需求連結重複")
+        if "manual" in ac:
+            require("mutations" not in ac and "examples" not in ac and text(ac.get("risk")),
+                    f"{ac['id']} 人工情境須標明風險，不可混用模型")
+            register(ac.get("case_id"))
+            continue
+        for case in ac["examples"]:
+            register(case.get("id"))
+            require(text(case.get("risk")), f"{case['id']} 缺少風險")
+            for field in ("given", "when", "then", "title"):
+                if field in case:
+                    require(text(case[field]), f"{case['id']} 的 {field} 不可空白")
+        for item in _items(ac, "mutations"):
+            register(item["id"])
+            fn = item.get("function")
+            require(text(item.get("risk")) and text(fn) and re.fullmatch("[a-z][a-z0-9_]*", fn)
+                    and not keyword.iskeyword(fn) and fn not in functions,
+                    f"{item['id']} 缺少風險或錯誤函式名稱無效、重複")
+            functions.add(fn)
 
 
 def equal(left, right):

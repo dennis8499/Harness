@@ -20,7 +20,7 @@ exports.run=async()=>{
     assert.equal(await fs.realpath(ext.extensionPath),await fs.realpath(process.env.HARNESS_EXTENSION));
     const registered=await vs.commands.getCommands(true);
     state.commands=ext.packageJSON.contributes.commands.filter(c=>registered.includes(c.command)).length;
-    assert.equal(state.commands,9);
+    assert.equal(state.commands,12);
     const call=(op)=>vs.commands.executeCommand('harness.'+op);
     const installed=await call('install');
     assert.equal(installed?.action,'install');
@@ -38,6 +38,12 @@ exports.run=async()=>{
     state.plan=(await call('status'))?.state;
     assert.equal(state.plan,'PENDING');
     assert.match(await fs.readFile(path.join(root,work,'PLAN.md'),'utf8'),/兩倉調撥/);
+    assert.equal(results.checks.filter(c=>c.engine==='mutation'&&c.status==='PASS').length,4);
+    await call('scenarios');
+    await call('feature');
+    state.scenarios=JSON.parse(await fs.readFile(path.join(root,work,'scenarios.json'),'utf8')).scenarios.length;
+    assert.equal(state.scenarios,5);
+    assert.match(await fs.readFile(path.join(root,work,'scenarios.feature'),'utf8'),/@CASE-04/);
     await call('plan');
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }

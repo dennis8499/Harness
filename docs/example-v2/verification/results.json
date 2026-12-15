@@ -1,0 +1,144 @@
+{
+  "time": "2026-12-15T14:13:44+00:00",
+  "versions": {
+    "python": "3.14.7",
+    "uv": "0.13.1",
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118",
+    "gherkin-official": "43.1.1"
+  },
+  "timeout_seconds": 90,
+  "rerun_command": "python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 docs/specs/transfer-demo",
+  "checks": [
+    {
+      "id": "ledger",
+      "engine": "reconcile",
+      "status": "PASS",
+      "detail": "需求與驗收雙向連結完整"
+    },
+    {
+      "id": "AC-1",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "合規且守恆 前提可滿足，否定性質無解。足額 前提可滿足，否定性質無解。不足 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-1",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 5 組，性質測試 100 次"
+    },
+    {
+      "id": "AC-1",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "transfer L7 Confirmed over all paths. / transfer L8 Confirmed over all paths."
+    },
+    {
+      "id": "MUT-1",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-02",
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-02",
+          "actual": [
+            3,
+            1
+          ]
+        },
+        {
+          "case": "CASE-04",
+          "actual": [
+            3,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "足額比較誤用嚴格大於，辨認案例 CASE-02, CASE-04"
+    },
+    {
+      "id": "MUT-2",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-03"
+      ],
+      "observations": [
+        {
+          "case": "CASE-03",
+          "actual": [
+            0,
+            3
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "不足時允許部分移轉，辨認案例 CASE-03"
+    },
+    {
+      "id": "MUT-3",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-04",
+          "actual": [
+            3,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "把空倉當成不存在，辨認案例 CASE-04"
+    },
+    {
+      "id": "MUT-4",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-05"
+      ],
+      "observations": [
+        {
+          "case": "CASE-05",
+          "actual": [
+            5,
+            1
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "排除最小調撥量，辨認案例 CASE-05"
+    }
+  ],
+  "subject": "21d505023b89e24966bdd5108ae1b2aee283e2d85f1667ee13d3287026e22c6b",
+  "inputs": {
+    "ledger.json": "224a2ccb810a17548299b9fb286ed0337c14e141a97c4ffe6185052e8a844844",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/bootstrap.py": "2642719930c5bc253f42430e21ac8139d9fa4ee8f203a44b694a5eb9792bdd20",
+    "skill/verify.py": "7ef0f39adda0179064dbea843c613e4a311e4b18dbf40f8719f438ba605e5019",
+    "skill/verify.py.lock": "f2c9d57969e635c3515841e5d6175ecaf6fc84a59be313e688349d1053921276",
+    "skill/reconcile.py": "8aa5c47526f68fb89ba5c03cdf4a94124e06cf33edfff3c4748896b61a92d334",
+    "skill/engines.py": "de0717e407fa5119ccc507d0f375a13010280d2d6ec96ff8fda402542e995af6",
+    "skill/check_model.py": "e38b46b886611a0bb321d79307a422563e6a28a15c9f49f1071c0cde960cb3b9",
+    "skill/report.py": "63f99d1e88c0b2ff1ca5bfc92e4d0ffcff14d23bd78c00a921d3d2f8be4d54a8",
+    "constraints.py": "ac21047f7d15e490a555a448b62ab75c27a4bcb33923366b78dfbbbd7000368b",
+    "model.py": "3d932e584f753d8804397b84aac7755248973833ac8249e3bc0dae73246f842c",
+    "mutants.py": "d1ec5414a9f9a790b2167d9d5b1dea35d7fbc0c003664be5fddbca2d248e02f2",
+    "test_properties.py": "00170dcf66b08a77b9b06b7db432a8d55b6289e5f8e3ecc175bdc507cc9673ed"
+  },
+  "evidence": {},
+  "questions": [],
+  "status": "VERIFIED",
+  "document_sha256": "4a706f2b7ad3cebf4fcd81d2ea985c47857fd59d133ccd3899edf754f3f1d6a3",
+  "counterexamples_sha256": "a5b6f2323e4ea3a999cc875c1bcb049db624f362c1bc5802877cd1d17cb07bc6"
+}
