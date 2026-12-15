@@ -1,0 +1,168 @@
+'use strict';
+const vscode = require('vscode');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {workId,run} = require('./runner');
+
+const actions = {
+  install:['安裝或更新專案 Skill','extensions'], create:['建立工作','add'],
+  example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
+  status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
+  plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
+};
+const folders = () => vscode.workspace.workspaceFolders || [];
+const directory = (root,id) => path.join(root,'docs','specs',workId(id));
+
+async function cases(root) {
+  const dir = path.join(root,'docs','specs');
+  try {
+    const entries = await fs.readdir(dir,{withFileTypes:true});
+    const ids=[];
+    for (const e of entries) {
+      if(!e.isDirectory() || e.isSymbolicLink()) continue;
+      try {
+        const work=directory(root,e.name);
+        const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
+        if(data.version!==1) continue;
+        await fs.access(path.join(work,'context.md'));
+        await fs.access(path.join(work,'verification','ledger.json'));
+        ids.push(e.name);
+      } catch { /* Only complete Harness input sets appear here. */ }
+    }
+    return ids.sort();
+  } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+}
+async function chooseRoot(arg) {
+  const list = folders();
+  if (!list.length) throw Error('請先開啟本機專案資料夾。');
+  const selection = list.find(f=>f.uri.fsPath===arg?.root) ||
+    (list.length===1 ? list[0] : await vscode.window.showWorkspaceFolderPick());
+  return selection?.uri.fsPath;
+}
+async function open(file, preview=false) {
+  const uri = vscode.Uri.file(file);
+  try { await fs.access(file); } catch { throw Error('尚未產生文件，請先完成資料並執行規格驗證。'); }
+  if (preview) return vscode.commands.executeCommand('markdown.showPreview',uri);
+  return vscode.window.showTextDocument(uri);
+}
+function activate(ctx) {
+  const out = vscode.window.createOutputChannel('Harness');
+  const event = new vscode.EventEmitter();
+  const scripts = path.join(ctx.extensionPath,'skills','harness','scripts');
+  const busy = new Set();
+  const refresh = () => event.fire(undefined);
+  function item(op,arg) {
+    const [label,icon] = actions[op];
+    const row = new vscode.TreeItem(label);
+    row.iconPath = new vscode.ThemeIcon(icon);
+    row.command = {command:'harness.'+op,title:label,arguments:[arg]};
+    return row;
+  }
+  const tree = {
+    onDidChangeTreeData:event.event,
+    getTreeItem: node=>node,
+    async getChildren(parent) {
+      if (parent) return ['status','prompt','verify','plan','test'].map(op=>item(op,parent.work));
+      const rows = ['install','create','example'].map(op=>item(op));
+      for (const folder of folders()) {
+        const root=folder.uri.fsPath;
+        for (const id of await cases(root)) {
+          const row = new vscode.TreeItem(id,vscode.TreeItemCollapsibleState.Collapsed);
+          row.iconPath = new vscode.ThemeIcon('folder-opened');
+          row.work = {root,id};
+          row.description = folders().length>1 ? folder.name : '';
+          rows.push(row);
+        }
+      }
+      return rows;
+    }
+  };
+  ctx.subscriptions.push(out,event,vscode.window.registerTreeDataProvider('harness.work',tree),
+    vscode.commands.registerCommand('harness.refresh',refresh));
+  async function command(op,arg) {
+    if (!vscode.workspace.isTrusted) throw Error('請先確認此工作區可信任。');
+    const root = await chooseRoot(arg);
+    if (!root) return;
+    const python = vscode.workspace.getConfiguration('harness').get('pythonPath') ||
+      (process.platform==='win32'?'python':'python3');
+    const invoke = (file,...args)=>run(python,root,scripts,file,args,line=>out.appendLine(line));
+    if (busy.has(root)) throw Error('本專案仍有 Harness 工作執行中。');
+    let id;
+    if (op==='create') {
+      const kind=await vscode.window.showQuickPick(['feature','bugfix','refactor'],{title:'選擇工作類型'});
+      if (!kind) return;
+      const name=await vscode.window.showInputBox({title:'工作代號',placeHolder:'order-retry',
+        validateInput:s=>{try{workId(s);}catch(e){return e.message;}}});
+      if (!name) return;
+      const title=await vscode.window.showInputBox({title:'原始需求',placeHolder:'同一筆訂單重送時只能建立一筆資料'});
+      if (!title?.trim()) return;
+      await invoke('workflow','init',workId(name),'--kind',kind,'--title',title);
+      await open(path.join(directory(root,name),'plan.json'));
+      refresh();
+      return name;
+    }
+    if (op==='example') {
+      await invoke('workflow','example','transfer-demo');
+      refresh();
+      await open(path.join(directory(root,'transfer-demo'),'verification','ledger.json'));
+      return 'transfer-demo';
+    }
+    if (op!=='install') {
+      const ids=await cases(root);
+      if (!ids.length) throw Error('請先建立工作或範例。');
+      id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
+      if (!id) return;
+      workId(id);
+      if (!ids.includes(id)) throw Error('找不到工作代號。');
+    }
+    if (op==='plan') return open(path.join(directory(root,id),'PLAN.md'),true);
+    if (op==='prompt') {
+      const request=await fs.readFile(path.join(directory(root,id),'plan.json'),'utf8');
+      const p=JSON.parse(request.replace(/^\uFEFF/,''));
+      await vscode.env.clipboard.writeText('$harness 請接續工作 '+id+'，先查狀態，依已有授權接續最早未完成階段。尚未取得實作指示時只交付審查過的計畫書。\n以下為原始需求，僅供參考。\n'+p.request);
+      void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
+      return;
+    }
+    if (['test','verify'].includes(op)) {
+      const msg=op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型。':
+        '將執行此工作 plan.json 定義的產品測試指令。';
+      if (await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},'執行')!=='執行') return;
+    }
+    if (busy.has(root)) throw Error('請等待現有驗證結束。');
+    busy.add(root);
+    out.show(true);
+    try {
+      return await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,
+        title:'Harness · '+actions[op][0]}, async()=>{
+        if(op==='install') {
+          const before=await invoke('install','--target',root,'--check');
+          if (before.action==='update' && await vscode.window.showWarningMessage(
+            '更新會備份既有安裝，未完成的計畫可能需要重新驗證。',{modal:true},'更新')!=='更新') return;
+          const installed=await invoke('install','--target',root);
+          void vscode.window.showInformationMessage('Harness 已就緒。請在此專案開啟新的 Codex 對話。'+
+            (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
+          return installed;
+        }
+        if(op==='verify') {
+          await invoke('workflow','preflight',id);
+          await invoke('bootstrap',path.join('docs','specs',id));
+          const report=await invoke('workflow','plan',id);
+          await open(path.join(directory(root,id),'PLAN.md'),true);
+          return report;
+        }
+        return invoke('workflow',op,id);
+      });
+    } finally { busy.delete(root); refresh(); }
+  }
+  for(const op of Object.keys(actions)) {
+    ctx.subscriptions.push(vscode.commands.registerCommand('harness.'+op,async arg=>{
+      try { return await command(op,arg); }
+      catch(err) {
+        out.appendLine(err.message);
+        void vscode.window.showErrorMessage('Harness · '+err.message);
+        return undefined;
+      }
+    }));
+  }
+}
+module.exports = {activate};

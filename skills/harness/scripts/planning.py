@@ -1,0 +1,132 @@
+"""Create an editable case and render a self-contained, source-backed plan."""
+from pathlib import Path
+import shutil
+
+from report import cell, encode, write
+from reconcile import require, read_json
+from workspace import SKILL, child
+
+
+def initialize(work, title, kind, example=False):
+    require(not work.exists(), "工作已存在，請使用 status 續接")
+    work.mkdir(parents=True)
+    v = work / "verification"
+    v.mkdir()
+    assets = SKILL / "assets"
+    if example:
+        for name in ("model-template.py", "constraints.py", "test_properties.py", "ledger.json"):
+            shutil.copyfile(assets / name, v / name.replace("-template", ""))
+        shutil.copyfile(assets / "example-plan.json", work / "plan.json")
+        context = ("這是獨立練習。來源為需求帳內的示例決議 D1，沒有既有倉儲程式。\n"
+                   "假設以整件為單位，只有 A 與 B 兩倉，轉入倉無上限。重送與並發留待後續討論。")
+    else:
+        data = dict(kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+                    sources=[], decisions=[], questions=[], requirements=[], acceptance=[])
+        plan = dict(version=1, request=title, audience="", outcome="", non_goals="", interfaces="",
+                    risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="")],
+                    tasks=[], checks=[])
+        write(v / "ledger.json", encode(data))
+        write(work / "plan.json", encode(plan))
+        context = ""
+    write(work / "context.md", (context + "\n").encode())
+
+
+def readiness(ledger, report):
+    """Only a missing, explicitly post-build observation may be postponed."""
+    pending, blockers = [], list(ledger["questions"])
+    expected = {("ledger", "reconcile")}
+    for ac in ledger["acceptance"]:
+        engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
+        expected.update((ac["id"], e) for e in engines)
+    seen = set()
+    for r in report["checks"]:
+        k = r["id"], r["engine"]
+        if k not in expected or k in seen:
+            blockers.append(f"額外或重複的結果 {k}")
+        seen.add(k)
+        if r["status"] == "PASS" and r.get("detail"):
+            continue
+        if r["engine"] == "manual" and r["status"] == "UNVERIFIED" and r["detail"].startswith("尚待實證"):
+            if any(ac["id"] == r["id"] and ac.get("after_implementation") is True
+                   for ac in ledger["acceptance"]):
+                pending.append(r["id"])
+                continue
+        blockers.append(f"{r['id']} {r['engine']} {r['detail']}")
+    blockers.extend(f"缺少結果 {k}" for k in sorted(expected - seen))
+    if report["status"] != "VERIFIED" and not (report["status"] == "UNVERIFIED" and pending):
+        blockers.append(report["status"])
+    return pending, blockers
+
+
+def render(work, plan, ledger, report, revision, verdict, review_link=None):
+    pending, blockers = readiness(ledger, report)
+    state = "正式計畫" if verdict == "PASS" and not blockers else "草稿"
+    lines = [f"# {ledger['title']}｜開發計畫", "",
+             f"**{state}**　工作代號 {work.name}　類型 {ledger['kind']}　計畫審查 {verdict}",
+             "", f"內容版本 `{revision}`", "",
+             "## 1. 目標及成功條件", "", ledger["goal"], "",
+             f"- 使用者　{plan['audience']}", f"- 成功條件　{plan['outcome']}",
+             "", "## 2. 需求與範圍", "", plan["request"], "",
+             f"- 納入　{ledger['scope']}", f"- 排除　{plan['non_goals']}",
+             "", "## 3. 現況與影響", "", ledger["current"], "",
+             (work / "context.md").read_text("utf-8-sig").strip(), ""]
+    lines += [f"- 原始依據　[{s}](<{s}>)" for s in ledger["sources"]]
+    for repo in plan["repos"]:
+        mode = "修改及驗證" if repo["mode"] == "change" else "只驗證"
+        lines.append(f"- {repo['id']}（{repo['path']}，{mode}）　{repo['impact']}")
+    lines += ["", "## 4. 規則與不變條件", ""]
+    lines += [f"- **{r['id']}**　{r['text']}（{r['source']}）" for r in ledger["requirements"]]
+    lines += ["", "## 5. 雙向對帳", "", "| 需求 | 驗收 | 角色 | 開發任務 | 產品檢查 | 規格證據 |",
+              "|---|---|---|---|---|---|"]
+    for ac in ledger["acceptance"]:
+        name = ac["id"]
+        links = [", ".join(r["id"] for r in plan[key] if name in r["ac"]) for key in ("tasks", "checks")]
+        checks = "待實作後實測" if name in pending else " / ".join(
+            r["engine"] + " " + r["status"] for r in report["checks"] if r["id"] == name)
+        row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
+        lines.append("| " + " | ".join(map(cell, row)) + " |")
+    lines += ["", "## 6. 架構與介面", "", ledger["design"], "", plan["interfaces"],
+              "", "## 7. 開發順序與交付", ""]
+    for t in plan["tasks"]:
+        lines += [f"### {t['id']}　{t['action']}", "",
+                  f"- 修改　{t['repo']}　{', '.join(t['paths'])}",
+                  f"- 前置任務　{', '.join(t['depends']) or '無'}",
+                  f"- 交付　{t['deliverable']}（{', '.join(t['ac'])}）", ""]
+    lines += ["## 8. 模型驗證與限制", "",
+              f"規格工具回報 **{report['status']}**。產品驗收另依實際版本判定。", "",
+              ledger["limits"], ""]
+    lines.extend(f"- {r['id']} · {r['engine']} · {r['status']}　{r['detail']}" for r in report["checks"])
+    lines += ["", "[完整紀錄](verification/results.json) · [反例](verification/counterexamples.json)"
+              " · [需求與驗收帳](verification/ledger.json)", "", "重跑規格驗證時，在專案根目錄執行下列指令。",
+              "", "~~~sh", report["rerun_command"], "~~~", "",
+              "## 9. 產品驗收", ""]
+    for ac in ledger["acceptance"]:
+        lines += [f"### {ac['id']}　{ac['then']}", "",
+                  f"- 前提　{ac['given']}", f"- 操作　{ac['when']}", f"- 獨立依據　{ac['basis']}"]
+        if ac.get("baseline"):
+            lines.append(f"- 基準　{ac['baseline']}　{ac.get('before', '')}")
+        if "manual" in ac:
+            lines.append(f"- 實測原因與方法　{ac['manual']}")
+        for ex in ac.get("examples", []):
+            before = f"原值 {ex['before']!r}，" if "before" in ex else ""
+            lines.append(f"- {ex['args']!r} → {before}預期 {ex['expect']!r}")
+        lines.append("")
+    for c in plan["checks"]:
+        typ = "自動" if c["kind"] == "auto" else "人工"
+        lines += [f"**{c['id']}**　{c['repo']} · {typ} · {', '.join(c['ac'])}", "",
+                  f"- 操作　{c['method']}", f"- 通過門檻　{c['threshold']}", f"- 留證　{c['evidence']}"]
+        if c["kind"] == "auto":
+            lines.append(f"- 執行參數　{c['argv']!r}")
+        lines.append("")
+    lines += ["## 10. 風險與復原", "", plan["risks"], "", plan["rollback"],
+              "", "## 11. 決策及未決事項", ""]
+    lines += [f"- {s}" for s in ledger["decisions"]] or ["沒有額外決議。"]
+    lines += [f"- 待實測　{n}" for n in pending] + [f"- 阻擋　{n}" for n in blockers]
+    lines += ["", "## 12. 計畫審查與交接", "", f"本版審查　{verdict}"]
+    if review_link:
+        review = read_json(child(work, review_link))
+        lines += ["", f"[{review['by']} 的審查紀錄]({review_link})　{review['mode']}　{review['summary']}"]
+    lines += ["", "取得實作指示後，按任務順序開發，保留測試及差異，逐項驗證同一候選版本。"
+              "所有必要檢查及實作審查通過後才能驗收。", "",
+              "[上下文](context.md) · [計畫資料](plan.json) · [工作紀錄](progress.jsonl)"]
+    return ("\n".join(lines) + "\n").encode()

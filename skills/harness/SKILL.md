@@ -1,0 +1,28 @@
+---
+name: harness
+description: 新需求、新功能、行為變更、Bug 回報與修正、重構時主動使用。以雙式簿記獨立推導驗收，實跑 Z3、Hypothesis、CrossHair，交付經審查的開發計畫。明確要求實作時接續測試、審查、驗收與回顧。支援 $harness 指定工作、階段或續作。純解說、現況查詢及一般 PR 審查除外。
+---
+
+# Harness
+
+讀取[工作與交接](references/workflow.md)。僅從本套件載入當前階段所需的資料，有舊版 verify-requirements 時不要重複執行兩套流程。使用者語言優先，文件預設繁體中文。
+
+**決定終點。**「想新增取消訂單」、「重送時多扣了一筆」、「重構付款，行為要相同」都先交付經審查的計畫書。「請實作」、「把這個錯誤修好」或已授權的實作交接才繼續產品修改。指定階段或僅審查時遵守範圍，查驗前置證據。不得代替真人作決定。唯讀模式僅查證既有資料，在對話交付草稿並註明未實跑項目。
+
+**進入或續接。** 已有工作先執行 `workflow.py status <id>`，恢復最早未完成或失效的步驟。新工作從第一階段開始。每階段確認完成條件，僅在未解決的產品抉擇會改變結果時逐題詢問。有衝突回到最早受影響的階段，保留反例及既有決議。
+
+| 階段 | 讀取時機與交接 |
+|---|---|
+| [01 需求探索](references/phases/01-discovery.md) | 新工作或決策不清，固定原話、範圍與成功條件 |
+| [02 上下文工程](references/phases/02-context.md) | 核對舊版行為、來源、相關上游和消費端 |
+| [03 規格定義](references/phases/03-specification.md) | 建立需求帳和獨立驗收帳，實跑模型並保存反例 |
+| [04 架構設計](references/phases/04-architecture.md) | 設計模組、契約、不變條件、相容及復原 |
+| [05 執行規劃](references/phases/05-planning.md) | 拆解任務與實測，產生 PLAN.md |
+| [06 計畫審查](references/phases/06-plan-review.md) | 審查完整草稿，READY 後交付。預設停在此處 |
+| [07 程式實作](references/phases/07-implementation.md) | 有實作指示且本版就緒，逐項修改及測試 |
+| [08 自動化驗證](references/phases/08-verification.md) | 取得實際產品版本上的證據 |
+| [09 實作審查](references/phases/09-implementation-review.md) | 交叉檢查需求履行、差異、相容性與測試 |
+| [10 驗收](references/phases/10-acceptance.md) | 核對同一版產品及指定人工結果 |
+| [11 回顧改善](references/phases/11-retrospective.md) | 對照結果提出後續改善，完成交接 |
+
+**交付。** 提供工作代號、計畫連結、當前階段、審查方式、實跑檢查與限制。區分模型結果、計畫就緒與產品驗收。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。

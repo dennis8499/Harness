@@ -1,0 +1,187 @@
+"""Prepare the project's dedicated environment, then run the requirements verifier."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+VERIFY = HERE / "verify.py"
+LOCK = HERE / "verify.py.lock"
+UV_VERSION = "0.13.1"
+OWNER = ".verify-requirements-v1"
+PY_FLAGS = ("-I", "-B", "-X", "utf8")
+INSPECT = """
+import json, sys
+from importlib.metadata import distributions
+print(json.dumps({
+    'root': sys.prefix,
+    'version': list(sys.version_info[:2]),
+    'packages': {d.name.lower().replace('_', '-'): d.version for d in distributions() if d.name}
+}))
+"""
+
+
+class SetupError(RuntimeError):
+    pass
+
+
+def run(stage, *args, data=None, timeout=180, disable_pip_config=False):
+    # A parent shell's install destination must never redirect packages out of this venv.
+    env = os.environ.copy()
+    for name in ("VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH", "PIP_TARGET", "PIP_PREFIX",
+                 "PIP_USER", "PIP_ROOT", "UV_PROJECT_ENVIRONMENT", "UV_TARGET", "UV_PREFIX",
+                 "UV_PYTHON", "UV_SYSTEM_PYTHON"):
+        env.pop(name, None)
+    if disable_pip_config:
+        # pip.ini and pip.conf can set an install destination even inside a venv.
+        env["PIP_CONFIG_FILE"] = os.devnull
+    if env.get("UV_OFFLINE", "").lower() in ("1", "true", "yes"):
+        env["PIP_NO_INDEX"] = "1"
+    try:
+        result = subprocess.run(args, input=data, capture_output=True, env=env, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise SetupError(f"{stage}　{error}") from error
+    if result.returncode:
+        detail = (result.stderr or result.stdout).decode("utf-8", "replace").strip()
+        raise SetupError(f"{stage}（退出碼 {result.returncode}）\n{detail[-1600:]}")
+    return result.stdout
+
+
+def inspect_env(directory, python):
+    info = json.loads(run("檢查 Python", python, *PY_FLAGS, "-c", INSPECT, timeout=30))
+    if Path(info["root"]).resolve() != directory or not [3, 11] <= info["version"] <= [3, 14]:
+        raise SetupError("虛擬環境位置或 Python 版本不符")
+    return info["packages"]
+
+
+def ensure_venv(project):
+    home = project.resolve() / ".verify-requirements"
+    directory = home / ".venv"
+    if home.resolve() != home or directory.resolve() != directory:
+        raise SetupError(f"專用目錄指向別處，請檢查 {directory}")
+    home.mkdir(exist_ok=True)
+    ignore = home / ".gitignore"
+    if not ignore.exists():
+        with ignore.open("x", encoding="utf-8") as out:
+            out.write("*\n")
+    binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if directory.exists():
+        if not (directory / OWNER).is_file():
+            raise SetupError(f"無法確認 {directory} 屬於此技能，已保留原目錄")
+        try:
+            return binary, inspect_env(directory, binary)
+        except (SetupError, ValueError) as error:
+            # Only replace a marked environment with a missing or incompatible interpreter.
+            backup = home / f".venv.broken-{time.time_ns()}"
+            directory.rename(backup)
+            print(f"{error}。原環境保留於 {backup}", file=sys.stderr)
+    directory.mkdir()
+    (directory / OWNER).touch(exist_ok=False)
+    run("建立虛擬環境，請確認 venv 和 ensurepip 可用", sys.executable, *PY_FLAGS,
+        "-m", "venv", directory)
+    return binary, inspect_env(directory, binary)
+
+
+def ensure_uv(python, packages):
+    uv = python.with_name("uv.exe" if os.name == "nt" else "uv")
+
+    def local_executable():
+        if not uv.resolve().is_relative_to(python.parent.parent.resolve()):
+            raise SetupError(f"uv 路徑指向專用環境之外，請檢查 {uv}")
+        return uv.is_file()
+
+    expected = [b"uv", UV_VERSION.encode()]
+    if local_executable() and packages.get("uv") == UV_VERSION:
+        try:
+            if run("檢查 uv", uv, "--version", timeout=15).split()[:2] == expected:
+                return uv
+        except SetupError:
+            pass
+    if "pip" not in packages:
+        run("恢復虛擬環境內的 pip", python, *PY_FLAGS, "-m", "ensurepip", "--upgrade")
+    run("安裝虛擬環境內的 uv", python, *PY_FLAGS, "-m", "pip", "install", "--no-input",
+        "--disable-pip-version-check", "--no-user", "--force-reinstall", f"uv=={UV_VERSION}",
+        disable_pip_config=True)
+    if not local_executable():
+        raise SetupError(f"安裝後找不到專用環境的 uv　{uv}")
+    if run("確認 uv 版本", uv, "--version", timeout=15).split()[:2] != expected:
+        raise SetupError("安裝的 uv 版本不符")
+    return uv
+
+
+def prepare(project):
+    import tomllib
+
+    with LOCK.open("rb") as stream:
+        locked = tomllib.load(stream)
+    expected = {pkg["name"]: pkg["version"] for pkg in locked["package"]}
+    python, packages = ensure_venv(project)
+    uv = ensure_uv(python, packages)
+    options = ("--python", python, "--no-python-downloads", "--no-config")
+    requirements = run("核對 verify.py.lock，請確認技能檔案版本一致",
+                       uv, "export", "--script", VERIFY, "--locked", "--format", "requirements.txt",
+                       "--no-annotate", "--no-header", "--offline", "--no-cache", *options)
+
+    def check():
+        run("檢查套件相依性", uv, "pip", "check", "--offline", "--no-cache", *options)
+        run("載入 Z3、Hypothesis 和 CrossHair", python, *PY_FLAGS, "-c",
+            "import z3, hypothesis, crosshair; z3.Solver().check()", timeout=45)
+
+    def matches(installed):
+        return all(installed.get(name) == version for name, version in expected.items())
+
+    repair = []
+    if matches(packages):
+        try:
+            check()
+            return python
+        except SetupError:
+            # A package can still have intact metadata when its module is broken.
+            repair = ["--reinstall"]
+    run("依鎖定檔安裝驗證套件", uv, "pip", "install", *options, *repair,
+        "--require-hashes", "-r", "-", data=requirements)
+    if not matches(inspect_env(python.parent.parent, python)):
+        raise SetupError("安裝後的套件版本與鎖定檔不符")
+    check()
+    return python
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--setup-only", action="store_true", help="Prepare the current project only")
+    mode.add_argument("--status", action="store_true", help="Read previous results without installation")
+    parser.add_argument("--timeout", type=int, default=90, help="Wall-clock seconds per engine")
+    parser.add_argument("work", nargs="?", type=Path, help="docs/specs/<work-id>")
+    args = parser.parse_args(argv)
+    if args.setup_only == bool(args.work) or args.timeout <= 0:
+        parser.error("provide a work directory or --setup-only, with a positive timeout")
+    try:
+        if not (3, 11) <= sys.version_info[:2] < (3, 15):
+            raise SetupError("請使用 Python 3.11 至 3.14 啟動")
+        if args.status:
+            return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", args.work])
+        project = Path.cwd()
+        if args.work:
+            work = args.work.resolve()
+            if work.parent.name == "specs" and work.parent.parent.name == "docs":
+                project = work.parents[2]
+        python = prepare(project)
+        if args.setup_only:
+            print(f"READY {python}")
+            return 0
+        return subprocess.call([python, *PY_FLAGS, VERIFY, "--timeout", str(args.timeout), work])
+    except (OSError, ValueError, SetupError, KeyError) as error:
+        print(f"UNVERIFIED {error}\n請參閱 {HERE.parent / 'references' / 'installation.md'}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

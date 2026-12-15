@@ -1,0 +1,50 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const {workId,run} = require('../runner');
+const scripts = path.resolve(__dirname,'../../skills/harness/scripts');
+const python=process.platform==='win32'?'python':'python3';
+
+test('workspace IDs must be single safe components',()=>{
+  for (const name of ['a-b','測試_02','work.2']) assert.equal(workId(name),name);
+  for (const name of ['..','./a','../a','CON','nul.txt','a\\b','a/b','name.','foo & bar','-x']) {
+    assert.throws(()=>workId(name));
+  }
+});
+test('preflight, install, create fixture and read status in real Python',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness 測試 '));
+  t.after(async()=>{
+    const dir = await fs.realpath(root);
+    assert.equal(path.dirname(dir),await fs.realpath(os.tmpdir()));
+    assert.ok(path.basename(dir).startsWith('Harness 測試 '));
+    await fs.rm(dir,{recursive:true,force:true});
+  });
+  const invoke=(name,...args)=>run(python,root,scripts,name,args,()=>{});
+  assert.equal((await invoke('install','--target',root,'--check')).action,'install');
+  assert.equal((await invoke('install','--target',root)).action,'install');
+  assert.equal((await invoke('install','--target',root)).action,'current');
+  const req='新增 "a & b" 內容';
+  await invoke('workflow','init','job-1','--title',req);
+  const plan=JSON.parse(await fs.readFile(path.join(root,'docs/specs/job-1/plan.json'),'utf8'));
+  assert.equal(plan.request,req);
+  assert.equal((await invoke('workflow','status','job-1')).phase,'discovery');
+  assert.equal((await invoke('workflow','example','demo')).state,'DRAFT');
+  assert.equal((await invoke('workflow','status','demo')).phase,'specification');
+  await assert.rejects(invoke('workflow','example','demo'),/工作已存在/);
+  await assert.rejects(invoke('workflow','status','missing'),/找不到工作目錄/);
+});
+test('package declares a matching handler for each palette command',async()=>{
+  const json=require('../package.json');
+  const vm=require('node:vm');
+  const handlers=new Map();
+  const vscode={window:{createOutputChannel:()=>({}),registerTreeDataProvider:()=>({})},
+    EventEmitter:class {}, commands:{registerCommand:(name,cb)=>handlers.set(name,cb)}};
+  const scope={module:{exports:{}},require:n=>n==='vscode'?vscode:n==='./runner'?require('../runner'):require(n)};
+  vm.runInNewContext(await fs.readFile(path.join(__dirname,'../extension.js'),'utf8'),scope);
+  scope.module.exports.activate({subscriptions:[],extensionPath:scripts});
+  assert.deepEqual([...handlers.keys()].sort(),json.contributes.commands.map(c=>c.command).sort());
+  assert.equal(json.capabilities.untrustedWorkspaces.supported,false);
+});

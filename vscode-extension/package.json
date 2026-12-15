@@ -1,0 +1,51 @@
+{
+  "name": "harness-workflow",
+  "displayName": "Harness｜需求驗證與開發計畫",
+  "description": "在 VS Code 安裝 $harness、管理十一階段工作，執行需求對帳、模型與產品驗證。",
+  "version": "1.0.0",
+  "publisher": "local-harness",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Testing", "Other"],
+  "main": "./extension.js",
+  "files": ["readme.md", "extension.js", "runner.js", "media/**", "skills/harness/**"],
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{"id": "harness", "title": "Harness", "icon": "media/harness.svg"}]
+    },
+    "views": {
+      "harness": [{"id":"harness.work","name":"工作與驗證","when":"workbenchState != empty"}]
+    },
+    "commands": [
+      {"command":"harness.install","title":"安裝或更新專案 Skill","category":"Harness"},
+      {"command":"harness.create","title":"建立工作","category":"Harness","icon":"$(add)"},
+      {"command":"harness.example","title":"建立兩倉調撥範例","category":"Harness"},
+      {"command":"harness.prompt","title":"複製 Codex 接續指令","category":"Harness"},
+      {"command":"harness.status","title":"檢查階段與待辦","category":"Harness"},
+      {"command":"harness.verify","title":"執行規格驗證並產生計畫","category":"Harness"},
+      {"command":"harness.plan","title":"開啟計畫書","category":"Harness"},
+      {"command":"harness.test","title":"執行計畫中的產品測試","category":"Harness"},
+      {"command":"harness.refresh","title":"重新整理","category":"Harness","icon":"$(refresh)"}
+    ],
+    "menus": {
+      "view/title": [
+        {"command":"harness.create","when":"view == harness.work","group":"navigation@1"},
+        {"command":"harness.refresh","when":"view == harness.work","group":"navigation@2"}
+      ]
+    },
+    "configuration": {
+      "title":"Harness",
+      "properties": {
+        "harness.pythonPath": {
+          "type":"string","default":"","scope":"machine",
+          "description":"Python 3.11 至 3.14 執行檔。留空時使用 Windows 的 python 或其他系統的 python3。"
+        }
+      }
+    }
+  },
+  "scripts": { "test":"node --test test/runner.test.js test/commands.test.js", "package":"python -B build.py" }
+}

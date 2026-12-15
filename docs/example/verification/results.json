@@ -1,0 +1,58 @@
+{
+  "time": "2026-12-14T14:45:42+00:00",
+  "versions": {
+    "python": "3.14.7",
+    "uv": "0.13.1",
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118"
+  },
+  "timeout_seconds": 90,
+  "rerun_command": "./.verify-requirements/.venv/Scripts/python.exe -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 docs/specs/transfer-demo",
+  "checks": [
+    {
+      "id": "ledger",
+      "engine": "reconcile",
+      "status": "PASS",
+      "detail": "需求與驗收雙向連結完整"
+    },
+    {
+      "id": "AC-1",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "合規且守恆 前提可滿足，否定性質無解。足額 前提可滿足，否定性質無解。不足 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-1",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 3 組，性質測試 100 次"
+    },
+    {
+      "id": "AC-1",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "transfer L7 Confirmed over all paths. / transfer L8 Confirmed over all paths."
+    }
+  ],
+  "subject": "db704eae3a67a1b7189a542bc63cebd30b7de2688ccae70295675fa6b4cb1eb6",
+  "inputs": {
+    "ledger.json": "f2bbe2aab14f6d28ac767fef119b1b0ae1c680937fd0f24ee8fba8afed5cca00",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/bootstrap.py": "2642719930c5bc253f42430e21ac8139d9fa4ee8f203a44b694a5eb9792bdd20",
+    "skill/verify.py": "51612f34f7dd3c49cc338bb39182d4a0fb8f7db475bc735fb66df9d509d06c7e",
+    "skill/verify.py.lock": "28fa6de300ae8f2f8031f6c34052fa5455189d002a9b77a2b85e36fe58e91911",
+    "skill/reconcile.py": "381f17d8c91d9e30100f97edce0bd77df2b8e2b7653c864b09754c518c39d451",
+    "skill/engines.py": "de0717e407fa5119ccc507d0f375a13010280d2d6ec96ff8fda402542e995af6",
+    "skill/check_model.py": "0cfd3edee9c0bc24a96c88052f7258603c2af3ad1c005d8f15589da7f9700c3b",
+    "skill/report.py": "a8674ce67092a30520f2f9cebf011d8dd982f7e9208b2dc5a31fd7659537e764",
+    "constraints.py": "ac21047f7d15e490a555a448b62ab75c27a4bcb33923366b78dfbbbd7000368b",
+    "model.py": "3d932e584f753d8804397b84aac7755248973833ac8249e3bc0dae73246f842c",
+    "test_properties.py": "00170dcf66b08a77b9b06b7db432a8d55b6289e5f8e3ecc175bdc507cc9673ed"
+  },
+  "evidence": {},
+  "questions": [],
+  "status": "VERIFIED",
+  "document_sha256": "4c7c6bc6600c9ecaf7cd4ffc407dc7880808f4360557370bec237c4f4f155b10",
+  "counterexamples_sha256": "a39892fe87343aeb840c77580891aca0e740683f994c31dd0c54dc00b61358f4"
+}

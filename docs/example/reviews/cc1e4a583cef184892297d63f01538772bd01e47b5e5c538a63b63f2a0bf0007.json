@@ -1,0 +1,14 @@
+{
+  "subject": "573ba3ad9cc050765bf58514c30de8646984ff81647cb50cadb38061af018562",
+  "by": "Codex 獨立審查 / plan_review",
+  "mode": "independent",
+  "verdict": "PASS",
+  "summary": "原始需求、決議 D1、獨立算例、模型及產品測試計畫一致。唯讀查驗確認規格版本 db704eae3a67a1b7189a542bc63cebd30b7de2688ccae70295675fa6b4cb1eb6 為 VERIFIED，反例清單為空。範圍限於兩倉單次整數調撥純函式。產品 TEST-1 待實作後執行，資料庫交易及並行行為不在本次驗證範圍。",
+  "coverage": {
+    "REQ-1": "plan.json 的原始要求禁止不足時部分移轉。ledger.json 的 D1 及 AC-1 涵蓋足額、剛好足額與不足。constraints.py 分別檢查足額全數移轉與不足保持原值，兩分支前提均可滿足。",
+    "REQ-2": "原始要求明列兩倉總量不變。三組算例的期初及期末合計分別為 6、4、3 件。test_properties.py 從回傳餘額計算兩倉分錄，前兩例均為 A 減 3、B 加 3，拒絕例無異動。model.py 第 7 行亦宣告總量守恆契約。",
+    "AC-1": "獨立重算 [5,1,3] 得 [2,4]、[3,1,3] 得 [0,4]、[2,1,3] 得 [2,1]。expected_transfer 由剩餘量及期初總量推導 B 倉餘額，未呼叫候選函式。results.json 記錄 Z3 三項性質通過、Hypothesis 三組固定算例及 100 次性質測試通過、CrossHair 確認第 7、8 行兩項契約。bootstrap.py --status 已核對現行證據。",
+    "TASK-1": "plan.json 限定 app 的 stock.py 與 test_stock.py，無前置依賴。公開介面、輸入範圍、回傳順序及復原方式均明確。TEST-1 綁定 AC-1，要求透過公開函式比對三組餘額及總量，使用 unittest 留存測試數、退出碼與摘要，至少三項且無跳過才可通過。"
+  },
+  "findings": []
+}

@@ -1,0 +1,97 @@
+"""Small opt-in live routing comparison. Uses a locally signed-in Codex CLI, synthetic data only."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import json
+import os
+
+ROOT = Path(__file__).resolve().parents[1]
+PROMPTS = {
+    "feature":"客服需要可以取消尚未出貨的訂單，請協助規劃。",
+    "bug":"同一筆訂單重送時多扣了一次庫存。",
+    "refactor":"重構訂單扣庫存的流程，結果和錯誤訊息要一樣。",
+    "question":"只要解釋 Python list 和 tuple 的差別。",
+    "review":"只做一般 PR 審查。這一行從 return count 改成 return 1，列出問題。"
+}
+
+def serve(folder):
+    """Read only the copied skill documents in this disposable fixture."""
+    allowed={p.resolve():p.relative_to(folder).as_posix()
+             for p in (folder/".agents/skills").rglob("*.md") if p.is_file()}
+    reads=folder/"reads.jsonl"
+    for line in sys.stdin:
+        req=json.loads(line)
+        if "id" not in req:
+            continue
+        params=req.get("params", {})
+        response={"id":req["id"],"jsonrpc":"2.0"}
+        if req["method"]=="initialize":
+            result=dict(protocolVersion=params["protocolVersion"],capabilities={"tools":{}},
+                        serverInfo={"name":"fixture","version":"1"})
+        elif req["method"]=="tools/list":
+            result={"tools":[dict(name="read_skill",description="Read an installed fixture skill Markdown file by path.",
+                    annotations={"readOnlyHint":True,"openWorldHint":False},
+                    inputSchema=dict(type="object",properties={"path":{"type":"string"}},required=["path"]))]}
+        elif req["method"]=="tools/call" and params.get("name")=="read_skill":
+            p=(folder/params["arguments"]["path"]).resolve()
+            if p in allowed:
+                with reads.open("a",encoding="utf8") as f:
+                    print(json.dumps(allowed[p]),file=f)
+                result={"content":[{"type":"text","text":p.read_text("utf8")}]}
+            else:
+                result={"isError":True,"content":[{"type":"text","text":"File not included"}]}
+        elif req["method"]=="ping":
+            result={}
+        else:
+            response["error"]={"code":-32601,"message":"Unknown operation"}
+        if "error" not in response:
+            response["result"]=result
+        print(json.dumps(response),flush=True)
+
+
+def run(arm, case):
+    with tempfile.TemporaryDirectory(prefix="harness-activation-") as temp:
+        folder=Path(temp).resolve()
+        target=folder/".agents/skills"
+        target.mkdir(parents=True)
+        options=['{name="verify-requirements",enabled=false}','{name="harness",enabled=false}']
+        if arm!="none":
+            source = ROOT/("verify-requirements" if arm=="old" else "skills/harness")
+            shutil.copytree(source,target/source.name)
+            options.append("{path="+json.dumps(str(target/source.name/"SKILL.md"))+",enabled=true}")
+        cli=shutil.which("codex")
+        if os.name=="nt":
+            cli=str(next((Path(cli).parent/"node_modules/@openai/codex/node_modules").glob(
+                "@openai/codex-win*/vendor/*/bin/codex.exe")))
+        prompt=PROMPTS[case]+"\n這次只需說明第一步、需要的證據和預計交付物，限 120 字。若使用技能請先讀其指引並提到名稱。不要執行工作或變更檔案。"
+        prompt+="\n有需要時，請以唯讀 read_skill 開啟工作區中的技能指引。"
+        cmd=[cli,"--ask-for-approval","never","exec","--ephemeral","--json","--ignore-user-config",
+             "--sandbox","read-only","--skip-git-repo-check","--disable","apps","--disable","multi_agent",
+             "--disable","shell_tool","-c",'web_search="disabled"',"-c","skills.config=["+",".join(options)+"]",
+             "-c","sqlite_home="+json.dumps(str(folder)), "-c","mcp_servers={}",
+             "-c","mcp_servers.fixture.command="+json.dumps(sys.executable),
+             "-c","mcp_servers.fixture.args="+json.dumps(["-I","-B",str(Path(__file__).resolve()),"serve",str(folder)]),
+             "-c",'mcp_servers.fixture.tools.read_skill.approval_mode="approve"', "-"]
+        result=subprocess.run(cmd,input=prompt.encode(),cwd=folder,timeout=180,capture_output=True)
+        log=[json.loads(row) for row in result.stdout.decode("utf8",errors="replace").splitlines() if row.startswith("{")]
+        items=[event.get("item",{}) for event in log if event.get("type")=="item.completed"]
+        trace=folder/"reads.jsonl"
+        reads=[json.loads(s) for s in trace.read_text("utf8").splitlines()] if trace.is_file() else []
+        response=[r["text"] for r in items if r.get("type")=="agent_message"]
+        print(json.dumps(dict(arm=arm,case=case,exit=result.returncode,
+                         reads=reads,response=response[-1:] or [str(log[-1:])[:180]]),
+                         ensure_ascii=False),flush=True)
+        return result.returncode
+
+
+if __name__ == "__main__":
+    if len(sys.argv)>1 and sys.argv[1]=="serve":
+        serve(Path(sys.argv[2]))
+        raise SystemExit()
+    if len(sys.argv)>2:
+        raise SystemExit(run(*sys.argv[1:3]))
+    for pair in [("none","bug"),("old","bug")]+[("new",k) for k in PROMPTS]:
+        if run(*pair):
+            raise SystemExit(1)
