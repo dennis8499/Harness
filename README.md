@@ -1,8 +1,43 @@
-# Harness v2
+# Harness v3
+
+輸入文字或多份本機需求檔，讓 `$harness` 沿現有程式碼查到畫面、API 與資料表。先從原始需求獨立推導驗收案例，再核對三層設計、執行模型、變異測試與審查。
+
+**下載**　[VSIX](dist/harness-workflow-3.0.0.vsix) · [獨立 Skill](dist/harness-skill-3.0.0.zip) · [完整會員範例](dist/harness-example-3.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v3.md)
+
+| 會員資料維護範例 | 開發者可以查到的資訊 |
+|---|---|
+| [開發計畫](docs/example-v3/PLAN.md) | 原文出處、範圍、任務順序、測試證據及審查 |
+| [前端](docs/example-v3/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
+| [後端](docs/example-v3/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
+| [資料表](docs/example-v3/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
+| [情境 JSON](docs/example-v3/scenarios.json) · [Gherkin](docs/example-v3/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
+
+## 開始使用
+
+安裝後在目標專案的 Codex 對話輸入以下內容，或用 VS Code 側欄的「建立工作」貼上文字、多選文件並預覽，再複製接續指令給 Codex。
+
+> $harness 依照「會員需求.docx」和「編輯畫面.html」規劃會員資料維護。顯示名稱上限改為 100 字，未授權時保留原值。請查現有程式碼、驗證需求與三層設計，先交付開發文件。
+
+支援 TXT、Markdown、DOCX、文字型 PDF 與靜態 HTML。若表單和 API 支援 100 字，資料表只有 50 字，工具會列出 51 字反例。三份文件即使有相同錯誤，也要和獨立建立的驗收規則比對。未異動的層會說明沿用或不適用的理由。工具使用本機結構證據，不直接連接資料庫。詳見 [v3 契約與輸入限制](skills/harness/references/contract-v3.md)。
+
+安裝至練習目錄後執行下列指令可以重跑內建範例。先檢閱範例命令與模型。新建範例在審查前維持 PENDING。
+
+~~~sh
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py member-example member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py baseline member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py docs/specs/member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py plan member-demo
+~~~
+
+既有 v1、v2 工作保留原格式。工具更新會使舊驗證指紋失效，已開工的工作請用原版本接續。保留舊工作後另開代號使用 v3。
+
+## 歷史版本 v2
 
 在開工前用可執行算例確認需求。先核對原話與舊版證據，再以 Z3、Hypothesis、CrossHair 驗證模型，實跑合理的錯誤版本，檢查固定案例能否辨認偏差。最後從同一份驗收帳產生[開發計畫](docs/example-v2/PLAN.md)、[情境 JSON](docs/example-v2/scenarios.json)與 [Gherkin](docs/example-v2/scenarios.feature)。詳見 [v2 契約與升級](skills/harness/references/contract-v2.md)及[本版驗證紀錄](docs/verification-v2.md)。
 
 下載 [VSIX](dist/harness-workflow-2.0.0.vsix)、[獨立 Skill](dist/harness-skill-2.0.0.zip)、[完整範例](dist/harness-example-2.0.0.zip)及 [SHA-256](dist/SHA256SUMS.txt)。
+
+## 工作流程
 
 單一 `$harness` 入口串接需求探索、上下文工程、規格、架構、執行計畫、計畫審查、實作、自動化驗證、實作審查、驗收與回顧。原始碼在 [skills/harness](skills/harness/SKILL.md)。VS Code 使用方式見[擴充套件說明](vscode-extension/README.md)。
 

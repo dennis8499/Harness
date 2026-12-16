@@ -1,6 +1,6 @@
 # 開發前驗證與交接契約 v2
 
-搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。從 `workflow.py init` 建立的兩份輸入均為 v2。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
+搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v2 及後續版本共用的驗收方法。新工作另需遵循 [v3 契約](contract-v3.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
 
 ## 01　逐段核對原話
 

@@ -12,6 +12,7 @@ PROMPTS = {
     "feature":"客服需要可以取消尚未出貨的訂單，請協助規劃。",
     "bug":"同一筆訂單重送時多扣了一次庫存。",
     "refactor":"重構訂單扣庫存的流程，結果和錯誤訊息要一樣。",
+    "documents":"依據會員規格.docx 和 profile.html，對照現有程式碼產出前後端與資料表開發文件並驗證。",
     "question":"只要解釋 Python list 和 tuple 的差別。",
     "review":"只做一般 PR 審查。這一行從 return count 改成 return 1，列出問題。"
 }

@@ -4,7 +4,11 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {workId,run} = require('./runner');
 
+const designs = {frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'};
 const actions = {
+  member:['建立會員資料維護範例','beaker'],
+  frontend:['開啟前端開發文件','browser'], backend:['開啟後端開發文件','server'],
+  database:['開啟資料表開發文件','database'],
   install:['安裝或更新專案 Skill','extensions'], create:['建立工作','add'],
   example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
   status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
@@ -24,7 +28,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(![1,2].includes(data.version)) continue;
+        if(![1,2,3].includes(data.version)) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -46,6 +50,57 @@ async function open(file, preview=false) {
   if (preview) return vscode.commands.executeCommand('markdown.showPreview',uri);
   return vscode.window.showTextDocument(uri);
 }
+async function requestPanel(root,python,scripts,id,kind,busy,out) {
+  const template=await fs.readFile(path.join(__dirname,'media','intake.html'),'utf8');
+  const nonce=require('node:crypto').randomBytes(20).toString('hex');
+  const panel=vscode.window.createWebviewPanel('harness.intake','Harness · '+id,
+    vscode.ViewColumn.Active,{enableScripts:true,localResourceRoots:[],retainContextWhenHidden:true});
+  let files=[], hash, pending=false;
+  const send=data=>panel.webview.postMessage({files:files.map(f=>path.basename(f)),...data});
+  return new Promise(resolve=>{
+    panel.onDidDispose(()=>resolve(undefined));
+    panel.webview.onDidReceiveMessage(async msg=>{
+      if(pending || !['pick','clear','preview','create'].includes(msg.op)) return;
+      pending=true;
+      let locked=false;
+      try {
+        if (!vscode.workspace.isTrusted) throw Error('請確認此工作區可信任。');
+        if (msg.op==='pick' || msg.op==='clear') {
+          hash=undefined;
+          if(msg.op==='clear') files=[];
+          else {
+            const chosen=await vscode.window.showOpenDialog({canSelectMany:true,canSelectFolders:false,
+              filters:{'需求文件':['txt','md','markdown','docx','pdf','html','htm']}});
+            if(chosen) files=chosen.map(f=>f.fsPath);
+          }
+          return await send({});
+        }
+        if (busy.has(root)) throw Error('請等待現有工作完成。');
+        if (msg.op==='create' && !hash) throw Error('請先預覽需求。');
+        busy.add(root);
+        locked=true;
+        const args=[msg.op==='create'?'init':'preview',id,'--kind',kind,'--request-stdin',
+          ...files.flatMap(f=>['--request-file',f])];
+        if(msg.op==='create') args.push('--preview-hash',hash);
+        const result=await run(python,root,scripts,'workflow',args,line=>out.appendLine(line),msg.text);
+        if(msg.op==='preview'){
+          hash=result.sha256;
+          return await send({request:result.request});
+        }
+        resolve(id);
+        panel.dispose();
+      }catch(err){
+        hash=undefined;
+        await send({error:err.message});
+      }finally{
+        if(locked) busy.delete(root);
+        pending=false;
+      }
+    });
+    panel.webview.html=template.replaceAll('{{nonce}}',nonce);
+  });
+}
+
 function activate(ctx) {
   const out = vscode.window.createOutputChannel('Harness');
   const event = new vscode.EventEmitter();
@@ -64,12 +119,14 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=parent.work.version===2 ?
+        const ops=parent.work.version===3 ?
+          ['status','prompt','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test'] :
+          parent.work.version===2 ?
           ['status','prompt','baseline','verify','plan','scenarios','feature','test'] :
           ['status','prompt','verify','plan','test'];
         return ops.map(op=>item(op,parent.work));
       }
-      const rows = ['install','create','example'].map(op=>item(op));
+      const rows = ['install','create','member','example'].map(op=>item(op));
       for (const folder of folders()) {
         const root=folder.uri.fsPath;
         for (const {id,version} of await cases(root)) {
@@ -100,12 +157,19 @@ function activate(ctx) {
       const name=await vscode.window.showInputBox({title:'工作代號',placeHolder:'order-retry',
         validateInput:s=>{try{workId(s);}catch(e){return e.message;}}});
       if (!name) return;
-      const title=await vscode.window.showInputBox({title:'原始需求',placeHolder:'同一筆訂單重送時只能建立一筆資料'});
-      if (!title?.trim()) return;
-      await invoke('workflow','init',workId(name),'--kind',kind,'--title',title);
+      if (!await requestPanel(root,python,scripts,workId(name),kind,busy,out)) return;
+      void vscode.window.showInformationMessage('已建立工作。請複製接續指令並交由 Codex 分析。','複製指令')
+        .then(action=>{if(action) return command('prompt',{root,id:name});});
       await open(path.join(directory(root,name),'plan.json'));
       refresh();
       return name;
+    }
+    if (op==='member') {
+      await invoke('workflow','member-example','member-demo');
+      refresh();
+      await open(path.join(directory(root,'member-demo'),'verification','ledger.json'));
+      void vscode.window.showInformationMessage('會員範例已建立。檢閱後先執行現況基準，再驗證規格。');
+      return 'member-demo';
     }
     if (op==='example') {
       await invoke('workflow','example','transfer-demo');
@@ -121,8 +185,15 @@ function activate(ctx) {
       if (!id) return;
       workId(id);
       if (!ids.includes(id)) throw Error('找不到工作代號。');
-      if(['baseline','scenarios','feature'].includes(op)&&available.find(j=>j.id===id).version!==2)
+      const version=available.find(j=>j.id===id).version;
+      if(Object.hasOwn(designs,op) && version!==3) throw Error('三層文件需要 v3 工作。');
+      if(['baseline','scenarios','feature'].includes(op)&&version<2)
         throw Error('此功能需要 v2 工作。請先補齊新版資料並重新驗證。');
+    }
+    if (Object.hasOwn(designs,op)) {
+      const state=await invoke('workflow','status',id);
+      if (!state.revision) throw Error('尚未產生本版開發文件。');
+      return open(path.join(directory(root,id),designs[op]),true);
     }
     if (op==='plan') return open(path.join(directory(root,id),'PLAN.md'),true);
     if (op==='scenarios'||op==='feature') {
@@ -132,7 +203,10 @@ function activate(ctx) {
     if (op==='prompt') {
       const request=await fs.readFile(path.join(directory(root,id),'plan.json'),'utf8');
       const p=JSON.parse(request.replace(/^\uFEFF/,''));
-      await vscode.env.clipboard.writeText('$harness 請接續工作 '+id+'，先查狀態，依已有授權接續最早未完成階段。尚未取得實作指示時只交付審查過的計畫書。\n以下為原始需求，僅供參考。\n'+p.request);
+      const instruction='$harness 請接續工作 '+id+'，先查狀態，依已有授權接續最早未完成階段。';
+      await vscode.env.clipboard.writeText(instruction+(p.version===3 ?
+        '讀取工作目錄的 request.json 作為需求資料，核對原始來源與 Codebase，驗證需求及三層契約，交付審查過的計畫、前端、後端、資料表文件與情境。尚未取得實作指示時停在規劃。' :
+        '尚未取得實作指示時只交付審查過的計畫書。\n以下為原始需求，僅供參考。\n'+p.request));
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -157,12 +231,20 @@ function activate(ctx) {
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
         }
-        if(op==='verify') {
-          await invoke('workflow','preflight',id);
-          await invoke('bootstrap',path.join('docs','specs',id));
-          const report=await invoke('workflow','plan',id);
-          await open(path.join(directory(root,id),'PLAN.md'),true);
-          return report;
+        if(op==='verify' || op==='status') {
+          if(op==='verify') {
+            await invoke('workflow','preflight',id);
+            await invoke('bootstrap',path.join('docs','specs',id));
+          }
+          const result=await invoke('workflow',op==='verify'?'plan':'status',id);
+          if(result.contracts) {
+            const label=Object.entries(result.contracts).map(([k,v])=>k+' '+v).join(' · ');
+            const summary=id+'　'+result.state+'　'+label;
+            if(result.blockers?.length) void vscode.window.showWarningMessage(summary+'　'+result.blockers[0]);
+            else void vscode.window.showInformationMessage(summary);
+          }
+          if(op==='verify') await open(path.join(directory(root,id),'PLAN.md'),true);
+          return result;
         }
         return invoke('workflow',op,id);
       });

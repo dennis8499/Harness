@@ -1,0 +1,103 @@
+# 會員資料維護
+
+**正式版 · VERIFIED**　新功能　2026-12-16T09:36:48+00:00
+
+本次驗證範圍以模型、來源版本及實證為限。驗證編號為 `72f3adf5bd05b63e126cd4de754f8f886eb5b7225101db6b5c1ff39aef8dfa60`。
+
+## 1. 需求背景與目標
+
+讓會員儲存最多 100 字的顯示名稱，拒絕時保留舊值。
+
+## 2. 現況調查與證據
+
+profile.html、update_profile 與 members.display_name 的現況上限均為 50 字。
+
+- request.json
+- sample/profile.html
+- sample/member.py
+- sample/schema.sql
+- sample/test_current.py
+- sample/accept_profile.py
+
+## 3. 功能範圍與排除事項
+
+兩位現有會員的單次修改，靜態表單、POST 處理器及新建 SQLite 表，限常用中英數 BMP 字元。
+
+## 4. 業務規則與不變條件
+
+- **REQ-1**　顯示名稱必填，1 到 100 字均可儲存。（會員需求第一句）
+- **REQ-2**　未授權、缺鍵、非字串、空值或過長時拒絕，兩筆資料均不改變。（會員需求第二句）
+
+## 5. 雙向對帳表
+
+| 需求 | 驗收 | 角色 | 驗證結果 |
+|---|---|---|---|
+| REQ-1, REQ-2 | AC-1 | target | z3 PASS / hypothesis PASS / crosshair PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS / mutation PASS |
+
+## 6. 系統設計與介面契約
+
+表單送出 displayName。後端先檢查身分，再驗證長度。成功時只更新登入者的一列資料。
+
+## 7. 驗收條件與測試情境
+
+### AC-1 · update
+
+- 前提　會員 1 為小明，會員 2 為小美
+- 操作　送出名稱異動
+- 預期　授權且長度合規時只更新自己，其他資料不變。拒絕時不寫入。
+- 獨立依據　需求指定閉區間 1 至 100。依現有處理器先核對身分、再核對字串型別與長度。依據已驗證的會員代碼定位資料列。
+- CASE-01 最短合法值被拒　`[1, 1]` → 預期 `[200, 1, 1, 1]`
+- CASE-02 舊上界回歸　`[1, 50]` → 預期 `[200, 1, 1, 50]`
+- CASE-03 仍受舊欄寬限制　`[1, 51]` → 預期 `[200, 1, 1, 51]`
+- CASE-04 上界誤判　`[2, 100]` → 預期 `[200, 1, 2, 100]`
+- CASE-05 超長被截斷　`[1, 101]` → 預期 `[422, 0, 0, 0]`
+- CASE-06 空字串被接受　`[1, 0]` → 預期 `[422, 0, 0, 0]`
+- CASE-07 拒絕仍寫入　`[0, 51]` → 預期 `[403, 0, 0, 0]`
+- CASE-08 缺鍵被轉為字串　`[1, -1]` → 預期 `[422, 0, 0, 0]`
+- CASE-09 null 被接受　`[1, -2]` → 預期 `[422, 0, 0, 0]`
+- CASE-10 整數被轉為字串　`[1, -3]` → 預期 `[422, 0, 0, 0]`
+- CASE-11 先檢查空值　`[0, 0]` → 預期 `[403, 0, 0, 0]`
+- CASE-12 權限檢查被長度錯誤蓋過　`[0, 101]` → 預期 `[403, 0, 0, 0]`
+
+## 8. 詰問及決策紀錄
+
+- 依現況保留 403、422 與成功 200 的回應契約。
+- 示範範圍限常用中英數 BMP 字元。
+- 沿用 sample/member.py 的會員主鍵及身分優先檢查，缺鍵、null 與非字串均無有效名稱。
+
+### 待決問題
+
+無
+
+## 9. 驗證結果、反例與重跑方式
+
+- ledger · reconcile · **PASS**　需求與驗收雙向連結完整
+- FE-1 · contract · **PASS**　修改，核對 1 個欄位，profile.html · displayName
+- BE-1 · contract · **PASS**　修改，核對 1 個欄位，member.py · update_profile
+- DB-1 · contract · **PASS**　修改，核對 1 個欄位，schema.sql · display_name
+- AC-1 · z3 · **PASS**　frontend 前提可滿足，否定性質無解。frontend拒絕缺值 前提可滿足，否定性質無解。backend 前提可滿足，否定性質無解。backend拒絕缺值 前提可滿足，否定性質無解。database 前提可滿足，否定性質無解。database拒絕缺值 前提可滿足，否定性質無解。拒絕不寫入 前提可滿足，否定性質無解。本人才可修改 前提可滿足，否定性質無解。上界可寫 前提可滿足，否定性質無解。超長不寫 前提可滿足，否定性質無解
+- AC-1 · hypothesis · **PASS**　target 固定算例 12 組，性質測試 100 次
+- AC-1 · crosshair · **PASS**　update L12 Confirmed over all paths. / update L13 Confirmed over all paths.
+- MUT-1 · mutation · **PASS**　仍保留 50 字上限，辨認案例 CASE-03, CASE-04
+- MUT-2 · mutation · **PASS**　拒絕剛好 100 字，辨認案例 CASE-04
+- MUT-3 · mutation · **PASS**　未授權仍寫入，辨認案例 CASE-07
+- MUT-4 · mutation · **PASS**　接受空字串，辨認案例 CASE-06
+- MUT-5 · mutation · **PASS**　超長仍寫入，辨認案例 CASE-05
+- MUT-6 · mutation · **PASS**　把缺鍵、空值或數字轉成字串，辨認案例 CASE-08, CASE-09, CASE-10
+- MUT-7 · mutation · **PASS**　固定寫入會員 1，辨認案例 CASE-04
+- MUT-8 · mutation · **PASS**　權限檢查晚於長度拒絕，辨認案例 CASE-11, CASE-12
+- MUT-9 · mutation · **PASS**　只儲存合法名稱的前 50 字，辨認案例 CASE-03, CASE-04
+
+[完整執行紀錄](verification/results.json) · [失敗與反例](verification/counterexamples.json) · [需求與驗收帳](verification/ledger.json)
+
+在專案根目錄執行以下指令。若已移除專用環境，請用 Python 3.11～3.14 取代指令開頭的直譯器路徑，由啟動程式重建環境。修改需求、程式來源、驗收或模型後應重新驗證。
+
+```sh
+python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 docs/specs/member-demo
+```
+
+## 10. 驗證限制、風險與結論
+
+模型引數為 [會員代碼, 長度]。0 表示未授權，1、2 分別為小明、小美。長度 -1、-2、-3 分別模擬缺鍵、null、整數 42。輸出為 [HTTP 狀態, 寫入次數, 更新的會員代碼, 寫入長度]，未寫入時末兩值為 0。完整回應與資料列由產品測試核對。未涵蓋真實瀏覽器互動、實體庫遷移、補充平面字元與並行。
+
+本版必要驗收均取得範圍內有效證據。產品實作仍須依本文件驗收。

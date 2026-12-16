@@ -9,12 +9,18 @@ function workId(value) {
   return value;
 }
 
-function run(python, root, scripts, name, args, log) {
+function run(python, root, scripts, name, args, log, input='') {
   const cmd = ['-I','-B','-X','utf8',path.join(scripts, name + '.py'), ...args];
   return new Promise((resolve, reject) => {
     const proc = execFile(python, cmd, {cwd:root, windowsHide:true, shell:false,
       encoding:'utf8', timeout:900000, maxBuffer:4*1024*1024}, (err, stdout, stderr) => {
-      if (stdout) log(stdout.trim());
+      if (stdout && args[0]!=='preview') log(stdout.trim());
+      if (err?.code===2 && name==='workflow' && ['status','plan'].includes(args[0])) {
+        try {
+          const report=JSON.parse(stdout);
+          if (report.state==='BLOCKED' && report.revision && report.blockers) return resolve(report);
+        } catch { /* Follow the normal error path. */ }
+      }
       if (stderr) log(stderr.trim());
       if (err && (name !== 'bootstrap' || ![1,2,3].includes(err.code) ||
           !/^(FAILED|UNVERIFIED|WAITING_DECISION) [0-9a-f]{64}\r?$/m.test(stdout))) {
@@ -25,7 +31,8 @@ function run(python, root, scripts, name, args, log) {
       if (name === 'bootstrap') return resolve(stdout);
       try { resolve(JSON.parse(stdout)); } catch { reject(Error('無法解析執行結果，請查看 Harness 輸出。')); }
     });
-    proc.stdin.end();
+    proc.stdin.on('error',error=>{if (error.code!=='EPIPE') reject(error);});
+    proc.stdin.end(input,'utf8');
   });
 }
 module.exports = {workId,run};

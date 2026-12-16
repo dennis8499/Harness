@@ -76,7 +76,7 @@ def render(ledger, report):
         example_lines = []
         for case in ac.get("examples", []):
             before = f" 原行為 {case['before']!r}，" if "before" in case else ""
-            label = f"{case['id']} {case['risk']}　" if ledger.get("version") == 2 else ""
+            label = f"{case['id']} {case['risk']}　" if ledger.get("version", 1) >= 2 else ""
             example_lines.append(f"{label}`{case['args']!r}` →{before} 預期 `{case['expect']!r}`")
         if "manual" in ac:
             example_lines.append("實證方式　" + ac["manual"])

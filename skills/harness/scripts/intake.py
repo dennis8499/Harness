@@ -1,0 +1,213 @@
+"""Extract local requirements as data. Keep reproducible locations without embedding files."""
+from __future__ import annotations
+
+from html.parser import HTMLParser
+from io import BytesIO
+import json
+import re
+import subprocess
+import sys
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
+
+from reconcile import require, text
+from report import digest, file_hash
+
+LIMIT = 32 * 1024 * 1024
+FORM = {"input", "select", "textarea", "option", "button", "form"}
+ATTRS = ("id", "name", "type", "placeholder", "aria-label", "required", "maxlength",
+         "minlength", "min", "max", "step", "pattern", "readonly", "disabled", "multiple",
+         "checked", "selected", "for", "method", "action")
+
+
+def clean(value):
+    """Conservative masking of common literal values. The agent must still check context."""
+    value = re.sub(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}", "〔電子郵件〕", value)
+    value = re.sub(r"(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)", "〔手機〕", value)
+    return re.sub(r"(?i)\b(password|token|api[_-]?key|密碼)([=:：]\s*)[^\s,，]+",
+                  r"\1\2〔已隱去〕", value)
+
+
+class StaticHTML(HTMLParser):
+    blocks = {"p", "li", "br", "div", "section", "article", "tr", "ul", "ol", "label",
+              "h1", "h2", "h3", "h4", "h5", "h6", "table", "header", "footer", "title"} | FORM
+    ignored = {"script", "style", "template", "noscript", "iframe", "object", "svg"}
+
+    def __init__(self):
+        super().__init__()
+        self.lines, self.parts, self.skip = [], [], []
+        self.line = 1
+
+    def flush(self):
+        value = " ".join("".join(self.parts).split())
+        if value:
+            self.lines.append((f"L{self.line}", value))
+        self.parts.clear()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.ignored:
+            self.skip.append(tag)
+        if self.skip:
+            return
+        if tag in self.blocks:
+            self.flush()
+        if tag in ("td", "th") and self.parts:
+            self.parts.append(" | ")
+        if tag in FORM or tag == "label":
+            a = dict(attrs)
+            if tag == "input" and (a.get("type") or "").lower() == "hidden":
+                return
+            names = ATTRS + (("value",) if tag in ("option", "button") or
+                             a.get("type") in ("submit", "radio", "checkbox") else ())
+            props = [k if a[k] is None else f"{k}={a[k]}" for k in names if k in a]
+            self.line = self.getpos()[0]
+            self.parts.append("[" + " ".join([tag, *props]) + "] ")
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if self.skip[-1] == tag:
+                self.skip.pop()
+        elif tag in self.blocks:
+            self.flush()
+
+    def handle_data(self, value):
+        if not self.skip:
+            if not self.parts:
+                self.line = self.getpos()[0]
+            self.parts.append(value)
+
+
+def word(raw):
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    with ZipFile(BytesIO(raw)) as archive:
+        info = archive.getinfo("word/document.xml")
+        require(info.file_size <= LIMIT, "DOCX 本文過大")
+        xml = archive.read(info)
+    require(b"<!DOCTYPE" not in xml.upper(), "DOCX 不支援 DTD")
+    body = ElementTree.fromstring(xml).find(ns + "body")
+    require(body is not None, "DOCX 缺少本文")
+    def paragraph(node):
+        return "".join((t.text or "") if t.tag == ns+"t" else " " for t in node.iter()
+                       if t.tag in (ns+"t", ns+"tab", ns+"br")).strip()
+    for index, node in enumerate(body, 1):
+        if node.tag == ns+"p":
+            yield f"段{index}", paragraph(node)
+        elif node.tag == ns+"tbl":
+            for row, tr in enumerate(node.findall(ns+"tr"), 1):
+                cells = [" ".join(paragraph(p) for p in cell.iter(ns+"p")) for cell in tr.findall(ns+"tc")]
+                if any(cells):
+                    yield f"表{index}列{row}", " | ".join(cells)
+
+
+def pdf(raw, root):
+    # Use the same locked interpreter for CLI imports, installed skills and the VSIX.
+    from bootstrap import prepare, PY_FLAGS
+    python = prepare(root)
+    program = """
+from io import BytesIO
+import json, sys
+from pypdf import PdfReader
+doc = PdfReader(BytesIO(sys.stdin.buffer.read()))
+if doc.is_encrypted:
+    sys.exit(3)
+json.dump([p.extract_text() for p in doc.pages], sys.stdout)
+"""
+    proc = subprocess.run([python, *PY_FLAGS, "-c", program], input=raw, capture_output=True, timeout=60)
+    require(proc.returncode != 3, "請提供未加密 PDF")
+    require(proc.returncode == 0, "PDF 無法解析")
+    for n, content in enumerate(json.loads(proc.stdout), 1):
+        require(text(content), f"PDF 第 {n} 頁無文字層，請提供可擷取的文字")
+        for line, value in enumerate(content.splitlines(), 1):
+            yield f"頁{n}行{line}", value
+
+
+def extract(raw, kind, root):
+    if kind == "docx":
+        return list(word(raw))
+    if kind == "pdf":
+        return list(pdf(raw, root))
+    require(kind in ("text", "txt", "md", "markdown", "html", "htm"), f"不支援的檔案格式 {kind}")
+    value = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    require("\0" not in value, "請使用 UTF-8 文字")
+    if kind in ("html", "htm"):
+        parser = StaticHTML()
+        parser.feed(value)
+        parser.close()
+        parser.flush()
+        return parser.lines
+    return [(f"L{n}", line) for n, line in enumerate(value.split("\n"), 1)]
+
+
+def collect(root, message, paths):
+    sources, chunks = [], []
+    cursor = 0
+    def add(raw, kind, name, local=None):
+        nonlocal cursor
+        try:
+            parts = extract(raw, kind, root)
+        except (ValueError, KeyError, BadZipFile, RuntimeError, ElementTree.ParseError, UnicodeError,
+                NotImplementedError, subprocess.TimeoutExpired) as exc:
+            raise ValueError(f"{name} 解析失敗，{exc}") from exc
+        require(any(text(v) for _, v in parts), f"{name} 無可用的需求內容")
+        spans = []
+        for position, part in parts:
+            part = clean(part)
+            if chunks:
+                cursor += 1
+            chunks.append(part)
+            if part:
+                spans.append(dict(at=position, start=cursor, end=cursor+len(part)))
+            cursor += len(part)
+            require(cursor <= 500_000, "合併需求過長，請拆分工作")
+        source = dict(name=clean(name), kind=kind, sha256=digest(raw), spans=spans)
+        if local:
+            source["path"] = local
+        sources.append(source)
+
+    if text(message):
+        add(message.encode(), "text", "輸入文字")
+    for filename in paths:
+        path = (root / filename).resolve(strict=True)
+        require(path.is_file() and path.stat().st_size <= LIMIT, f"{path.name} 須為 32 MiB 以內的檔案")
+        relative = path.relative_to(root).as_posix() if path.is_relative_to(root) else None
+        add(path.read_bytes(), path.suffix.lower()[1:], path.name, relative)
+    require(sources, "請輸入需求文字或選取檔案")
+    return dict(request="\n".join(chunks), sources=sources)
+
+
+def validate(request, plan, root):
+    require(plan["request"] == request["request"], "需求與匯入快照不符")
+    previous = 0
+    for source in request["sources"]:
+        require(text(source["name"]) and re.fullmatch("[0-9a-f]{64}", source["sha256"])
+                and source["spans"], "需求來源缺少位置或版本")
+        if "path" in source:
+            from workspace import child
+            path = child(root, source["path"])
+            require(path.is_file() and file_hash(path) == source["sha256"],
+                    f"需求來源 {source['name']} 已變動，請重新匯入")
+        for span in source["spans"]:
+            start, end = span["start"], span["end"]
+            require(text(span["at"]) and previous <= start < end <= len(plan["request"])
+                    and not plan["request"][previous:start].strip(), "需求來源定位有缺漏")
+            previous = end
+    require(previous and not plan["request"][previous:].strip(), "需求來源不完整")
+
+
+def locate(request, mapping):
+    """Match split or combined quotes to every intersecting paragraph in source order."""
+    spans = iter((span, f"{n} · {s['name']} {span['at']}") for n, s in enumerate(request["sources"], 1)
+                 for span in s["spans"])
+    item = next(spans, None)
+    offset = 0
+    for entry in mapping:
+        end = offset + len(entry["quote"])
+        labels = []
+        while item and item[0]["start"] < end:
+            if item[0]["end"] > offset:
+                labels.append(item[1])
+            if item[0]["end"] > end:
+                break
+            item = next(spans, None)
+        yield "、".join(dict.fromkeys(labels))
+        offset = end

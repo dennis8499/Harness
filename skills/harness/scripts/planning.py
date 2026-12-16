@@ -9,7 +9,26 @@ from verify import valid_mutations
 from workspace import SKILL, child
 
 
-def initialize(work, title, kind, example=False):
+def member_example(work):
+    """Keep the synthetic product inside this work, away from any real application."""
+    from intake import collect
+    assets = SKILL / "assets" / "member"
+    root = work.parents[2]
+    plan = read_json(assets / "plan.json")
+    request = collect(root, plan["request"], [])
+    initialize(work, "會員資料維護", "feature", request=request)
+    shutil.copytree(assets / "sample", work / "sample", ignore=shutil.ignore_patterns("__pycache__"))
+    plan["repos"][0]["path"] = (work / "sample").relative_to(root).as_posix()
+    write(work / "plan.json", encode(plan))
+    for name in ("model.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json"):
+        shutil.copyfile(assets / name, work / "verification" / name)
+    write(work / "context.md", (
+        "本機範例沿 sample/profile.html 的 displayName 追至 sample/member.py 的 update_profile，"
+        "最後寫入 sample/schema.sql 的 members.display_name。現有表單、處理器與 CHECK 上限均為 50。"
+        "基準測試使用記憶體 SQLite。\n").encode())
+
+
+def initialize(work, title, kind, example=False, request=None):
     require(not work.exists(), "工作已存在，請使用 status 續接")
     work.mkdir(parents=True)
     v = work / "verification"
@@ -22,9 +41,13 @@ def initialize(work, title, kind, example=False):
         context = ("這是獨立練習。來源為需求帳內的示例決議 D1，沒有既有倉儲程式。\n"
                    "假設以整件為單位，只有 A 與 B 兩倉，轉入倉無上限。重送與並發留待後續討論。")
     else:
-        data = dict(version=2, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
-                    sources=[], decisions=[], questions=[], requirements=[], acceptance=[])
-        plan = dict(version=2, request=title, source_map=[], audience="", outcome="", non_goals="", interfaces="",
+        import intake
+        request = request or intake.collect(work.parents[2], title, [])
+        write(work / "request.json", encode(request))
+        data = dict(version=3, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+                    sources=["request.json"], decisions=[], questions=[], requirements=[], acceptance=[],
+                    development=dict(frontend=[], backend=[], database=[]))
+        plan = dict(version=3, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
@@ -87,7 +110,14 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
-        lines.extend(handoff.tables(plan, data, baselines))
+        request = read_json(child(work, "request.json")) if plan["version"] == 3 else None
+        lines.extend(handoff.tables(plan, data, baselines, request))
+        if request:
+            lines += ["", "### 三層開發文件", "",
+                      "[前端](FRONTEND.md) · [後端](BACKEND.md) · [資料表](DB-TABLES.md) · [需求快照](request.json)", ""]
+            for row in report["checks"]:
+                if row["engine"] == "contract":
+                    lines.append(f"- {row['id']}　{row['status']}　{row['detail']}")
     lines += ["", "## 6. 架構與介面", "", ledger["design"], "", plan["interfaces"],
               "", "## 7. 開發順序與交付", ""]
     for t in plan["tasks"]:

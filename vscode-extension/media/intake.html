@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'">
+<style nonce="{{nonce}}">
+body{max-width:760px;margin:3em auto;padding:0 2em;font:var(--vscode-font-size) var(--vscode-font-family);line-height:1.6}
+h1{font-size:1.75em;font-weight:600}h2,label{display:block;font-size:1.1em;font-weight:600;margin:1.6em 0 .6em}
+textarea{font:inherit;color:var(--vscode-input-foreground);background:var(--vscode-input-background);padding:12px;width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--vscode-input-border,transparent)}
+button{font:inherit;border:0;padding:.5em 1em;margin:.25em .5em .25em 0;color:var(--vscode-button-foreground);background:var(--vscode-button-background);cursor:pointer}
+button:hover{background:var(--vscode-button-hoverBackground)}button:disabled{opacity:.5;cursor:default}
+button.alt{color:var(--vscode-button-secondaryForeground);background:var(--vscode-button-secondaryBackground)}
+:focus-visible{outline:1px solid var(--vscode-focusBorder);outline-offset:2px}
+pre{font:inherit;padding:1em;border-left:3px solid var(--vscode-focusBorder);background:var(--vscode-textBlockQuote-background);white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+p,small{color:var(--vscode-descriptionForeground)}#message{color:var(--vscode-errorForeground)}
+</style>
+</head>
+<body>
+<h1>建立需求工作</h1>
+<p>輸入文字、選取本機文件，或同時提供兩者。先預覽，確認內容完整且已移除機敏資料後再建立。</p>
+<label for="text">需求說明</label>
+<textarea id="text" rows="8" placeholder="例如，會員顯示名稱必填，最多 100 字。未授權時不得修改。"></textarea>
+<h2>需求檔案</h2>
+<button class="alt" id="pick">選取一或多個檔案</button><button class="alt" id="clear" hidden>清除檔案</button>
+<p>TXT、Markdown、DOCX、文字型 PDF、靜態 HTML。選取 PDF 時會準備專案的隔離 Python 環境。</p>
+<ul id="files"></ul>
+<button id="preview">預覽合併內容</button>
+<div id="message" aria-live="polite"></div>
+<section id="result" hidden>
+<h2>合併預覽</h2>
+<pre id="content"></pre>
+<p>建立後複製接續指令至 Codex，由 Agent 分析程式碼並撰寫三層契約。</p>
+<button id="create">確認並建立工作</button>
+</section>
+<script nonce="{{nonce}}">
+const host=acquireVsCodeApi();
+const el=id=>document.getElementById(id);
+const text=el('text');
+const hide=()=>{el('result').hidden=true;el('message').textContent=''};
+function busy(active){
+  for(const b of document.querySelectorAll('button,textarea')) b.disabled=active;
+}
+text.addEventListener('input',hide);
+for(const id of ['pick','clear','preview','create']){
+  el(id).onclick=()=>{
+    if(id!=='create')hide();
+    busy(true);
+    host.postMessage({op:id,text:text.value});
+  };
+}
+window.addEventListener('message',event=>{
+  busy(false);
+  const msg=event.data;
+  el('files').replaceChildren();
+  for(const name of msg.files){
+    const li=document.createElement('li');
+    li.textContent=name;
+    el('files').append(li);
+  }
+  el('clear').hidden=!msg.files.length;
+  if(msg.error){hide();el('message').textContent=msg.error}
+  if(msg.request){el('content').textContent=msg.request;el('result').hidden=false}
+  text.focus();
+});
+text.focus();
+</script>
+</body></html>

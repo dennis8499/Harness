@@ -130,7 +130,7 @@ def prepare(project):
     def check():
         run("檢查套件相依性", uv, "pip", "check", "--offline", "--no-cache", *options)
         run("載入 Z3、Hypothesis 和 CrossHair", python, *PY_FLAGS, "-c",
-            "import z3, hypothesis, crosshair; z3.Solver().check()", timeout=45)
+            "import z3, hypothesis, crosshair, pypdf; z3.Solver().check()", timeout=45)
 
     def matches(installed):
         return all(installed.get(name) == version for name, version in expected.items())

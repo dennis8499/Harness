@@ -20,7 +20,7 @@ exports.run=async()=>{
     assert.equal(await fs.realpath(ext.extensionPath),await fs.realpath(process.env.HARNESS_EXTENSION));
     const registered=await vs.commands.getCommands(true);
     state.commands=ext.packageJSON.contributes.commands.filter(c=>registered.includes(c.command)).length;
-    assert.equal(state.commands,12);
+    assert.equal(state.commands,16);
     const call=(op)=>vs.commands.executeCommand('harness.'+op);
     const installed=await call('install');
     assert.equal(installed?.action,'install');
@@ -45,6 +45,22 @@ exports.run=async()=>{
     assert.equal(state.scenarios,5);
     assert.match(await fs.readFile(path.join(root,work,'scenarios.feature'),'utf8'),/@CASE-04/);
     await call('plan');
+    assert.equal(await call('member'),'member-demo');
+    const member='docs/specs/member-demo';
+    const measured=JSON.parse(await run('workflow.py','baseline','member-demo'));
+    assert.equal(measured.observations.member.count,3);
+    assert.match(await run('verify.py',member),/^VERIFIED /);
+    const result=JSON.parse(await run('workflow.py','plan','member-demo'));
+    assert.equal(result.state,'PENDING');
+    assert.deepEqual(result.contracts,{'FE-1':'PASS','BE-1':'PASS','DB-1':'PASS'});
+    state.contracts=result.contracts;
+    for (const [op,file] of Object.entries({frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'})) {
+      await vs.commands.executeCommand('harness.'+op,{root,id:'member-demo'});
+      const body=await fs.readFile(path.join(root,member,file),'utf8');
+      assert.ok(body.includes(result.revision) && body.includes('CASE-03'));
+    }
+    state.memberCases=JSON.parse(await fs.readFile(path.join(root,member,'scenarios.json'),'utf8')).scenarios.length;
+    assert.equal(state.memberCases,12);
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }
   finally { await fs.writeFile(receipt,JSON.stringify(state,null,2)); }

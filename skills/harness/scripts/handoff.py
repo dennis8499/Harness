@@ -41,8 +41,11 @@ def manifest(plan, ledger, report, revision, pending):
                 for key in ("args", "expect", "before"):
                     if key in case:
                         item[key] = case[key]
+            if plan["version"] == 3:
+                from development import items as designs
+                item["development"] = [i["id"] for _, i in designs(ledger) if ac["id"] in i.get("ac", [])]
             items.append(item)
-    return dict(version=2, revision=revision, subject=report["subject"], scenarios=items)
+    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items)
 
 
 def gherkin(title, data):
@@ -84,12 +87,15 @@ def check_feature(work, feature, data):
             + result.stderr.decode("utf8", "replace")[-600:])
 
 
-def tables(plan, data, baselines):
+def tables(plan, data, baselines, request=None):
     lines = ["", "### 原話逐段對照", "", "| 來源 | 原文 | 對應需求、排除決議或待決問題 |",
              "|---|---|---|"]
+    from intake import locate
+    labels = locate(request, plan["source_map"]) if request else None
     for row in plan["source_map"]:
         target = ", ".join(row["req"]) if "req" in row else row.get("excluded", row.get("question"))
-        lines.append(f"| {row['id']} | {cell(row['quote'])} | {cell(target)} |")
+        position = " · " + cell(next(labels)) if labels else ""
+        lines.append(f"| {row['id']}{position} | {cell(row['quote'])} | {cell(target)} |")
     lines += ["", "### 開工基準", ""]
     for repo, info in baselines.items():
         details = info["summary"]

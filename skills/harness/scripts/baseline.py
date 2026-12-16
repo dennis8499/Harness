@@ -16,7 +16,7 @@ def receipt_path(work, key):
 def measure(work):
     """May run during context discovery, before tasks and acceptance are written."""
     plan = read_json(child(work, "plan.json"))
-    require(plan.get("version") == 2, "現況驗證需要 v2 工作")
+    require(plan.get("version", 1) >= 2, "現況驗證需要 v2 或 v3 工作")
     repos = rows(plan, "repos")
     roots = {key: child(work.parents[2], r["path"], dot=True) for key, r in repos.items()}
     for key, repo in repos.items():
@@ -57,7 +57,7 @@ def measure(work):
 def check_baselines(work, plan, ledger, origin):
     """Bind observations to the original product, including consumer-only repositories."""
     result = {}
-    if plan["version"] != 2:
+    if plan["version"] < 2:
         return result
     for key, repo in rows(plan, "repos").items():
         spec = repo.get("baseline")
@@ -72,8 +72,15 @@ def check_baselines(work, plan, ledger, origin):
             prior_sources = [(work / s).resolve() for s in ledger["sources"]]
             scaffold = {".gitignore", ".gitattributes", ".editorconfig", "license", "license.txt",
                         "readme", "readme.md", "readme.txt", "agents.md"}
+            inputs = set()
+            if plan["version"] == 3:
+                for entry in read_json(child(work, "request.json"))["sources"]:
+                    if entry.get("path") and entry["kind"] in ("md", "markdown", "txt", "pdf", "docx"):
+                        file = child(work.parents[2], entry["path"])
+                        if file.is_relative_to(root):
+                            inputs.add(file.relative_to(root).as_posix())
             require(ledger["kind"] == "feature" and repo["mode"] == "change"
-                    and all(p.lower() in scaffold for p in origin[key])
+                    and all(p.lower() in scaffold or p in inputs for p in origin[key])
                     and not any(matches(p, paths) for p in origin[key])
                     and not any(s.is_relative_to(root) and not s.is_relative_to(work) for s in prior_sources),
                     f"{key} 有既有行為，請提供可核對的基準")

@@ -4,6 +4,7 @@
 #   "crosshair-tool==0.0.118",
 #   "gherkin-official==43.1.1",
 #   "hypothesis==6.173.3",
+#   "pypdf==7.4.0",
 #   "z3-solver==5.5.0.0",
 # ]
 # ///
@@ -22,6 +23,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import development
 from engines import run_engine
 from reconcile import read_json, reconcile, require, text, mutations, required_checks, equal
 from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, write
@@ -31,7 +33,7 @@ def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
-                 "engines.py", "check_model.py", "report.py"):
+                 "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -41,11 +43,13 @@ def fingerprint(work, ledger):
     directory = work / "verification"
     inputs = {}
     # Workers can import any local helper, including modules inside packages.
+    if ledger.get("version") == 3:
+        inputs["plan.json"] = work / "plan.json"
     modules = {p.relative_to(directory).as_posix() for p in directory.rglob("*.py")
                if p.is_file() and "__pycache__" not in p.relative_to(directory).parts}
     if any("check" in ac for ac in ledger["acceptance"]):
         modules.update(("model.py", "test_properties.py", "constraints.py"))
-        if ledger.get("version") == 2:
+        if ledger.get("version", 1) >= 2:
             modules.add("mutants.py")
     for name in sorted(modules):
         # Preserve top-level names while keeping packages separate from skill/ and source/.
@@ -118,7 +122,7 @@ def manual_rows(ledger, evidence, hashes, subject):
 
 def versions():
     result = {"python": platform.python_version()}
-    for tool in ("uv", "z3-solver", "hypothesis", "crosshair-tool", "gherkin-official"):
+    for tool in ("uv", "z3-solver", "hypothesis", "crosshair-tool", "gherkin-official", "pypdf"):
         try:
             result[tool] = metadata.version(tool)
         except metadata.PackageNotFoundError:
@@ -179,6 +183,7 @@ def generate(work, timeout):
     if missing:
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
                            detail=f"缺少來源 {missing}"))
+    checks.extend(development.checks(work, ledger))
     cases = [ac for ac in ledger["acceptance"] if "check" in ac]
     if cases:
         for engine in ("z3", "hypothesis", "crosshair"):
@@ -279,6 +284,8 @@ def existing(work):
         check_hashes(report.get("evidence"), hashes)
         manual = manual_rows(ledger, evidence, hashes, subject)
         require(manual == [r for r in checks if r["engine"] == "manual"], stale)
+        require(development.checks(work, ledger) == [r for r in checks if r["engine"] == "contract"],
+                "開發契約或程式證據已變動，請重新驗證")
         require(valid_mutations(checks, ledger), "變異測試觀測不一致，請重新驗證")
         require(report.get("status") == outcome(checks, ledger), stale)
 

@@ -30,7 +30,7 @@ test('preflight, install, create fixture and read status in real Python',async t
   await invoke('workflow','init','job-1','--title',req);
   const plan=JSON.parse(await fs.readFile(path.join(root,'docs/specs/job-1/plan.json'),'utf8'));
   assert.equal(plan.request,req);
-  assert.equal(plan.version,2);
+  assert.equal(plan.version,3);
   assert.deepEqual(plan.source_map,[]);
   assert.equal((await invoke('workflow','status','job-1')).phase,'discovery');
   assert.equal((await invoke('workflow','example','demo')).state,'DRAFT');

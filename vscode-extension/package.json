@@ -1,8 +1,8 @@
 {
   "name": "harness-workflow",
   "displayName": "Harness｜需求驗證與開發計畫",
-  "description": "開發前核對原話、基準、模型及變異測試，交付同版計畫、JSON 與 Gherkin。",
-  "version": "2.0.0",
+  "description": "匯入需求與靜態原型，核對程式碼、驗收模型和跨層契約，交付前端、後端及資料表開發文件。",
+  "version": "3.0.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],
@@ -21,6 +21,10 @@
       "harness": [{"id":"harness.work","name":"工作與驗證","when":"workbenchState != empty"}]
     },
     "commands": [
+      {"command":"harness.member","title":"建立會員資料維護範例","category":"Harness"},
+      {"command":"harness.frontend","title":"開啟前端開發文件","category":"Harness"},
+      {"command":"harness.backend","title":"開啟後端開發文件","category":"Harness"},
+      {"command":"harness.database","title":"開啟資料表開發文件","category":"Harness"},
       {"command":"harness.baseline","title":"執行現況基準檢查","category":"Harness"},
       {"command":"harness.scenarios","title":"開啟情境 JSON","category":"Harness"},
       {"command":"harness.feature","title":"開啟 Gherkin","category":"Harness"},

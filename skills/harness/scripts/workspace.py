@@ -89,12 +89,15 @@ def validate_command(check, key):
 
 def coverage_ids(plan, ledger, implementation=False):
     ids = [item["id"] for item in ledger["requirements"] + ledger["acceptance"] + plan["tasks"]]
-    if implementation or plan["version"] == 2:
+    if implementation or plan["version"] >= 2:
         ids.extend(c["id"] for c in plan["checks"])
-    if plan["version"] == 2:
+    if plan["version"] >= 2:
         ids.extend(row["id"] for row in plan["source_map"])
         ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
         ids.extend(item["id"] for _, item in mutations(ledger))
+    if plan["version"] == 3:
+        from development import items
+        ids.extend(i["id"] for _, i in items(ledger))
     require(len(ids) == len(set(ids)), "來源、需求、驗收、情境、錯誤版本、任務、檢查編號須互異")
     return set(ids)
 
@@ -145,8 +148,8 @@ def validate_cases(plan, ledger, repos, tasks, checks):
 
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] in (1, 2),
-            "需要 v1 或 v2 計畫")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] in (1, 2, 3),
+            "需要 v1、v2 或 v3 計畫")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
     require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
@@ -210,8 +213,13 @@ def validate(work, plan, ledger, *, started=False):
     for t in tasks.values():
         local = {a for c in checks.values() if c["repo"] == t["repo"] for a in c["ac"]}
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
-    if plan["version"] == 2:
+    if plan["version"] >= 2:
         validate_cases(plan, ledger, repos, tasks, checks)
+    if plan["version"] == 3:
+        import development
+        import intake
+        intake.validate(read_json(child(work, "request.json")), plan, root)
+        development.validate_plan(ledger, repos, tasks, checks)
     return roots
 
 
