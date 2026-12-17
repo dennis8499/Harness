@@ -4,4 +4,6 @@
 
 v3 逐一從原始來源追查 FE、BE、DB，核對跨層欄位對照、轉換、拒絕行為、修改位置、遷移及復原。嘗試找出三層一致卻共同違反需求的反例。將每個設計編號及不適用的理由納入 coverage。
 
-以 `workflow.py review-plan <id> --file plan-review.json` 記錄這一版結果。修正阻擋項後重驗並重審完整版本。仍需使用者介入時，依[清單交接](../questioning.md)列出相關發現與需補資料或決策。READY 後結清本次清單（如有），交付計畫並逐項列明待實測事項。只要求規劃時在此結束，已有實作指示則帶本版 revision 接續。
+獨立推導後執行 `workflow.py review-template <id>`，核對每個 ID、來源、關聯及未結缺陷。由審查者逐項寫出 `judgment` 和可查核的 `evidence`。禁止用腳本把清單、原文或編號批次改寫成結論。將非阻擋文字修正合併至下一次必要修訂。跨版沿用缺陷編號，結案填 `resolutions`。
+
+以 `workflow.py review-plan <id> --file plan-review.json` 記錄這一版結果。修正阻擋項後重驗並重審完整版本。仍需使用者介入時，依[清單交接](../questioning.md)列出相關發現與需補資料或決策。READY 後結清本次清單（如有），核對 `summary <id>` 並逐項列明待實測事項。只要求規劃時在此結束，已有實作指示則帶本版 revision 接續。

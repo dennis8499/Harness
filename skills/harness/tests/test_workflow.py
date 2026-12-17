@@ -24,6 +24,7 @@ from reconcile import reconcile, read_json
 from report import file_hash, write, encode
 from verify import generate, publish
 from workflow import workflow
+from review_fixtures import synthetic_notes
 from workspace import child, validate, snapshot
 
 TEST_SOURCE = """
@@ -81,7 +82,9 @@ class Case(unittest.TestCase):
             ids.update(c["id"] for c in self.plan["checks"])
         record = dict(by="isolated fixture", mode="self", reason="合成測試資料", findings=[],
                       subject=info["review_subject" if impl else "revision"], verdict="PASS",
-                      coverage={k:"測試用查核" for k in sorted(ids)}, summary="測試用紀錄")
+                      derivation="合成需求", challenges="合成反例", limits="僅用於測試",
+                      coverage=synthetic_notes(self.work, ids, info.get("subject") if impl else None),
+                      summary="測試用紀錄")
         record.update(overrides)
         write(self.work / "review.json", encode(record))
         return self.op("review-implementation" if impl else "review-plan",file="review.json")
@@ -90,6 +93,7 @@ class Case(unittest.TestCase):
         info = self.prepare()
         self.assertEqual(info["state"], "PENDING", info)
         self.assertEqual(self.review(info)["state"], "READY")
+        self.op("authorize", revision=info["revision"], source="reply", quote="請實作")
         self.op("begin", revision=info["revision"], request="請實作")
 
     def code(self, directory=None):
@@ -101,16 +105,164 @@ class Case(unittest.TestCase):
         self.start()
         self.assertEqual(read_json(self.v/"results.json")["status"], "VERIFIED")
         self.assertFalse((self.root/"stock.py").exists())
+        self.assertEqual(self.op("summary")["state"], "UNVERIFIED")
         self.code()
+        self.assertEqual(self.op("summary")["state"], "IMPLEMENTED")
         info = self.op("test",only=None)
         self.assertEqual(info["phase"], "implementation-review", info)
+        summary = self.op("summary")
+        self.assertEqual(summary["state"], "IMPLEMENTED")
+        self.assertEqual(summary["checks"]["TEST-1"]["count"], 3)
+        self.assertEqual(self.op("review-template")["checklist"]["TEST-1"]["receipt"],
+                         summary["checks"]["TEST-1"]["receipt"])
         self.assertEqual(self.review(info, True)["phase"], "acceptance")
+        self.assertEqual(self.op("summary")["phase"], "acceptance")
         self.assertEqual(self.op("accept")["state"], "ACCEPTED")
+        self.assertEqual(self.op("summary")["state"], "ACCEPTED")
         (self.work/"retrospective.md").write_text("已測試三種庫存條件。",encoding="utf8")
         self.assertEqual(self.op("retro")["state"], "COMPLETE")
         self.assertEqual(self.op("status")["state"], "COMPLETE")
+        self.assertEqual(self.op("summary")["state"], "COMPLETE")
         (self.root/"stock.py").write_text(PRODUCT+"\n",encoding="utf8")
         self.assertEqual(self.op("status")["state"], "UNVERIFIED")
+        stale = self.op("summary")
+        self.assertEqual(stale["state"], "UNVERIFIED")
+        self.assertNotIn("receipt", stale["checks"]["TEST-1"])
+        self.assertNotIn("implementation-review", stale["reviews"])
+        self.assertEqual(stale["missing"], ["TEST-1"])
+
+    def test_mechanical_review_list_cannot_substitute_for_judgment(self):
+        self.manual()
+        state = self.prepare()
+        template = self.op("review-template")
+        self.assertEqual(template["subject"], state["revision"])
+        self.assertNotIn("verdict",template)
+        required = template["checklist"]
+        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1"})
+        self.assertNotIn("judgment", required["TASK-1"])
+        self.assertEqual(required["AC-1"]["links"], ["REQ-1","REQ-2"])
+        notes = synthetic_notes(self.work,required)
+        cloned = {k:dict(row, judgment=f"{k} 均已看過") for k,row in notes.items()}
+        for coverage in (required, {k:"已查核" for k in required}, cloned):
+            with self.assertRaises(ValueError):
+                self.review(state,coverage=coverage)
+        for bad in (dict(file="plan.json",quote="不存在的引用"),
+                    dict(file="plan.json",quote='"id": "TASK-1",'),
+                    dict(file="../secret.txt",quote="test"),dict(file="plan.json",quote="TASK-1")):
+            notes["TASK-1"]["evidence"] = bad
+            with self.assertRaises(ValueError):
+                self.review(state,coverage=notes)
+        for field in ("derivation","limits","challenges"):
+            with self.assertRaises(ValueError):
+                self.review(state,**{field:"TODO"})
+        self.assertEqual(len(journal(self.work)),1)
+        self.assertEqual(self.review(state)["state"],"READY")
+        self.assertIn("plan.json",read_json(self.work/journal(self.work)[-1]["proof"])["reference_hashes"])
+
+    def test_cross_revision_closure_requires_evidence_and_nonblockers_can_wait(self):
+        self.manual()
+        old = self.prepare()
+        issue = dict(id="PC-1",severity="P1",blocking=True,trigger="庫存不足",impact="部分扣帳",
+                     evidence="TASK-1",resolution="增加拒絕情境")
+        wording = dict(issue,id="PC-2",severity="P2",blocking=False,trigger="數量說明不足")
+        self.review(old, verdict="FAIL", findings=[issue,wording])
+        self.assertEqual(self.op("summary")["state"],"BLOCKED")
+        self.plan["tasks"][0]["action"] = "增加拒絕情境並檢查兩倉餘額"
+        new = self.prepare()
+        self.assertNotEqual(old["revision"],new["revision"])
+        self.assertEqual(new["changeset"]["edited"], ["TASK-1"])
+        self.assertEqual(set(self.op("review-template")["open_findings"]), {"PC-1","PC-2"})
+        with self.assertRaisesRegex(ValueError,"PC-1"):
+            self.review(new)
+        with self.assertRaisesRegex(ValueError,"沿用"):
+            self.review(new, verdict="FAIL", findings=[dict(issue,id="PC-3")])
+        with self.assertRaisesRegex(ValueError,"降級"):
+            self.review(new,findings=[dict(issue,severity="P2",blocking=False)])
+        fix = dict(fix="加入拒絕情境",verification="核對不足時兩倉餘額不變",
+                   evidence=dict(file="plan.json",quote="未修改的文字"))
+        with self.assertRaisesRegex(ValueError,"引文"):
+            self.review(new,resolutions={"PC-1":fix})
+        fix["evidence"]["quote"] = self.plan["tasks"][0]["action"]
+        self.assertEqual(self.review(new,resolutions={"PC-1":fix})["state"], "READY")
+        self.assertEqual(list(self.op("status",brief=True)["open_findings"]["plan-review"]), ["PC-2"])
+        self.assertFalse(self.op("summary")["can_begin"])
+
+    def test_brief_resume_and_summary_do_not_promote_decisions_or_change_files(self):
+        self.manual()
+        self.ledger["decisions"] += ["Q-04 選擇定期補漏"]
+        ready = self.review(self.prepare())
+        write(self.work/"FOLLOW-UP.md","4/4 已回覆".encode())
+        before = {f:file_hash(f) for f in self.work.rglob("*") if f.is_file()}
+        with patch("workflow.run_product",side_effect=AssertionError), patch("workflow.write",side_effect=AssertionError):
+            brief = self.op("status",brief=True)
+            self.assertIn("Q-04 選擇定期補漏",brief["decisions"])
+            self.assertEqual(brief["follow_up"], "FOLLOW-UP.md")
+            self.assertEqual((brief["target"],brief["can_begin"]), ("plan",False))
+            self.assertNotIn("runs",brief)
+            self.assertEqual(self.op("summary")["state"],"PLAN READY")
+            self.assertEqual(self.op("status",explain=True)["changed_inputs"],[])
+            self.assertEqual(self.op("revision-template")["base"],ready["revision"])
+        self.assertEqual(before,{f:file_hash(f) for f in self.work.rglob("*") if f.is_file()})
+        self.op("authorize",revision=ready["revision"],source="reply",quote="請實作")
+        self.assertTrue(self.op("summary")["can_begin"])
+        self.assertIn("尚未開工",self.op("summary")["message"])
+        self.op("begin",revision=ready["revision"])
+        self.assertEqual(self.op("status",brief=True)["target"],"implementation")
+
+    def test_explain_scope_and_invalid_draft_before_replanning(self):
+        self.manual()
+        self.start()
+        self.assertEqual(self.op("preflight",task="TASK-1",path=["stock.py"])["outside"],[])
+        self.assertEqual(self.op("preflight",task="TASK-1",path=["Enums.cs"])["state"],"BLOCKED")
+        self.code()
+        write(self.root/"KeyVersionRecord.cs",b"class Record {}")
+        self.plan["tasks"][0]["action"] += " 改介面"
+        write(self.work/"plan.json",encode(self.plan))
+        write(self.work/"context.md",b"new scope")
+        info = self.op("status",explain=True)
+        self.assertEqual(info["state"],"BLOCKED")
+        self.assertEqual(info["target"],"implementation")
+        self.assertFalse(info["authorization_valid"])
+        self.assertFalse(info["can_begin"])
+        self.assertEqual(info["scope"]["app"]["outside"],["KeyVersionRecord.cs"])
+        self.assertEqual(info["revision_changes"]["edited"],["TASK-1"])
+        self.assertEqual(info["revision_changes"]["affected"]["TEST"],["TEST-1"])
+        self.assertIn("context.md",info["changed_inputs"])
+        self.assertIn("plan.json",info["changed_inputs"])
+        self.assertIn("replan",info["next"])
+        self.assertEqual(self.op("summary")["state"],"BLOCKED")
+        self.assertEqual(self.op("revision-template")["changes"],info["revision_changes"])
+        self.assertEqual(self.op("status",brief=True)["missing"],["TEST-1"])
+        with self.assertRaises(ValueError):
+            self.op("preflight",task="TASK-1",path=["stock.py"])
+
+    def test_legacy_begin_without_authorization_never_changes_resume_target(self):
+        from delivery import append
+        self.manual()
+        ready = self.review(self.prepare())
+        append(self.work,journal(self.work),"begin",revision=ready["revision"],request="請實作")
+        for invalid_input in (False, True):
+            if invalid_input:
+                write(self.work/"context.md",b"stale")
+            for view in (self.op("status",brief=True), self.op("status",explain=True), self.op("summary")):
+                self.assertEqual(view["state"],"BLOCKED")
+                self.assertEqual(view["target"],"plan")
+                self.assertFalse(view["can_begin"])
+                self.assertTrue(view["unconfirmed_start"])
+                self.assertIn("重新規劃後須確認授權",view["blockers"][-1])
+
+    def test_status_views_do_not_recover_pending_publication_or_corrupt_history(self):
+        self.manual()
+        self.prepare()
+        marker = self.work/".plan-pending.json"
+        write(marker,b"{}")
+        for view in (self.op("summary"),self.op("status",brief=True),self.op("status",explain=True)):
+            self.assertEqual(view["state"],"BLOCKED")
+            self.assertIn("中斷",view["reason"])
+            self.assertEqual(marker.read_bytes(),b"{}")
+        marker.unlink()
+        write(self.work/"progress.jsonl",b"not json\n")
+        self.assertEqual(self.op("summary")["state"],"BLOCKED")
 
     def test_only_deferred_observations_can_be_planned(self):
         ac = self.manual()
@@ -173,6 +325,7 @@ class Case(unittest.TestCase):
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
         record.write_text("changed",encoding="utf8")
         self.assertIn("TEST-1",self.op("status")["missing"])
+        self.assertEqual(self.op("summary")["checks"]["TEST-1"]["result"],"UNVERIFIED")
 
     def test_bugfix_ui_needs_baseline_and_control(self):
         ac = self.manual(human=True)
@@ -256,6 +409,62 @@ class Case(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.op("begin",revision="different",request="please build")
 
+    def test_decisions_do_not_grant_permission_and_revision_must_match(self):
+        self.manual()
+        self.plan["request"] = "我想要實作一個功能是.net sdk的金鑰和設定檔的自動輪替機制"
+        self.ledger["decisions"] = ["Q-01 A", "Q-02 A", "Q-03 對稱金鑰", "Q-04 CTS 推送版本通知"]
+        pending = self.prepare()
+        revision = pending["revision"]
+        with self.assertRaises(ValueError):
+            self.op("authorize", revision=revision, source="reply", quote="請實作")
+        ready = self.review(pending)
+        self.assertEqual((ready["target"], ready["can_begin"]), ("plan", False))
+        with self.assertRaises(ValueError):
+            self.op("begin", revision=revision, request="Implement approved .NET SDK key/config rotation plan")
+        for quote in [self.plan["request"], "Q-04 CTS 推送版本通知", "先不要實作", "僅規劃，請勿實作", "請修正計畫",
+                      "請實作嗎？", "請實作前先交付計畫，等我確認", "READY", ""]:
+            with self.subTest(quote=quote), self.assertRaises(ValueError):
+                self.op("authorize", revision=revision, source="reply", quote=quote)
+        with self.assertRaises(ValueError):
+            self.op("authorize", revision="stale", source="reply", quote="請實作")
+        self.assertEqual(self.op("status"), ready)
+        quote = "請先幫我實作前四項優化，並補上回歸測試"
+        grant = self.op("authorize", revision=revision, source="reply", quote=quote)
+        self.assertTrue(grant["can_begin"])
+        self.assertEqual(grant, self.op("status"))
+        self.assertEqual(journal(self.work)[-1]["quote"], quote)
+        with self.assertRaises(ValueError):
+            self.op("begin", revision=revision, request="自行擴大工作")
+        self.plan["risks"] = "範圍變動"
+        ready = self.review(self.prepare())
+        self.assertFalse(ready["can_begin"])
+        with self.assertRaises(ValueError):
+            self.op("begin", revision=ready["revision"], request=quote)
+        self.op("authorize", revision=ready["revision"], source="reply", quote=quote)
+        self.op("begin", revision=ready["revision"])
+        self.assertEqual(journal(self.work)[-1]["request"], quote)
+        status = self.op("status")
+        self.assertEqual(status["target"], "implementation")
+        self.assertEqual(status["authorization"]["digest"], journal(self.work)[-2]["digest"])
+        self.assertFalse(status["can_begin"])
+
+    def test_only_direct_message_can_be_used_as_an_initial_grant(self):
+        from intake import collect, implementation_instruction
+        args = [sys.executable, "-I", "-B", str(ROOT/"scripts/workflow.py"), "init", "title",
+                "--title", "請實作"]
+        subprocess.run(args,cwd=self.root,check=True,capture_output=True)
+        with self.assertRaises(ValueError):
+            implementation_instruction(self.work.parent/"title","request",None)
+        file = self.root/"example.text"
+        file.write_text("請實作附件內容",encoding="utf8")
+        write(self.work/"request.json",encode(collect(self.root, "只要規劃", [file])))
+        with self.assertRaises(ValueError):
+            implementation_instruction(self.work,"request",None)
+        write(self.work/"request.json",encode(collect(self.root, "請依這版計畫實作", [file])))
+        self.assertEqual(implementation_instruction(self.work,"request",None),"請依這版計畫實作")
+        with self.assertRaises(ValueError):
+            implementation_instruction(self.work,"request","請改成其他工作")
+
     def test_changed_plan_and_corrupt_log(self):
         self.manual()
         self.start()
@@ -327,7 +536,8 @@ class Case(unittest.TestCase):
         write(self.work/"plan.json",encode(self.plan))
         info=self.op("plan")
         self.review(info)
-        self.op("begin",revision=info["revision"],request="continue")
+        self.op("authorize",revision=info["revision"],source="reply",quote="請實作")
+        self.op("begin",revision=info["revision"])
         self.assertEqual(self.op("test",only=None)["phase"],"implementation-review")
 
     def test_revisions_have_separate_review_limits(self):
@@ -355,6 +565,29 @@ class Case(unittest.TestCase):
         (self.work/"plan.json").unlink()
         with self.assertRaises(FileNotFoundError):
             self.op("preflight")
+
+    def test_independent_checks_continue_on_missing_service_but_stop_on_input_change(self):
+        self.manual()
+        unit = self.plan["checks"][0]
+        self.plan["checks"].insert(0,dict(unit,id="TEST-SQL",requires=["testcontainers"]))
+        self.start()
+        self.code()
+        unavailable = dict(result="UNVERIFIED",reason="Docker unavailable",count=0)
+        success = dict(result="PASS",count=3,exit=0,success_match=True,argv=unit["argv"])
+        with patch("workflow.run_product",side_effect=[unavailable,success]) as run:
+            state = self.op("test",only=None)
+            self.assertEqual(run.call_count,2)
+            self.assertEqual(state["missing"],["TEST-SQL"])
+            self.assertEqual(self.op("summary")["checks"]["TEST-1"]["result"],"PASS")
+            self.assertEqual(self.op("summary")["checks"]["TEST-SQL"]["reason"],"Docker unavailable")
+
+        def edit(*args):
+            write(self.root/"stock.py", b"changed")
+            return dict(unavailable)
+
+        with patch("workflow.run_product",side_effect=edit) as run:
+            self.op("test",only=None)
+            self.assertEqual(run.call_count,1)
 
     def test_interrupted_publication_recovers_without_overwriting_edits(self):
         self.manual()
@@ -402,3 +635,87 @@ class Case(unittest.TestCase):
         self.assertEqual(set(snapshot({"repo":repo})["repo"]),{"stock.py","test_stock.py"})
         (repo/"stock.py").unlink()
         self.assertEqual(set(snapshot({"repo":repo})["repo"]),{"test_stock.py"})
+
+    def test_git_subdirectory_scope_build_churn_and_tracked_output(self):
+        repo = self.root/"product"
+        repo.mkdir()
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+        git("init", "-q")
+        (repo/".gitignore").write_text("bin/\nobj/\n")
+        (repo/"src/bin").mkdir(parents=True)
+        (repo/"src/obj").mkdir()
+        (repo/"src/bin/tracked.cs").write_text("1")
+        (repo/"src/程式.cs").write_text("a", encoding="utf8")
+        (self.root/"sibling.txt").write_text("outside")
+        git("add", "-f", "product/src/bin/tracked.cs")
+        git("add", "product/src/程式.cs", "product/.gitignore")
+        git("-c", "user.email=test@example.org", "-c", "user.name=Fixture", "commit", "-qm", "base")
+        self.code(repo)
+        files = snapshot({"app":repo})
+        self.assertEqual(set(files["app"]), {".gitignore","stock.py","test_stock.py","src/程式.cs","src/bin/tracked.cs"})
+        (repo/"src/bin/output.dll").write_bytes(b"compiled")
+        (repo/"src/obj/restore.json").write_text("{}")
+        self.assertEqual(files, snapshot({"app":repo}))
+        (repo/"src/程式.cs").write_text("b")
+        self.assertNotEqual(files, snapshot({"app":repo}))
+        (repo/"src/bin/tracked.cs").unlink()
+        self.assertNotIn("src/bin/tracked.cs", snapshot({"app":repo})["app"])
+        with tempfile.TemporaryDirectory() as folder:
+            other = Path(folder).resolve()/"linked"
+            git("worktree", "add", "--detach", str(other))
+            self.assertTrue((other/".git").is_file())
+            (other/"product/src/bin/generated").write_bytes(b"x")
+            self.assertEqual(set(snapshot({"linked":other/"product"})["linked"]), {".gitignore","src/程式.cs","src/bin/tracked.cs"})
+        with patch("workspace.subprocess.run",side_effect=FileNotFoundError("git")):
+            with self.assertRaises((ValueError, OSError)):
+                snapshot({"repo":repo})
+        with patch("workspace.subprocess.run",side_effect=[
+                subprocess.CompletedProcess([],0,b"true"),subprocess.CompletedProcess([],1,b"")]):
+            with self.assertRaisesRegex(ValueError,"Git"):
+                snapshot({"repo":repo})
+
+    def test_artifacts_must_be_explicit_and_bounded_without_git(self):
+        self.manual()
+        (self.root/"bin").mkdir()
+        (self.root/"bin/customer.py").write_text("source")
+        (self.root/"out").mkdir()
+        (self.root/"out/build.dll").write_bytes(b"compiled")
+        repo = self.plan["repos"][0]
+        repo["artifact_dirs"] = ["out/"]
+        self.start()
+        (self.root/"out/build.dll").write_bytes(b"new")
+        self.assertEqual(self.op("status")["phase"], "implementation")
+        (self.root/"bin/customer.py").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "超出"):
+            self.op("status")
+        for name in ("../", "./", "stock.py", "docs/specs/"):
+            repo["artifact_dirs"] = [name]
+            with self.assertRaises(ValueError):
+                validate(self.work,self.plan,self.ledger)
+
+    def test_legacy_git_subdirectory_replan_preserves_old_snapshot(self):
+        from replan import compare, product_origin
+        from workspace import hash_object
+        product = self.root/"product"
+        product.mkdir()
+        self.plan["repos"][0]["path"] = "product"
+        subprocess.run(["git","init","-q",str(self.root)],check=True)
+        (product/".gitignore").write_text("bin/\nobj/\n")
+        roots = {"app":product}
+        base = snapshot(roots)
+        base["app"].update({"src/bin/old.dll":"binary","src/obj/old.json":"cache","src/other.cs":"removed"})
+        legacy = dict(base=base, plan=self.plan)
+        revision = hash_object(legacy)
+        events = [dict(event="plan",revision=revision,frozen="old"),dict(event="begin",revision=revision)]
+        with patch("replan.archived",return_value=legacy):
+            original, scope = compare(self.work,events,self.plan,roots,snapshot(roots))
+            self.assertEqual(scope["impact"]["app"]["artifacts"],["src/bin/old.dll","src/obj/old.json"])
+            self.assertEqual(scope["impact"]["app"]["outside"],["src/other.cs"])
+            projected = product_origin(dict(origin=original["base"],replan=scope))
+            self.assertNotIn("src/bin/old.dll",projected["app"])
+            self.assertIn("src/other.cs",projected["app"])
+            self.assertEqual(hash_object(legacy),revision)
+            (product/".gitignore").write_text("bin/\nobj/\nsrc/\n")
+            with self.assertRaisesRegex(ValueError,"忽略規則"):
+                compare(self.work,events,self.plan,roots,snapshot(roots))

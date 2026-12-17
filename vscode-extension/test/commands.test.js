@@ -43,6 +43,8 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal((await cmd('install'))?.action,'install',errors.join(' '));
   assert.equal(await cmd('example'),'transfer-demo');
   const work=path.join(root,'docs','specs','transfer-demo');
+  assert.equal((await cmd('preflight')).state,'READY');
+  assert.equal((await cmd('summary')).state,'UNVERIFIED');
   await cmd('verify');
   assert.equal(previews.length,0);
   await assert.rejects(fs.access(path.join(root,'.verify-requirements','.venv')));
@@ -60,6 +62,11 @@ test('specification command: cancel, run, retain historical work and fail closed
   const data=JSON.parse(await fs.readFile(path.join(work,'scenarios.json'),'utf8'));
   assert.equal(data.scenarios.length,5);
   assert.equal(data.revision,(await cmd('status')).revision);
+  assert.equal((await cmd('status')).target,'plan');
+  assert.deepEqual((await cmd('explain')).changed_inputs,[]);
+  assert.equal((await cmd('summary')).state,'DRAFT');
+  assert.deepEqual((await cmd('reviewTemplate')).checklist['CASE-01'].links,['AC-1']);
+  assert.equal((await cmd('revisionTemplate')).base,data.revision);
   assert.match(await fs.readFile(path.join(work,'scenarios.feature'),'utf8'),/@CASE-05/);
   await cmd('scenarios');
   await cmd('feature');
@@ -69,6 +76,8 @@ test('specification command: cancel, run, retain historical work and fail closed
   confirm='執行';
   assert.equal((await cmd('baseline')).state,'MEASURED');
   await fs.writeFile(path.join(work,'progress.jsonl'),'incomplete\n');
+  assert.equal((await cmd('summary')).state,'BLOCKED');
+  assert.equal((await cmd('explain')).state,'BLOCKED');
   await cmd('verify');
   assert.equal(errors.length,2);
   assert.equal(await fs.readFile(results,'utf8'),raw);
@@ -138,5 +147,51 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   assert.equal(request.sources.length,3);
   await handlers.get('harness.prompt')({root,id:'case'});
   assert.match(clipboard,/request.json/);
+  assert.match(clipboard,/can_begin/);
+  assert.match(clipboard,/status case --brief/);
+  assert.match(clipboard,/--explain/);
+  assert.match(clipboard,/summary case/);
   assert.doesNotMatch(clipboard+logs.join(''),/第一行/);
+});
+
+test('explicit grant, replan preview and product test stages stay separate',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness controls '));
+  t.after(async()=>fs.rm(root,{recursive:true,force:true}));
+  const work=path.join(root,'docs','specs','demo');
+  await fs.mkdir(path.join(work,'verification'),{recursive:true});
+  for (const name of ['context.md','verification/ledger.json','plan.json'])
+    await fs.writeFile(path.join(work,name),'{"version":3}');
+  const handlers=new Map(),calls=[];
+  let quote,choice;
+  const run=async(_python,_root,_scripts,_file,args)=>{
+    calls.push([...args]);
+    if(args[0]==='status') return {phase:'plan-review',state:'READY',revision:'abcd',can_begin:false};
+    if(args[0]==='replan') return {impact:{app:{expanded:['Enums.cs']}},blockers:[]};
+    if(args[0]==='authorize') return {can_begin:true};
+  };
+  const vscode={EventEmitter:class{fire(){}},ProgressLocation:{Notification:1},
+    workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''})},
+    window:{createOutputChannel:()=>({show(){},appendLine(){}}),registerTreeDataProvider:()=>({}),
+      showInputBox:async()=>quote,showWarningMessage:async()=>choice,
+      withProgress:async(_,cb)=>cb(),showInformationMessage:()=>{},showErrorMessage:err=>assert.fail(err)},
+    commands:{registerCommand:(name,cb)=>handlers.set(name,cb)}};
+  const scope={module:{exports:{}},process,require:n=>n==='vscode'?vscode:n==='./runner'?
+    {...require('../runner'),run}:require(n)};
+  const base=process.env.HARNESS_INSTALLED || path.resolve(__dirname,'..');
+  vm.runInNewContext(await fs.readFile(path.join(base,'extension.js'),'utf8'),scope);
+  scope.module.exports.activate({subscriptions:[],extensionPath:base});
+  const cmd=op=>handlers.get('harness.'+op)({root,id:'demo'});
+  await cmd('authorize');
+  assert.deepEqual(calls,[['status','demo']]);
+  quote='請實作';
+  assert.equal((await cmd('authorize')).can_begin,true);
+  assert.deepEqual(calls.at(-1),['authorize','demo','--revision','abcd','--source','reply','--quote',quote]);
+  await cmd('replan');
+  assert.deepEqual(calls.at(-1),['replan','demo']);
+  for(const [selection,stage] of [['記錄紅燈','red'],['記錄綠燈','green'],['執行','final']]) {
+    choice=selection;
+    await cmd('test');
+    assert.deepEqual(calls.at(-1),['test','demo','--stage',stage]);
+  }
+  assert.equal(calls.some(args=>args[0]==='begin'),false);
 });

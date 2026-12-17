@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+import product_results
 from delivery import archive, run_product
 from reconcile import require, read_json
 from report import encode, file_hash, write
-from workspace import child, fields, hash_object, matches, rows, snapshot, validate_command
+from workspace import SNAPSHOT_VERSION, child, fields, hash_object, matches, rows, snapshot, validate_command
 
 
 def receipt_path(work, key):
@@ -27,12 +28,12 @@ def measure(work):
         if spec["kind"] == "local":
             fields(spec, "method")
             validate_command(spec, key)
-    initial = snapshot(roots)
+    initial = snapshot(roots, plan)
     results = {}
     for key, repo in repos.items():
         spec = repo["baseline"]
         revision = hash_object(initial[key])
-        row = dict(revision=revision, kind=spec["kind"])
+        row = dict(revision=revision, kind=spec["kind"], snapshot_version=SNAPSHOT_VERSION)
         results[key] = row
         if spec["kind"] != "local":
             continue
@@ -44,7 +45,7 @@ def measure(work):
                     f"基準檔已有其他內容，請先保存 {proof.name}")
             archive(work, "evidence", old)
         row.update(run_product(spec, roots[key], baseline=True))
-        if snapshot(roots) != initial or read_json(child(work, "plan.json")) != plan:
+        if snapshot(roots, plan) != initial or read_json(child(work, "plan.json")) != plan:
             row.update(result="UNVERIFIED", reason="基準執行中輸入變動")
         receipt = dict(repo=key, command=spec, **row, time=datetime.now(timezone.utc).isoformat())
         archive(work, "evidence", receipt)
@@ -107,6 +108,8 @@ def check_baselines(work, plan, ledger, origin):
                     and proof["observed"] and saved.is_file() and file_hash(saved) == digest
                     and proof["count"] >= spec.get("minimum", 1) and proof["output_sha256"],
                     f"{key} 基準異動、缺證或失敗，請重新執行 baseline")
+            if spec.get("report"):
+                product_results.confirm(spec, proof)
             result[key] = dict(kind=kind, revision=revision, sha256=digest,
                                summary=f"{spec['method']}　{' / '.join(proof['observed'])}，{proof['time']}")
         else:

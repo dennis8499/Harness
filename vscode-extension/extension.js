@@ -12,6 +12,10 @@ const actions = {
   install:['安裝或更新專案 Skill','extensions'], create:['建立工作','add'],
   example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
   status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
+  explain:['說明變動與缺少的證據','search'], preflight:['檢查工作環境','tools'],
+  reviewTemplate:['列出待審項目','checklist'], revisionTemplate:['預覽規格修訂範本','note'],
+  summary:['檢視交付摘要','report'],
+  authorize:['登錄本版實作指示','check'], replan:['預覽重新規劃差異','diff'],
   baseline:['執行現況基準檢查','history'], scenarios:['開啟情境 JSON','json'],
   feature:['開啟 Gherkin','list-ordered'], plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
 };
@@ -124,6 +128,8 @@ function activate(ctx) {
           parent.work.version===2 ?
           ['status','prompt','baseline','verify','plan','scenarios','feature','test'] :
           ['status','prompt','verify','plan','test'];
+        ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
+        ops.push('summary');
         return ops.map(op=>item(op,parent.work));
       }
       const rows = ['install','create','member','example'].map(op=>item(op));
@@ -203,18 +209,24 @@ function activate(ctx) {
     if (op==='prompt') {
       const request=await fs.readFile(path.join(directory(root,id),'plan.json'),'utf8');
       const p=JSON.parse(request.replace(/^\uFEFF/,''));
-      const instruction='$harness 請接續工作 '+id+'，先查狀態，依已有授權接續最早未完成階段。';
+      const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
+        '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+(p.version===3 ?
         '讀取工作目錄的 request.json 作為需求資料，核對原始來源與 Codebase，驗證需求及三層契約，交付審查過的計畫、前端、後端、資料表文件與情境。尚未取得實作指示時停在規劃。' :
         '尚未取得實作指示時只交付審查過的計畫書。\n以下為原始需求，僅供參考。\n'+p.request));
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
+    let stage='final';
     if (['test','verify','baseline'].includes(op)) {
       const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
         op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
         '將執行此工作 plan.json 定義的產品測試指令。';
-      if (await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},'執行')!=='執行') return;
+      const choices=op==='test'?['執行','記錄紅燈','記錄綠燈']:['執行'];
+      const selected=await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},...choices);
+      if(!choices.includes(selected)) return;
+      if(selected==='記錄紅燈') stage='red';
+      if(selected==='記錄綠燈') stage='green';
     }
     if (busy.has(root)) throw Error('請等待現有驗證結束。');
     busy.add(root);
@@ -231,19 +243,61 @@ function activate(ctx) {
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
         }
-        if(op==='verify' || op==='status') {
-          if(op==='verify') {
-            await invoke('workflow','preflight',id);
-            await invoke('bootstrap',path.join('docs','specs',id));
-          }
-          const result=await invoke('workflow',op==='verify'?'plan':'status',id);
+        if(op==='test') return invoke('workflow','test',id,'--stage',stage);
+        if(op==='reviewTemplate'||op==='revisionTemplate') {
+          return invoke('workflow',op==='reviewTemplate'?'review-template':'revision-template',id);
+        }
+        if(op==='preflight') {
+          const report=await invoke('workflow','preflight',id,'--environment');
+          const problems=report.probes.filter(p=>p.level!=='OK');
+          if(problems.length) void vscode.window.showWarningMessage(
+            id+'　環境有 '+problems.length+' 項需核對，請查看 Harness 輸出。');
+          else void vscode.window.showInformationMessage(id+'　環境預檢通過。');
+          return report;
+        }
+        if(['status','explain','summary'].includes(op)) {
+          const report=op==='summary'?await invoke('workflow','summary',id):
+            await invoke('workflow','status',id,op==='status'?'--brief':'--explain');
+          const message=[id,report.state,report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
+          if(['BLOCKED','FAILED','FAIL'].includes(report.state)) void vscode.window.showWarningMessage(message);
+          else void vscode.window.showInformationMessage(message);
+          return report;
+        }
+        if(op==='authorize') {
+          const state=await invoke('workflow','status',id);
+          if(state.phase!=='plan-review'||state.state!=='READY') throw Error('請先完成本版計畫審查。');
+          if(state.can_begin) return state;
+          const quote=await vscode.window.showInputBox({
+            title:id+'　登錄實作指示　'+state.revision.slice(0,12),
+            prompt:'輸入本版實作指示後，可由 Codex 開工。取消會維持規劃終點。',
+            placeHolder:'請依這版計畫實作'
+          });
+          if(!quote?.trim()) return;
+          const grant=await invoke('workflow','authorize',id,'--revision',state.revision,
+            '--source','reply','--quote',quote);
+          void vscode.window.showInformationMessage(id+'　已登錄本版實作指示，產品檔案尚未修改。');
+          return grant;
+        }
+        if(op==='replan') {
+          const preview=await invoke('workflow','replan',id);
+          const counts=Object.values(preview.impact).map(r=>r.expanded.length);
+          const message=id+'　待納入 '+counts.reduce((n,m)=>n+m,0)+' 個已修改檔案。詳見 Harness 輸出。';
+          if(preview.blockers.length) void vscode.window.showWarningMessage(message+preview.blockers[0]);
+          else void vscode.window.showInformationMessage(message);
+          return preview;
+        }
+        if(op==='verify') {
+          await invoke('workflow','preflight',id);
+          await invoke('bootstrap',path.join('docs','specs',id));
+          const result=await invoke('workflow','plan',id);
           if(result.contracts) {
             const label=Object.entries(result.contracts).map(([k,v])=>k+' '+v).join(' · ');
-            const summary=id+'　'+result.state+'　'+label;
+            const summary=id+'　'+result.state+'　'+(result.can_begin?'可依本版開工　':
+              result.target==='plan'?'規劃階段　':'')+label;
             if(result.blockers?.length) void vscode.window.showWarningMessage(summary+'　'+result.blockers[0]);
             else void vscode.window.showInformationMessage(summary);
           }
-          if(op==='verify') await open(path.join(directory(root,id),'PLAN.md'),true);
+          await open(path.join(directory(root,id),'PLAN.md'),true);
           return result;
         }
         return invoke('workflow',op,id);

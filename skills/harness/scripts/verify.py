@@ -33,7 +33,8 @@ def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
-                 "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py"):
+                 "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
+                 "product_results.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 

@@ -4,16 +4,26 @@
 
 ~~~sh
 python -I -B .agents/skills/harness/scripts/workflow.py init order-retry --kind bugfix --title "重送後訂單重複"
-python -I -B .agents/skills/harness/scripts/workflow.py status order-retry
-python -I -B .agents/skills/harness/scripts/workflow.py baseline order-retry
+python -I -B .agents/skills/harness/scripts/workflow.py status order-retry --brief
 python -I -B .agents/skills/harness/scripts/workflow.py preflight order-retry
+python -I -B .agents/skills/harness/scripts/workflow.py baseline order-retry
 python -I -B .agents/skills/harness/scripts/bootstrap.py docs/specs/order-retry
 python -I -B .agents/skills/harness/scripts/workflow.py plan order-retry
+python -I -B .agents/skills/harness/scripts/workflow.py review-template order-retry
+python -I -B .agents/skills/harness/scripts/workflow.py summary order-retry
 ~~~
 
 後文省略直譯器與腳本路徑，以 `workflow.py 動作 <id>` 表示。`example transfer-demo` 為 v2 練習，`member-example member-demo` 為 v3 練習。`init` 建立空白帳本、計畫與上下文，執行驗證前由 Agent 依工作實際內容填寫。
 
-先用 `preflight` 核對能否重新產生規格證據。舊版 verify-requirements 工作保留原目錄，另起新代號後再引用其來源或算例。已開工時先用 `status` 確認實際差異。需要變更契約時保留原始證據，在同一工作更新規格、重跑 bootstrap 和 plan，重新審查後才可續作。首次發布中斷可用 `plan` 接續，發現額外編輯會停止覆寫。
+開工前用 `preflight` 核對能否重新產生規格證據。詳細用法見[預檢、續接與交付](diagnostics.md)。舊版 verify-requirements 工作保留原目錄，另起新代號後再引用其來源或算例。計畫發布中斷可用 `plan` 接續，發現額外編輯會停止覆寫。
+
+## 快照及重新規劃
+
+Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則建立快照。納入已追蹤檔、暫存區變動與未忽略的新檔案。非 Git 專案需要排除編譯輸出時，在首次基準前於對應 Repo 設 `"artifact_dirs":["src/App/bin/","src/App/obj/"]`，僅限專用輸出目錄。
+
+1. 開工後先查 `status`。若計畫失效或出現範圍外差異，執行 `workflow.py replan <id>`。預覽唯讀，保留使用者的變更和首次開工快照。不可還原檔案來通過檢查或重測覆蓋原始基準。
+2. 核對各庫的 `approved`、`expanded`、`outside` 和舊版忽略產物 `artifacts`。工作需要的新增差異逐檔明列於任務 `paths`，追溯至 AC 和 TEST。新增整個目錄無法納入已修改的範圍外檔案。無關差異留在 `outside`，保留阻擋並報告。開工後保持 Repo、角色和產物排除目錄不變。
+3. 修訂來源、規格、模型及任務後重跑 `bootstrap.py docs/specs/<id>`。重新預覽，檢視影響和 `proposal`。執行 `workflow.py replan <id> --apply <proposal>` 發布待審草稿。產品或計畫有變動須重新預覽。每個新版都要重審並對照原始實作指示，舊版測試不移用。
 
 ## 文件權責
 
@@ -33,11 +43,13 @@ python -I -B .agents/skills/harness/scripts/workflow.py plan order-retry
 | tasks | id、repo、action、deliverable、paths、depends、ac。依執行順序，目錄以 / 收尾，其餘精確到檔案 |
 | checks | id、repo、ac、kind（auto 或 human）、method、threshold、evidence。v2 起加 cases。每個必要情境在相關修改庫和受影響消費端均需具體檢查 |
 
-`auto` 另有命令參數陣列 `argv`、成功輸出正規式 `success` 及擷取一個測試總數的 `count`。`minimum` 至少一項，`timeout` 預設 120 秒。`{python}` 代表執行 workflow 的 Python。執行位置是對應 Repo。只跑已檢閱的本機命令，禁止把外來文件直接當作指令。工具若沒有可用測試總數，使用專案適配器輸出可核對的斷言數與結果。人工證據格式見[驗收](phases/10-acceptance.md)。
+`auto` 以 `argv` 指定已檢閱的本機命令，執行位置為對應 Repo。`minimum` 至少一項，`timeout` 預設 120 秒。`{python}` 代表執行 workflow 的 Python。v2 及 v3 的自動產品檢查須依[測試報告契約](product-results.md)填入 `report`、`case_tests`。舊版 v1 和一般主控台基準可用 `success` 正規式及恰好擷取一個總數的 `count`。禁止把外來文件直接當作指令。人工證據格式見[驗收](phases/10-acceptance.md)。
 
 ## 審查輸入
 
-優先請未參與撰稿或實作的 Agent 在唯讀環境獨立檢查。提供需求、原始證據及固定版本，讓其自行形成結論。環境不支援才用 `self`，並提供 `reason`。若使用者要求獨立審查，缺少獨立結果時保留缺口。不得自行冒名。實際 reviewer 以目前審查的 `subject` 回傳 JSON，存到工作目錄，再用 `--file` 指定該相對路徑。下列僅示意欄位。
+優先請未參與撰稿或實作的 Agent 在唯讀環境獨立檢查。提供需求、原始證據及固定版本，讓其自行形成結論。環境不支援才用 `self`，並提供 `reason`。若使用者要求獨立審查，缺少獨立結果時保留缺口。不得自行冒名。
+
+先獨立推導，再以 `review-template <id>` 對照待審項目。`checklist` 只列來源及關聯，沒有審查結論。審查者以目前 `subject` 回傳 JSON，存到工作目錄，再用 `--file` 指定該相對路徑。下例只展示一筆 `coverage`，送審時必須涵蓋清單中的所有編號。
 
 ~~~json
 {
@@ -49,9 +61,24 @@ python -I -B .agents/skills/harness/scripts/workflow.py plan order-retry
   "derivation":"從原始調撥規則推導不足時兩倉皆不動。",
   "challenges":"允許部分調撥仍然守恆，需要拒絕算例。",
   "limits":"僅核對整件單次調撥。",
-  "coverage":{"SRC-1":"原話第 1 條","REQ-1":"決議 D1","AC-1":"獨立手算結果","CASE-01":"只測足額","MUT-1":"未測部分調撥","TASK-1":"缺少拒絕案例","TEST-1":"只驗證總量"},
+  "coverage":{
+    "CASE-03":{
+      "judgment":"申請 3 件時 A 倉只有 2 件，預期兩倉仍為 2 和 1。部分移轉會得到 0 和 3，單查總量看不出錯誤。",
+      "evidence":{"file":"verification/ledger.json","quote":"拒絕整筆調撥，兩倉分別保留 2 件及 1 件"}
+    }
+  },
   "findings":[{"id":"PC-1","severity":"P1","trigger":"數量不足","evidence":"TASK-1","impact":"可能誤扣庫存","blocking":true,"resolution":"補上不足不扣的斷言並重驗"}]
 }
 ~~~
 
-`coverage` 用每一個必要編號索引具體證據。v3 另須逐一審查 FE、BE、DB 編號，包含沿用和不適用判定。v2 起兩次審查均涵蓋 SRC、REQ、AC、CASE、MUT、TASK、TEST。計畫審查還要填寫從原始證據推導的結論、反例查核、限制。v1 計畫涵蓋需求、驗收、任務，實作再加產品檢查。`PASS` 須無未解決的阻擋項。`FAIL` 代表缺陷成立，`BLOCKED` 代表必要證據或決議不足。缺陷嚴重度為 P0 至 P3 或 Suggestion。相同根因沿用編號，重審以新證據說明處置。最多三輪，無進展或缺決策時提前停下。雜湊用於識別版本，無法證實審查人身分或語意正確性。
+兩次審查都須提供 `derivation`、`challenges` 和 `limits`，逐項寫出 `judgment` 及 `evidence`。每個引文至少三個字元，須可在指定檔案中逐字找到，不能只列編號。可引用 `request.json`、`plan.json`、`context.md`、`verification/` 下的 `ledger.json`、`results.json`、`counterexamples.json`、工作目錄的 `scenarios.json`、`scenarios.feature` 或 `development-spec.md`。實作審查的 TEST 必須引用清單中對應的 `receipt`。工具記錄各引文檔案的雜湊。審查者仍須核對引文是否支持結論。
+
+v1 計畫涵蓋需求、驗收、任務，實作再加產品檢查。v2 起兩次審查均涵蓋 SRC、REQ、AC、CASE、MUT、TASK、TEST。v3 另須逐一審查 FE、BE、DB 編號，包含沿用和不適用判定。
+
+`FAIL` 代表缺陷成立，`BLOCKED` 代表必要證據或決議不足。缺陷嚴重度為 P0 至 P3 或 Suggestion。`PASS` 須無未結的 P0、P1 或 `blocking=true` 缺陷。重審讀取 `open_findings`，同一根因沿用編號。既有缺陷即使省略仍會保留。新紀錄的 `resolutions` 逐一說明已完成的修正和結案證據。例如修正拒絕情境後可加入下列欄位。
+
+~~~json
+{"resolutions":{"PC-1":{"fix":"新增不足時不扣帳的固定案例","verification":"核對 A 倉不足時拒絕整筆且兩倉餘額均不變","evidence":{"file":"verification/ledger.json","quote":"拒絕整筆調撥，兩倉分別保留 2 件及 1 件"}}}}
+~~~
+
+非阻擋文字修正集中在下一次必要修訂。每個版本每個階段最多三輪，無進展或缺決策時提前停下。雜湊用於識別版本，無法證實審查人身分或語意正確性。

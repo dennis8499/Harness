@@ -1,7 +1,11 @@
 # 07 程式實作
 
-核對實作要求與計畫內容，執行 `workflow.py begin <id> --revision <revision> --request "實際實作指示"`。沿用既有授權。缺明確實作要求時停在計畫。保護原有工作樹差異，依序執行任務。
+1. 核對 `status` 與實際對話。首次開工須有本版 `READY` 及使用者直接要求修改產品的指示。例如「我想要實作一個功能」之後只回覆「CTS 推送版本通知」，交付計畫後停止。已開工時沿用原始紀錄，不再執行 `begin`。
+2. 已有明確指示且 `can_begin=false` 時，在同一範圍沿用真實原話。原始輸入就是明確指示時用 `workflow.py authorize <id> --revision <revision> --source request`，僅讀直接輸入的文字。後續明確回覆「請實作」時用 `workflow.py authorize <id> --revision <revision> --source reply --quote "請實作"`，逐字引用該次指示。保留限制和否定語意。缺指示或超出已授權範圍就停在計畫。
+3. `can_begin=true` 後執行 `workflow.py begin <id> --revision <revision>`。收到 `STARTED` 才依任務修改產品，保護原有差異。授權與審查版本綁定。CLI 能核對已登錄的來源和文字，無法驗證發言人身分。不得改寫、推測或代替使用者授權。
 
-先透過公開介面取得可區分目標行為的失敗斷言，再實作最小變更並重跑。啟動失敗不算成功重現。重構先確保特徵測試通過，再比對新舊結果。將紅燈、綠燈、重構後結果、命令與位置保存在工作目錄 evidence/。變更契約或擴張範圍時回到規格與計畫審查。
+動手前按任務執行 `preflight <id> --task TASK-1 --path src/File.cs`，每個預計編輯的檔案各給一個 `--path`。若 `outside` 非空，先核對範圍。環境有變動用 `preflight <id> --environment`。預檢不能授權開工。
+
+先透過公開介面取得可區分目標行為的失敗斷言，以 `test <id> --only TEST-1 --stage red` 留證。核對失敗原因，啟動失敗不算成功重現。實作最小變更後用 `--stage green` 留證。重構先確保特徵測試通過，再比對新舊結果。完成後執行完整 `test <id>`。變更契約或擴張範圍時依[重新規劃](../workflow.md)處理。
 
 v3 另按三層文件與設計編號核對實作差異。v2 起以同版 scenarios.feature 做 BDD 情境，沿用 CASE 標籤及 scenarios.json 的型別化輸入與預期值。把固定資料接進專案現有測試，逐例連至公開介面的斷言。保留 CASE 和測試名稱對照，在 TDD 紅燈、綠燈、重構各步核對原始預期。無 BDD 執行器的專案可直接讀 JSON 做參數化測試。

@@ -48,7 +48,7 @@
 - TASK 沿用 ac。每個 TEST 以 cases 指定實際檢查的 CASE，所屬 AC 集合須與 ac 完全一致。修改庫覆蓋其任務的所有情境。只驗證的庫另列受影響的 ac，覆蓋其所有情境。計畫內的 SRC、REQ、AC、CASE、MUT、TASK、TEST 編號互異，建議用英文、數字及連字號。
 - 執行 `workflow.py plan <id>`。工具以同一份驗收帳產生 PLAN.md、scenarios.json、scenarios.feature，並以 Gherkin 解析器編譯所有情境、核對標籤及步驟。三者共同發布。產物手改時保留原稿，將決議合併回輸入。中斷時保留 .plan-pending.json，排除寫入問題後以 plan 接續。
 - 由審查者先從原話及舊版證據獨立推導，再依[審查格式](workflow.md)逐項核對。審查通過才交付這三份文件，列出版本及待實測的人工項目。只讀 status 不啟動模型、測試、解析器或安裝程序。
-- 開發者在 begin 後依相同 revision 使用 JSON 的 scenarios 陣列或 Gherkin 的 CASE 標籤。每筆含 req、ac、tasks、checks、detects、risk、basis、前提、操作與預期行為。人工案例標示 @manual，待實作觀測另加 @pending。以專案的步驟定義連到實際公開介面，按 CASE 留下斷言結果。現有執行器核對測試數及成功訊號，實際測到的情境與紅綠燈仍需逐筆審查。
+- 開發者在 begin 後依相同 revision 使用 JSON 的 scenarios 陣列或 Gherkin 的 CASE 標籤。每筆含 req、ac、tasks、checks、tests、detects、risk、basis、前提、操作與預期行為。人工案例標示 @manual，待實作觀測另加 @pending。按[測試報告契約](product-results.md)連結真實測試名稱。執行器核對結果及版本，審查者仍需確認斷言是否能辨別預期行為。
 
 ## 從 v1 升級
 

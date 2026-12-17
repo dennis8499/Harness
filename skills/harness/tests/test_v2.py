@@ -15,6 +15,7 @@ from reconcile import read_json, reconcile
 from report import encode, write, file_hash
 from verify import generate, publish, existing, outcome
 from workflow import workflow
+from review_fixtures import synthetic_notes
 from workspace import validate
 
 
@@ -103,7 +104,7 @@ class V2(unittest.TestCase):
                 ids.add(a["case_id"])
         record = dict(subject=state["revision"], mode="self", reason="合成樣本",
                       by="test", verdict="PASS", summary="合成範例", findings=[],
-                      coverage={key:"合成測試" for key in ids}, derivation="重新推導",
+                      coverage=synthetic_notes(self.work, ids), derivation="重新推導",
                       challenges="辨認空倉", limits="僅模型")
         record.update(changes)
         write(self.work / "review.json", encode(record))
@@ -112,6 +113,8 @@ class V2(unittest.TestCase):
     def test_survivors_fail_and_cannot_be_reviewed(self):
         self.ac["examples"] = self.ac["examples"][:3]
         self.plan["checks"][0]["cases"] = ["CASE-01","CASE-02","CASE-03"]
+        check = self.plan["checks"][0]
+        check["case_tests"] = {k:check["case_tests"][k] for k in check["cases"]}
         report = self.verify()
         self.assertEqual(report["status"], "FAILED")
         self.assertEqual([f["id"] for f in read_json(self.v / "counterexamples.json")["failures"]],
@@ -270,15 +273,87 @@ class V2(unittest.TestCase):
         self.verify()
         self.assertEqual(self.op("baseline")["state"],"MEASURED")
         previous=self.review(self.op("plan"))
-        self.op("begin",revision=previous["revision"],request="開始")
+        self.op("authorize",revision=previous["revision"],source="reply",quote="請實作")
+        self.op("begin",revision=previous["revision"])
         path.write_text("count = 2\n",encoding="utf8")
         self.plan["risks"]="修訂說明"
         self.save()
         current=self.op("plan")
         self.assertNotEqual(previous["revision"],current["revision"])
         self.assertEqual(self.review(current)["state"],"READY")
-        self.op("begin",revision=current["revision"],request="接續")
+        self.op("authorize",revision=current["revision"],source="reply",quote="請繼續實作")
+        self.op("begin",revision=current["revision"])
         self.assertEqual(self.op("status")["changes"]["app"],["stock.py"])
+
+    def test_replan_expansion_preserves_original_and_requires_fresh_review(self):
+        self.manual()
+        product = self.root/"stock.py"
+        product.write_text("original")
+        (self.root/"src").mkdir()
+        extra = self.root/"src/Enums.cs"
+        extra.write_text("before")
+        self.plan["repos"][0]["baseline"] = dict(kind="local",method="run existing",
+            argv=["{python}","-c","print('pass=37')"],success="pass=37",count=r"pass=(\d+)")
+        self.verify()
+        self.op("baseline")
+        receipt = (self.work/"evidence/baseline-app.json").read_bytes()
+        ready = self.review(self.op("plan"))
+        self.op("authorize", revision=ready["revision"], source="reply", quote="請實作")
+        self.op("begin", revision=ready["revision"])
+        product.write_text("new")
+        extra.write_text("after")
+        unrelated = self.root/"customer.txt"
+        unrelated.write_text("leave alone")
+        paths = self.plan["tasks"][0]["paths"]
+        paths.append("src/")
+        self.save()
+        log = self.work/"progress.jsonl"
+        before = log.read_bytes()
+        self.assertIn("src/Enums.cs", self.op("replan")["impact"]["app"]["outside"])
+        paths[-1] = "src/Enums.cs"
+        self.save()
+        blocked = self.op("replan")
+        self.assertEqual(blocked["state"], "BLOCKED")
+        self.assertEqual(blocked["impact"]["app"]["outside"], ["customer.txt"])
+        with self.assertRaises(ValueError):
+            self.op("replan",apply=blocked["proposal"])
+        self.assertEqual(log.read_bytes(), before)
+        unrelated.unlink()
+        proposal = self.op("replan")
+        self.assertEqual(proposal["impact"]["app"]["expanded"], ["src/Enums.cs"])
+        self.assertEqual(proposal["impact"]["app"]["approved"], ["stock.py"])
+        with self.assertRaisesRegex(ValueError,"replan"):
+            self.op("plan")
+        write(self.work/"context.md",b"changed context")
+        with self.assertRaisesRegex(ValueError,"變動"):
+            self.op("replan",apply=proposal["proposal"])
+        proposal = self.op("replan")
+        extra.write_text("newer")
+        with self.assertRaisesRegex(ValueError,"變動"):
+            self.op("replan",apply=proposal["proposal"])
+        self.assertEqual(log.read_bytes(), before)
+        result = self.op("replan",apply=self.op("replan")["proposal"])
+        self.assertEqual(result["state"], "PENDING")
+        with self.assertRaises(ValueError):
+            self.op("begin",revision=result["revision"])
+        with self.assertRaises(ValueError):
+            self.op("baseline")
+        self.assertIn("Enums.cs",(self.work/"PLAN.md").read_text("utf8"))
+        self.assertFalse(self.review(result)["can_begin"])
+        self.op("authorize", revision=result["revision"],source="reply",quote="請實作")
+        self.op("begin",revision=result["revision"])
+        self.assertEqual(self.op("status")["changes"]["app"], ["src/Enums.cs","stock.py"])
+        self.assertEqual((self.work/"evidence/baseline-app.json").read_bytes(),receipt)
+        self.assertEqual(extra.read_text(),"newer")
+        self.plan["repos"][0]["baseline"]["method"] = "rewritten"
+        self.save()
+        with self.assertRaisesRegex(ValueError,"基準"):
+            self.op("replan")
+        self.plan["repos"][0]["path"]="different"
+        (self.root/"different").mkdir()
+        self.save()
+        with self.assertRaisesRegex(ValueError,"Repo"):
+            self.op("replan")
 
     def test_existing_product_cannot_masquerade_as_greenfield(self):
         self.manual()

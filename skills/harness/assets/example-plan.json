@@ -14,5 +14,14 @@
   "rollback": "此練習不持久化資料。若行為不符，停用本次新增的調撥入口並重跑原測試。",
   "repos": [{"id":"app","path":".","mode":"change","impact":"示範庫存公開介面與其測試","baseline":{"kind":"new","reason":"空白專案首次新增調撥函式。"}}],
   "tasks": [{"id":"TASK-1","repo":"app","action":"以公開介面測試足額、臨界值和拒絕，再實作調撥","deliverable":"可呼叫的調撥函式及回歸測試","paths":["stock.py","test_stock.py"],"depends":[],"ac":["AC-1"]}],
-  "checks": [{"id":"TEST-1","repo":"app","kind":"auto","ac":["AC-1"],"cases":["CASE-01","CASE-02","CASE-03","CASE-04","CASE-05"],"method":"經公開函式逐例比對五組固定算例與庫存總額","threshold":"五個測試全部通過，無跳過","evidence":"unittest 的測試數、結束碼及執行摘要","argv":["{python}","-B","-m","unittest","test_stock","-v"],"count":"Ran (\\d+) tests?","minimum":5,"success":"(?m)^OK\\s*$"}]
+  "checks": [{"id":"TEST-1","repo":"app","kind":"auto","ac":["AC-1"],"cases":["CASE-01","CASE-02","CASE-03","CASE-04","CASE-05"],
+    "report":"unittest",
+    "case_tests":{
+      "CASE-01":["test_stock.WarehouseTransfer.test_CASE_01"],
+      "CASE-02":["test_stock.WarehouseTransfer.test_CASE_02"],
+      "CASE-03":["test_stock.WarehouseTransfer.test_CASE_03"],
+      "CASE-04":["test_stock.WarehouseTransfer.test_CASE_04"],
+      "CASE-05":["test_stock.WarehouseTransfer.test_CASE_05"]
+    },
+    "method":"經公開函式逐例比對五組固定算例與庫存總額","threshold":"五個測試全部通過，無跳過","evidence":"unittest 的 CASE 名稱、結果與測試數","argv":["{python}","-B","-m","unittest","test_stock","-v"],"count":"Ran (\\d+) tests?","minimum":5,"success":"(?m)^OK\\s*$"}]
 }

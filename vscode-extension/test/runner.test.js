@@ -50,3 +50,23 @@ test('package declares a matching handler for each palette command',async()=>{
   assert.deepEqual([...handlers.keys()].sort(),json.contributes.commands.map(c=>c.command).sort());
   assert.equal(json.capabilities.untrustedWorkspaces.supported,false);
 });
+
+test('read-only diagnostics return blocked reports without enabling a write command',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness views '));
+  t.after(async()=>fs.rm(root,{recursive:true,force:true}));
+  const invoke=(...args)=>run(python,root,scripts,'workflow',args,()=>{});
+  await invoke('example','demo');
+  const work=path.join(root,'docs/specs/demo');
+  const plan=JSON.parse(await fs.readFile(path.join(work,'plan.json'),'utf8'));
+  delete plan.checks[0].case_tests;
+  await fs.writeFile(path.join(work,'plan.json'),JSON.stringify(plan));
+  assert.equal((await invoke('preflight','demo','--environment')).state,'BLOCKED');
+  await assert.rejects(invoke('preflight','demo'),/case_tests/);
+  const journal=path.join(work,'progress.jsonl');
+  await fs.writeFile(journal,'malformed\n');
+  for(const args of [['status','demo','--brief'],['status','demo','--explain'],['summary','demo']]) {
+    assert.equal((await invoke(...args)).state,'BLOCKED');
+  }
+  assert.equal(await fs.readFile(journal,'utf8'),'malformed\n');
+  await assert.rejects(invoke('preflight','demo'));
+});

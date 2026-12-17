@@ -10,9 +10,11 @@ import re
 import subprocess
 import sys
 
+import product_results
+import reviewing
 from reconcile import require, text, read_json
 from report import file_hash, encode, write, digest
-from workspace import child, fields, hash_object, matches, snapshot
+from workspace import child, fields, hash_object, matches
 
 LOG = "progress.jsonl"
 
@@ -66,7 +68,44 @@ def last(events, kind, **criteria):
                  and all(e.get(k) == v for k, v in criteria.items())), None)
 
 
-def review(work, events, file, stage, subject, required, *, v2=False):
+def start_authorization(current, start):
+    """A historical begin alone cannot establish the user's implementation target."""
+    before = current[:current.index(start)]
+    plan = last(before, "plan")
+    reviewed = last(before, "plan-review")
+    if (not plan or not reviewed or reviewed.get("verdict") != "PASS"
+            or not plan["revision"] == reviewed["revision"] == start["revision"]):
+        return None
+    grant = last(before[before.index(reviewed):], "authorize",
+                 revision=plan["revision"], review=reviewed["digest"])
+    if grant and grant["digest"] == start.get("authorization") and grant["quote"] == start.get("request"):
+        return grant
+    return None
+
+
+def open_findings(work, events, stage):
+    """Carry findings across revisions, including non-blocking items awaiting a batch fix."""
+    issues = {}
+    for event in events:
+        if event["event"] == stage:
+            record = archived(work, event["proof"])
+            for key in record.get("resolutions", {}):
+                issues.pop(key, None)
+            for finding in record["findings"]:
+                issues[finding["id"]] = finding
+    return issues
+
+
+def final_proofs(events, subject, checks):
+    proofs = {}
+    for key in checks:
+        event = last(events, "check", subject=subject, check=key)
+        if event and event.get("stage", "final") == "final":
+            proofs[key] = event["proof"]
+    return proofs
+
+
+def review(work, events, file, stage, subject, required, *, proofs=None):
     data = read_json(child(work, file))
     fields(data, "by", "summary", "subject", "mode", "verdict")
     require(data["subject"] == subject, "審查版本不符")
@@ -74,52 +113,68 @@ def review(work, events, file, stage, subject, required, *, v2=False):
             "無效審查方式或結論")
     if data["mode"] == "self":
         fields(data, "reason")
-    if v2 and stage == "plan-review":
-        fields(data, "derivation", "challenges", "limits")
-    require(isinstance(data.get("coverage"), dict) and set(data["coverage"]) == required
-            and all(map(text, data["coverage"].values())), "須列出每個必要項目的審查依據")
-    findings = data["findings"]
-    require(isinstance(findings, list), "findings 須為清單")
-    seen = set()
-    for f in findings:
-        fields(f, "id", "severity", "evidence", "impact", "trigger", "resolution")
-        require(f["id"] not in seen and f["severity"] in ("P0", "P1", "P2", "P3", "Suggestion")
-                and type(f.get("blocking")) is bool, "缺陷編號重複或欄位錯誤")
-        seen.add(f["id"])
-        require(data["verdict"] != "PASS" or not (f["blocking"] or f["severity"] in ("P0", "P1")),
-                "仍有阻擋缺陷")
-    count = sum(e["event"] == stage for e in events)
+    reviewing.validate(work, data, required, open_findings(work, events, stage), proofs or {})
+    current = events[events.index(last(events, "plan")):]
+    count = sum(e["event"] == stage for e in current)
     require(count < 3, "三輪審查已用完，請先處理阻擋原因後重新規劃")
     return data["verdict"], archive(work, "reviews", data)
 
 
-def evaluate(check, output, code):
+def _console(check, output, code):
     counts = re.findall(check["count"], output)
     n = int(counts[0]) if len(counts) == 1 and str(counts[0]).isdecimal() else 0
     skipped = re.search(r"(?i)(?:\b(?:skipped|pending|todo)\s*[:=]?\s*[1-9]|\b[1-9]\d*\s+skipped\b"
-                        r"|[.]{3} skipped\b|# SKIP\b(?!ped))", output)
+                        r"|[.]{3} skipped\b|# SKIP\b(?!ped)|(?:略過|跳過|跳过)\s*[:：]\s*[1-9])", output)
     ok = (code == 0 and n >= max(1, check.get("minimum", 1))
           and not skipped and re.search(check["success"], output))
     return "PASS" if ok else "FAILED", n
 
 
+def evaluate(check, output, code):
+    """Console-only callers cannot verify a file-based or unmapped CASE report."""
+    if check.get("report") in ("trx", "json"):
+        return "UNVERIFIED", 0
+    console = _console(check, output, code)
+    if "cases" not in check:
+        return console
+    try:
+        product_results.validate_mapping(check, check.get("id", "TEST"))
+        result = product_results.summarize(check, None, output, code, console)
+        return result["result"], result["count"]
+    except ValueError:
+        return "UNVERIFIED", 0
+
+
 def run_product(check, root, *, baseline=False):
+    product_results.validate_mapping(check, check.get("id", "baseline"))
     argv = [sys.executable if s == "{python}" else s for s in check["argv"]]
     try:
         with tempfile.TemporaryDirectory(prefix="harness-pyc-") as cache:
+            directory = Path(cache) / "results"
+            directory.mkdir()
+            argv = [str(directory) if s == "{results}" else s for s in argv]
             env = dict(os.environ, PYTHONPYCACHEPREFIX=cache, PYTHONDONTWRITEBYTECODE="1")
             if check["argv"][0] == "{python}":
                 argv[1:1] = ["-B", "-X", f"pycache_prefix={cache}"]
             proc = subprocess.run(argv, cwd=root, capture_output=True, stdin=subprocess.DEVNULL,
                                   env=env, shell=False, timeout=check.get("timeout", 120))
+            output = (proc.stdout + b"\n" + proc.stderr).decode("utf-8", "replace")
+            info = dict(exit=proc.returncode, output_sha256=digest(output.encode()), argv=check["argv"])
+            if check.get("report") or "cases" in check:
+                try:
+                    console = _console(check, output, proc.returncode) if check.get("report") == "unittest" else None
+                    info.update(product_results.summarize(check, directory, output, proc.returncode, console))
+                except ValueError as exc:
+                    return dict(info, result="UNVERIFIED", reason=str(exc), count=0)
+                if baseline:
+                    info["observed"] = [f"{check['report']} {info['passed']}/{info['count']}"]
+                return info
     except (OSError, subprocess.TimeoutExpired) as err:
         return dict(result="UNVERIFIED", reason=type(err).__name__, count=0)
-    output = (proc.stdout + b"\n" + proc.stderr).decode("utf-8", "replace")
     status, count = evaluate(check, output, proc.returncode)
     # Store the matching summary, not complete logs or inherited environment values.
     success = re.search(check["success"], output)
-    info = dict(result=status, count=count, exit=proc.returncode, output_sha256=digest(output.encode()),
-                success_match=bool(success), argv=check["argv"])
+    info.update(result=status, count=count, success_match=bool(success))
     if baseline:
         # Keep only the reviewed, non-sensitive assertion and count selected by the plan.
         info["observed"] = [match.group(0).strip() for match in
@@ -143,15 +198,26 @@ def check_task_changes(plan, changes):
         matches(p, t["paths"]) for p in changes[t["repo"]])]
 
 
+def test_runs(events):
+    """Latest run per stage in this revision. Only final receipts can close a check."""
+    runs = {}
+    for event in events:
+        if event["event"] == "check" and "stage" in event:
+            runs.setdefault(event["check"], {})[event["stage"]] = {
+                k:event[k] for k in ("subject", "proof", "result", "reason") if k in event}
+    return runs
+
+
 def receipts(work, events, subject, checks):
     missing, failed, current = [], [], {}
     for key, check in checks.items():
         event = last(events, "check", subject=subject, check=key)
-        if not event:
+        if not event or event.get("stage", "final") != "final":
             missing.append(key)
             continue
         proof = archived(work, event["proof"])
-        require(proof["subject"] == subject and proof["id"] == key, "證據版本或項目不符")
+        require(proof["subject"] == subject and proof["id"] == key
+                and proof.get("stage", "final") == "final", "證據版本、階段或項目不符")
         if check["kind"] == "human":
             path = child(work, proof["file"])
             if not path.is_file() or file_hash(path) != proof["sha256"]:
@@ -160,7 +226,11 @@ def receipts(work, events, subject, checks):
         elif proof["result"] == "PASS":
             require(proof["exit"] == 0 and proof["count"] >= max(1, check.get("minimum", 1))
                     and proof["success_match"] and proof["argv"] == check["argv"], "測試紀錄不一致")
+            if check.get("report") or "cases" in check:
+                product_results.confirm(check, proof)
         current[key] = event["digest"]
-        if proof["result"] != "PASS":
+        if proof["result"] == "UNVERIFIED":
+            missing.append(key)
+        elif proof["result"] != "PASS":
             failed.append(key)
     return missing, failed, hash_object(current)

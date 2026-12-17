@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
-import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -16,16 +14,20 @@ import handoff
 import development
 import design_docs
 import intake
-from delivery import (append, archive, archived, check_task_changes, human, journal, last,
-                      receipts, review, run_product)
+import insights
+import preflight
+import replan
+import traceability
+from delivery import (append, archive, archived, check_task_changes, final_proofs, human, journal, last,
+                      receipts, review, run_product, start_authorization, test_runs)
 from planning import initialize, readiness, render
 from reconcile import read_json, require, text
 from report import encode, file_hash, write
 from verify import existing, fingerprint, generated_hash, current_hash, evidence_files
-from workspace import child, coverage_ids, delta, hash_object, identifier, load, matches, snapshot
+from workspace import SNAPSHOT_VERSION, child, coverage_ids, delta, hash_object, identifier, load, rows, snapshot
 
 
-def signature(work, ledger):
+def input_hashes(work, ledger):
     # Product sources may change during implementation, the model and plan may not.
     require(not child(work, "verification/.publish-pending.json").exists(),
             "規格發布中斷，請先恢復驗證結果")
@@ -36,7 +38,11 @@ def signature(work, ledger):
     inputs["proofs"] = evidence_files(work, ledger)[1]
     for f in sorted(HERE.glob("*.py")):
         inputs["tool/" + f.name] = file_hash(f)
-    return hash_object(inputs)
+    return inputs
+
+
+def signature(work, ledger):
+    return hash_object(input_hashes(work, ledger))
 
 
 def finish_publication(work, events):
@@ -67,7 +73,7 @@ def finish_publication(work, events):
     return events[-1]
 
 
-def documents_for(work, plan, ledger, report, revision, verdict, link, baselines, *, publish=False):
+def documents_for(work, plan, ledger, report, revision, verdict, link, baselines, *, publish=False, scope=None):
     data, documents = None, {}
     if plan["version"] >= 2:
         data = handoff.manifest(plan, ledger, report, revision, readiness(ledger, report)[0])
@@ -77,13 +83,14 @@ def documents_for(work, plan, ledger, report, revision, verdict, link, baselines
         if plan["version"] == 3:
             documents.update(design_docs.artifacts(plan, ledger, report, data, verdict, link))
     documents["PLAN.md"] = render(work, plan, ledger, report, revision, verdict, link,
-                                  data=data, baselines=baselines)
+                                  data=data, baselines=baselines, scope=scope)
     return documents
 
 
-def publish_plan(work, events, plan, ledger, report, revision, verdict, link=None, *, baselines=None, **details):
+def publish_plan(work, events, plan, ledger, report, revision, verdict, link=None, *, baselines=None, scope=None, **details):
     previous = next((e for e in reversed(events) if "document" in e), None)
-    documents = documents_for(work, plan, ledger, report, revision, verdict, link, baselines, publish=True)
+    documents = documents_for(work, plan, ledger, report, revision, verdict, link, baselines,
+                              publish=True, scope=scope)
     recorded = previous.get("documents", {"PLAN.md": previous["document"]}) if previous else {}
     outputs = {}
     for name, content in documents.items():
@@ -101,40 +108,36 @@ def publish_plan(work, events, plan, ledger, report, revision, verdict, link=Non
     return finish_publication(work, events)
 
 
-def initial_product(work, events, plan, base):
-    """Retain original task paths when replanning work already in progress."""
-    start = last(events, "begin")
-    if not start:
-        return base
-    old = archived(work, last(events, "plan", revision=start["revision"])["frozen"])
-    origin = old.get("origin", old["base"])
-    original_paths = {r["id"]: r["path"] for r in old["plan"]["repos"]}
-    result = {k: dict(files) for k, files in base.items()}
-    for repo in plan["repos"]:
-        key = repo["id"]
-        if repo["mode"] != "change" or original_paths.get(key) != repo["path"]:
-            continue
-        def scopes(p):
-            return [s for t in p["tasks"] if t["repo"] == key for s in t["paths"]]
-        previous, current = scopes(old["plan"]), scopes(plan)
-        for path in origin[key].keys() | base[key].keys():
-            if matches(path, previous) and matches(path, current):
-                if path in origin[key]:
-                    result[key][path] = origin[key][path]
-                else:
-                    result[key].pop(path, None)
-    return result
-
-
-def make_plan(work, events, plan, ledger, roots):
+def make_plan(work, events, plan, ledger, roots, *, proposal=None):
+    base = snapshot(roots, plan)
+    origin, scope, original = base, None, None
+    if last(events, "begin"):
+        original, scope = replan.compare(work, events, plan, roots, base)
+        origin = original["base"]
+        problems = replan.blockers(scope)
+        require(not problems, "\n".join(problems))
+        if proposal is not None:
+            require(scope["proposal"] == proposal, "重新規劃輸入有變動，請重新執行 replan")
+        else:
+            require(not any(i["added_paths"] or i["artifacts"] for i in scope["impact"].values()),
+                    "範圍或快照有變動，請先用 replan 檢視差異，再以 replan --apply 發布草稿")
+    else:
+        require(proposal is None, "尚未開工，請使用 plan")
     report = existing(work)
     pending, blockers = readiness(ledger, report)
-    base = snapshot(roots)
-    stamp = signature(work, ledger)
-    record = dict(inputs=stamp, base=base, origin=initial_product(work, events, plan, base),
+    inputs = input_hashes(work, ledger)
+    stamp = hash_object(inputs)
+    record = dict(inputs=stamp, input_hashes=inputs, base=base, snapshot_version=SNAPSHOT_VERSION,
+                  origin=origin,
                   plan=plan, ledger=ledger, report=report,
                   context=(work/"context.md").read_text("utf-8-sig"))
-    if plan["version"] >= 2:
+    if scope:
+        record["replan"] = scope
+    if original and plan["version"] >= 2:
+        # Replanning does not turn newly created source files into pre-existing behaviour.
+        baseline.confirm_baselines(work, original)
+        record["baselines"] = original["baselines"]
+    elif plan["version"] >= 2:
         record["baselines"] = baseline.check_baselines(work, plan, ledger, record["origin"])
     rev = hash_object(record)
     previous = last(events, "plan")
@@ -142,17 +145,57 @@ def make_plan(work, events, plan, ledger, roots):
         require(not last(events, "begin", revision=rev), "本版已開工，請由 status 續接")
         require(existing(work) == report, "驗證結果變動")
         return
+    changeset = traceability.difference(archived(work, previous["frozen"]), plan, ledger) if previous else None
     frozen = archive(work, "evidence", record)
-    require(existing(work) == report and signature(work, ledger) == stamp, "規劃中輸入已變動")
+    require(existing(work) == report and signature(work, ledger) == stamp
+            and snapshot(roots, plan) == base, "規劃中輸入已變動")
     publish_plan(work, events, plan, ledger, report, rev, "BLOCKED" if blockers else "PENDING",
-                 baselines=record.get("baselines"), frozen=frozen, pending=pending, blockers=blockers)
+                  baselines=record.get("baselines"), scope=scope, frozen=frozen, pending=pending,
+                  blockers=blockers, changeset=changeset)
 
 
-def result(phase, state, **details):
-    return dict(phase=phase, state=state, **details)
+def result(phase, state, *, can_begin=False, **details):
+    executing = phase in ("implementation", "verification", "implementation-review",
+                          "acceptance", "retrospective")
+    return dict(phase=phase, state=state, target="implementation" if executing or can_begin else "plan",
+                can_begin=can_begin, **details)
 
 
 def workflow(root, args):
+    op = args.command
+    if op == "status" and (getattr(args, "brief", False) or getattr(args, "explain", False)):
+        mode = "explain" if getattr(args, "explain", False) else "brief"
+    elif op in ("summary", "review-template", "revision-template"):
+        mode = op
+    else:
+        return _workflow(root, args)
+    work = child(root, "docs/specs/" + identifier(args.work))
+    before = None
+    try:
+        before = journal(work)
+        status = _workflow(root, argparse.Namespace(command="status", work=args.work))
+    except insights.ERRORS as error:
+        status = result("recheck", "BLOCKED", reason=str(error))
+    if mode == "review-template":
+        return insights.review_template(work, status)
+    try:
+        data = insights.describe(work, status, "explain" if mode == "revision-template" else mode, input_hashes)
+        require(before == journal(work), "讀取中工作歷程已變更，請重新查詢")
+    except insights.ERRORS as error:
+        reason = status.get("reason", str(error))
+        return result("recheck", "BLOCKED", work=work.name, reason=reason, blockers=[reason],
+                      message="流程受阻，無法核對本版證據", diagnostic_error=str(error),
+                      next="核對工作目錄、輸入及歷程完整性")
+    if mode == "revision-template":
+        require("revision_changes" in data, "請先發布首版計畫")
+        return dict(work=work.name, phase="planning", state="DRAFT", base=data["revision"],
+                    changes=data["revision_changes"], changed_inputs=data["changed_inputs"],
+                    open_findings=data.get("open_findings", {}), blockers=data.get("blockers", []),
+                    reason="", decisions=[], verification=[], limitations=[])
+    return data
+
+
+def _workflow(root, args):
     work = child(root, "docs/specs/" + identifier(args.work))
     op = args.command
     if op in ("init", "preview", "example", "member-example"):
@@ -169,6 +212,8 @@ def workflow(root, args):
             if not paths and not use_stdin:
                 message = args.title or args.work
             request = intake.collect(root, message, paths)
+            if not paths and not use_stdin:
+                request["sources"][0]["kind"] = "title"
             checksum = hash_object(request)
             if op == "preview":
                 return result("discovery", "DRAFT", request=request["request"], sha256=checksum,
@@ -185,17 +230,30 @@ def workflow(root, args):
     first = last(events, "plan")
     active = bool(first and last(events[events.index(first):], "begin"))
     if op in ("preflight", "baseline"):
-        require(not active, "已開工，請改用產品測試或由 Agent 重新規劃")
-        version = read_json(child(work, "plan.json")).get("version")
+        task = getattr(args, "task", None)
+        paths = getattr(args, "path", [])
+        require(not paths or task, "--path 須搭配 --task")
+        diagnostic = op == "preflight" and (task or getattr(args, "environment", False))
+        require(diagnostic or (not active and not (op == "baseline" and last(events, "begin"))),
+                "已開工，保留原基準，請改用產品測試或 replan")
+        plan = read_json(child(work, "plan.json"))
+        version = plan.get("version")
         require(type(version) is int and version in (1, 2, 3)
                 and child(work, "context.md").is_file()
                 and child(work, "verification/ledger.json").is_file(), "僅能驗證 Harness v1、v2 或 v3 工作")
-        require(read_json(child(work, "verification/ledger.json")).get("version", 1) == version,
-                "計畫與需求帳版本不同")
+        ledger = read_json(child(work, "verification/ledger.json"))
+        require(ledger.get("version", 1) == version, "計畫與需求帳版本不同")
         if op == "baseline":
             state, receipts_by_repo = baseline.measure(work)
             return result("context-engineering", state, observations=receipts_by_repo)
-        return result("specification", "READY")
+        if task:
+            scope = preflight.task_scope(root, plan, task, paths)
+            if active:
+                _workflow(root, argparse.Namespace(command="status", work=args.work))
+            return result("implementation" if active else "planning",
+                          "BLOCKED" if scope["outside"] else "READY", **scope)
+        env = preflight.inspect(root, plan, ledger)
+        return result("specification", "BLOCKED" if env["blocked"]["planning"] else "READY", **env)
     if op == "status" and not first:
         draft = read_json(child(work, "verification/ledger.json"))
         if draft.get("questions") or not draft.get("requirements"):
@@ -214,9 +272,16 @@ def workflow(root, args):
         if not text(draft.get("design")) or not text(draft_plan.get("interfaces")):
             return result("architecture", "DRAFT")
         return result("planning", "DRAFT", verification=report["status"])
-    plan, ledger, roots = load(work, started=active and op != "plan")
-    if op == "plan":
-        make_plan(work, events, plan, ledger, roots)
+    if op == "replan" and getattr(args, "apply", None) is None:
+        # Diagnostics must work even when the verification or plan is out of date.
+        plan = read_json(child(work, "plan.json"))
+        roots = {k: child(root, r["path"], dot=True) for k, r in rows(plan, "repos").items()}
+        _, scope = replan.compare(work, events, plan, roots, snapshot(roots, plan))
+        problems = replan.blockers(scope)
+        return result("replan", "BLOCKED" if problems else "PREVIEW", blockers=problems, **scope)
+    plan, ledger, roots = load(work, started=active and op not in ("plan", "replan"))
+    if op in ("plan", "replan"):
+        make_plan(work, events, plan, ledger, roots, proposal=getattr(args, "apply", None))
         first = last(events, "plan")
         op = "status"
     require(first, "請先執行規格驗證和 plan")
@@ -232,14 +297,14 @@ def workflow(root, args):
     if plan["version"] >= 2:
         expected = documents_for(work, plan, ledger, frozen["report"], rev,
                                  latest.get("verdict", "BLOCKED" if first["blockers"] else "PENDING"),
-                                 latest.get("proof"), frozen["baselines"])
+                                 latest.get("proof"), frozen["baselines"], scope=frozen.get("replan"))
         require(documents == {name: generated_hash(b) for name, b in expected.items()}, "交接內容與本版輸入不符")
     for name, checksum in documents.items():
         require(current_hash(child(work, name)) == checksum, f"{name} 已修改或缺失")
     if reviewed:
         archived(work, reviewed["proof"])
     before = frozen["base"]
-    after = snapshot(roots)
+    after = snapshot(roots, plan)
     start = last(current, "begin")
     checks = {c["id"]: c for c in plan["checks"]}
     all_ids = coverage_ids(plan, ledger, True)
@@ -247,7 +312,9 @@ def workflow(root, args):
         require(before == after, "產品基準已改變，回到 context-engineering 重新規劃")
         report = existing(work)
         pending, blockers = readiness(ledger, report)
-        summary = {}
+        summary = {"replan": frozen["replan"]} if "replan" in frozen else {}
+        if first.get("changeset"):
+            summary["changeset"] = first["changeset"]
         if plan["version"] == 3:
             summary["contracts"] = {r["id"]: r["status"] for r in report["checks"] if r["engine"] == "contract"}
         if blockers:
@@ -255,21 +322,34 @@ def workflow(root, args):
             return result("discovery" if ledger["questions"] else "specification",
                           "BLOCKED", blockers=blockers, revision=rev, **summary)
         if op == "review-plan":
-            verdict, link = review(work, current, args.file, "plan-review", rev,
-                                   coverage_ids(plan, ledger), v2=plan["version"] >= 2)
+            verdict, link = review(work, events, args.file, "plan-review", rev, coverage_ids(plan, ledger))
             reviewed = publish_plan(work, events, plan, ledger, report, rev, verdict, link,
-                                    baselines=frozen.get("baselines"))
+                                    baselines=frozen.get("baselines"), scope=frozen.get("replan"))
             op = "status"
         ready = reviewed and reviewed["verdict"] == "PASS"
+        grant = last(current, "authorize", revision=rev, review=reviewed["digest"]) if ready else None
+        if op == "authorize":
+            require(ready and args.revision == rev, "須有本版審查通過與正確版本才能登錄指示")
+            require(args.source != "request" or plan["version"] == 3, "此版本須引用實際對話指示")
+            quote = intake.implementation_instruction(work, args.source, getattr(args, "quote", None))
+            grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
+                           source=args.source, quote=quote)
+            op = "status"
+        if grant:
+            summary["authorization"] = dict(source=grant["source"], digest=grant["digest"])
         if op == "status":
             return result("plan-review", "READY" if ready else (reviewed or {}).get("verdict", "PENDING"),
-                          revision=rev, pending=pending, specification=report["status"], **summary)
-        require(op == "begin" and ready and text(args.request), "必須先取得本版審查通過與明確實作指示")
+                          revision=rev, pending=pending, specification=report["status"],
+                          can_begin=bool(grant), **summary)
+        require(op == "begin" and grant, "必須先取得本版審查通過，並以 authorize 登錄明確實作指示")
         require(args.revision == rev, "實作版本不符")
-        append(work, events, "begin", revision=rev, request=args.request)
+        require(getattr(args, "request", None) in (None, grant["quote"]), "指示與登錄原話不一致")
+        append(work, events, "begin", revision=rev, request=grant["quote"], authorization=grant["digest"])
         return result("implementation", "STARTED", revision=rev)
-    require(op not in ("review-plan", "begin"), "本版已開工")
-    changes = delta(plan, frozen["origin"], after)
+    require(op not in ("review-plan", "authorize", "begin"), "本版已開工")
+    grant = start_authorization(current, start)
+    require(grant and grant["review"] == latest["digest"], "開工紀錄與本版實作指示不符")
+    changes = delta(plan, replan.product_origin(frozen), after)
     for name, saved in frozen["report"]["inputs"].items():
         if not name.startswith("source/"):
             continue
@@ -278,19 +358,35 @@ def workflow(root, args):
                    in changes[k] for k in roots):
             require(file_hash(source) == saved, "庫外來源已變動，請重查上下文")
     subject = hash_object([rev, after])
-    details = dict(subject=subject, revision=rev, changes=changes)
+    details = dict(subject=subject, revision=rev, changes=changes,
+                   authorization=dict(source=grant["source"], digest=grant["digest"]))
     if op == "test":
+        stage = getattr(args, "stage", "final")
+        require(stage in ("red", "green", "final"), "未知的產品測試階段")
         selected = [c for c in checks.values() if c["kind"] == "auto" and
                     (not args.only or args.only == c["id"])]
         require(selected, "沒有符合的自動檢查")
+        observed = []
         for c in selected:
             info = run_product(c, roots[c["repo"]])
-            if snapshot(roots) != after or signature(work, ledger) != frozen["inputs"]:
+            changed = snapshot(roots, plan) != after or signature(work, ledger) != frozen["inputs"]
+            if changed:
                 info.update(result="UNVERIFIED", reason="測試中輸入變動")
-            proof = archive(work, "evidence", dict(subject=subject, id=c["id"], **info))
-            append(work, events, "check", check=c["id"], subject=subject, proof=proof)
-            if info["result"] == "UNVERIFIED":
+            if stage == "red":
+                outcomes = [v for row in info.get("case_results", {}).values() for v in row.values()]
+                if not (info["result"] == "FAILED" and "Failed" in outcomes and info.get("exit")):
+                    info.update(result="UNVERIFIED", reason=info.get("reason", "未觀測到對應 CASE 測試失敗"))
+            proof = archive(work, "evidence", dict(subject=subject, id=c["id"], stage=stage, **info))
+            append(work, events, "check", check=c["id"], subject=subject, proof=proof,
+                   stage=stage, result=info["result"], reason=info.get("reason"))
+            observed.append(info["result"])
+            if changed:
                 break
+        if stage != "final":
+            expected = "FAILED" if stage == "red" else "PASS"
+            state = "RECORDED" if observed == [expected] * len(selected) else (
+                "UNVERIFIED" if "UNVERIFIED" in observed else "FAILED")
+            return result("implementation", state, runs=test_runs(events[events.index(first):]), **details)
         op = "status"
     if op == "observe":
         data = human(work, args.file, checks, subject)
@@ -300,7 +396,7 @@ def workflow(root, args):
     current = events[events.index(first):]
     missing, failed, evidence = receipts(work, current, subject, checks)
     undone = check_task_changes(plan, changes)
-    details.update(missing=missing, failed=failed, no_changes=undone)
+    details.update(missing=missing, failed=failed, no_changes=undone, runs=test_runs(current))
     if missing or failed or undone:
         require(op == "status", "任務或驗收證據未完成")
         return result("implementation" if undone else "verification",
@@ -309,7 +405,8 @@ def workflow(root, args):
     review_id = hash_object([subject, evidence])
     details.update(review_subject=review_id)
     if op == "review-implementation":
-        verdict, link = review(work, current, args.file, "implementation-review", review_id, all_ids)
+        verdict, link = review(work, events, args.file, "implementation-review", review_id, all_ids,
+                               proofs=final_proofs(current, subject, checks))
         append(work, events, "implementation-review", subject=review_id, proof=link, verdict=verdict)
         op = "status"
     reviewed = last(events[events.index(first):], "implementation-review", subject=review_id)
@@ -320,7 +417,7 @@ def workflow(root, args):
         return result("implementation-review", (reviewed or {}).get("verdict", "PENDING"), **details)
     accepted = last(events, "accept", review=reviewed["digest"])
     if op == "accept" and not accepted:
-        require(snapshot(roots) == after, "產品已變更")
+        require(snapshot(roots, plan) == after, "產品已變更")
         accepted = append(work, events, "accept", subject=subject, review=reviewed["digest"])
     if not accepted:
         require(op == "status", "請先完成驗收")
@@ -338,8 +435,9 @@ def workflow(root, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "preview", "example", "member-example", "status", "preflight", "baseline", "plan", "review-plan", "begin", "test",
-                 "observe", "review-implementation", "accept", "retro"):
+    for name in ("init", "preview", "example", "member-example", "status", "summary", "review-template",
+                 "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
+                 "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
         p.add_argument("work", help="工作代號，工作區根目錄下的 docs/specs/<id>")
         if name in ("init", "preview", "example"):
@@ -349,18 +447,33 @@ def main():
                 p.add_argument("--request-stdin", action="store_true", help="自 stdin 讀取 UTF-8 需求")
                 p.add_argument("--request-file", action="append", default=[], help="本機需求，可重複指定")
                 p.add_argument("--preview-hash", help="檢查 preview 的內容指紋")
+        elif name == "status":
+            view = p.add_mutually_exclusive_group()
+            view.add_argument("--brief", action="store_true", help="顯示續接所需的決議、阻擋及下一步")
+            view.add_argument("--explain", action="store_true", help="列出變動、受影響項目與缺少的證據")
+        elif name == "preflight":
+            mode = p.add_mutually_exclusive_group()
+            mode.add_argument("--environment", action="store_true", help="僅診斷環境，允許開工後查詢")
+            mode.add_argument("--task", help="預先比對任務的修改範圍")
+            p.add_argument("--path", action="append", default=[], help="相對於任務 Repo 的檔案，可重複指定")
         elif name in ("review-plan", "review-implementation", "observe"):
             p.add_argument("--file", required=True, help="相對於本工作目錄的紀錄")
+        elif name == "replan":
+            p.add_argument("--apply", metavar="PROPOSAL", help="核對預覽指紋並發布待審計畫")
+        elif name == "authorize":
+            p.add_argument("--revision", required=True)
+            p.add_argument("--source", required=True, choices=("request", "reply"))
+            p.add_argument("--quote", help="後續使用者明確實作指示的原文")
         elif name == "begin":
-            p.add_argument("--request", required=True)
+            p.add_argument("--request", help="如有提供，須與已登錄的指示相同")
             p.add_argument("--revision", required=True)
         elif name == "test":
             p.add_argument("--only")
+            p.add_argument("--stage", choices=("red", "green", "final"), default="final")
     args = parser.parse_args()
     try:
         data = workflow(Path.cwd().resolve(), args)
-    except (ValueError, OSError, AttributeError, TypeError, KeyError, RuntimeError, re.error,
-            subprocess.SubprocessError) as ex:
+    except insights.ERRORS as ex:
         data = result("recheck", "BLOCKED", reason=str(ex))
     sys.stdout.buffer.write(encode(data))
     if data["state"] in ("FAILED", "FAIL"):

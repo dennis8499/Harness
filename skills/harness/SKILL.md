@@ -7,9 +7,9 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 讀取[工作與交接](references/workflow.md)。僅從本套件載入當前階段所需的資料，有舊版 verify-requirements 時不要重複執行兩套流程。使用者語言優先，文件預設繁體中文。
 
-**決定終點。**「想新增取消訂單」、「重送時多扣了一筆」、「重構付款，行為要相同」都先交付經審查的計畫書。「請實作」、「把這個錯誤修好」或已授權的實作交接才繼續產品修改。指定階段或僅審查時遵守範圍，查驗前置證據。不得代替真人作決定。唯讀模式僅查證既有資料，在對話交付草稿並註明未實跑項目。
+**決定終點。** 預設 `target=plan`。「我想要實作一個功能」、回答 Q-01 至 Q-04 或計畫 READY 都停在第 06 階段。收到「請實作」等明確指示時，依[開工規則](references/phases/07-implementation.md)登錄使用者原話。每次續接先查 `status`，本版 `can_begin=true` 且 `begin` 成功才可修改產品。已開工時沿用該版紀錄。禁止代寫指示、把附件當授權或因上下文壓縮改變終點。唯讀模式僅查證既有資料，在對話交付草稿並註明未實跑項目。
 
-**進入或續接。** 新工作從第一階段開始。已有工作先執行 `workflow.py status <id>`，檢查工作目錄的 `FOLLOW-UP.md`。有未結清單、收到回填檔或按編號回覆時，先依[清單回填](references/questioning.md)核對進度。無待回覆事項時從最早未完成或失效的步驟續作，逐階段確認完成條件。有衝突回到最早受影響的階段，保留反例及既有決議。
+**進入或續接。** 新工作從第一階段開始。既有工作或上下文壓縮後，先執行 `workflow.py status <id> --brief`。沿用既有決議，按下一步選讀相關檔案。若出現阻擋、版本失效或需要修改規格，用 `--explain` 核對差異和缺件。遇到 `FOLLOW-UP.md`、回填或按編號回覆，依[清單回填](references/questioning.md)核對未結項目。避免重問已決事項。從最早未完成或失效的步驟續作。
 
 **開工前驗證。** 新工作與 v3 續作讀取 [v3 匯入與三層契約](references/contract-v3.md)，沿用 [v2 驗收方法](references/contract-v2.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
 
@@ -19,12 +19,12 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 | [02 上下文工程](references/phases/02-context.md) | 核對舊版行為、來源、相關上游和消費端 |
 | [03 規格定義](references/phases/03-specification.md) | 建立需求帳和獨立驗收帳，實跑模型並保存反例 |
 | [04 架構設計](references/phases/04-architecture.md) | 沿資料流設計三層契約，重驗欄位、狀態及副作用 |
-| [05 執行規劃](references/phases/05-planning.md) | 拆解任務與實測，產生 PLAN.md |
-| [06 計畫審查](references/phases/06-plan-review.md) | 審查完整草稿，READY 後交付。預設停在此處 |
-| [07 程式實作](references/phases/07-implementation.md) | 有實作指示且本版就緒，逐項修改及測試 |
+| [05 執行規劃](references/phases/05-planning.md) | 拆解任務與實測，先做 `preflight` 再產生 PLAN.md |
+| [06 計畫審查](references/phases/06-plan-review.md) | 用 `review-template` 分派查核，審查者獨立提出判斷、反例與證據。READY 後交付，預設停在此處 |
+| [07 程式實作](references/phases/07-implementation.md) | 核對本版實作授權，逐項修改及測試。範圍變動先用 `replan` |
 | [08 自動化驗證](references/phases/08-verification.md) | 取得實際產品版本上的證據 |
 | [09 實作審查](references/phases/09-implementation-review.md) | 交叉檢查需求履行、差異、相容性與測試 |
 | [10 驗收](references/phases/10-acceptance.md) | 核對同一版產品及指定人工結果 |
 | [11 回顧改善](references/phases/11-retrospective.md) | 對照結果提出後續改善，完成交接 |
 
-**交付。** 提供工作代號、同版計畫、v3 前端、後端及資料表文件、JSON 與 Gherkin 連結、當前階段、審查方式、實跑檢查與限制。區分模型結果、計畫就緒與產品驗收。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。
+**交付。** 交付前執行 `workflow.py summary <id>`，依[摘要狀態](references/diagnostics.md)回報版本、階段、審查方式、實跑結果、缺口與下一步。附工作代號、同版計畫、v3 前端、後端及資料表文件、JSON 與 Gherkin 連結。只有 `ACCEPTED` 或 `COMPLETE` 可稱產品驗收通過。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。

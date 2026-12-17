@@ -10,7 +10,7 @@ import sys
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
-from reconcile import require, text
+from reconcile import read_json, require, text
 from report import digest, file_hash
 
 LIMIT = 32 * 1024 * 1024
@@ -192,6 +192,30 @@ def validate(request, plan, root):
                     and not plan["request"][previous:start].strip(), "需求來源定位有缺漏")
             previous = end
     require(previous and not plan["request"][previous:].strip(), "需求來源不完整")
+
+
+def implementation_instruction(work, source, quote):
+    """Check a direct instruction, never the contents of an imported attachment."""
+    if source == "request":
+        require(quote is None, "原始指示由 request.json 讀取")
+        request = read_json(work / "request.json")
+        spans = [span for item in request["sources"] if item["kind"] == "text"
+                 and item["name"] == "輸入文字" and "path" not in item
+                 for span in item["spans"]]
+        quote = "\n".join(request["request"][s["start"]:s["end"]] for s in spans)
+    else:
+        require(source == "reply" and text(quote), "請引用使用者明確的實作指示及來源")
+    quote = clean(quote.strip())
+    # Conservative language guard. The CLI cannot authenticate the speaker.
+    direct = re.search(
+        r"^(?:\$harness\s+)?(?:請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
+        r"(?:(?:依|按|照|根據)[^，。！？\n]{1,80})?(?:實作|實現|修正|修好|修復|重構|開工|修改程式)|"
+        r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", quote, re.I)
+    deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
+                         r"(?:修正|修好|修改|重構)(?:本版|這份)?(?:計畫|規格|草稿)|"
+                         r"先不要|不要實作|請勿|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
+    require(direct and not deferred, "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
+    return quote
 
 
 def locate(request, mapping):

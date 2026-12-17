@@ -2,7 +2,11 @@
 
 輸入文字或多份本機需求檔，讓 `$harness` 沿現有程式碼查到畫面、API 與資料表。先從原始需求獨立推導驗收案例，再核對三層設計、執行模型、變異測試與審查。
 
-**下載**　[VSIX](dist/harness-workflow-3.0.0.vsix) · [獨立 Skill](dist/harness-skill-3.0.0.zip) · [完整會員範例](dist/harness-example-3.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v3.md)
+**下載 3.2.0**　[VSIX](dist/harness-workflow-3.2.0.vsix) · [獨立 Skill](dist/harness-skill-3.2.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v3.2.md)
+
+**3.1.0 歷史版本**　[VSIX](dist/harness-workflow-3.1.0.vsix) · [獨立 Skill](dist/harness-skill-3.1.0.zip) · [驗證紀錄](docs/verification-v3.1.md)
+
+**3.0.0 歷史版本**　[VSIX](dist/harness-workflow-3.0.0.vsix) · [獨立 Skill](dist/harness-skill-3.0.0.zip) · [完整會員範例](dist/harness-example-3.0.0.zip) · [驗證紀錄](docs/verification-v3.md)
 
 | 會員資料維護範例 | 開發者可以查到的資訊 |
 |---|---|
@@ -14,6 +18,21 @@
 
 ## 開始使用
 
+### 3.2 審查、預檢、續接與交付
+
+| 需要做的事 | 使用方式 |
+|---|---|
+| 核對審查證據 | `review-template <id>` 列出待審 ID、來源與未結缺陷。審查者逐項提供判斷與引文，沿用原缺陷編號記錄修正和結案依據。[審查格式](skills/harness/references/workflow.md#審查輸入) |
+| 提早查出環境問題 | `preflight <id>` 分開列出規劃、實作和驗收的阻擋項。用 `--task TASK-1 --path src/File.cs` 預查修改範圍 |
+| 恢復進度或修訂規格 | `status <id> --brief` 查看決議和下一步。`--explain` 列出失效原因及受影響編號，`revision-template <id>` 整理待修訂項目 |
+| 交付前核對進度 | `summary <id>` 只計入當前版本的有效驗收證據。詳見[預檢、續接與交付](skills/harness/references/diagnostics.md) |
+
+### 開工與驗收
+
+預設交付經審查的計畫。即使所有需求問題已答覆，仍要有使用者明確的實作指示才能開工。新版本會把指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。
+
+Git 子目錄依所屬版本庫的忽略規則建立快照。開工後需要擴大範圍時，先用 `workflow.py replan <id>` [預覽差異](skills/harness/references/workflow.md)，逐檔確認並發布新版重審。v2、v3 自動驗收依 [CASE 測試報告](skills/harness/references/product-results.md)逐項比對實際的 TRX、unittest 或 JSON 結果。既有工作升級前保留原工具和證據，舊版的測試總數無法代替新版的逐例紀錄。
+
 安裝後在目標專案的 Codex 對話輸入以下內容，或用 VS Code 側欄的「建立工作」貼上文字、多選文件並預覽，再複製接續指令給 Codex。
 
 > $harness 依照「會員需求.docx」和「編輯畫面.html」規劃會員資料維護。顯示名稱上限改為 100 字，未授權時保留原值。請查現有程式碼、驗證需求與三層設計，先交付開發文件。
@@ -24,12 +43,15 @@
 
 ~~~sh
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py member-example member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py preflight member-demo
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py baseline member-demo
 python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py docs/specs/member-demo
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py plan member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-demo
 ~~~
 
-既有 v1、v2 工作保留原格式。工具更新會使舊驗證指紋失效，已開工的工作請用原版本接續。保留舊工作後另開代號使用 v3。
+工具更新會使舊驗證指紋失效。既有工作可用原版本接續。若要用 3.2 接續相同格式的已開工工作，先備份原資料，依[重新規劃流程](skills/harness/references/workflow.md)重驗並重審。保留歷史審查檔案，新送審的 `coverage` 須採用逐項判斷及引文，舊版未結缺陷需補處置紀錄。從 v1 或 v2 切換至 v3 格式時另開代號，保留舊工作。
 
 ## 歷史版本 v2
 

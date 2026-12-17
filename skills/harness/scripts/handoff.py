@@ -31,6 +31,8 @@ def manifest(plan, ledger, report, revision, pending):
                         tasks=[t["id"] for t in plan["tasks"] if ac["id"] in t["ac"]],
                         checks=[c["id"] for c in plan["checks"] if name in c["cases"]],
                         detects=[r["id"] for r in report["checks"] if name in r.get("killed_by", [])])
+            item["tests"] = {c["id"]: c["case_tests"][name] for c in plan["checks"]
+                             if c["kind"] == "auto" and name in c["cases"]}
             for key in ("given", "when", "then"):
                 item[key] = case.get(key, ac[key])
             if "manual" in ac:

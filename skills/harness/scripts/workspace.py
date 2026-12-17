@@ -6,11 +6,13 @@ import ntpath
 from pathlib import Path, PureWindowsPath
 import re
 import subprocess
+import product_results
 
 from reconcile import read_json, require, text, reconcile, scenarios, mutations
 from report import digest, encode, file_hash
 
 SKILL = Path(__file__).resolve().parents[1]
+SNAPSHOT_VERSION = 2
 SKIP = {".git", ".hg", ".svn", ".venv", ".verify-requirements", "__pycache__",
         ".pytest_cache", ".hypothesis", "node_modules", ".mypy_cache", ".ruff_cache"}
 
@@ -76,15 +78,23 @@ def matches(path, patterns):
 
 
 def validate_command(check, key):
+    validate_dependencies(check, key)
     argv = check.get("argv")
     require(isinstance(argv, list) and argv and all(map(text, argv)), f"{key} 需要 argv")
-    fields(check, "success", "count")
-    require(re.compile(check["count"]).groups == 1, f"{key} count 須有一組測試數量")
-    require(not re.search(check["success"], ""), f"{key} 須能辨認成功輸出")
+    product_results.validate_mapping(check, key)
+    if check.get("report") not in ("trx", "json"):
+        fields(check, "success", "count")
+        require(re.compile(check["count"]).groups == 1, f"{key} count 須有一組測試數量")
+        require(not re.search(check["success"], ""), f"{key} 須能辨認成功輸出")
     timeout = check.get("timeout", 120)
     require(type(timeout) is int and 1 <= timeout <= 3600, f"{key} 逾時設定錯誤")
     require(type(check.get("minimum", 1)) is int and check.get("minimum", 1) >= 1,
             f"{key} 最少須有一項測試")
+
+
+def validate_dependencies(item, key):
+    names = strings(item.get("requires", []), f"{key} requires", empty=True)
+    require(set(names) <= {"dotnet", "docker", "testcontainers", "sqlserver"}, f"{key} 未知的環境相依")
 
 
 def coverage_ids(plan, ledger, implementation=False):
@@ -131,11 +141,17 @@ def validate_cases(plan, ledger, repos, tasks, checks):
     coverage_ids(plan, ledger, True)
     owner = {c["id"]: ac["id"] for ac in ledger["acceptance"] for c in scenarios(ac)}
     covered = {key: set() for key in repos}
+    assigned = {}
     for key, check in checks.items():
         ids = set(strings(check.get("cases"), f"{key} cases"))
         require(ids <= owner.keys() and {owner[i] for i in ids} == set(check["ac"]),
                 f"{key} 情境與 AC 不符")
         covered[check["repo"]].update(ids)
+        if check["kind"] == "auto":
+            for case, names in check["case_tests"].items():
+                for name in names:
+                    require(assigned.setdefault((check["repo"], name), case) == case,
+                            f"{key} 多個情境共用相同測試 {name}")
     for key, repo in repos.items():
         if repo["mode"] == "verify":
             expected = set(strings(repo.get("ac"), f"{key} 消費端 AC"))
@@ -177,16 +193,19 @@ def validate(work, plan, ledger, *, started=False):
                 f"{key} Repo 重疊")
         roots[key] = path
         fields(repo, "impact")
+        artifact_dirs(path, repo)
     writable = {k for k, r in repos.items() if r["mode"] == "change"}
     tasks = rows(plan, "tasks")
     covered, changed, done = set(), set(), set()
     for key, task in tasks.items():
+        validate_dependencies(task, key)
         ref = task.get("repo")
         require(ref in writable, f"{key} 不可修改只驗證或未知的 Repo")
         fields(task, "action", "deliverable")
         for p in strings(task.get("paths"), key):
             child(roots[ref], p.removesuffix("/"))
             require(not reserved(p), f"{key} 不可修改流程或環境路徑")
+            require(not matches(p, repos[ref].get("artifact_dirs", [])), f"{key} 不可修改排除目錄")
         ids = set(strings(task.get("ac"), key))
         require(ids <= acs.keys(), f"{key} 引用未知 AC")
         deps = strings(task.get("depends"), key, empty=True)
@@ -205,6 +224,8 @@ def validate(work, plan, ledger, *, started=False):
         require(ids <= acs.keys(), f"{key} 引用未知 AC")
         kind = check.get("kind")
         require(kind in ("auto", "human"), f"{key} 無效驗收方式")
+        if kind == "human":
+            validate_dependencies(check, key)
         if kind == "auto":
             validate_command(check, key)
         verified.update(ids)
@@ -223,12 +244,40 @@ def validate(work, plan, ledger, *, started=False):
     return roots
 
 
-def sources(path):
+def artifact_dirs(path, repo):
+    dirs = strings(repo.get("artifact_dirs", []), "artifact_dirs", empty=True)
+    for directory in dirs:
+        require(directory.endswith("/") and not reserved(directory), "產物目錄須為相對路徑並以 / 結尾")
+        target = child(path, directory[:-1])
+        require(not target.exists() or target.is_dir(), f"產物路徑不是目錄 {directory}")
+    return dirs
+
+
+def git_worktree(path):
+    """A configured root may be a directory *inside* a worktree."""
+    marker = any((folder / ".git").exists() for folder in (path, *path.parents))
+    try:
+        probe = subprocess.run(["git", "--no-optional-locks", "-C", str(path),
+                                "rev-parse", "--is-inside-work-tree"], capture_output=True,
+                               timeout=30, env=dict(os.environ, LC_ALL="C"))
+    except FileNotFoundError:
+        require(not marker, f"無法檢查 Git 工作樹 {path}，請確認 git 可用")
+        return False
+    if probe.returncode and not marker and b"not a git repository" in probe.stderr:
+        return False
+    require(probe.returncode == 0 and probe.stdout.strip() == b"true",
+            f"無法確認 Git 工作樹 {path}，請檢查目錄與 Git 權限")
+    return True
+
+
+def sources(path, exclude=()):
     """Include tracked, staged, unstaged and nonignored untracked files."""
-    if (path / ".git").exists():
+    if git_worktree(path):
+        require(not exclude, "Git 工作樹請使用 .gitignore，artifact_dirs 僅適用非 Git 目錄")
         proc = subprocess.run(["git", "--no-optional-locks", "-C", str(path), "ls-files",
-                               "-z", "--cached", "--others", "--exclude-standard"],
-                              timeout=60, capture_output=True, check=True)
+                               "-z", "--cached", "--others", "--exclude-standard", "--", "."],
+                              timeout=60, capture_output=True)
+        require(proc.returncode == 0, f"Git 無法列出 {path} 的檔案，已停止建立快照")
         names = {s.decode("utf-8") for s in proc.stdout.split(b"\0") if s}
         for name in sorted(names):
             if reserved(name):
@@ -242,7 +291,8 @@ def sources(path):
             raise err
         for folder, dirs, files in os.walk(path, onerror=fail):
             here = Path(folder)
-            dirs[:] = [d for d in dirs if not reserved((here/d).relative_to(path).as_posix())]
+            dirs[:] = [d for d in dirs if not reserved((here/d).relative_to(path).as_posix())
+                       and (here/d).relative_to(path).as_posix() + "/" not in exclude]
             for d in dirs:
                 child(here, d)
             for f in files:
@@ -251,8 +301,10 @@ def sources(path):
                     yield name, child(path, name)
 
 
-def snapshot(roots):
-    return {key: {name: file_hash(source) for name, source in sorted(sources(root))}
+def snapshot(roots, plan=None):
+    repos = rows(plan, "repos") if plan else {}
+    return {key: {name: file_hash(source) for name, source in
+                  sorted(sources(root, artifact_dirs(root, repos.get(key, {}))))}
             for key, root in roots.items()}
 
 

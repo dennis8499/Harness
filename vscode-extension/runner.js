@@ -15,10 +15,19 @@ function run(python, root, scripts, name, args, log, input='') {
     const proc = execFile(python, cmd, {cwd:root, windowsHide:true, shell:false,
       encoding:'utf8', timeout:900000, maxBuffer:4*1024*1024}, (err, stdout, stderr) => {
       if (stdout && args[0]!=='preview') log(stdout.trim());
-      if (err?.code===2 && name==='workflow' && ['status','plan'].includes(args[0])) {
+      const diagnostic=args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
+        (args[0]==='preflight' && args[2]==='--environment');
+      if (name==='workflow' && diagnostic && [1,2].includes(err?.code)) {
         try {
           const report=JSON.parse(stdout);
-          if (report.state==='BLOCKED' && report.revision && report.blockers) return resolve(report);
+          if (['BLOCKED','FAIL','FAILED'].includes(report.state) &&
+              (args[0]==='preflight' ? Array.isArray(report.probes) : report.work===args[1])) return resolve(report);
+        } catch { /* Keep malformed responses on the normal error path. */ }
+      }
+      if (err?.code===2 && name==='workflow' && ['status','plan','replan'].includes(args[0])) {
+        try {
+          const report=JSON.parse(stdout);
+          if (report.state==='BLOCKED' && (report.revision || report.proposal) && report.blockers) return resolve(report);
         } catch { /* Follow the normal error path. */ }
       }
       if (stderr) log(stderr.trim());

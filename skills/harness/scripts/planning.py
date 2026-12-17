@@ -82,7 +82,7 @@ def readiness(ledger, report):
     return pending, blockers
 
 
-def render(work, plan, ledger, report, revision, verdict, review_link=None, *, data=None, baselines=None):
+def render(work, plan, ledger, report, revision, verdict, review_link=None, *, data=None, baselines=None, scope=None):
     pending, blockers = readiness(ledger, report)
     state = "正式計畫" if verdict == "PASS" and not blockers else "草稿"
     lines = [f"# {ledger['title']}｜開發計畫", "",
@@ -98,6 +98,14 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
     for repo in plan["repos"]:
         mode = "修改及驗證" if repo["mode"] == "change" else "只驗證"
         lines.append(f"- {repo['id']}（{repo['path']}，{mode}）　{repo['impact']}")
+    if scope:
+        lines += ["", "### 重新規劃影響", "", f"原始開工版本 {scope['original']}　前次開工版本 {scope['previous']}"]
+        for key, info in scope["impact"].items():
+            lines += [f"- {key} 新增範圍　{', '.join(info['added_paths']) or '無'}",
+                      f"- 已在原範圍修改　{', '.join(info['approved']) or '無'}",
+                      f"- 本版納入的既有差異　{', '.join(info['expanded']) or '無'}",
+                      f"- 舊快照排除的建置產物共 {len(info['artifacts'])} 件",
+                      f"- 影響項目　{', '.join(info['tasks'] + info['ac'] + info['checks']) or '無'}"]
     lines += ["", "## 4. 規則與不變條件", ""]
     lines += [f"- **{r['id']}**　{r['text']}（{r['source']}）" for r in ledger["requirements"]]
     lines += ["", "## 5. 雙向對帳", "", "| 需求 | 驗收 | 角色 | 開發任務 | 產品檢查 | 規格證據 |",
@@ -150,6 +158,8 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
                   f"- 操作　{c['method']}", f"- 通過門檻　{c['threshold']}", f"- 留證　{c['evidence']}"]
         if c["kind"] == "auto":
             lines.append(f"- 執行參數　{c['argv']!r}")
+            for case, names in c.get("case_tests", {}).items():
+                lines.append(f"- {case}　{', '.join(names)}")
         lines.append("")
     lines += ["## 10. 風險與復原", "", plan["risks"], "", plan["rollback"],
               "", "## 11. 決策及未決事項", ""]

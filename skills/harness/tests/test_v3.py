@@ -16,11 +16,13 @@ sys.path.insert(0, str(SKILL / "scripts"))
 
 import development
 import intake
+import traceability
 from reconcile import read_json, reconcile
 from report import encode, write
 from verify import existing, generate, publish
 from workflow import workflow
 from workspace import coverage_ids, validate
+from review_fixtures import synthetic_notes
 
 
 def docx():
@@ -158,9 +160,30 @@ class V3(unittest.TestCase):
         ids = coverage_ids(self.plan,self.ledger)
         record = dict(subject=info["revision"], by="fixture", mode="self", reason="test",
                       verdict="PASS", summary="test",derivation="100",challenges="101",
-                      limits="test",coverage={k:"test" for k in ids if k!=omit},findings=[])
+                      limits="test",coverage=synthetic_notes(self.work,ids-{omit}),findings=[])
         write(self.work/"review.json",encode(record))
         return self.op("review-plan",file="review.json")
+
+    def test_traceability_case_edits_removals_and_renames_include_old_and_new_links(self):
+        old = dict(plan=deepcopy(self.plan), ledger=deepcopy(self.ledger))
+        self.assertFalse(traceability.difference(old,self.plan,self.ledger)["affected"])
+        case = self.ac["examples"][0]
+        case["risk"] += " 新的風險"
+        impact = traceability.difference(old,self.plan,self.ledger)
+        self.assertEqual(impact["edited"],[case["id"]])
+        self.assertEqual(impact["affected"]["TASK"], ["TASK-1","TASK-2","TASK-3"])
+        self.assertEqual(impact["affected"]["REQ"], ["REQ-1","REQ-2"])
+        for group in ("FE","BE","DB","TEST","AC","MUT","CASE"):
+            self.assertTrue(impact["affected"][group])
+        previous = case["id"]
+        case["id"] = "CASE-NEW"
+        self.plan["interfaces"] += " 新的介面"
+        impact = traceability.difference(old,self.plan,self.ledger)
+        self.assertIn(previous, impact["removed"])
+        self.assertIn("CASE-NEW",impact["added"])
+        self.assertIn("plan.json#/interfaces",impact["global_fields"])
+        self.assertIn(previous,impact["affected"]["CASE"])
+        self.assertIn("CASE-NEW",impact["affected"]["CASE"])
 
     def test_real_engines_publish_review_protect_and_invalidate(self):
         result = self.verify()
@@ -315,10 +338,25 @@ class V3(unittest.TestCase):
 
     def test_cross_layer_scenarios_reach_product_acceptance(self):
         self.verify()
-        ready = self.review(self.op("plan"))
-        self.op("begin",revision=ready["revision"],request="實作範例")
+        pending = self.op("plan")
+        required = self.op("review-template")["checklist"]
+        self.assertEqual(set(required),coverage_ids(self.plan,self.ledger))
+        self.assertEqual(required["BE-1"]["source"],"verification/ledger.json#/development/backend/0")
+        self.assertIn("AC-1",required["TEST-1"]["links"])
+        ready = self.review(pending)
+        self.assertFalse(ready["can_begin"])
+        with self.assertRaises(ValueError):
+            self.op("authorize",revision=ready["revision"],source="request")
+        self.op("authorize",revision=ready["revision"],source="reply",quote="請實作範例")
+        self.op("begin",revision=ready["revision"])
         sample = self.work/"sample"
+        red = self.op("test",only=None,stage="red")
+        self.assertEqual(red["state"],"RECORDED",red)
+        self.assertEqual(red["runs"]["TEST-1"]["red"]["result"],"FAILED")
+        self.assertEqual(self.op("summary")["state"],"UNVERIFIED")
+        self.assertEqual(self.op("status")["missing"],["TEST-1"])
         self.assertEqual(self.op("test",only=None)["state"],"FAILED")
+        self.assertEqual(self.op("summary")["state"],"BLOCKED")
         for name in ("member.py","profile.html","schema.sql","test_current.py"):
             path=sample/name
             write(path,path.read_bytes().replace(b"50",b"100").replace(b"51",b"101"))
@@ -335,13 +373,40 @@ class V3(unittest.TestCase):
             write(path,saved.replace(old.encode(),new.encode()))
             self.assertEqual(self.op("test",only=None)["state"],"FAILED")
             write(path,saved)
+        green = self.op("test",only=None,stage="green")
+        self.assertEqual(green["state"],"RECORDED",green)
+        self.assertEqual(self.op("summary")["checks"]["TEST-1"]["result"],"UNVERIFIED")
+        self.assertEqual(self.op("status")["missing"],["TEST-1"])
+        with self.assertRaises(ValueError):
+            self.op("accept")
         done = self.op("test",only=None)
         self.assertEqual(done["phase"],"implementation-review",done)
+        actual = self.op("summary")["checks"]["TEST-1"]
+        self.assertEqual(actual["cases"],{c:"PASS" for c in self.plan["checks"][0]["cases"]})
+        self.assertEqual(actual["count"],actual["passed"])
+        runs = done["runs"]["TEST-1"]
+        self.assertEqual(set(runs),{"red","green","final"})
+        self.assertNotEqual(runs["red"]["subject"],done["subject"])
+        receipt = read_json(self.work/runs["final"]["proof"])
+        self.assertEqual(receipt["subject"],done["subject"])
+        self.assertEqual(len(receipt["case_results"]),12)
+        self.assertEqual(receipt["case_results"]["CASE-01"]["accept_profile.Product.test_sql_CASE-01"],"Passed")
+        self.assertEqual(read_json(self.work/"scenarios.json")["scenarios"][0]["tests"]["TEST-1"],
+                         list(receipt["case_results"]["CASE-01"]))
         record=read_json(self.work/"review.json")
         record.update(subject=done["review_subject"])
         write(self.work/"tested.json",encode(record))
+        with self.assertRaisesRegex(ValueError,"收據"):
+            self.op("review-implementation",file="tested.json")
+        record["coverage"] = synthetic_notes(self.work,record["coverage"],done["subject"])
+        write(self.work/"tested.json",encode(record))
         self.op("review-implementation",file="tested.json")
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
+        with (sample/"member.py").open("a",encoding="utf8") as stream:
+            stream.write("\n# new candidate\n")
+        self.assertEqual(self.op("status")["missing"],["TEST-1"])
+        with self.assertRaises(ValueError):
+            self.op("accept")
 
     def test_empty_project_with_imported_spec_and_new_file(self):
         from baseline import check_baselines
