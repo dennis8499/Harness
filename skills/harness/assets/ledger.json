@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "kind": "feature",
   "title": "兩倉調撥",
   "goal": "庫管員能將庫存由 A 倉移往 B 倉，且總量不變。",
@@ -10,9 +10,7 @@
   "sources": [
     "request.json"
   ],
-  "decisions": [
-    "示例決議 D1 同一筆調撥不允許部分出貨。"
-  ],
+  "decisions": [],
   "questions": [],
   "requirements": [
     {
@@ -278,5 +276,49 @@
         "reason": "純函式，沒有畫面或持久化。"
       }
     ]
-  }
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "設計兩倉調撥功能",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "足額",
+      "then": "全數移轉",
+      "forbidden": "短少"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-2",
+      "quote": "數量不足時不准部分移轉",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "不足",
+      "then": "拒絕",
+      "forbidden": "部分移轉"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-3",
+      "quote": "兩倉總量必須保持不變",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "所有調撥",
+      "then": "總量不變",
+      "forbidden": "增減"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "kind": "transfer",
+      "rule": "RULE-02",
+      "case": "CASE-03",
+      "control": "CASE-02"
+    }
+  ]
 }

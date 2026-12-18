@@ -1,5 +1,8 @@
 """Check the distribution, old-work protections, and Markdown links using only local artifacts."""
 import hashlib
+import json
+import os
+import shutil
 from pathlib import Path
 import re
 import subprocess
@@ -25,7 +28,7 @@ def check_archives():
     for file in files.values():
         with ZipFile(file) as z:
             assert not z.testzip() and len(set(z.namelist())) == len(z.namelist()),file
-    with ZipFile(DIST/"harness-skill-4.0.0.zip") as z, ZipFile(DIST/"harness-workflow-4.0.0.vsix") as ext:
+    with ZipFile(DIST/"harness-skill-5.0.0.zip") as z, ZipFile(DIST/"harness-workflow-5.0.0.vsix") as ext:
         source = {p.relative_to(ROOT).as_posix() for p in SKILL.rglob("*") if p.is_file()
                   and "__pycache__" not in p.parts and p.suffix != ".pyc" and p.name != ".harness-install.json"}
         assert source == set(z.namelist()) == {p[10:] for p in ext.namelist() if p.startswith("extension/skills/")}
@@ -38,31 +41,137 @@ def check_archives():
 
 def check_links():
     total = 0
-    for p in [ROOT/"README.md",ROOT/"docs/verification-v4.md",*(ROOT/"docs/example-v4").rglob("*.md"),*SKILL.rglob("*.md")]:
+    for p in [ROOT/"README.md",ROOT/"docs/verification-v5.md",*(ROOT/"docs/example-v5").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
             if not name or ":" in name or "{" in name or "<" in name:
                 continue
             # Template links are relative to the work where the document is rendered.
-            base = ROOT/"docs/example-v4" if p == SKILL/"assets/development-spec.md" else p.parent
+            base = ROOT/"docs/example-v5" if p == SKILL/"assets/development-spec.md" else p.parent
             assert (base/name).exists(), (p.name,name)
             total += 1
     print(f"{total} links resolved",flush=True)
 
 
+def check_examples():
+    """Verify the shipped receipts and the public commands, in a disposable project."""
+    with ZipFile(DIST/"harness-example-5.0.0.zip") as examples:
+        for name, count, mutations, faults in (("member",19,11,8),("transfer",5,4,3),("retry",2,2,2)):
+            prefix=f"{name}/docs/specs/{name}-demo/"
+            def load(path):
+                return json.loads(examples.read(prefix+path))
+            ledger=load("verification/ledger.json")
+            report=load("verification/results.json")
+            plan=load("plan.json")
+            assert ledger["version"]==plan["version"]==5
+            assert len(load("scenarios.json")["scenarios"])==count
+            assert report["status"]=="VERIFIED" and not report["questions"]
+            engines=report["checks"]
+            assert all(row["status"]=="PASS" for row in engines)
+            killed={r["id"]:r["killed_by"] for r in engines if r["engine"]=="mutation"}
+            assert len(killed)==mutations and all(killed.values()),(name,killed)
+            installed={f["id"] for c in plan["checks"] for f in c.get("faults",[])}
+            assert len(installed)==faults
+            for decision in ledger["decisions"]:
+                assert decision["case"] in killed[decision["mutation"]]
+                assert decision["fault"] in installed
+            assert not any(p.startswith(prefix+"reviews/") for p in examples.namelist())
+            if name=="member":
+                actual={k:v for row in engines if row["engine"]=="hypothesis" for k,v in row["fixed"].items()}
+                assert actual["CASE-14"]["args"]!=actual["CASE-01"]["args"]
+                assert actual["CASE-14"]["actual"][:2]==[422,0]
+                assert actual["CASE-01"]["actual"][:2]==[200,1]
+            if name=="retry":
+                assert load("verification/answers.json")[0]["answers"][0]["choice"]=="A"
+            print(name,count,"cases,",len(killed),"mutations,",faults,"product faults defined",flush=True)
+
+    with tempfile.TemporaryDirectory(prefix="harness5-follow-up-") as temp:
+        root=Path(temp)
+        with ZipFile(DIST/"harness-skill-5.0.0.zip") as z:
+            z.extractall(root)
+        def command(*args, expected=0):
+            result=subprocess.run([*PY,root/"skills/harness/scripts/workflow.py",*args],
+                                  cwd=root,capture_output=True,timeout=45)
+            assert result.returncode==expected,(args,result.stdout,result.stderr)
+            return json.loads(result.stdout)
+        for key,title,questions in (("open","顯示名稱必填，未說明空格如何處理。",1),
+                                    ("clear","顯示名稱必填，僅含半形空格視為空值。",0)):
+            command("init",key,"--kind","feature","--title",title)
+            before=snapshot(root/"docs")
+            result=command("explore",key)
+            assert len(result["questions"])==questions and not result["can_begin"]
+            assert before==snapshot(root/"docs")
+        command("retry-example","demo")
+        work=root/"docs/specs/demo"
+        draft=command("follow-up","demo","--write")
+        assert draft["state"]=="WAITING_DECISION"
+        sheet=work/draft["file"]
+        reply=sheet.read_text("utf-8").replace("＿＿＿＿","Q-01 選 A")
+        sheet.write_text(reply,encoding="utf-8")
+        assert command("follow-up","demo","--write")["file"]=="FOLLOW-UP.pending.md"
+        assert sheet.read_text("utf-8")==reply
+        packet=dict(work="demo",revision=draft["revision"],answers=[
+            dict(id="Q-01",choice="A",source="FOLLOW-UP.md",quote="Q-01 選 A")])
+        (work/"reply.json").write_text(json.dumps(packet),encoding="utf-8")
+        answered=command("resolve","demo","--file","reply.json",expected=2)
+        assert answered["answers"][0]["choice"]=="A" and not answered["can_begin"]
+        assert not answered["questions"] and answered["state"]=="BLOCKED"
+        before=snapshot(work)
+        command("resolve","demo","--file","reply.json",expected=2)
+        assert before==snapshot(work)
+        print("CLI: explicit vs unresolved, sheet preservation, answer, stale replay blocked",flush=True)
+
+
+def check_published_example():
+    """Reopen the completed member example with its original, path-bound local baseline."""
+    with tempfile.TemporaryDirectory(prefix="harness5-completed-") as temp:
+        project=Path(temp).resolve()/"project"
+        work=project/"docs/specs/member-demo"
+        with ZipFile(DIST/"harness-skill-5.0.0.zip") as z:
+            z.extractall(project/".agents")
+        shutil.copytree(ROOT/"docs/example-v5",work)
+        cache=Path(temp).resolve()/"cache"
+        env=dict(os.environ, LOCALAPPDATA=str(cache))
+        command=[*PY,project/".agents/skills/harness/scripts/workflow.py"]
+        def run(op,*args,expected=0):
+            result=subprocess.run([*command,op,work.name,*args],cwd=project,env=env,
+                                  capture_output=True,timeout=60)
+            assert result.returncode==expected,(op,result.stdout[:500],result.stderr[:500])
+            return json.loads(result.stdout)
+
+        before=snapshot(work)
+        lost=run("status","--brief",expected=2)
+        assert lost["state"]=="BLOCKED" and "開工基準" in lost["reason"],lost
+        # Recover only the four original synthetic files from the pending archive.
+        # The CLI independently checks their hashes against the original snapshot.
+        location=cache/"Harness/v5"/hashlib.sha256(str(work).encode()).hexdigest()
+        location.mkdir(parents=True,exist_ok=True)
+        with ZipFile(DIST/"harness-example-5.0.0.zip") as z:
+            for filename in ("member.py","profile.html","schema.sql","test_current.py"):
+                raw=z.read("member/docs/specs/member-demo/sample/"+filename)
+                (location/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
+        status=run("status","--brief")
+        trace=run("trace")
+        assert status["state"]==trace["state"]=="COMPLETE" and not trace["gaps"],status
+        assert trace["regressions"]["DEC-01"]["verified"]
+        assert all(received==expected for received,expected in trace["metrics"].values())
+        assert snapshot(work)==before
+        print("Completed member example: missing baseline blocked, original files restored, COMPLETE",flush=True)
+
+
 def check_legacy():
-    with tempfile.TemporaryDirectory(prefix="harness-v4-legacy-") as folder:
+    with tempfile.TemporaryDirectory(prefix="harness-v5-legacy-") as folder:
         base = Path(folder)
-        with ZipFile(DIST/"harness-skill-4.0.0.zip") as z:
+        with ZipFile(DIST/"harness-skill-5.0.0.zip") as z:
             z.extractall(base/"current")
         scripts = base/"current/skills/harness/scripts"
-        for version in ("1.0.0","2.0.0","3.0.0","3.2.0"):
+        for version in ("1.0.0","2.0.0","3.0.0","3.1.0","3.2.0","4.0.0"):
             project = base/version
             project.mkdir()
-            if version == "3.2.0":
-                with ZipFile(DIST/"harness-skill-3.2.0.zip") as z:
-                    z.extractall(base/"previous")
-                subprocess.run([*PY,base/"previous/skills/harness/scripts/workflow.py","member-example","demo"],
+            if version in ("3.1.0","3.2.0","4.0.0"):
+                with ZipFile(DIST/f"harness-skill-{version}.zip") as z:
+                    z.extractall(base/("previous-"+version))
+                subprocess.run([*PY,base/("previous-"+version)/"skills/harness/scripts/workflow.py","member-example","demo"],
                                cwd=project,capture_output=True,check=True)
             else:
                 with ZipFile(DIST/f"harness-example-{version}.zip") as z:
@@ -72,17 +181,24 @@ def check_legacy():
             before = snapshot(project)
             for script,args in [("workflow.py",["status",key]), ("workflow.py",["plan",key]),
                                 ("workflow.py",["trace",key,"--write"]), ("workflow.py",["test",key]),
+                                ("workflow.py",["explore",key]),("workflow.py",["follow-up",key,"--write"]),
+                                ("workflow.py",["resolve",key,"--file","test.json"]),
                                 ("workflow.py",["begin",key,"--revision","obsolete"]),
                                 ("bootstrap.py",[str(work)]), ("verify.py",[str(work)])]:
                 result = subprocess.run([*PY,scripts/script,*args],cwd=project,capture_output=True,timeout=20)
-                assert result.returncode == 2 and b"v4" in result.stdout+result.stderr, (version,script,args,result)
+                assert result.returncode == 2 and b"v5" in result.stdout+result.stderr, (version,script,args,result)
                 assert before == snapshot(project), (version,script,args)
-            print(version,len(before),"files unchanged across 7 refusals",flush=True)
+            print(version,len(before),"files unchanged across 10 refusals",flush=True)
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     check_archives()
+    check_examples()
+    replay=json.loads(subprocess.check_output([*PY,ROOT/"tests/replay_examples.py"],timeout=45))
+    assert replay==json.loads((ROOT/"docs/replay-v5.json").read_bytes()),"packaged behavior changed"
+    print("Original vs solution: 6 member inputs, 2 retry sequences match the saved observations",flush=True)
+    check_published_example()
     check_legacy()
     check_links()

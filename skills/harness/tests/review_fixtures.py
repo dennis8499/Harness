@@ -33,3 +33,23 @@ def member_changes(info):
             row.update(kind="behavior",designs=[d],claims=["CLAIM-"+str(i) for i in cs])
         result[key] = row
     return result
+
+
+def question(prompt, key="Q-01"):
+    return dict(id=key,prompt=prompt,source="request.json",scenario="合成對照情境",
+                observed="模擬兩種結果",impact="會改變驗收",options={"A":"第一種結果","B":"第二種結果"},
+                recommend="A",reason="測試決議")
+
+
+def scope(text, n=1):
+    return dict(id=f"DEC-{n}",kind="scope",text=text,reason="合成測試決議",
+                source="request.json",quote='"request"')
+
+
+def member_solution(filename, raw):
+    raw=raw.replace(b"50", b"100").replace(b"51", b"101")
+    if filename=="member.py":
+        raw=raw.replace(b"len(name) <= 100:", 'len(name) <= 100 or not name.strip(" 　"):'.encode())
+    if filename=="schema.sql":
+        raw=raw.replace(b"BETWEEN 1 AND 100)", "BETWEEN 1 AND 100) CHECK (length(trim(display_name, ' 　'))>0)".encode())
+    return raw

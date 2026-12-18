@@ -1,0 +1,231 @@
+"""Read-only discovery and explicit, revision-bound follow-up operations."""
+from __future__ import annotations
+
+import re
+
+import intake
+import semantics
+from reconcile import equal, read_json, require, text
+from report import cell, digest, encode, file_hash, write
+from workspace import child, fields, hash_object
+
+
+def _history(work):
+    path=child(work,"verification/answers.json")
+    entries=read_json(path) if path.exists() else []
+    require(isinstance(entries,list),"回答紀錄格式錯誤")
+    previous=None
+    for e in entries:
+        require(e["work"]==work.name and e["previous"]==previous and
+                hash_object({k:v for k,v in e.items() if k!="digest"})==e["digest"],"回答紀錄不一致")
+        previous=e["digest"]
+    return entries
+
+
+def _question(item, key):
+    field=item["target"].split("/")[-1] or "必填欄位"
+    if item["kind"]=="retry":
+        prompt="同一筆交易在成功後重送，是否應再次計入？"
+        scenario="同一交易 T1 送出兩次，對照組為 T1 和 T2 各一次。"
+        options={"A":"同一交易只計一次","B":"每次送出都計入"}
+        reason="可避免網路重試造成重複異動。"
+    else:
+        prompt=f"{field}只有半形空格時，應視為空值嗎？"
+        scenario=f"{field}分別輸入一個半形空格和「林」，兩者長度都是 1。"
+        options={"A":"拒絕純空格並保留原值","B":"接受空格並保留原文"}
+        reason="可避免儲存看起來完全空白的內容。"
+    return dict(id=key,source=item["target"] or "request.json",prompt=prompt,scenario=scenario,
+                observed="模擬對照，尚無實測結果。",impact="影響合法輸入、寫入次數及回歸驗收。",
+                options=options,recommend="A",reason=reason,kind=item["kind"],target=item["target"])
+
+
+def scan(work, plan, ledger, checks=None):
+    result=semantics.inspect(plan,ledger,checks)
+    gaps=result["gaps"]
+    gaps.extend(semantics.decision_evidence(work,ledger))
+    questions={q["id"]:q for q in ledger["questions"]}
+    history=_history(work)
+    recorded={a["id"]:a for h in history for a in h["answers"]}
+    for key,a in recorded.items():
+        questions.setdefault(key,a["question"])
+    def matches(q,item):
+        same_kind=[c for c in result["candidates"] if c["kind"]==item["kind"]]
+        return q.get("kind")==item["kind"] and (q.get("target","")==item.get("target","")
+                or not q.get("target") and len(same_kind)==1)
+    missing=result.pop("missing")
+    for item in result["candidates"]:
+        kind=item["kind"]
+        explicit_space=semantics.space_rule(plan["request"])
+        bound=next((p for p in ledger["probes"] if p["kind"]==kind and p.get("target","")==item["target"]),{})
+        if kind in ("space","retry") and not bound.get("excluded") and (
+                kind=="space" and not explicit_space or kind=="retry" and not re.search(
+                r"只[能可]?計一次|僅一次|只扣一次|不再|不得重複|只入帳一次|每次都",plan["request"])):
+            backed=any(d["kind"]=="behavior" and d["rule"]==bound.get("rule") and d["case"]==bound.get("case")
+                       for d in ledger["decisions"])
+            if not backed and not any(matches(q,item) or q["id"]==bound.get("question") for q in questions.values()):
+                num=1
+                while f"Q-{num:02}" in questions:
+                    num+=1
+                key=f"Q-{num:02}"
+                questions[key]=_question(item,key)
+            if not bound and any(matches(q,item) and q["id"] in recorded for q in questions.values()):
+                gaps.append(f"{item['target']} 回覆尚未連結固定探索案例")
+        elif item in missing and ledger["acceptance"]:
+            gaps.append(f"{item['target']} 缺少探索處置「{item['reason']}」")
+    valid=set()
+    while True:
+        added={k for k,q in questions.items() if k in recorded and recorded[k]["question"]==q
+               and set(q.get("depends",[]))<=valid} - valid
+        if not added:
+            break
+        valid.update(added)
+    closed=set()
+    for d in ledger["decisions"]:
+        qid=d.get("question")
+        if not qid:
+            continue
+        a=recorded.get(qid)
+        if qid not in valid or d.get("choice")!=a.get("choice") or d["source"]!=a["quote"]:
+            gaps.append(f"{d['id']} 缺少同題同選項的回答原文")
+            continue
+        if qid in closed:
+            gaps.append(f"{qid} 有互斥或重複決議")
+        q=a["question"]
+        choice=a.get("choice")
+        if qid.startswith("A-"):
+            if d["kind"]!="evidence" or d.get("file") not in ledger["sources"]:
+                gaps.append(f"{qid} 須引用實際補件檔案")
+        else:
+            if d["kind"]=="evidence" or (q.get("kind") in ("space","retry") and d["kind"]!="behavior"):
+                gaps.append(f"{qid} 行為問題須建立回歸決議")
+            if d["kind"]=="behavior":
+                if q.get("kind") and not any(p.get("rule")==d["rule"] and p.get("case")==d["case"]
+                        and matches(q,p) for p in ledger["probes"]):
+                    gaps.append(f"{qid} 未將原探索輸入固定為回歸案例")
+                if choice in q.get("expectations",{}) and not equal(q["expectations"][choice],d["expect"]):
+                    gaps.append(f"{qid} 案例與所選結果不符")
+                if q.get("kind")=="space" and d.get("outcome")!={"A":"reject","B":"accept"}.get(choice):
+                    gaps.append(f"{qid} 空格處置與答覆不符")
+        closed.add(qid)
+    for p in ledger["probes"]+plan.get("source_map",[]):
+        if p.get("question") in closed:
+            gaps.append(f"{p['id']} 答齊後需以規則和案例或排除決議取代待決連結")
+    active=[]
+    unanswered=[]
+    for key,q in questions.items():
+        a=recorded.get(key)
+        if a and key not in valid:
+            gaps.append(f"{key} 題意已變，須重新確認")
+            a=None
+        if key not in closed:
+            active.append(q)
+            if a:
+                gaps.append(f"{key} 已回覆，待登錄決議及回歸證據")
+            elif set(q.get("depends",[]))<=valid:
+                unanswered.append(q)
+    revision=hash_object([work.name,read_json(child(work,"request.json")),plan,ledger,
+                          {p:file_hash(child(work,p)) for p in ("context.md","verification/answers.json")
+                           if child(work,p).is_file()}])
+    state="BLOCKED" if gaps else "WAITING_DECISION" if active else "DRAFT" if not ledger["rules"] else "CHECKED"
+    result.update(work=work.name,state=state,revision=revision,can_begin=False,
+                  questions=unanswered,pending=[q["id"] for q in active],
+                  answers=list(recorded.values()),decisions=ledger["decisions"],rules=ledger["rules"])
+    return result
+
+
+def current(work):
+    plan=read_json(child(work,"plan.json"))
+    ledger=read_json(child(work,"verification/ledger.json"))
+    semantics.validate(ledger,set())
+    intake.validate(read_json(child(work,"request.json")),plan,work.parents[2])
+    return scan(work,plan,ledger)
+
+
+def check(work, ledger, checks):
+    info=scan(work,read_json(child(work,"plan.json")),ledger,checks)
+    gaps=info["gaps"]
+    return dict(id="semantics",engine="semantics",status="FAILED" if gaps else "PASS",
+                detail="、".join(gaps) if gaps else f"核對 {len(ledger['rules'])} 條規則，{len(info['probes'])} 組固定探索",
+                gaps=gaps,questions=info["questions"],pending=info["pending"],probes=info["probes"])
+
+
+def render(info):
+    lines=[f"# {info['work']} 需求確認單","",f"工作版本 \x60{info['revision']}\x60","",
+           "可分次回答。請保留題號及原文，提供選項或補件位置。填答後仍須重驗和審查。",""]
+    for prefix,title in (("A-","待補資料"),("Q-","待確認行為")):
+        group=[q for q in info["questions"] if q["id"].startswith(prefix)]
+        lines += ["## "+title,""]
+        if not group:
+            lines += ["無",""]
+        for q in group:
+            lines += [f"### {q['id']}　{cell(q['prompt'])}",""]
+            for key,label in (("source","依據"),("scenario","重現情境"),("observed","目前觀測"),("impact","影響")):
+                lines.append(f"- {label}　{cell(q[key])}")
+            if prefix=="Q-":
+                lines += [f"- 選項 {k}　{cell(v)}" for k,v in q["options"].items()]
+                lines.append(f"- 建議 {q['recommend']}　{cell(q['reason'])}")
+            lines+=["- **我的回覆**　＿＿＿＿",""]
+    lines+=["## 已回覆事項",""]
+    for a in info["answers"]:
+        lines += [f"- {a['id']}　{cell(a['question']['prompt'])}　{cell(a['quote'])}"]
+    if not info["answers"]:
+        lines+=["無"]
+    lines+=["",f"回填後請交給 Agent，或在對話說「$harness 接續 {info['work']}」並按題號回答。",""]
+    return "\n".join(lines).encode()
+
+
+def follow_up(work, info):
+    """Never overwrite human edits, including a partially filled answer sheet."""
+    path=child(work,"FOLLOW-UP.md")
+    body=render(info)
+    data=f"<!-- harness-v5 {digest(body)} -->\n".encode()+body
+    if path.exists():
+        old=path.read_bytes().replace(b"\r\n",b"\n")
+        header,_,before=old.partition(b"\n")
+        if header!=f"<!-- harness-v5 {digest(before)} -->".encode():
+            info["preserved"]=path.name
+            path=child(work,"FOLLOW-UP.pending.md")
+            if path.exists():
+                first,_,rest=path.read_bytes().replace(b"\r\n",b"\n").partition(b"\n")
+                require(first==f"<!-- harness-v5 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
+    if not path.exists() or path.read_bytes()!=data:
+        write(path,data)
+    info["file"]=path.name
+    return info
+
+
+def resolve(work, filename):
+    packet=read_json(child(work,filename))
+    info=current(work)
+    require(packet.get("work")==work.name and packet.get("revision")==info["revision"],
+            "工作或問題版本不符，請核對原答覆後重讀 follow-up")
+    requested=packet.get("answers")
+    require(isinstance(requested,list) and requested,"缺少回答")
+    open_items={q["id"]:q for q in info["questions"]}
+    records=[]
+    for answer in requested:
+        fields(answer,"id","source","quote")
+        key=answer["id"]
+        q=open_items.pop(key,None)
+        require(q and answer["source"] in ("reply","FOLLOW-UP.md","FOLLOW-UP.pending.md"),f"{key} 重複、相依題未解決或來源不符")
+        quote=answer["quote"].strip()
+        require(quote.strip("_＿☑[] ") and quote.lower() not in ("x","[x]","同上","建議","待確認"),"缺少明確回覆")
+        if answer["source"]!="reply":
+            sheet=child(work,answer["source"]).read_text("utf-8-sig")
+            block=sheet.partition("### "+key+"　")[2].split("\n##",1)[0]
+            reply=block.partition("**我的回覆**")[2].strip("　 \t\r\n_＿")
+            require(info["revision"] in sheet and quote==reply,"找不到同版該題的完整填答原文")
+        if key.startswith("Q-"):
+            choice=answer.get("choice")
+            require(choice in q["options"],f"{key} 選項不符")
+            exact=rf"(?:{re.escape(key)}\s*[：:]?\s*)?(?:選擇|選|決定|採用|確認)?\s*{re.escape(choice)}[。.]?"
+            require(re.fullmatch(exact,quote) or quote==q["options"][choice],
+                    f"{key} 引文須明確指出唯一選項或逐字填寫選項內容")
+        records.append(dict(id=key,source=answer["source"],choice=answer.get("choice"),quote=quote,question=q))
+    history=_history(work)
+    record=dict(work=work.name,revision=info["revision"],answers=records,
+                previous=history[-1]["digest"] if history else None)
+    record["digest"]=hash_object(record)
+    require(current(work)["revision"]==info["revision"],"回覆期間工作有變動")
+    write(child(work,"verification/answers.json"),encode(history+[record]))
+    return current(work)

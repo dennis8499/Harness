@@ -89,6 +89,8 @@ def exercise(ac, module):
 
     name = ac["check"]
     target = getattr(model, name)
+    project = getattr(model, "encode_" + name, None)
+    fixed = {}
     oracle = getattr(module, "expected_" + name)
     require(oracle is not target, "驗收函式直接引用受測函式")
     old = getattr(model, "old_" + name) if ac["role"] != "target" else None
@@ -97,7 +99,13 @@ def exercise(ac, module):
 
     def compare(args, source, actual, wanted):
         if not equal(actual, wanted):
-            raise PropertyFailure(f"{source} {args!r} 實際 {actual!r}，預期 {wanted!r}")
+            error = PropertyFailure(f"{source} {args!r} 實際 {actual!r}，預期 {wanted!r}")
+            values = dict(function=name, comparison=source, args=args, actual=actual, expected=wanted)
+            try:
+                error.example = json.loads(json.dumps(values, allow_nan=False))
+            except (TypeError, ValueError):
+                error.example = {k: repr(v) for k, v in values.items()}
+            raise error
 
     def check(args, case=None):
         require(isinstance(args, (tuple, list)), "輸入策略應產生引數 tuple 或 list")
@@ -106,7 +114,11 @@ def exercise(ac, module):
             compare(args, "獨立算例與驗收函式不符", expected, case["expect"])
             if ac["role"] == "reproduce":
                 compare(args, "舊版錯誤未重現", call_model(old, args), case["before"])
-        actual = call_model(target, args)
+        inputs = call_model(project, args) if project else args
+        require(isinstance(inputs,(tuple,list)), "模型轉換須產生引數 tuple 或 list")
+        actual = call_model(target, inputs)
+        if case is not None:
+            fixed[case["id"]] = dict(args=list(inputs),actual=actual)
         compare(args, "目標模型", actual, expected)
         if ac["role"] == "preserve":
             compare(args, "新舊行為不同", actual, call_model(old, args))
@@ -131,7 +143,7 @@ def exercise(ac, module):
 
     property_test()
     require(count > 0, "沒有有效的性質測試")
-    return "PASS", f"{ac['role']} 固定算例 {len(movements)} 組，性質測試 {count} 次"
+    return "PASS", f"{ac['role']} 固定算例 {len(movements)} 組，性質測試 {count} 次", fixed
 
 
 def challenge(ac, item, module):
@@ -172,14 +184,16 @@ def run(engine, directory):
             continue
         row = dict(id=ac["id"], engine=engine)
         try:
-            status, detail = checker(ac, module)
+            status, detail, *observed = checker(ac, module)
+            if observed:
+                row["fixed"]=observed[0]
         except Exception as error:
             notes = getattr(error, "__notes__", [])
             if isinstance(error, (ModelFailure, PropertyFailure)):
                 status, detail = "FAILED", str(error)
             else:
                 status, detail = "UNVERIFIED", f"{type(error).__name__} {error}"
-            if isinstance(error, ModelFailure):
+            if isinstance(error, (ModelFailure, PropertyFailure)) and hasattr(error, "example"):
                 row["counterexample"] = dict(error.example, notes=notes)
             detail = "\n".join([detail, *notes])
         rows.append(dict(row, status=status, detail=detail))

@@ -11,6 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from review_fixtures import question, scope, member_solution
 from reconcile import read_json, reconcile
 from report import encode, write, file_hash
 from verify import generate, publish, existing, outcome
@@ -51,7 +52,7 @@ class V2(unittest.TestCase):
             validate(self.work, self.plan, self.ledger)
 
     def test_smoke_kills_four_faults_and_exports_five_cases(self):
-        self.assertEqual(self.plan["version"], 4)
+        self.assertEqual(self.plan["version"], 5)
         report = self.verify()
         self.assertEqual(report["status"], "VERIFIED", report["checks"])
         mutations = [r for r in report["checks"] if r["engine"] == "mutation"]
@@ -78,7 +79,7 @@ class V2(unittest.TestCase):
         for ex, item, scenario in zip(self.ac["examples"], cases["scenarios"], compiled, strict=True):
             self.assertEqual(item["id"], ex["id"])
             tags = {tag["name"] for tag in scenario["tags"]}
-            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"], *("@"+k for k in item["claims"])})
+            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"], *("@"+k for k in item["claims"]+item["rules"]+item["probes"])})
             steps = [s["text"] for s in scenario["steps"]]
             row, = [s for s in table.splitlines() if s.startswith("| " + ex["id"] + " |")]
             for field, prefix in (("args", "輸入 JSON "), ("expect", "預期 JSON ")):
@@ -89,6 +90,7 @@ class V2(unittest.TestCase):
         self.assertFalse((self.root / "stock.py").exists())
 
     def manual(self):
+        self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-11")]
         for field in ("check", "examples", "mutations"):
             self.ac.pop(field)
         self.ac.update(manual="實作後觀察", after_implementation=True, transfer=False,
@@ -156,7 +158,7 @@ class V2(unittest.TestCase):
             errors = run_engine("mutation", self.v, self.ac["mutations"], 1)
         self.assertEqual([e["status"] for e in errors], ["UNVERIFIED"]*4)
         rows = run_engine("mutation", self.v, self.ac["mutations"], 20)
-        initial = [dict(id="ledger",engine="reconcile",detail="ok",status="PASS")]
+        initial = [dict(id="semantics",engine="semantics",detail="ok",status="PASS"),dict(id="ledger",engine="reconcile",detail="ok",status="PASS")]
         initial.extend(dict(id="AC-1",engine=e,detail="ok",status="PASS")
                        for e in ("crosshair","hypothesis","z3"))
         initial.extend(dict(id=k,engine="contract",status="PASS",detail="ok") for k in ("FE-1","BE-1","DB-1"))
@@ -171,17 +173,19 @@ class V2(unittest.TestCase):
         self.plan["request"] += "重送另議。"
         import intake
         write(self.work/"request.json",encode(intake.collect(self.root,self.plan["request"],[])))
-        self.plan["source_map"].append(dict(id="SRC-4",quote="重送另議。",question="重送？"))
+        self.plan["source_map"].append(dict(id="SRC-4",quote="重送另議。",question="Q-01"))
         with self.assertRaisesRegex(ValueError, "待決"):
             validate(self.work, self.plan, self.ledger)
-        self.ledger["questions"].append("重送？")
+        self.ledger["questions"].append(dict(question("重送？"),kind="retry"))
+        self.ledger["probes"].append(dict(id="PROBE-02",kind="retry",question="Q-01"))
         self.assertEqual(self.verify()["status"], "WAITING_DECISION")
         self.assertEqual(self.op("plan")["state"], "BLOCKED")
-        self.plan["source_map"][-1] = dict(id="SRC-4",quote="重送另議。",excluded="確認排除重送")
+        self.plan["source_map"][-1] = dict(id="SRC-4",quote="重送另議。",excluded="DEC-1")
         self.ledger["questions"].clear()
         with self.assertRaisesRegex(ValueError, "確認排除"):
             validate(self.work, self.plan, self.ledger)
-        self.ledger["decisions"].append("確認排除重送")
+        self.ledger["decisions"].append(scope("確認排除重送"))
+        self.ledger["probes"][-1]=dict(id="PROBE-02",kind="retry",excluded="DEC-1")
         self.verify()
         result = self.op("plan")
         self.assertEqual((result["state"],result["pending"]), ("PENDING",["AC-1"]))
@@ -262,6 +266,7 @@ class V2(unittest.TestCase):
             when="調撥",then="顯示餘額",basis="契約",transfer=False,manual="畫面觀測",case_id="UI-1",
             risk="少一欄",after_implementation=True,no_fields="畫面"))
         self.ledger["claims"].append(dict(self.ledger["claims"][0],id="CLAIM-UI",ac="AC-2",req=["REQ-2"],risk="standard",cases=["UI-1"]))
+        self.ledger["rules"][2]["claims"].append("CLAIM-UI")
         self.plan["tasks"][0]["claims"].append("CLAIM-UI")
         d = self.ledger["development"]["backend"][0]
         d["ac"].append("AC-2")

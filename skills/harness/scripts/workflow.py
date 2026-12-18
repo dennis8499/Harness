@@ -17,6 +17,7 @@ import handoff
 import development
 import design_docs
 import intake
+import inquiry
 import insights
 import preflight
 import replan
@@ -27,7 +28,7 @@ from planning import initialize, readiness, render
 from reconcile import read_json, require, text
 from report import encode, file_hash, write
 from verify import existing, fingerprint, generated_hash, current_hash, evidence_files
-from workspace import require_v4, SNAPSHOT_VERSION, child, coverage_ids, delta, hash_object, identifier, load, rows, snapshot
+from workspace import require_v5, SNAPSHOT_VERSION, child, coverage_ids, delta, hash_object, identifier, load, rows, snapshot
 
 
 def input_hashes(work, ledger):
@@ -83,7 +84,7 @@ def documents_for(work, plan, ledger, report, revision, verdict, link, baselines
         documents = handoff.artifacts(ledger, data)
         if publish:
             handoff.check_feature(work, documents["scenarios.feature"], data)
-        if plan["version"] == 4:
+        if plan["version"] == 5:
             documents.update(design_docs.artifacts(plan, ledger, report, data, verdict, link))
     documents["PLAN.md"] = render(work, plan, ledger, report, revision, verdict, link,
                                   data=data, baselines=baselines, scope=scope)
@@ -166,10 +167,17 @@ def result(phase, state, *, can_begin=False, **details):
 
 def workflow(root, args):
     op = args.command
-    if op not in ("init", "preview", "example", "member-example"):
+    if op not in ("init", "preview", "example", "member-example", "retry-example"):
         target = child(root, "docs/specs/" + identifier(args.work))
         require(target.is_dir(),"找不到工作目錄")
-        require_v4(target)
+        require_v5(target)
+        if op=="resolve":
+            return inquiry.resolve(target,args.file)
+        if op in ("explore","follow-up"):
+            view=inquiry.current(target)
+            if op=="follow-up" and getattr(args,"write",False):
+                return inquiry.follow_up(target,view)
+            return view
     if op == "status" and (getattr(args, "brief", False) or getattr(args, "explain", False)):
         mode = "explain" if getattr(args, "explain", False) else "brief"
     elif op in ("summary", "review-template", "revision-template", "trace"):
@@ -227,8 +235,12 @@ def workflow(root, args):
 def _workflow(root, args):
     work = child(root, "docs/specs/" + identifier(args.work))
     op = args.command
-    if op in ("init", "preview", "example", "member-example"):
+    if op in ("init", "preview", "example", "member-example", "retry-example"):
         require(not work.exists(), "工作已存在，請使用 status 續接")
+        if op == "retry-example":
+            from planning import retry_example
+            retry_example(work)
+            return result("discovery","DRAFT",work=str(work))
         if op == "member-example":
             from planning import member_example
             member_example(work)
@@ -267,9 +279,9 @@ def _workflow(root, args):
                 "已開工，保留原基準，請改用產品測試或 replan")
         plan = read_json(child(work, "plan.json"))
         version = plan.get("version")
-        require(type(version) is int and version == 4
+        require(type(version) is int and version == 5
                 and child(work, "context.md").is_file()
-                and child(work, "verification/ledger.json").is_file(), "僅支援 Harness v4 工作")
+                and child(work, "verification/ledger.json").is_file(), "僅支援 Harness v5 工作")
         ledger = read_json(child(work, "verification/ledger.json"))
         require(ledger.get("version", 1) == version, "計畫與需求帳版本不同")
         if op == "baseline":
@@ -282,11 +294,15 @@ def _workflow(root, args):
             return result("implementation" if active else "planning",
                           "BLOCKED" if scope["outside"] else "READY", **scope)
         env = preflight.inspect(root, plan, ledger)
+        view=inquiry.current(work)
+        env["exploration"]=dict(gaps=view["gaps"],pending=view["pending"],candidates=len(view["candidates"]))
         return result("specification", "BLOCKED" if env["blocked"]["planning"] else "READY", **env)
     if op == "status" and not first:
         draft = read_json(child(work, "verification/ledger.json"))
-        if draft.get("questions") or not draft.get("requirements"):
-            return result("discovery", "DRAFT", questions=draft.get("questions", []))
+        if not draft.get("requirements"):
+            return result("discovery","DRAFT",questions=inquiry.current(work)["questions"])
+        if draft.get("questions") and not (work/"verification/results.json").exists():
+            return result("discovery","DRAFT",questions=draft["questions"])
         if not text(child(work, "context.md").read_text("utf-8-sig")):
             return result("context-engineering", "DRAFT")
         if not (work / "verification/results.json").is_file():
@@ -344,12 +360,12 @@ def _workflow(root, args):
         summary = {"replan": frozen["replan"]} if "replan" in frozen else {}
         if first.get("changeset"):
             summary["changeset"] = first["changeset"]
-        if plan["version"] == 4:
+        if plan["version"] == 5:
             summary["contracts"] = {r["id"]: r["status"] for r in report["checks"] if r["engine"] == "contract"}
         if blockers:
             require(op == "status", "規格有阻擋問題")
-            return result("discovery" if ledger["questions"] else "specification",
-                          "BLOCKED", blockers=blockers, revision=rev, **summary)
+            return result("discovery" if report.get("questions") else "specification",
+                          "BLOCKED", blockers=blockers, questions=report.get("questions",[]), revision=rev, **summary)
         if op == "review-plan":
             verdict, link = review(work, events, args.file, "plan-review", rev, coverage_ids(plan, ledger))
             reviewed = publish_plan(work, events, plan, ledger, report, rev, verdict, link,
@@ -359,7 +375,7 @@ def _workflow(root, args):
         grant = last(current, "authorize", revision=rev, review=reviewed["digest"]) if ready else None
         if op == "authorize":
             require(ready and args.revision == rev, "須有本版審查通過與正確版本才能登錄指示")
-            require(args.source != "request" or plan["version"] == 4, "此版本須引用實際對話指示")
+            require(args.source != "request" or plan["version"] == 5, "此版本須引用實際對話指示")
             quote = intake.implementation_instruction(work, args.source, getattr(args, "quote", None))
             grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
                            source=args.source, quote=quote)
@@ -478,7 +494,7 @@ def _workflow(root, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "preview", "example", "member-example", "status", "summary", "trace", "review-template",
+    for name in ("explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
                  "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
@@ -490,6 +506,8 @@ def main():
                 p.add_argument("--request-stdin", action="store_true", help="自 stdin 讀取 UTF-8 需求")
                 p.add_argument("--request-file", action="append", default=[], help="本機需求，可重複指定")
                 p.add_argument("--preview-hash", help="檢查 preview 的內容指紋")
+        elif name == "follow-up":
+            p.add_argument("--write", action="store_true")
         elif name == "trace":
             p.add_argument("--format",choices=("json","markdown"),default="json")
             p.add_argument("--change", help="僅檢視一段 CHANGE 的修改前後原文")
@@ -503,7 +521,7 @@ def main():
             mode.add_argument("--environment", action="store_true", help="僅診斷環境，允許開工後查詢")
             mode.add_argument("--task", help="預先比對任務的修改範圍")
             p.add_argument("--path", action="append", default=[], help="相對於任務 Repo 的檔案，可重複指定")
-        elif name in ("review-plan", "review-implementation", "observe"):
+        elif name in ("review-plan", "review-implementation", "observe", "resolve"):
             p.add_argument("--file", required=True, help="相對於本工作目錄的紀錄")
         elif name == "replan":
             p.add_argument("--apply", metavar="PROPOSAL", help="核對預覽指紋並發布待審計畫")

@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import development
+import inquiry
 from engines import run_engine
 from reconcile import read_json, reconcile, require, text, mutations, required_checks, equal
 from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, write
@@ -34,7 +35,7 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py", "claims.py"):
+                 "product_results.py", "claims.py", "semantics.py", "inquiry.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -44,8 +45,10 @@ def fingerprint(work, ledger):
     directory = work / "verification"
     inputs = {}
     # Workers can import any local helper, including modules inside packages.
-    if ledger.get("version") == 4:
+    if ledger.get("version") == 5:
         inputs["plan.json"] = work / "plan.json"
+        if (directory/"answers.json").exists():
+            inputs["verification/answers.json"] = directory/"answers.json"
     modules = {p.relative_to(directory).as_posix() for p in directory.rglob("*.py")
                if p.is_file() and "__pycache__" not in p.relative_to(directory).parts}
     if any("check" in ac for ac in ledger["acceptance"]):
@@ -160,7 +163,7 @@ def outcome(checks, ledger):
     states = {check["status"] for check in checks}
     if "FAILED" in states:
         return "FAILED"
-    if ledger["questions"]:
+    if any(r.get("pending") for r in checks if r["engine"]=="semantics"):
         return "WAITING_DECISION"
     required = required_checks(ledger)
     actual = {(row["id"], row["engine"]) for row in checks if text(row["detail"])}
@@ -199,10 +202,12 @@ def generate(work, timeout):
         checks.append(dict(id="evidence", engine="manual", status="UNVERIFIED", detail=str(error)))
     report["evidence"] = hashes
     checks.extend(manual_rows(ledger, evidence, hashes, subject))
+    summary=inquiry.check(work,ledger,checks)
+    checks.append(summary)
     if inputs != fingerprint(work, ledger):
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
                            detail="驗證期間輸入有變動，請重跑"))
-    report["questions"] = ledger["questions"]
+    report["questions"] = summary["questions"]
     report["status"] = outcome(checks, ledger)
     return report, render(ledger, report)
 
@@ -280,7 +285,9 @@ def existing(work):
         require(checks == [entry] and report.get("status") == "FAILED"
                 and "evidence" not in report and "questions" not in report, stale)
     else:
-        require(report.get("questions") == ledger["questions"], stale)
+        summary=inquiry.check(work,ledger,checks)
+        require([r for r in checks if r["engine"]=="semantics"]==[summary] and
+                report.get("questions")==summary["questions"],stale)
         evidence, hashes = evidence_files(work, ledger)
         check_hashes(report.get("evidence"), hashes)
         manual = manual_rows(ledger, evidence, hashes, subject)
@@ -310,8 +317,8 @@ def main():
         parser.error("--timeout must be positive")
     work = args.work.resolve()
     try:
-        from workspace import require_v4
-        require_v4(work)
+        from workspace import require_v5
+        require_v5(work)
         if args.status:
             report = existing(work)
         else:
@@ -322,7 +329,7 @@ def main():
             if row["status"] != "PASS":
                 print(row["id"], row["engine"], row["status"], row["detail"])
         for question in report.get("questions", []):
-            print("待決", question)
+            print("待決",question["id"],question["prompt"])
         return {"VERIFIED": 0, "FAILED": 1, "UNVERIFIED": 2, "WAITING_DECISION": 3}[report["status"]]
     except (OSError, KeyError, ValueError, TypeError) as error:
         print("UNVERIFIED", error)

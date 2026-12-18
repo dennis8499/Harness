@@ -28,9 +28,12 @@ def manifest(plan, ledger, report, revision, pending):
         for case in scenarios(ac):
             name = case["id"]
             ids = [c["id"] for c in cases[name]]
+            rules=[r["id"] for r in ledger["rules"] if set(ids).intersection(r["claims"])]
+            probes=[p["id"] for p in ledger["probes"] if name in [p.get("case"),p.get("control"),*p.get("cases",[])]]
+            decisions=[d["id"] for d in ledger["decisions"] if d.get("case")==name]
             def links(field):
                 return sorted({v for k in ids for v in obligations[k][field]})
-            item = dict(id=name, req=links("req"), claims=ids, development=links("development"), ac=ac["id"], risk=case["risk"],
+            item = dict(id=name,rules=rules,probes=probes,decisions=decisions, req=links("req"), claims=ids, development=links("development"), ac=ac["id"], risk=case["risk"],
                         title=case.get("title", "檢查風險「" + case["risk"] + "」"),
                         role=ac.get("role", "manual"), basis=ac["basis"],
                         pending=ac["id"] in pending,
@@ -50,13 +53,13 @@ def manifest(plan, ledger, report, revision, pending):
                     if key in case:
                         item[key] = case[key]
             items.append(item)
-    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items, claims=obligations)
+    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items, claims=obligations, rules=ledger["rules"],probes=ledger["probes"],decisions=ledger["decisions"])
 
 
 def gherkin(title, data):
     lines = [f"# revision {data['revision']}", f"Feature: {line(title)}"]
     for item in data["scenarios"]:
-        tags = [*item["req"], item["ac"], *item["claims"], item["id"]]
+        tags = [*item["req"], item["ac"], *item["claims"], *item["rules"], *item["probes"], *item["decisions"], item["id"]]
         if "manual" in item:
             tags.append("manual")
         if item["pending"]:
@@ -109,9 +112,16 @@ def tables(plan, data, baselines, request=None):
     from intake import locate
     labels = locate(request, plan["source_map"]) if request else None
     for row in plan["source_map"]:
-        target = ", ".join(row["req"]) if "req" in row else row.get("excluded", row.get("question"))
+        target = ", ".join(row["req"]) if "req" in row else row.get("excluded", row.get("question",row.get("context")))
         position = " · " + cell(next(labels)) if labels else ""
         lines.append(f"| {row['id']}{position} | {cell(row['quote'])} | {cell(target)} |")
+    lines += ["","### 規則、探索與決議",""]
+    for r in data["rules"]:
+        lines.append(f"- {r['id']}　{cell(r['quote'])} → {cell(r['then'])}（{', '.join(r['claims'])}）")
+    for p in data["probes"]:
+        lines.append(f"- {p['id']}　{cell(p['kind'])} → {p.get('case') or p.get('question') or p.get('excluded')}　對照 {p.get('control','—')}")
+    for d in data["decisions"]:
+        lines.append(f"- {d['id']}　{cell(d['text'])} → {d.get('case','範圍或實證')}")
     lines += ["", "### 開工基準", ""]
     for repo, info in baselines.items():
         details = info["summary"]

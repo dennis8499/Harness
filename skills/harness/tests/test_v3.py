@@ -17,6 +17,7 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import development
 import intake
 import traceability
+from review_fixtures import question, scope, member_solution
 from reconcile import read_json, reconcile
 from report import encode, write
 from verify import existing, generate, publish
@@ -102,7 +103,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(run("init").returncode,0)
         work = self.root/"docs/specs/x"
         self.assertEqual(read_json(work/"plan.json")["request"], "中文\n第二行\nhello\nchanged")
-        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 4)
+        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 5)
 
     def test_invalid_files_and_no_text(self):
         with patch("bootstrap.prepare",return_value=sys.executable):
@@ -193,8 +194,8 @@ class V3(unittest.TestCase):
         result = self.verify()
         self.assertEqual(result["status"],"VERIFIED",result["checks"])
         self.assertEqual({r["engine"] for r in result["checks"]},
-                         {"reconcile","contract","z3","hypothesis","crosshair","mutation"})
-        self.assertEqual(len([r for r in result["checks"] if r.get("killed_by")]),10)
+                         {"reconcile","contract","z3","hypothesis","crosshair","mutation","semantics"})
+        self.assertEqual(len([r for r in result["checks"] if r.get("killed_by")]),11)
         state = self.op("plan")
         self.assertEqual(state["state"],"PENDING")
         for missing in ("FE-1","BE-1","DB-1"):
@@ -203,7 +204,7 @@ class V3(unittest.TestCase):
         ready = self.review(state)
         self.assertEqual(ready["state"],"READY")
         data = read_json(self.work/"scenarios.json")
-        self.assertEqual(data["version"],4)
+        self.assertEqual(data["version"],5)
         self.assertEqual(data["scenarios"][2]["development"], ["BE-1","DB-1"])
         self.assertIn("輸入文字 L1",(self.work/"PLAN.md").read_text("utf8"))
         for file in development.FILES:
@@ -295,7 +296,7 @@ class V3(unittest.TestCase):
         tests = {v for a in check["assertions"] for v in a["tests"]}
         check["case_tests"]={k:[n for n in ns if n in tests] for k,ns in check["case_tests"].items()}
         check["minimum"]=len(tests)
-        faults=check.pop("faults")[:-1]
+        faults=[f for f in check.pop("faults") if f["claim"]!="CLAIM-8"]
         self.plan["checks"].append(dict(check,id="TEST-2",repo="api",faults=faults))
         self.save()
         validate(self.work,self.plan,self.ledger)
@@ -315,7 +316,7 @@ class V3(unittest.TestCase):
             self.check()
 
     def test_source_conflict_waits_for_decision(self):
-        self.ledger["questions"]=["原型 50 字，規格書 100 字，應採何者？"]
+        self.ledger["questions"]=[question("原型 50 字，規格書 100 字，應採何者？")]
         self.assertEqual(self.verify()["status"],"WAITING_DECISION")
         self.assertEqual(self.op("plan")["state"],"BLOCKED")
 
@@ -341,6 +342,14 @@ class V3(unittest.TestCase):
         self.ledger["acceptance"] = [self.ac]
         self.ledger["requirements"] = self.ledger["requirements"][:2]
         self.ledger["claims"] = [dict(self.ledger["claims"][6],cases=["CASE-UI"],req=self.ac["req"])]
+        self.ledger["decisions"]=[]
+        self.plan["request"]="靜態頁面應顯示儲存按鈕。"
+        self.plan["source_map"]=[dict(id="SRC-1",quote=self.plan["request"],req=self.ac["req"])]
+        write(self.work/"request.json",encode(intake.collect(self.root,self.plan["request"],[])))
+        self.ledger["rules"]=[dict(self.ledger["rules"][0],quote=self.plan["request"],claims=["CLAIM-7"])]
+        from semantics import candidates
+        self.ledger["probes"]=[dict(id=p["id"],kind=p["kind"],target=p["target"],case="CASE-UI",rule="RULE-01")
+                               for p in candidates(self.plan["request"],self.ledger)]
         self.dev["frontend"][0]["fields"]=[]
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
         check = self.plan["checks"][0]
@@ -377,7 +386,7 @@ class V3(unittest.TestCase):
         self.assertEqual(self.op("summary")["state"],"BLOCKED")
         for name in ("member.py","profile.html","schema.sql","test_current.py"):
             path=sample/name
-            write(path,path.read_bytes().replace(b"50",b"100").replace(b"51",b"101"))
+            write(path,member_solution(name,path.read_bytes()))
         for name, old, new in (("member.py",'form.get("displayName")','str(form.get("displayName"))'),
                                ("member.py","(name, member_id)","(name, 1)"),
                                ("member.py","with db:","if True:"),
@@ -407,7 +416,7 @@ class V3(unittest.TestCase):
         self.assertNotEqual(runs["red"]["subject"],done["subject"])
         receipt = read_json(self.work/runs["final"]["proof"])
         self.assertEqual(receipt["subject"],done["subject"])
-        self.assertEqual(len(receipt["case_results"]),13)
+        self.assertEqual(len(receipt["case_results"]),19)
         self.assertEqual(receipt["case_results"]["CASE-01"]["accept_profile.Product.test_sql_CASE-01"],"Passed")
         self.assertEqual(read_json(self.work/"scenarios.json")["scenarios"][0]["tests"]["TEST-1"],
                          list(receipt["case_results"]["CASE-01"]))
@@ -417,7 +426,7 @@ class V3(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"收據"):
             self.op("review-implementation",file="tested.json")
         record["coverage"] = synthetic_notes(self.work,record["coverage"],done["subject"])
-        self.assertEqual(len(receipt["fault_results"]),7)
+        self.assertEqual(len(receipt["fault_results"]),8)
         self.assertEqual(self.op("trace")["metrics"]["evidence"],[8,8])
         template = self.op("review-template")
         self.assertEqual(template["changes"],done["change_inventory"])
@@ -447,7 +456,7 @@ class V3(unittest.TestCase):
         write(spec,self.plan["request"].encode())
         write(self.work/"request.json",encode(intake.collect(self.root,None,[spec])))
         self.plan["repos"][0].update(path=".",baseline=dict(kind="new",reason="首次建立"))
-        self.ledger["requirements"][-1]["source"]=self.ledger["decisions"][0]
+        self.ledger["requirements"][-1]["source"]=self.ledger["decisions"][0]["id"]
         self.ledger["sources"]=["request.json"]
         for layer in self.dev.values():
             layer[0].update(mode="new")

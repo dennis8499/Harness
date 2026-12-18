@@ -1,6 +1,6 @@
 interface:
-  display_name: "Harness 4.0｜規格與實作雙向驗證"
-  short_description: "從需求文件與程式碼推導前端、後端、資料表契約，逐項核對承諾、實作差異與反例"
-  default_prompt: "使用 $harness 分析需求文字或檔案及現有程式碼，驗證需求、逐項承諾與跨層契約，交付審查過的繁中計畫、前端、後端、資料表文件、JSON 和 Gherkin。"
+  display_name: "Harness 5.0｜規格與實作雙向驗證"
+  short_description: "從原話找反例、核對實作、反問待決規則並重驗決議"
+  default_prompt: "使用 $harness 分析需求文字或檔案及現有程式碼，探索反例、彙整待決事項、驗證決議與跨層契約，交付審查過的繁中計畫、前端、後端、資料表文件、JSON 和 Gherkin。"
 policy:
   allow_implicit_invocation: true

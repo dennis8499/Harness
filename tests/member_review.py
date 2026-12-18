@@ -30,10 +30,10 @@ OBSERVATIONS = {
 }
 
 HUNKS = {
-    ("member.py",6): ("將處理器允許的名稱長度從 1–50 改為 1–100。",
+    ("member.py",6): ("處理器接受一至一百字，拒絕純半形及全形空格。",
                       "舊有的 51 字拒絕改為成功。101 字仍須拒絕，身分優先順序、本人更新和交易處理不變。"),
     ("profile.html",6): ("表單 maxlength 與 100 字需求對齊。","保留欄名、必填和 POST 目標，避免表單先擋下合法名稱。"),
-    ("schema.sql",3): ("同步調整 VARCHAR 與 CHECK 的上限。","直接 SQL 與處理器接受相同長度，空字串與 NULL 仍不得寫入。"),
+    ("schema.sql",3): ("同步調整 VARCHAR、CHECK 及純空格約束。","直接 SQL 與處理器接受相同長度，空字串與 NULL 仍不得寫入。"),
     ("test_current.py",16): ("更新原有表單斷言的上限。","保留欄名與必填檢查，另由表單解析測試核對操作性。"),
     ("test_current.py",19): ("將成功、拒絕與回讀值改到 100、101 字的新邊界。","原有 50、51 字由逐案測試保留，回讀仍要比對完整內容。"),
     ("test_current.py",25): ("將資料庫拒絕用例從 51 字移到 101 字。","避免把新規格已允許的長度繼續當作錯誤，仍需觀察 IntegrityError。"),
@@ -41,7 +41,7 @@ HUNKS = {
 
 
 def annotate(note, work, template, implemented):
-    assert work.name == "member-demo" and work.parents[3].name.startswith("harness4-examples-")
+    assert work.name == "member-demo" and work.parents[3].name.startswith("harness5-examples-")
     plan = json.loads((work/"plan.json").read_bytes())
     ledger = json.loads((work/"verification/ledger.json").read_bytes())
     notes = {}
@@ -64,6 +64,11 @@ def annotate(note, work, template, implemented):
             add(case["id"],f"輸入 {case['args']} 應得 {case['expect']}，用以排除「{case['risk']}」。",case["risk"])
         for m in ac["mutations"]:
             add(m["id"],"錯誤模型應由固定案例辨認，特別核對「"+m["risk"]+"」。",m["risk"])
+    for r in ledger["rules"]:
+        add(r["id"],f"從「{r['quote']}」核對{r['when']}的結果，排除{r['forbidden']}。",r["quote"])
+    for p in ledger["probes"]:
+        add(p["id"],f"固定{p['kind']}情境使用 {p['case']}，核對輸入和控制組。",'"kind": "'+p["kind"]+'"')
+    add("DEC-01","純空格拒絕需要對應同長度可見名稱，核對寫入次數和原值。",ledger["decisions"][0]["text"])
     for layer in ledger["development"].values():
         row, = layer
         add(row["id"], row["reason"],row["reason"])
@@ -75,8 +80,8 @@ def annotate(note, work, template, implemented):
             implementation=implementation if implemented else "預定核對 "+"、".join(template["claims"][key]["development"]))
     check, = plan["checks"]
     receipt = template["checklist"]["TEST-1"].get("receipt")
-    add("TEST-1","逐名比對表單、處理器、SQL、回滾及既有回歸共 24 項。",
-        '"passed": 24' if implemented else check["method"],receipt or "plan.json")
+    add("TEST-1","逐名比對表單、處理器、SQL、回滾及既有回歸共 36 項。",
+        '"passed": 36' if implemented else check["method"],receipt or "plan.json")
     cause = {
         "FAULT-1":"合法的 100 字在提交前被截為 50 字，回應會先失去後半段。",
         "FAULT-2":"超長拒絕路徑仍執行同值更新，僅比較最終姓名會漏掉寫入。",
@@ -84,6 +89,7 @@ def annotate(note, work, template, implemented):
         "FAULT-4":"把會員 2 導向第一筆資料，即使回應正確也必須抓到錯誤歸屬。",
         "FAULT-5":"略過交易管理會留下未提交的成功更新，需比對交易狀態。",
         "FAULT-6":"拿掉回滾機制後，觸發例外仍能讀到新值或尚未結束的交易。",
+        "FAULT-7":"讓處理器將純空格回報成功，應被狀態和寫入斷言攔下。",
         "FAULT-8":"欄寬宣告退回 50 時 CHECK 仍可接受 100 字，因此必須獨立檢查欄位定義。",
     }
     for f in check["faults"]:

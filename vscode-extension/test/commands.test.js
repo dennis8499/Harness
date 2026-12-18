@@ -42,6 +42,9 @@ test('specification command: cancel, run, retain historical work and fail closed
   await fs.writeFile(path.join(legacy,'verification','ledger.json'),'{}');
   assert.equal((await cmd('install'))?.action,'install',errors.join(' '));
   assert.equal(await cmd('example'),'transfer-demo');
+  assert.equal((await cmd('explore')).candidates[0].kind,'transfer');
+  assert.equal((await cmd('followUp')).file,'FOLLOW-UP.md');
+  assert.equal((await cmd('decisions')).decisions.length,0);
   const work=path.join(root,'docs','specs','transfer-demo');
   assert.equal((await cmd('preflight')).state,'READY');
   assert.equal((await cmd('summary')).state,'UNVERIFIED');
@@ -103,6 +106,8 @@ test('specification command: cancel, run, retain historical work and fail closed
   const blocked=await cmd('verify','member-demo');
   assert.equal(blocked?.state,'BLOCKED',errors.join(' '));
   assert.equal(blocked.contracts['DB-1'],'FAILED');
+  assert.equal(await cmd('retry'),'retry-demo');
+  assert.equal((await cmd('explore','retry-demo')).questions[0].id,'Q-01');
   assert.match(await fs.readFile(path.join(member,'DB-TABLES.md'),'utf8'),/反例 51 字/);
 });
 
@@ -164,7 +169,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const work=path.join(root,'docs','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
-    await fs.writeFile(path.join(work,name),'{"version":4}');
+    await fs.writeFile(path.join(work,name),'{"version":5}');
   const handlers=new Map(),calls=[];
   let quote,choice;
   const run=async(_python,_root,_scripts,_file,args)=>{

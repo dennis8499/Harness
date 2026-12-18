@@ -1,6 +1,6 @@
 # 產品測試報告
 
-搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 開工前在 `plan.json` 的自動檢查填入 `cases` 和 `case_tests`，兩者的 CASE 集合必須相同。每個 CASE 列出至少一個完整測試名稱。同一庫內不同 CASE 使用不同名稱，參數化測試需能辨識各筆資料。避免使用包含敏感資料的測試名稱。這份對照會寫入計畫及 `scenarios.json`。
 

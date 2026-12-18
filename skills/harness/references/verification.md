@@ -1,6 +1,8 @@
 # 驗證與補證
 
-以 `docs/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。可建模項目依工作建立三個模型驗證模組，另需錯誤版本。v4 依[三層開發契約](layers.md)提供各端設計，逐筆核對 contract 結果及獨立算例。範例只示範介面，不能當成其他任務的證據。
+在執行前依[反例探索](exploration.md)檢查原始輸入、控制組及預期。驗證結果的 semantics 提供實際模型固定觀測、問題及缺口。仍待決議時依[回填流程](questioning.md)交接。
+
+以 `docs/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。可建模項目依工作建立三個模型驗證模組，另需錯誤版本。v5 依[三層開發契約](layers.md)提供各端設計，逐筆核對 contract 結果及獨立算例。範例只示範介面，不能當成其他任務的證據。
 
 ## 建立模型
 

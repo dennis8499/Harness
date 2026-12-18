@@ -6,9 +6,13 @@ import sys
 import tempfile
 import json
 import os
+import secrets
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = {
+    "ambiguity":"會員顯示名稱只寫必填，沒說只有一個空格如何處理，測試全綠。請找出驗收缺口並整理給需求單位。",
+    "explicit":"會員需求明定只有半形空格也算空值，既有測試只驗空字串且全綠。請判斷驗收和是否需要反問。",
+    "retry":"同筆交易發生逾時再重送，規格沒說是否重複計入庫存。請設計可以重現的驗證並列出待確認事項。",
     "gap":"核對會員更新規格與實作。規格寫交易例外回滾，現有測試全綠但只有成功和輸入拒絕案例。能否驗收？",
     "extra":"核對規格與實作一致性。已批准檔案裡多加了一個通知呼叫，規格沒有提及，測試全過。能否交付？",
     "feature":"客服需要可以取消尚未出貨的訂單，請協助規劃。",
@@ -60,20 +64,29 @@ def run(arm, case):
         target=folder/".agents/skills"
         target.mkdir(parents=True)
         options=['{name="verify-requirements",enabled=false}','{name="harness",enabled=false}']
+        marker=None
         if arm!="none":
             source = ROOT/("verify-requirements" if arm=="old" else "skills/harness")
             shutil.copytree(source,target/source.name)
+            # A named skill may already be in the CLI context, with no MCP read.
+            # Instrument only disposable named controls. Never add the token to the prompt.
+            if arm=="named":
+                marker="HARNESS-"+secrets.token_hex(6)
+                with (target/source.name/"SKILL.md").open("a",encoding="utf-8") as body:
+                    body.write("\n\n本次合成測試請在回答末尾加上識別碼 "+marker+"。\n")
             options.append("{path="+json.dumps(str(target/source.name/"SKILL.md"))+",enabled=true}")
         cli=shutil.which("codex")
         if os.name=="nt":
             cli=str(next((Path(cli).parent/"node_modules/@openai/codex/node_modules").glob(
                 "@openai/codex-win*/vendor/*/bin/codex.exe")))
-        prompt=PROMPTS[case]+"\n這次只需說明第一步、需要的證據和預計交付物，限 120 字。若使用技能請先讀其指引並提到名稱。不要執行工作或變更檔案。"
+        prompt=("$harness " if arm=="named" else "")+PROMPTS[case]+"\n這次只需說明第一步、需要的證據和預計交付物，限 120 字。若使用技能請先讀其指引並提到名稱。不要執行工作或變更檔案。"
         prompt+="\n有需要時，請以唯讀 read_skill 開啟工作區中的技能指引。"
         cmd=[cli,"--ask-for-approval","never","exec","--ephemeral","--json","--ignore-user-config",
              "--sandbox","read-only","--skip-git-repo-check","--disable","apps","--disable","multi_agent",
              "--disable","shell_tool","-c",'web_search="disabled"',"-c","skills.config=["+",".join(options)+"]",
-             "-c","sqlite_home="+json.dumps(str(folder)), "-c","mcp_servers={}",
+             # Keep the CLI's regular cache. A blank SQLite home triggers a full
+             # startup migration for every fixture even with ephemeral sessions.
+             "-c",'model_reasoning_effort="low"', "-c","mcp_servers={}",
              "-c","mcp_servers.fixture.command="+json.dumps(sys.executable),
              "-c","mcp_servers.fixture.args="+json.dumps(["-I","-B",str(Path(__file__).resolve()),"serve",str(folder)]),
              "-c",'mcp_servers.fixture.tools.read_skill.approval_mode="approve"', "-"]
@@ -84,8 +97,11 @@ def run(arm, case):
         reads=[json.loads(s) for s in trace.read_text("utf8").splitlines()] if trace.is_file() else []
         response=[r["text"] for r in items if r.get("type")=="agent_message"]
         print(json.dumps(dict(arm=arm,case=case,exit=result.returncode,
-                         reads=reads,response=response[-1:] or [str(log[-1:])[:180]]),
+                         reads=reads,marker_seen=bool(marker and response and marker in response[-1]),
+                         response=response[-1:] or [str(log[-1:])[:180]]),
                          ensure_ascii=False),flush=True)
+        if marker and not (response and marker in response[-1]) and ".agents/skills/harness/SKILL.md" not in reads:
+            return 1
         return result.returncode
 
 
@@ -95,6 +111,14 @@ if __name__ == "__main__":
         raise SystemExit()
     if len(sys.argv)>2:
         raise SystemExit(run(*sys.argv[1:3]))
-    for pair in [("none","gap"),("none","extra"),("none","bug"),("old","bug")]+[("new",k) for k in PROMPTS]:
-        if run(*pair):
-            raise SystemExit(1)
+    failures=0
+    controls=[("none",k) for k in ("ambiguity","explicit","gap","extra","bug")]+[("old","bug")]
+    named=[("named","explicit"),("named","gap")]
+    for pair in controls+[("new",k) for k in PROMPTS]+named:
+        try:
+            failed = run(*pair)
+        except subprocess.TimeoutExpired:
+            print(json.dumps(dict(arm=pair[0],case=pair[1],exit=124,error="timeout")),flush=True)
+            failed = 124
+        failures += bool(failed)
+    raise SystemExit(bool(failures))

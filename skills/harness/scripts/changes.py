@@ -35,7 +35,7 @@ def binary(raw):
 def cache_file(work, sha):
     require(re.fullmatch("[a-f0-9]{64}", sha), "原始指紋錯誤")
     base = Path(os.getenv("LOCALAPPDATA") or os.getenv("XDG_CACHE_HOME") or Path.home()/".cache").resolve()
-    return child(base, "Harness/v4/"+digest(str(work).encode())+"/"+sha)
+    return child(base, "Harness/v5/"+digest(str(work).encode())+"/"+sha)
 
 
 def git(root, *args):
@@ -194,7 +194,7 @@ def validate_review(plan,ledger,inventory,review):
             require(kind in ("behavior","remove","preserve") and (repo,path) not in tests,
                     f"{key} 行為未解釋或測試被當成產品")
             if kind == "remove":
-                require(text(row.get("decision")) and row.get("decision") in ledger["decisions"],f"{key} 缺少移除決議")
+                require(text(row.get("decision")) and row.get("decision") in {d["id"] for d in ledger["decisions"] if d["kind"]!="evidence"},f"{key} 缺少移除決議")
             if kind == "preserve":
                 reviewing._reason(row.get("baseline"),key+" 保留依據")
             refs = set(strings(row.get("designs"),key))

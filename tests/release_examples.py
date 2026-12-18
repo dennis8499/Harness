@@ -11,14 +11,14 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
-EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo"}
-GUIDE = """# Harness 4.0 練習專案
+EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-demo"}
+GUIDE = """# Harness 5.0 練習專案
 
-選擇 member 或 transfer 作為獨立專案根目錄。用 4.0.0 版安裝器將 Skill 安裝到所選目錄。
+選擇 member、transfer 或 retry 作為獨立專案根目錄。用 5.0.0 版安裝器將 Skill 安裝到所選目錄。
 工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
-兩倉練習請把 member-demo 換成 transfer-demo。
+兩倉練習使用 transfer-demo，交易重送使用 retry-demo。會員與交易重送的決議為合成資料。要練習從頭提問，另用 retry-example 建立草稿。
 
 ~~~sh
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
@@ -28,9 +28,9 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template 
 
 依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
 solutions/member 下的四份檔案對應 member/docs/specs/member-demo/sample/。
-solutions/transfer 下的兩份檔案對應 transfer/ 根目錄。參考實作僅供練習，請保留原檔的換行格式。
+solutions/transfer 和 solutions/retry 分別對應各自的根目錄。參考實作僅供練習，請保留原檔的換行格式。
 核對過命令後再執行 test，然後對照 trace、實作審查與驗收。
-若跨平台換行或版本不同令工作失效，請以 member-example 或 example 另建新代號，重新驗證與審查。
+若跨平台換行或版本不同令工作失效，請以 member-example、retry-example 或 example 另建新代號，重新驗證與審查。
 """
 
 
@@ -39,7 +39,7 @@ def exercise(project, name):
     from argparse import Namespace
     from reconcile import read_json
     from report import write, encode
-    from review_fixtures import synthetic_notes, member_changes
+    from review_fixtures import synthetic_notes, member_changes, member_solution
     from test_workflow import PRODUCT, TEST_SOURCE
     from verify import generate, publish
     from workflow import workflow
@@ -49,8 +49,31 @@ def exercise(project, name):
 
     key = EXAMPLES[name]
     member = name == "member"
+    retry = name == "retry"
     work = project/"docs/specs"/key
-    run("member-example" if member else "example")
+    run("member-example" if member else "retry-example" if retry else "example")
+    if retry:
+        draft = run("follow-up",write=True)
+        assert draft["state"]=="WAITING_DECISION" and not draft["can_begin"],draft
+        first, _ = generate(work,90)
+        assert first["status"]=="WAITING_DECISION", first["checks"]
+        answer=dict(work=key,revision=draft["revision"],answers=[
+            dict(id="Q-01",choice="A",quote="Q-01 選 A",source="reply")])
+        write(work/"synthetic-answer.json",encode(answer))
+        acknowledged=run("resolve",file="synthetic-answer.json")
+        assert acknowledged["gaps"] and not acknowledged["can_begin"]
+        ledger=read_json(work/"verification/ledger.json")
+        ledger["probes"]=[dict(id="PROBE-01",kind="retry",rule="RULE-01",case="CASE-01",control="CASE-02",distinct=True)]
+        ledger["decisions"]=[dict(id="DEC-01",kind="behavior",question="Q-01",choice="A",source="Q-01 選 A",
+            text="同一交易編號只入庫一次。",reason="合成答覆，防止重複入庫。",rule="RULE-01",
+            case="CASE-01",args=[5,3,1,1],expect=[8,1],mutation="MUT-1",fault="FAULT-1")]
+        ledger["requirements"][0]["text"]="同一編號重送時只入庫一次，不同編號分別計入。"
+        ledger["acceptance"][0]["basis"]="合成決議 DEC-01，依不同交易編號數量計算。"
+        write(work/"verification/ledger.json",encode(ledger))
+        write(work/"context.md","合成測試已確認 Q-01 選 A。僅驗證單次處理兩筆請求。\n".encode())
+        resolved=run("follow-up",write=True)
+        assert not resolved["gaps"] and not resolved["pending"], resolved
+        print("retry: question -> simulated answer -> fixed regression",flush=True)
     if member:
         assert run("baseline")["observations"]["member"]["count"] == 3
     report, spec = generate(work, 90)
@@ -85,7 +108,7 @@ def exercise(project, name):
                     if entry["path"] == "stock.py":
                         part.update(kind="behavior", designs=["BE-1"])
                     else:
-                        part.update(kind="test", cases=[f"CASE-{i:02d}" for i in range(1,6)])
+                        part.update(kind="test", cases=read_json(work/"plan.json")["checks"][0]["cases"])
                     note["changes"][h] = part
         if member:
             sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -102,7 +125,11 @@ def exercise(project, name):
         target = work/"sample"
         for filename in ("member.py","profile.html","schema.sql","test_current.py"):
             raw = (target/filename).read_bytes()
-            write(solution/filename,raw.replace(b"50",b"100").replace(b"51",b"101"))
+            write(solution/filename,member_solution(filename,raw))
+    elif retry:
+        target = project
+        for filename in ("stock.py","test_stock.py"):
+            shutil.copyfile(project/".agents/skills/harness/assets/retry"/filename,solution/filename)
     else:
         target = project
         write(solution/"stock.py", PRODUCT.encode())
@@ -119,8 +146,8 @@ def exercise(project, name):
     trace = run("trace")
     proof = read_json(work/tested["runs"]["TEST-1"]["final"]["proof"])
     assert not trace["gaps"] and all(got == total for got,total in trace["metrics"].values())
-    assert proof["passed"] == (24 if member else 5)
-    assert len(proof["fault_results"]) == (7 if member else 3)
+    assert proof["passed"] == (36 if member else 2 if retry else 5)
+    assert len(proof["fault_results"]) == (8 if member else 2 if retry else 3)
     print(json.dumps(dict(project=name, state=trace["state"], tests=proof["passed"],
                           metrics=trace["metrics"], revision=trace["revision"], subject=trace["subject"])))
     if member:
@@ -142,13 +169,13 @@ def exercise(project, name):
         assert correct.count(marker) == 1
         write(script,correct.replace(marker,marker+b"\n        return"))
         info = run_product(check,target)
-        assert info["result"] == "PASS" and info["passed"] == 24
+        assert info["result"] == "PASS" and info["passed"] == 36
         roots = {"member":target}
         measure(work,spec,roots,snapshot(roots,spec),check,info)
         missed = [k for k,v in info["fault_results"].items() if v["result"] != "PASS"]
         assert info["result"] == "FAILED" and missed == ["FAULT-6"], info
         write(script,correct)
-        print("dead rollback assertion: 24 passed, FAULT-6 blocked",flush=True)
+        print("dead rollback assertion: 36 passed, FAULT-6 blocked",flush=True)
 
         # Add an observable local stand-in for an unapproved notification.
         handler = target/"member.py"
@@ -159,7 +186,7 @@ def exercise(project, name):
         extra = run("test",only=None)
         assert extra["phase"] == "implementation-review", extra
         measured = read_json(work/extra["runs"]["TEST-1"]["final"]["proof"])
-        assert measured["passed"] == 24 and len(measured["fault_results"]) == 7
+        assert measured["passed"] == 36 and len(measured["fault_results"]) == 8
         records = last(journal(work),"begin")["records"]
         notify, = [key for key,h in extra["change_inventory"].items()
                    if "notify: fixture only" in inspect(work,roots,h,records)["candidate"]]
@@ -176,13 +203,13 @@ def exercise(project, name):
             assert "實作審查" in str(error),error
         else:
             raise AssertionError("unreviewed side effect unexpectedly accepted")
-        print("unreviewed notification: 24 passed, 7 faults detected, missing CHANGE blocked",flush=True)
+        print("unreviewed notification: 36 passed, 8 faults detected, missing CHANGE blocked",flush=True)
 
 
 def build():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    with tempfile.TemporaryDirectory(prefix="harness4-examples-") as folder:
+    with tempfile.TemporaryDirectory(prefix="harness5-examples-") as folder:
         temp = Path(folder).resolve()
         env = dict(os.environ,LOCALAPPDATA=str(temp/"cache"))
         with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
@@ -223,7 +250,7 @@ def build():
         if "--check" in sys.argv:
             return
         shutil.copyfile(archive,DIST/archive.name)
-        sample = ROOT/"docs/example-v4"
+        sample = ROOT/"docs/example-v5"
         if not sample.exists():
             shutil.copytree(temp/"completed",sample)
         items = sorted(p for p in DIST.glob("harness-*") if p.suffix in (".zip",".vsix") and p.is_file())
@@ -234,7 +261,7 @@ def build():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--fixture"]:
         project = Path.cwd().resolve()
-        assert project.parent.name.startswith("harness4-examples-") and project.name == sys.argv[2]
+        assert project.parent.name.startswith("harness5-examples-") and project.name == sys.argv[2]
         exercise(project,sys.argv[2])
     else:
         build()

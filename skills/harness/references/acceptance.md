@@ -1,18 +1,19 @@
-# 開發前驗證與交接契約 v4
+# 開發前驗證與交接契約 v5
 
-搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
 
-搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v4的驗收方法。新工作另需遵循 [v4 契約](layers.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
+搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v5的驗收方法。新工作另需遵循 [v5 契約](layers.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
 
 ## 01　逐段核對原話
 
 在 plan.json 的 `source_map` 按順序記錄 `id`、`quote`，每段再選一種處置。
 
 - `req` 填一個以上有對應的需求編號。分開記錄同一句中不同的承諾。
-- `excluded` 填 ledger.decisions 中已確認排除的完整決議。
-- `question` 填 ledger.questions 內的待決問題，依[回填流程](questioning.md)處理。
+- `excluded` 填 ledger.decisions 中已確認排除的 scope 決議編號。
+- `context` 填純背景的具體理由。
+- `question` 填 ledger.questions 內的待決問題編號，依[回填流程](questioning.md)處理。
 
-依序串接所有 quote 須精確還原去識別化的 request，含標點、空白和換行。其他從既有契約推得的 REQ，其 source 須對應 decisions 或 sources 的一筆原文。程式檢查文字和連結，審查者逐段核對實際語意。若原話包含「失敗時不得通知」，要用拒絕案例檢查通知次數為零，僅驗證錯誤碼會漏掉這項承諾。
+依序串接所有 quote 須精確還原去識別化的 request，含標點、空白和換行。其他從既有契約推得的 REQ，其 source 須對應 decisions 的編號或 sources 的路徑。依[探索流程](exploration.md)將原話片段連到規則、觀測及可重現案例。程式檢查文字和連結，審查者逐段核對實際語意。若原話包含「失敗時不得通知」，要用拒絕案例檢查通知次數為零，僅驗證錯誤碼會漏掉這項承諾。
 
 ## 02　實測現況
 

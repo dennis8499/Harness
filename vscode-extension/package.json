@@ -1,8 +1,8 @@
 {
   "name": "harness-workflow",
-  "displayName": "Harness｜規格與實作雙向驗證",
-  "description": "匯入需求與靜態原型，核對程式碼、驗收模型和跨層契約，交付前端、後端及資料表開發文件。",
-  "version": "4.0.0",
+  "displayName": "Harness｜需求探索與雙向驗證",
+  "description": "探索需求缺口、回填業務決議，串接可重現的驗收案例、產品實測與逐段審查。",
+  "version": "5.0.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],
@@ -21,6 +21,10 @@
       "harness": [{"id":"harness.work","name":"工作與驗證","when":"workbenchState != empty"}]
     },
     "commands": [
+      {"command":"harness.explore","title":"探索需求缺口","category":"Harness"},
+      {"command":"harness.followUp","title":"檢視待確認事項","category":"Harness"},
+      {"command":"harness.decisions","title":"檢視決議與回歸案例","category":"Harness"},
+      {"command":"harness.retry","title":"建立交易重送範例","category":"Harness"},
       {"command":"harness.member","title":"建立會員資料維護範例","category":"Harness"},
       {"command":"harness.frontend","title":"開啟前端開發文件","category":"Harness"},
       {"command":"harness.backend","title":"開啟後端開發文件","category":"Harness"},

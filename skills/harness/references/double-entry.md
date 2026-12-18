@@ -1,6 +1,6 @@
 # 需求與驗收雙向對帳
 
-搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 將複式簿記用於兩份獨立紀錄的核對。需求與驗收可以多對多。相同筆數無法證明完整性。
 
@@ -13,7 +13,7 @@
 參考[兩倉調撥帳本](../assets/ledger.json)的欄位，在工作目錄下建立 `verification/ledger.json`。儲存為 UTF-8。使用現有需求或工單編號，不重編歷史項目。新工作同時遵循 [原話、CASE 與變異測試規則](acceptance.md)。
 
 - `kind` 選 `feature`、`refactor` 或 `bugfix`。`title`、`goal`、`current`、`scope`、`design`、`limits` 供開發文件直接使用。寫入可觀察目標、現況證據與位置、範圍和排除事項、資料流及介面、模型邊界與未涵蓋風險。提出設計時交代依賴、相容性與錯誤處理，標明提案和已定事項。
-- `sources` 列出實際查過且與判定相關的本機檔案，路徑相對於 `docs/specs/<工作代號>/`，例如 `../../../src/stock.cs`。沒有現有系統時可為空。不要包含本次工具產物。`decisions` 保存決策來源、理由及受影響編號，`questions` 只列影響驗收的待決問題。這三個欄位均為字串清單。
+- `sources` 列出實際查過且與判定相關的本機檔案，路徑相對於 `docs/specs/<工作代號>/`，例如 `../../../src/stock.cs`。沒有現有系統時可為空。不要包含本次工具產物。`sources` 是路徑字串清單。`rules`、`probes`、`decisions` 及 `questions` 均使用有編號的物件。依[原話與探索](exploration.md)和[回填流程](questioning.md)保留問題原文與回歸證據。
 - `requirements` 每筆含唯一 `id`、規則 `text` 與 `source`。`acceptance` 每筆含唯一 `id`、非空需求編號清單 `req`、`given`、`when`、`then`、獨立推導來源 `basis` 與移轉旗標 `transfer`。
 - 每筆驗收採用 `check` 或 `manual` 之一。可建模項目使用唯一的 `check` 函式名、`role` 與非空 `examples`。每組算例保存 JSON 引數陣列 `args` 和預期回傳值 `expect`。區分數值、布林和字串型別。實證項目則以 `manual` 說明無法建模的原因及驗收方法，另附實證紀錄。
 

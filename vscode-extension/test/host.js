@@ -28,6 +28,9 @@ exports.run=async()=>{
     assert.equal(installed?.action,'install');
     state.install=installed.action;
     assert.equal(await call('example'),'transfer-demo');
+    assert.equal((await call('explore')).candidates[0].kind,'transfer');
+    assert.equal((await call('followUp')).file,'FOLLOW-UP.md');
+    assert.equal((await call('decisions')).decisions.length,0);
     assert.equal((await call('preflight')).state,'READY');
     assert.equal((await call('summary')).state,'UNVERIFIED');
     assert.equal((await call('status'))?.phase,'specification');
@@ -52,7 +55,7 @@ exports.run=async()=>{
     assert.equal(template.subject,draft.revision);
     assert.equal(template.verdict,undefined);
     state.checklist=Object.keys(template.checklist).length;
-    assert.equal(state.checklist,26);
+    assert.equal(state.checklist,30);
     assert.match(await fs.readFile(path.join(root,work,'PLAN.md'),'utf8'),/兩倉調撥/);
     assert.equal(results.checks.filter(c=>c.engine==='mutation'&&c.status==='PASS').length,4);
     assert.deepEqual((await call('trace')).metrics.evidence,[0,3]);
@@ -77,7 +80,7 @@ exports.run=async()=>{
       assert.ok(body.includes(result.revision) && body.includes('CASE-04'));
     }
     state.memberCases=JSON.parse(await fs.readFile(path.join(root,member,'scenarios.json'),'utf8')).scenarios.length;
-    assert.equal(state.memberCases,13);
+    assert.equal(state.memberCases,19);
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }
   finally { await fs.writeFile(receipt,JSON.stringify(state,null,2)); }

@@ -54,15 +54,10 @@ class Product(unittest.TestCase):
         self.assertNotIn("disabled", controls["button"])
 
 
-def name_of_length(n):
-    return ("李a7"*n)[:n-1] + "Z" if n > 1 else "李"*n
-
-
 def handler_case(case):
     def test(self):
-        member, n = case["args"]
-        value = {-2: None, -3: 42}.get(n, name_of_length(n))
-        form = {} if n == -1 else {"displayName": value}
+        member, value = case["args"]
+        form = {} if value == -1 else {"displayName": value}
         expected = self.names()
         self.assertEqual(expected, {1:"小明", 2:"小美"})
         before = self.db.total_changes
@@ -71,7 +66,7 @@ def handler_case(case):
         status, count, target, length = case["expect"]
         self.assertEqual((code, self.db.total_changes - before), (status, count), "wrong status or writes")
         if status == 200:
-            self.assertEqual((target, length), (member, n))
+            self.assertEqual((target, length), (member, len(value)))
             expected[target] = value
             self.assertEqual(body, value, "name truncated")
         else:
@@ -82,8 +77,7 @@ def handler_case(case):
 
 def column_case(case):
     def test(self):
-        _, n = case["args"]
-        value = None if n == -2 else name_of_length(n)
+        _, value = case["args"]
         column = next(r for r in self.db.execute("PRAGMA table_info(members)") if r[1] == "display_name")
         self.assertEqual(column[2:4], ("VARCHAR(100)", 1), "wrong column")
         original = self.names()
@@ -102,6 +96,6 @@ for case in CASES:
     if case["ac"] != "AC-1":
         continue
     setattr(Product, "test_api_" + case["id"], handler_case(case))
-    member, n = case["args"]
-    if member and (n >= 0 or n == -2):
+    member, value = case["args"]
+    if member and (isinstance(value,str) or value is None):
         setattr(Product, "test_sql_" + case["id"], column_case(case))

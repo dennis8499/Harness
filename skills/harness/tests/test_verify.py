@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_model
 from engines import crosshair_rows, run_engine
+from review_fixtures import question, scope, member_solution
 from reconcile import balance, read_json, reconcile
 from report import encode, file_hash, write
 from verify import existing, generate, generated_hash, outcome, publish
@@ -49,6 +50,7 @@ class WorkFixture(unittest.TestCase):
         return report
 
     def manual(self):
+        self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-UI")]
         self.ac.pop("examples")
         self.ac.pop("mutations")
         self.ac.update(case_id="CASE-UI",risk="未顯示")
@@ -70,7 +72,7 @@ class Work(WorkFixture):
     def test_real_engines_and_document(self):
         report = self.verify("VERIFIED")
         rows = {r["engine"]: r for r in report["checks"]}
-        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair","contract","mutation"})
+        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair","contract","mutation","semantics"})
         self.assertTrue(all(r["status"] == "PASS" for r in rows.values()))
         self.assertEqual(rows["crosshair"]["detail"].count("Confirmed over all paths."), 2)
         doc = (self.work / "development-spec.md").read_text("utf-8")
@@ -139,6 +141,8 @@ class Work(WorkFixture):
         other = deepcopy(self.ac)
         other.update(id="AC-2", role="preserve", check="available", examples=[dict(args=[9], expect=True)])
         self.ledger["acceptance"].append(other)
+        self.ledger["rules"][2]["claims"]=["CLAIM-1","CLAIM-2"]
+        self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-2")]
         self.ledger["claims"].clear()
         design = self.ledger["development"]["backend"][0]
         design["ac"].append("AC-2")
@@ -232,7 +236,7 @@ def expected_available(n): return True
 
     def test_decisions_and_evidence_resume(self):
         self.manual()
-        self.ledger["questions"] = ["滿額時應顯示什麼？"]
+        self.ledger["questions"]=[question("滿額時應顯示什麼？")]
         self.verify("WAITING_DECISION")
         self.ledger["questions"] = []
         report = self.verify("UNVERIFIED")
@@ -266,7 +270,7 @@ def expected_available(n): return True
         source = self.work / "source.txt"
         source.write_text("a", encoding="utf-8")
         self.ledger["sources"].append(source.name)
-        self.ledger["questions"] = ["決議？"]
+        self.ledger["questions"]=[question("決議？")]
         self.verify("WAITING_DECISION")
         command = [sys.executable, "-B", str(ROOT / "scripts" / "bootstrap.py"), "--status", str(self.work)]
         self.assertEqual(subprocess.run(command, capture_output=True).returncode, 3)
@@ -330,7 +334,7 @@ class PublishedEvidence(WorkFixture):
 
     def test_saved_rerun_command_is_independent_of_status_installation(self):
         self.manual()
-        self.ledger["questions"] = ["what limit?"]
+        self.ledger["questions"]=[question("what limit?")]
         report = self.verify("WAITING_DECISION")
         doc = (self.work / "development-spec.md").read_text("utf-8")
         self.assertEqual(report.get("rerun_command"), next(s for s in doc.splitlines() if " -I -B " in s))
@@ -468,6 +472,7 @@ def old_transfer(a: int, b: int, n: int) -> list[int]:
                 if expected == "PASS":
                     rest = [dict(id=name, engine=engine, status="PASS", detail="ok")
                             for name, engine in (("ledger", "reconcile"), ("AC-1", "z3"), ("AC-1", "hypothesis"))]
+                    rest.append(dict(id="semantics",engine="semantics",detail="checked",status="PASS"))
                     rest.extend(dict(id=k,engine="contract",status="PASS",detail="verified")
                                 for k in ("FE-1","BE-1","DB-1"))
                     rest.extend(run_engine("mutation",self.v,self.ac["mutations"],30))
@@ -630,7 +635,7 @@ def old_transfer(a, b, n):
 
     def test_interruption_after_all_writes_still_requires_recovery(self):
         self.manual()
-        self.ledger["questions"] = ["決議？"]
+        self.ledger["questions"]=[question("決議？")]
         pending = self.v / ".publish-pending.json"
         unlink = Path.unlink
 

@@ -1,82 +1,33 @@
-# Harness 4.0
+# Harness 5.0
 
-用 `$harness` 把需求拆成可逐項核對的行為承諾。規劃時，每個承諾要有驗法。驗收時，每個承諾都要有這一版的證據，每一段變更也都要能說明用途及影響。
+需求寫了「會員顯示名稱必填」。空字串會被拒絕，一個半形空格呢？Harness 5.0 會列出這組差異，讓開發者查證規格、實跑案例，將還沒有依據的業務選擇交回需求單位。若原文明定空格算空值，就直接檢查拒絕回應和零寫入。
 
-**下載 4.0.0**　[VSIX](dist/harness-workflow-4.0.0.vsix) · [獨立 Skill](dist/harness-skill-4.0.0.zip) · [會員與兩倉範例](dist/harness-example-4.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v4.md)
+**下載 5.0.0**　[VSIX](dist/harness-workflow-5.0.0.vsix) · [獨立 Skill](dist/harness-skill-5.0.0.zip) · [會員、調撥與重送範例](dist/harness-example-5.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v5.md)
 
-**不相容更新。** 4.0 僅接受第四版工作。已用 3.2 或更早版本開工的專案請保留原工具與工作目錄，用原版續作。若要改用 4.0，請在另一個工作區安裝新版，以新代號重建、審查與重新驗收。舊收據不轉入新版。
+**工作格式不相容。** 5.0 只接受 v5 工作。請保存既有工具、工作目錄和收據，用原版續作。升級時在另一工作區以新代號重新驗證、審查及驗收。
 
-## 如何判斷規格與實作吻合
+## 從原話到可重現的驗收
 
-[兩個全綠仍被擋下的演練](docs/verification-v4.md#一般測試全過時的兩個反例)涵蓋跳過回滾斷言，以及在已核准檔案內多出未審查的通知。兩者的一般測試都通過 24 項。
-
-| 方向 | 工具檢查 | 審查者判斷 |
-|---|---|---|
-| 規格 → 實作 | 從來源、REQ、AC、CLAIM 對應到設計、任務、CASE、具名測試或逐案人工觀測。關鍵承諾在暫存副本引入錯誤，確認指定測試因預期斷言失敗 | 從原始需求獨立重建預期，核對斷言能否分辨正誤、風險分類、保留行為與例外 |
-| 實作 → 規格 | 從首次開工內容計算每段 CHANGE，核對新增、修改、移除與測試的任務路徑和依據，二進位檔按整檔核對 | 追查受影響的呼叫端、舊行為與額外副作用。多發了一則未核准的通知，即使所有測試通過也要擋下 |
-| 交付 | 將收據、審查與驗收綁在同一版本。變更後重新核對並列出缺件 | 優先獨立審查，無法取得時記錄自審原因，證據要求相同 |
-
-[雙向一致性規則](skills/harness/references/consistency.md)說明資料格式與實作限制。工具無法自行判定所有程式語意。測試與反例會真的執行專案命令。暫存副本不隔離系統或網路，請先確認命令可信且不連到正式服務。開工時優先使用內容相符的 Git 物件，必要的非 Git 或未提交文字只在本機快取核准範圍，請先排除機敏資料。
-
-**[會員範例追溯報告](docs/example-v4/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
-
-| 會員資料維護範例 | 開發者可以查到的資訊 |
+| 步驟 | 操作與證據 |
 |---|---|
-| [開發計畫](docs/example-v4/PLAN.md) | 原文出處、範圍、任務順序、測試證據及審查 |
-| [前端](docs/example-v4/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
-| [後端](docs/example-v4/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
-| [資料表](docs/example-v4/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
-| [情境 JSON](docs/example-v4/scenarios.json) · [Gherkin](docs/example-v4/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
+| 逐句核對 | 將原話片段連至 RULE 和 CLAIM，記下成立條件、必須發生與禁止發生的結果。審查者獨立找出模型與測試可能共同遺漏的情境。 |
+| 探索反例 | `explore` 依原話與欄位契約產生候選情境。將 PROBE 連至固定 CASE 和控制組，執行現況、模型、變異及產品測試，分開保留原始值與模型觀測。 |
+| 反問需求單位 | `follow-up --write` 把待補證據 A 和待決行為 Q 分開，列出重現方式、實測或模擬、選項、建議及影響。支援部分回答與相依題。 |
+| 決議回歸 | `resolve` 記錄回答原文及版本。DEC 綁定核定輸入、預期及辨認錯誤的案例。關鍵承諾再核對產品反例。重新驗證與審查後另需明確實作授權。 |
 
-## 開始使用
+[探索方法與限制](skills/harness/references/exploration.md) · [填答格式與版本](skills/harness/references/questioning.md) · [會員驗收帳](skills/harness/assets/member/ledger.json) · [交易重送範例題](skills/harness/assets/retry/ledger.json)
 
-### 4.0 審查、預檢、續接與交付
+要直接比較空格在原始處理器和參考實作的差異，可先看[逐筆實測](docs/replay-v5.json)，或在本專案執行 `python -I -B -X utf8 tests/replay_examples.py`。只需 Python 標準函式庫與範例 ZIP。
 
-| 需要做的事 | 使用方式 |
-|---|---|
-| 核對審查證據 | `review-template <id>` 列出待審 ID、來源與未結缺陷。審查者逐項提供判斷與引文，沿用原缺陷編號記錄修正和結案依據。[審查格式](skills/harness/references/workflow.md#審查輸入) |
-| 提早查出環境問題 | `preflight <id>` 分開列出規劃、實作和驗收的阻擋項。用 `--task TASK-1 --path src/File.cs` 預查修改範圍 |
-| 恢復進度或修訂規格 | `status <id> --brief` 查看決議和下一步。`--explain` 列出失效原因及受影響編號，`revision-template <id>` 整理待修訂項目 |
-| 交付前核對進度 | `summary <id>` 只計入當前版本的有效驗收證據。詳見[預檢、續接與交付](skills/harness/references/diagnostics.md) |
+在空白專案安裝後可先練習重送。以下命令建立待決草稿並產生確認單。期初 5 件，入庫 3 件後重送同一交易，可能得到 8 件或 11 件。清單中的建議不會自動成為答案。
 
-### 開工與驗收
+```sh
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py retry-example retry-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py explore retry-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py follow-up retry-demo --write
+```
 
-預設交付經審查的計畫。即使所有需求問題已答覆，仍要有使用者明確的實作指示才能開工。新版本會把指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。
-
-Git 子目錄依所屬版本庫的忽略規則建立快照。開工後需要擴大範圍時，先用 `workflow.py replan <id>` [預覽差異](skills/harness/references/workflow.md)，逐檔確認並發布新版重審。v4 自動驗收依 [CASE 測試報告](skills/harness/references/product-results.md)逐項比對實際的 TRX、unittest 或 JSON 結果。既有工作升級前保留原工具和證據，舊版的測試總數無法代替新版的逐例紀錄。
-
-安裝後在目標專案的 Codex 對話輸入以下內容，或用 VS Code 側欄的「建立工作」貼上文字、多選文件並預覽，再複製接續指令給 Codex。
-
-> $harness 依照「會員需求.docx」和「編輯畫面.html」規劃會員資料維護。顯示名稱上限改為 100 字，未授權時保留原值。請查現有程式碼、驗證需求與三層設計，先交付開發文件。
-
-支援 TXT、Markdown、DOCX、文字型 PDF 與靜態 HTML。若表單和 API 支援 100 字，資料表只有 50 字，工具會列出 51 字反例。三份文件即使有相同錯誤，也要和獨立建立的驗收規則比對。未異動的層會說明沿用或不適用的理由。工具使用本機結構證據，不直接連接資料庫。詳見 [v4 契約與輸入限制](skills/harness/references/layers.md)。
-
-安裝至練習目錄後執行下列指令可以重跑內建範例。先檢閱範例命令與模型。新建範例在審查前維持 PENDING。
-
-~~~sh
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py member-example member-demo
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py preflight member-demo
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py baseline member-demo
-python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py docs/specs/member-demo
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py plan member-demo
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-demo --write
-python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-demo
-~~~
-
-## 歷史版本
-
-**3.2.0 歷史版本**　[VSIX](dist/harness-workflow-3.2.0.vsix) · [獨立 Skill](dist/harness-skill-3.2.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v3.2.md)
-
-**3.1.0 歷史版本**　[VSIX](dist/harness-workflow-3.1.0.vsix) · [獨立 Skill](dist/harness-skill-3.1.0.zip) · [驗證紀錄](docs/verification-v3.1.md)
-
-**3.0.0 歷史版本**　[VSIX](dist/harness-workflow-3.0.0.vsix) · [獨立 Skill](dist/harness-skill-3.0.0.zip) · [完整會員範例](dist/harness-example-3.0.0.zip) · [驗證紀錄](docs/verification-v3.md)
-
-## 歷史版本 v2
-
-在開工前用可執行算例確認需求。先核對原話與舊版證據，再以 Z3、Hypothesis、CrossHair 驗證模型，實跑合理的錯誤版本，檢查固定案例能否辨認偏差。最後從同一份驗收帳產生[開發計畫](docs/example-v2/PLAN.md)、[情境 JSON](docs/example-v2/scenarios.json)與 [Gherkin](docs/example-v2/scenarios.feature)。詳見[本版驗證紀錄](docs/verification-v2.md)。
-
-下載 [VSIX](dist/harness-workflow-2.0.0.vsix)、[獨立 Skill](dist/harness-skill-2.0.0.zip)、[完整範例](dist/harness-example-2.0.0.zip)及 [SHA-256](dist/SHA256SUMS.txt)。
+在對話中按編號作答，或填寫 `docs/specs/retry-demo/FOLLOW-UP.md`。由 Agent 核對原話及同版問題，再用 `workflow.py resolve retry-demo --file reply.json` 登錄。若回覆已寫入、決議與回歸證據仍待補齊，這一步會回傳 `BLOCKED` 和結束碼 2。先核對輸出的 `answers`、`gaps` 和新版清單，避免重送同一份回答。可下載的練習包已有合成決議，請使用另一個代號體驗提問流程。
 
 ## 工作流程
 
@@ -104,6 +55,64 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 詳見[交接與版本](skills/harness/references/workflow.md)、[雙向對帳](skills/harness/references/double-entry.md)、[驗證引擎](skills/harness/references/verification.md)和[Python 安裝](skills/harness/references/installation.md)。若全域已裝同類技能，明確指定 `$harness`。未授權的共用檔、既有安裝或產品程式不會因啟動擴充套件而改動。
 
+## 如何判斷規格與實作吻合
+
+[兩個全綠仍被擋下的演練](docs/verification-v5.md)涵蓋跳過回滾斷言，以及在已核准檔案內多出未審查的通知。兩者的一般測試都通過 36 項。
+
+| 方向 | 工具檢查 | 審查者判斷 |
+|---|---|---|
+| 規格 → 實作 | 從來源、REQ、AC、CLAIM 對應到設計、任務、CASE、具名測試或逐案人工觀測。關鍵承諾在暫存副本引入錯誤，確認指定測試因預期斷言失敗 | 從原始需求獨立重建預期，核對斷言能否分辨正誤、風險分類、保留行為與例外 |
+| 實作 → 規格 | 從首次開工內容計算每段 CHANGE，核對新增、修改、移除與測試的任務路徑和依據，二進位檔按整檔核對 | 追查受影響的呼叫端、舊行為與額外副作用。多發了一則未核准的通知，即使所有測試通過也要擋下 |
+| 交付 | 將收據、審查與驗收綁在同一版本。變更後重新核對並列出缺件 | 優先獨立審查，無法取得時記錄自審原因，證據要求相同 |
+
+[雙向一致性規則](skills/harness/references/consistency.md)說明資料格式與實作限制。工具無法自行判定所有程式語意。測試與反例會真的執行專案命令。暫存副本不隔離系統或網路，請先確認命令可信且不連到正式服務。開工時優先使用內容相符的 Git 物件，必要的非 Git 或未提交文字只在本機快取核准範圍，請先排除機敏資料。
+
+**[會員範例追溯報告](docs/example-v5/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
+
+| 會員資料維護範例 | 開發者可以查到的資訊 |
+|---|---|
+| [開發計畫](docs/example-v5/PLAN.md) | 原文出處、範圍、任務順序、測試證據及審查 |
+| [前端](docs/example-v5/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
+| [後端](docs/example-v5/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
+| [資料表](docs/example-v5/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
+| [情境 JSON](docs/example-v5/scenarios.json) · [Gherkin](docs/example-v5/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
+
+## 開始使用
+
+### 5.0 審查、預檢、續接與交付
+
+| 需要做的事 | 使用方式 |
+|---|---|
+| 核對審查證據 | `review-template <id>` 列出待審 ID、來源與未結缺陷。審查者逐項提供判斷與引文，沿用原缺陷編號記錄修正和結案依據。[審查格式](skills/harness/references/workflow.md#審查輸入) |
+| 提早查出環境問題 | `preflight <id>` 分開列出規劃、實作和驗收的阻擋項。用 `--task TASK-1 --path src/File.cs` 預查修改範圍 |
+| 恢復進度或修訂規格 | `status <id> --brief` 查看決議和下一步。`--explain` 列出失效原因及受影響編號，`revision-template <id>` 整理待修訂項目 |
+| 交付前核對進度 | `summary <id>` 只計入當前版本的有效驗收證據。詳見[預檢、續接與交付](skills/harness/references/diagnostics.md) |
+
+### 開工與驗收
+
+預設交付經審查的計畫。即使所有需求問題已答覆，仍要有使用者明確的實作指示才能開工。新版本會把指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。
+
+Git 子目錄依所屬版本庫的忽略規則建立快照。開工後需要擴大範圍時，先用 `workflow.py replan <id>` [預覽差異](skills/harness/references/workflow.md)，逐檔確認並發布新版重審。v5 自動驗收依 [CASE 測試報告](skills/harness/references/product-results.md)逐項比對實際的 TRX、unittest 或 JSON 結果。既有工作升級前保留原工具和證據，舊版的測試總數無法代替新版的逐例紀錄。
+
+安裝後在目標專案的 Codex 對話輸入以下內容，或用 VS Code 側欄的「建立工作」貼上文字、多選文件並預覽，再複製接續指令給 Codex。
+
+> $harness 依照「會員需求.docx」和「編輯畫面.html」規劃會員資料維護。顯示名稱上限改為 100 字，未授權時保留原值。請查現有程式碼、驗證需求與三層設計，先交付開發文件。
+
+支援 TXT、Markdown、DOCX、文字型 PDF 與靜態 HTML。若表單和 API 支援 100 字，資料表只有 50 字，工具會列出 51 字反例。三份文件即使有相同錯誤，也要和獨立建立的驗收規則比對。未異動的層會說明沿用或不適用的理由。工具使用本機結構證據，不直接連接資料庫。詳見 [v5 契約與輸入限制](skills/harness/references/layers.md)。
+
+安裝至練習目錄後執行下列指令可以重跑內建範例。先檢閱範例命令與模型。新建範例在審查前維持 PENDING。
+
+~~~sh
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py member-example member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py preflight member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py baseline member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py docs/specs/member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py plan member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-demo --write
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-demo
+~~~
+
 ## 重跑測試及打包
 
 在此專案根目錄準備驗證環境，再以該環境執行測試。其他平台將 Python 路徑換成 `.verify-requirements/.venv/bin/python`。
@@ -122,4 +131,18 @@ python -I -B -X utf8 tests/verify_release.py
 
 命令整合測試會在空白專案安裝驗證套件。實機測試使用獨立 VS Code 設定檔和合成工作區。需要評估自然語言觸發時，可在已登入的 Codex CLI 環境執行 `python -B -X utf8 tests/activation.py`，這會送出合成測試提示並使用模型額度。
 
-在空白練習專案使用「建立兩倉調撥範例」可重新驗證 v4。既有 [v1 計畫](docs/example/PLAN.md)與[歷史驗證紀錄](docs/verification-report.md)保留供對照。
+## 歷史版本
+
+**4.0.0 歷史版本**　[VSIX](dist/harness-workflow-4.0.0.vsix) · [獨立 Skill](dist/harness-skill-4.0.0.zip) · [會員與兩倉範例](dist/harness-example-4.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v4.md)
+
+**3.2.0 歷史版本**　[VSIX](dist/harness-workflow-3.2.0.vsix) · [獨立 Skill](dist/harness-skill-3.2.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v3.2.md)
+
+**3.1.0 歷史版本**　[VSIX](dist/harness-workflow-3.1.0.vsix) · [獨立 Skill](dist/harness-skill-3.1.0.zip) · [驗證紀錄](docs/verification-v3.1.md)
+
+**3.0.0 歷史版本**　[VSIX](dist/harness-workflow-3.0.0.vsix) · [獨立 Skill](dist/harness-skill-3.0.0.zip) · [完整會員範例](dist/harness-example-3.0.0.zip) · [驗證紀錄](docs/verification-v3.md)
+
+## 歷史版本 v2
+
+在開工前用可執行算例確認需求。先核對原話與舊版證據，再以 Z3、Hypothesis、CrossHair 驗證模型，實跑合理的錯誤版本，檢查固定案例能否辨認偏差。最後從同一份驗收帳產生[開發計畫](docs/example-v2/PLAN.md)、[情境 JSON](docs/example-v2/scenarios.json)與 [Gherkin](docs/example-v2/scenarios.feature)。詳見[本版驗證紀錄](docs/verification-v2.md)。
+
+下載 [VSIX](dist/harness-workflow-2.0.0.vsix)、[獨立 Skill](dist/harness-skill-2.0.0.zip)、[完整範例](dist/harness-example-2.0.0.zip)及 [SHA-256](dist/SHA256SUMS.txt)。

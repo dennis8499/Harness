@@ -18,6 +18,10 @@ def update():
     checks["本人才可修改"] = (And(member == 2, n == 51), If(writes == 1, member, 0) == 2)
     checks["上界可寫"] = (And(n == 100, allowed), writes == 1)
     checks["超長不寫"] = (And(n > 100, allowed), writes == 0)
+    blank = Int("blank")
+    saved = If(And(allowed, permitted, blank==0), 1, 0)
+    checks["空格不寫入"] = (And(member==1, n==1, blank==1), saved==0)
+    checks["同長有效字"] = (And(member==1, n==1, blank==0), saved==1)
     return checks
 
 

@@ -96,13 +96,15 @@ def render(ledger, report):
         time=report["time"], subject=report["subject"], status=status,
         rules=bullets(f"**{r['id']}**　{r['text']}（{r['source']}）" for r in ledger["requirements"]),
         sources=bullets(ledger["sources"]), mapping="\n".join(mapping),
-        scenarios="\n\n".join(scenarios), decisions=bullets(ledger["decisions"]),
-        questions=bullets(ledger["questions"]),
+        scenarios="\n\n".join(scenarios), decisions=bullets(f"{d['id']}　{d['text']}　{d.get('case','')}" for d in ledger["decisions"]),
+        questions=bullets(q["id"]+"　"+q["prompt"] for q in report.get("questions",[])),
         observations=bullets(f"{r['id']} · {r['engine']} · **{r['status']}**　{r['detail']}"
                              for r in checks),
         command=report["rerun_command"],
         conclusion=conclusion,
     )
+    fields["rules"] += "\n\n### 原話與規則\n\n" + bullets(
+        f"{r['id']}　{r['source']}「{r['quote']}」→ {r['then']}　{', '.join(r['claims'])}" for r in ledger["rules"])
     if ledger.get("claims"):
         fields["rules"] += "\n\n### 可驗證承諾\n\n" + bullets(
             f"**{c['id']}** （{', '.join(c['req'])}）{c['when']} → {c['then']}。禁止 {c['forbidden']}。"

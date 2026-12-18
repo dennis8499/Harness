@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "request": "會員顯示名稱必填，最多 100 字。未授權、空值或超長時拒絕且不能改變資料。",
   "source_map": [
     {
@@ -131,7 +131,13 @@
         "CASE-10",
         "CASE-11",
         "CASE-12",
-        "CASE-13"
+        "CASE-13",
+        "CASE-14",
+        "CASE-15",
+        "CASE-16",
+        "CASE-17",
+        "CASE-18",
+        "CASE-19"
       ],
       "report": "unittest",
       "case_tests": {
@@ -184,11 +190,35 @@
         ],
         "CASE-13": [
           "accept_profile.Product.test_rollback"
+        ],
+        "CASE-14": [
+          "accept_profile.Product.test_api_CASE-14",
+          "accept_profile.Product.test_sql_CASE-14"
+        ],
+        "CASE-15": [
+          "accept_profile.Product.test_api_CASE-15",
+          "accept_profile.Product.test_sql_CASE-15"
+        ],
+        "CASE-16": [
+          "accept_profile.Product.test_api_CASE-16",
+          "accept_profile.Product.test_sql_CASE-16"
+        ],
+        "CASE-17": [
+          "accept_profile.Product.test_api_CASE-17",
+          "accept_profile.Product.test_sql_CASE-17"
+        ],
+        "CASE-18": [
+          "accept_profile.Product.test_api_CASE-18",
+          "accept_profile.Product.test_sql_CASE-18"
+        ],
+        "CASE-19": [
+          "accept_profile.Product.test_api_CASE-19",
+          "accept_profile.Product.test_sql_CASE-19"
         ]
       },
-      "method": "檢查完整表單、12 筆處理器結果及兩人資料、7 筆直接 SQL、寫入後例外回滾及 3 筆更新後的基準。",
-      "threshold": "24 項具名測試全數通過，關鍵反例均被指定斷言辨認。",
-      "evidence": "逐例測試結果、斷言指紋與 7 組產品反例。",
+      "method": "核對表單、18 項 API、13 項 SQL、回滾及三項基準。",
+      "threshold": "36 項具名測試及關鍵反例全數通過。",
+      "evidence": "逐案實測、斷言與八組產品反例。",
       "argv": [
         "{python}",
         "-B",
@@ -199,7 +229,7 @@
         "-v"
       ],
       "count": "Ran (\\d+) tests?",
-      "minimum": 24,
+      "minimum": 36,
       "success": "(?m)^OK\\s*$",
       "assertions": [
         {
@@ -210,7 +240,10 @@
             "accept_profile.Product.test_api_CASE-01",
             "accept_profile.Product.test_api_CASE-02",
             "accept_profile.Product.test_api_CASE-03",
-            "accept_profile.Product.test_api_CASE-04"
+            "accept_profile.Product.test_api_CASE-04",
+            "accept_profile.Product.test_api_CASE-16",
+            "accept_profile.Product.test_api_CASE-17",
+            "accept_profile.Product.test_api_CASE-18"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(body, value",
@@ -226,7 +259,10 @@
             "accept_profile.Product.test_api_CASE-06",
             "accept_profile.Product.test_api_CASE-08",
             "accept_profile.Product.test_api_CASE-09",
-            "accept_profile.Product.test_api_CASE-10"
+            "accept_profile.Product.test_api_CASE-10",
+            "accept_profile.Product.test_api_CASE-14",
+            "accept_profile.Product.test_api_CASE-15",
+            "accept_profile.Product.test_api_CASE-19"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual((code, self.db.total_changes - before)",
@@ -255,7 +291,10 @@
             "accept_profile.Product.test_api_CASE-01",
             "accept_profile.Product.test_api_CASE-02",
             "accept_profile.Product.test_api_CASE-03",
-            "accept_profile.Product.test_api_CASE-04"
+            "accept_profile.Product.test_api_CASE-04",
+            "accept_profile.Product.test_api_CASE-16",
+            "accept_profile.Product.test_api_CASE-17",
+            "accept_profile.Product.test_api_CASE-18"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(self.names(), expected",
@@ -270,7 +309,10 @@
             "accept_profile.Product.test_api_CASE-01",
             "accept_profile.Product.test_api_CASE-02",
             "accept_profile.Product.test_api_CASE-03",
-            "accept_profile.Product.test_api_CASE-04"
+            "accept_profile.Product.test_api_CASE-04",
+            "accept_profile.Product.test_api_CASE-16",
+            "accept_profile.Product.test_api_CASE-17",
+            "accept_profile.Product.test_api_CASE-18"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertFalse(self.db.in_transaction",
@@ -311,7 +353,13 @@
             "accept_profile.Product.test_sql_CASE-04",
             "accept_profile.Product.test_sql_CASE-05",
             "accept_profile.Product.test_sql_CASE-06",
-            "accept_profile.Product.test_sql_CASE-09"
+            "accept_profile.Product.test_sql_CASE-09",
+            "accept_profile.Product.test_sql_CASE-14",
+            "accept_profile.Product.test_sql_CASE-15",
+            "accept_profile.Product.test_sql_CASE-16",
+            "accept_profile.Product.test_sql_CASE-17",
+            "accept_profile.Product.test_sql_CASE-18",
+            "accept_profile.Product.test_sql_CASE-19"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(column[2:4]",
@@ -329,7 +377,13 @@
             "accept_profile.Product.test_sql_CASE-04",
             "accept_profile.Product.test_sql_CASE-05",
             "accept_profile.Product.test_sql_CASE-06",
-            "accept_profile.Product.test_sql_CASE-09"
+            "accept_profile.Product.test_sql_CASE-09",
+            "accept_profile.Product.test_sql_CASE-14",
+            "accept_profile.Product.test_sql_CASE-15",
+            "accept_profile.Product.test_sql_CASE-16",
+            "accept_profile.Product.test_sql_CASE-17",
+            "accept_profile.Product.test_sql_CASE-18",
+            "accept_profile.Product.test_sql_CASE-19"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(self.names(), original)",
@@ -377,7 +431,10 @@
             "accept_profile.Product.test_api_CASE-06",
             "accept_profile.Product.test_api_CASE-08",
             "accept_profile.Product.test_api_CASE-09",
-            "accept_profile.Product.test_api_CASE-10"
+            "accept_profile.Product.test_api_CASE-10",
+            "accept_profile.Product.test_api_CASE-14",
+            "accept_profile.Product.test_api_CASE-15",
+            "accept_profile.Product.test_api_CASE-19"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(self.names(), expected",
@@ -392,7 +449,10 @@
             "accept_profile.Product.test_api_CASE-06",
             "accept_profile.Product.test_api_CASE-08",
             "accept_profile.Product.test_api_CASE-09",
-            "accept_profile.Product.test_api_CASE-10"
+            "accept_profile.Product.test_api_CASE-10",
+            "accept_profile.Product.test_api_CASE-14",
+            "accept_profile.Product.test_api_CASE-15",
+            "accept_profile.Product.test_api_CASE-19"
           ],
           "path": "accept_profile.py",
           "quote": "self.assertEqual(body, {403:",
@@ -488,6 +548,15 @@
           "old": "VARCHAR(100)",
           "new": "VARCHAR(50)",
           "message": "wrong column"
+        },
+        {
+          "id": "FAULT-7",
+          "claim": "CLAIM-2",
+          "test": "accept_profile.Product.test_api_CASE-14",
+          "path": "member.py",
+          "old": "    if not isinstance(name, str)",
+          "new": "    if name in (\" \", \"　\"):\n        return 200, name\n    if not isinstance(name, str)",
+          "message": "wrong status or writes"
         }
       ]
     }

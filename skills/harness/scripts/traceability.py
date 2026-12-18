@@ -17,6 +17,11 @@ def index(plan, ledger):
 
     for i, source in enumerate(plan.get("source_map", [])):
         add("SRC", f"plan.json#/source_map/{i}", source, *source.get("req", []))
+    for section,kind in (("rules","RULE"),("probes","PROBE"),("questions","Q"),("decisions","DEC")):
+        for i,row in enumerate(ledger[section]):
+            refs=[row[k] for k in ("source","rule","case","control","question","excluded","mutation","fault") if row.get(k)]
+            add(kind,f"verification/ledger.json#/{section}/{i}",row,*refs,*row.get("claims",[]),
+                *row.get("cases",[]),*row.get("depends",[]))
     for i, req in enumerate(ledger["requirements"]):
         add("REQ", f"verification/ledger.json#/requirements/{i}", req)
     for i, ac in enumerate(ledger["acceptance"]):
@@ -70,12 +75,24 @@ def affected(entries, direct):
     def consumers(kind, names):
         return {k for k in of(kind, entries) if names.intersection(entries[k]["links"])}
 
+    attached = set()
+    for kind in ("Q","DEC","PROBE","RULE"):
+        inputs=changed|attached
+        attached.update(of(kind,inputs | links(inputs)) | consumers(kind,inputs))
+    expanded=changed | attached
     reqs = of("REQ", changed | links(of("SRC", changed)))
     acs = of("AC", changed)
-    rules = of("CLAIM", changed | links(changed)) | consumers("CLAIM", reqs | acs | of("CASE", changed))
+    # A CASE can be a control for many unrelated probes. Follow the reverse
+    # links for display, but propagate only its actual claims to tasks.
+    direct_rules=of("RULE",changed | consumers("RULE",of("SRC",changed)))
+    for kind in ("Q","DEC","PROBE"):
+        edits=of(kind,changed)
+        if edits:
+            direct_rules.update(of("RULE",expanded))
+    rules = of("CLAIM", changed | links(direct_rules) | links(changed)) | consumers("CLAIM", reqs | acs | of("CASE", changed))
     context = links(rules) | links(acs) | links(changed)
     parents = of("AC", context | acs) | consumers("AC", reqs)
-    selected = changed | rules | context | parents | consumers("MUT", parents)
+    selected = expanded | rules | context | parents | consumers("MUT", parents)
     selected.update(consumers("SRC", of("REQ", context | reqs)))
     for kind in ("FE", "BE", "DB", "TASK", "TEST", "FAULT"):
         selected.update(consumers(kind, rules))
@@ -98,7 +115,7 @@ def difference(frozen, plan, ledger):
     global_fields = []
     for name, before, after, sections in (
             ("plan.json", frozen["plan"], plan, {"source_map", "tasks", "checks"}),
-            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims"})):
+            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims","rules","probes","questions","decisions"})):
         for field in sorted((before.keys() | after.keys()) - sections):
             if not equal(before.get(field), after.get(field)):
                 global_fields.append(f"{name}#/{field}")

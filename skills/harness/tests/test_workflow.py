@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from delivery import evaluate, journal
 from install import install
 from planning import readiness
+from review_fixtures import question, scope, member_solution
 from reconcile import reconcile, read_json
 from report import file_hash, write, encode
 from verify import generate, publish
@@ -80,6 +81,7 @@ class Case(unittest.TestCase):
         return self.op("plan")
 
     def manual(self, human=False):
+        self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-UI")]
         ac = self.ledger["acceptance"][0]
         for key in ("check","examples","mutations"):
             del ac[key]
@@ -186,7 +188,7 @@ class Case(unittest.TestCase):
         self.assertEqual(template["subject"], state["revision"])
         self.assertNotIn("verdict",template)
         required = template["checklist"]
-        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI"})
+        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI","RULE-01","RULE-02","RULE-03","PROBE-01"})
         self.assertNotIn("judgment", required["TASK-1"])
         self.assertEqual(required["AC-1"]["links"], ["REQ-1","REQ-2"])
         notes = synthetic_notes(self.work,required)
@@ -237,7 +239,7 @@ class Case(unittest.TestCase):
 
     def test_brief_resume_and_summary_do_not_promote_decisions_or_change_files(self):
         self.manual()
-        self.ledger["decisions"] += ["Q-04 選擇定期補漏"]
+        self.ledger["decisions"] += [scope("Q-04 選擇定期補漏")]
         ready = self.review(self.prepare())
         write(self.work/"FOLLOW-UP.md","4/4 已回覆".encode())
         before = {f:file_hash(f) for f in self.work.rglob("*") if f.is_file()}
@@ -327,7 +329,7 @@ class Case(unittest.TestCase):
     def test_follow_up_replies_preserve_blocked_plan_until_replanned_and_reviewed(self):
         skill = Path(install(self.root)["destination"])
         self.manual(human=True)
-        self.ledger["questions"] = ["AC-1 要核對哪一種畫面？"]
+        self.ledger["questions"]=[question("AC-1 要核對哪一種畫面？")]
         blocked = self.prepare()
         self.assertEqual(blocked["state"], "BLOCKED")
         plan = self.work / "PLAN.md"
@@ -347,7 +349,7 @@ class Case(unittest.TestCase):
 
         decision = "Q-01 依倉管回覆，AC-1 核對兩倉餘額畫面"
         self.ledger["questions"].clear()
-        self.ledger["decisions"].append(decision)
+        self.ledger["decisions"].append(scope(decision))
         self.ledger["acceptance"][0]["manual"] = "實作後核對兩倉餘額畫面"
         revised = self.prepare()
         self.assertNotEqual(revised["revision"], blocked["revision"])
@@ -389,6 +391,7 @@ class Case(unittest.TestCase):
             reconcile(self.ledger)
         self.ledger["acceptance"].append(dict(ac, id="AC-2", case_id="CASE-P",role="preserve", before="ok", then="ok"))
         self.ledger["claims"].append(dict(self.ledger["claims"][0],id="CLAIM-P",req=ac["req"],ac="AC-2",cases=["CASE-P"]))
+        self.ledger["rules"][0]["claims"].append("CLAIM-P")
         self.plan["tasks"][0]["claims"]=self.plan["tasks"][0]["claims"]+["CLAIM-P"]
         d=self.ledger["development"]["backend"][0]
         d["ac"].append("AC-2")
@@ -475,7 +478,9 @@ class Case(unittest.TestCase):
         import intake
         write(self.work/"request.json",encode(intake.collect(self.root,self.plan["request"],[])))
         self.plan["source_map"]=[dict(id="SRC-1",quote=self.plan["request"],req=["REQ-1","REQ-2"])]
-        self.ledger["decisions"] = ["Q-01 A", "Q-02 A", "Q-03 對稱金鑰", "Q-04 CTS 推送版本通知"]
+        self.ledger["decisions"] = [scope(label,n) for n,label in enumerate(["Q-01 A", "Q-02 A", "Q-03 對稱金鑰", "Q-04 CTS 推送版本通知"])]
+        for rule in self.ledger["rules"]:
+            rule.update(source="SRC-1",quote=self.plan["request"])
         pending = self.prepare()
         revision = pending["revision"]
         with self.assertRaises(ValueError):
@@ -672,7 +677,7 @@ class Case(unittest.TestCase):
 
     def test_preplan_status_returns_to_earliest_gap(self):
         self.manual()
-        self.ledger["questions"]=["問"]
+        self.ledger["questions"]=[question("問")]
         write(self.v/"ledger.json",encode(self.ledger))
         self.assertEqual(self.op("status")["phase"],"discovery")
         self.ledger["questions"]=[]

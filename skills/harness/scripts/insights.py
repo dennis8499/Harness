@@ -202,8 +202,12 @@ def describe(work, status, mode, inputs):
     if mode != "summary":
         ledger = read_json(child(work, "verification/ledger.json"))
         decisions = ledger.get("decisions", [])
-        data.update(decisions=[d[:160] for d in decisions[-8:]], decision_count=len(decisions),
+        data.update(decisions=[d["text"][:160] for d in decisions[-8:]], decision_count=len(decisions),
                     questions=ledger.get("questions", []))
+        import inquiry
+        view=inquiry.current(work)
+        data.update(questions=view["questions"],pending_decisions=view["pending"],
+                    decision_links=decisions,answer_revision=view["revision"],semantic_gaps=view["gaps"])
         if child(work, "FOLLOW-UP.md").is_file():
             data["follow_up"] = "FOLLOW-UP.md"
     if not latest:

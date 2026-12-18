@@ -1,6 +1,6 @@
-# v4 需求匯入、開發文件與驗證
+# v5 需求匯入、開發文件與驗證
 
-搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 沿用 [需求對帳、基準與變異測試](acceptance.md)。新工作依序建立需求快照、獨立驗收、設計與任務，再執行驗證。範例可直接對照[會員需求帳](../assets/member/ledger.json)、[計畫](../assets/member/plan.json)及[現況程式](../assets/member/sample/)。
 

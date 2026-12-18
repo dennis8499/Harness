@@ -28,6 +28,17 @@ def member_example(work):
         "基準測試使用記憶體 SQLite。\n").encode())
 
 
+def retry_example(work):
+    from intake import collect
+    assets = SKILL / "assets" / "retry"
+    plan = read_json(assets/"plan.json")
+    initialize(work, "交易重送", "feature", request=collect(work.parents[2],plan["request"],[]))
+    write(work/"plan.json",encode(plan))
+    for name in ("model.py","test_properties.py","constraints.py","mutants.py","ledger.json"):
+        shutil.copyfile(assets/name,work/"verification"/name)
+    write(work/"context.md","兩筆入庫的候選模型以選項 A 試算。尚待確認 Q-01。\n".encode())
+
+
 def initialize(work, title, kind, example=False, request=None):
     require(not work.exists(), "工作已存在，請使用 status 續接")
     work.mkdir(parents=True)
@@ -46,10 +57,10 @@ def initialize(work, title, kind, example=False, request=None):
         import intake
         request = request or intake.collect(work.parents[2], title, [])
         write(work / "request.json", encode(request))
-        data = dict(version=4, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
-                    sources=["request.json"], decisions=[], questions=[], requirements=[], acceptance=[], claims=[],
+        data = dict(version=5, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+                    sources=["request.json"], decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
                     development=dict(frontend=[], backend=[], database=[]))
-        plan = dict(version=4, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
+        plan = dict(version=5, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
@@ -60,7 +71,7 @@ def initialize(work, title, kind, example=False, request=None):
 
 def readiness(ledger, report):
     """Only a missing, explicitly post-build observation may be postponed."""
-    pending, blockers = [], list(ledger["questions"])
+    pending, blockers = [], [q["id"]+" "+q["prompt"] for q in report.get("questions",[])]
     if not valid_mutations(report["checks"], ledger):
         blockers.append("變異測試觀測不一致")
     expected = required_checks(ledger)
@@ -120,7 +131,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
-        request = read_json(child(work, "request.json")) if plan["version"] == 4 else None
+        request = read_json(child(work, "request.json")) if plan["version"] == 5 else None
         lines.extend(handoff.claim_table(data["claims"]))
         lines.extend(handoff.tables(plan, data, baselines, request))
         if request:
@@ -166,7 +177,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         lines.append("")
     lines += ["## 10. 風險與復原", "", plan["risks"], "", plan["rollback"],
               "", "## 11. 決策及未決事項", ""]
-    lines += [f"- {s}" for s in ledger["decisions"]] or ["沒有額外決議。"]
+    lines += [f"- {s['id']}　{s['text']}　{s.get('case','')}" for s in ledger["decisions"]] or ["沒有額外決議。"]
     lines += [f"- 待實測　{n}" for n in pending] + [f"- 阻擋　{n}" for n in blockers]
     lines += ["", "## 12. 計畫審查與交接", "", f"本版審查　{verdict}"]
     if review_link:

@@ -6,6 +6,8 @@ const {workId,run} = require('./runner');
 
 const designs = {frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'};
 const actions = {
+  explore:['探索需求缺口','search'], followUp:['檢視待確認事項','question'],
+  decisions:['檢視決議與回歸案例','references'], retry:['建立交易重送範例','beaker'],
   member:['建立會員資料維護範例','beaker'],
   frontend:['開啟前端開發文件','browser'], backend:['開啟後端開發文件','server'],
   database:['開啟資料表開發文件','database'],
@@ -32,7 +34,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(data.version!==4) continue;
+        if(data.version!==5) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -123,12 +125,12 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=['status','prompt','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
+        const ops=['status','prompt','explore','followUp','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
       }
-      const rows = ['install','create','member','example'].map(op=>item(op));
+      const rows = ['install','create','member','example','retry'].map(op=>item(op));
       for (const folder of folders()) {
         const root=folder.uri.fsPath;
         for (const {id,version} of await cases(root)) {
@@ -166,6 +168,13 @@ function activate(ctx) {
       refresh();
       return name;
     }
+    if (op==='retry') {
+      await invoke('workflow','retry-example','retry-demo');
+      const result=await invoke('workflow','follow-up','retry-demo','--write');
+      refresh();
+      await open(path.join(directory(root,'retry-demo'),result.file));
+      return 'retry-demo';
+    }
     if (op==='member') {
       await invoke('workflow','member-example','member-demo');
       refresh();
@@ -186,7 +195,7 @@ function activate(ctx) {
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
-      if (!ids.includes(id)) throw Error('找不到 v4 工作。舊工作請以原版續作。');
+      if (!ids.includes(id)) throw Error('找不到 v5 工作。舊工作請以原版續作。');
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -202,7 +211,7 @@ function activate(ctx) {
       const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取工作目錄的 request.json 作為需求資料，核對原始來源與 Codebase，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
+        '讀取工作目錄的 request.json 作為需求資料，執行 explore 並核對原始來源與程式碼，遇到未決事項使用 follow-up，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -231,6 +240,29 @@ function activate(ctx) {
           void vscode.window.showInformationMessage('Harness 已就緒。請在此專案開啟新的 Codex 對話。'+
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
+        }
+        if(op==='followUp') {
+          const report=await invoke('workflow','follow-up',id,'--write');
+          if (report.preserved) void vscode.window.showWarningMessage('已保留填答原稿，請合併新清單。');
+          await open(path.join(directory(root,id),report.file));
+          return report;
+        }
+        if(op==='explore'||op==='decisions') {
+          const report=await invoke('workflow','explore',id);
+          if(op==='decisions') {
+            const trace=await invoke('workflow','trace',id);
+            const rows=report.decisions.map(d=>{
+              const proof=trace.regressions?.[d.id];
+              return [d.id,d.text,d.case||'範圍或補件',proof?.verified?'PASS':d.case?'待實測':''].join('　');
+            });
+            out.appendLine(rows.join('\n')||'尚無決議');
+            void vscode.window.showInformationMessage(id+'　'+(rows[0]||'尚無決議')+'　詳見 Harness 輸出');
+            return {decisions:report.decisions,regressions:trace.regressions||{}};
+          }
+          const counts=report.candidates.length+' 組候選情境，'+report.questions.length+' 題待回覆，'+report.gaps.length+' 項缺口';
+          out.appendLine([counts,...report.gaps,...report.questions.map(q=>q.id+'　'+q.prompt)].join('\n'));
+          void vscode.window.showInformationMessage(id+'　'+counts+'。詳見 Harness 輸出。');
+          return report;
         }
         if(op==='trace') {
           const trace=await invoke('workflow','trace',id,'--write');
@@ -282,6 +314,12 @@ function activate(ctx) {
         }
         if(op==='verify') {
           await invoke('workflow','preflight',id);
+          const scan=await invoke('workflow','explore',id);
+          if (!scan.rules.length && scan.questions.length) {
+            const sheet=await invoke('workflow','follow-up',id,'--write');
+            await open(path.join(directory(root,id),sheet.file));
+            return sheet;
+          }
           await invoke('bootstrap',path.join('docs','specs',id));
           const result=await invoke('workflow','plan',id);
           if(result.contracts) {

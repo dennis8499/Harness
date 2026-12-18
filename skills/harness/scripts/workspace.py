@@ -105,10 +105,12 @@ def coverage_ids(plan, ledger, implementation=False):
         ids.extend(row["id"] for row in plan["source_map"])
         ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
         ids.extend(item["id"] for _, item in mutations(ledger))
-    if plan["version"] == 4:
+    if plan["version"] == 5:
         from development import items
         ids.extend(i["id"] for _, i in items(ledger))
         ids.extend(c["id"] for c in ledger["claims"])
+        for section in ("rules","probes","questions","decisions"):
+            ids.extend(item["id"] for item in ledger[section])
         ids.extend(f["id"] for check in plan["checks"] for f in check.get("faults", []))
     require(len(ids) == len(set(ids)), "來源、需求、驗收、情境、錯誤版本、任務、檢查編號須互異")
     return set(ids)
@@ -122,19 +124,21 @@ def validate_sources(plan, ledger):
         fields(entry, "quote")
         require(plan["request"].startswith(entry["quote"], offset), f"{key} 與原話順序或文字不符")
         offset += len(entry["quote"])
-        options = {"req", "excluded", "question"} & entry.keys()
-        require(len(options) == 1, f"{key} 原話須連結需求、確認排除或待決事項")
+        options = {"req", "excluded", "question", "context"} & entry.keys()
+        require(len(options) == 1, f"{key} 原話須連結需求、確認排除、背景理由或待決事項")
         if "req" in entry:
             links = set(strings(entry["req"], key))
             require(links <= required, f"{key} 原話引用未知需求")
             mapped.update(links)
         elif "excluded" in entry:
-            require(entry["excluded"] in ledger["decisions"], f"{key} 缺少確認排除的決議")
+            require(entry["excluded"] in {d["id"] for d in ledger["decisions"] if d["kind"]=="scope"}, f"{key} 缺少確認排除的決議")
+        elif "context" in entry:
+            fields(entry, "context")
         else:
-            require(entry["question"] in ledger["questions"], f"{key} 缺少待決問題")
+            require(entry["question"] in {q["id"] for q in ledger["questions"]}, f"{key} 缺少待決問題")
     require(offset == len(plan["request"]), f"原話有未對照內容，從第 {offset + 1} 字開始")
     for req in ledger["requirements"]:
-        require(req["id"] in mapped or req["source"] in ledger["decisions"] + ledger["sources"],
+        require(req["id"] in mapped or req["source"] in [d["id"] for d in ledger["decisions"]] + ledger["sources"],
                 f"{req['id']} 缺少原話、決議或現況來源")
 
 
@@ -168,8 +172,8 @@ def validate_cases(plan, ledger, repos, tasks, checks):
 
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 4,
-            "僅支援 v4 計畫，請使用原版本續作或另建 v4 工作")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 5,
+            "僅支援 v5 計畫，請使用原版本續作或另建 v5 工作")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
     require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
@@ -240,7 +244,7 @@ def validate(work, plan, ledger, *, started=False):
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
     if plan["version"] >= 2:
         validate_cases(plan, ledger, repos, tasks, checks)
-    if plan["version"] == 4:
+    if plan["version"] == 5:
         import development
         import intake
         intake.validate(read_json(child(work, "request.json")), plan, root)
@@ -330,11 +334,11 @@ def hash_object(value):
     return digest(encode(value))
 
 
-def require_v4(work):
+def require_v5(work):
     for path in ("plan.json", "verification/ledger.json"):
         obj = read_json(child(work, path))
-        require(type(obj.get("version")) is int and obj["version"] == 4,
-                f"{path} 僅支援 v4，請以原版續作或另建工作重新驗收")
+        require(type(obj.get("version")) is int and obj["version"] == 5,
+                f"{path} 僅支援 v5，請以原版續作或另建工作重新驗收")
 
 
 def load(work, *, started=False):

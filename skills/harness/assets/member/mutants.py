@@ -1,41 +1,55 @@
-from model import update
+from model import update as candidate, encode_update
 
 
-def old_column(member, length):
-    return [422, 0, 0, 0] if member and length > 50 else update(member, length)
+def update(member,name):
+    return candidate(*encode_update(member,name))
 
 
-def reject_exact(member, length):
-    return [422, 0, 0, 0] if member and length == 100 else update(member, length)
+def size(name):
+    return len(name) if isinstance(name, str) else -1
 
 
-def write_denied(member, length):
-    return [403, 1, 1, length] if not member and 1 <= length <= 100 else update(member, length)
+def old_column(member, name):
+    return [422, 0, 0, 0] if member and size(name)>50 else update(member,name)
 
 
-def accept_empty(member, length):
-    return [200, 1, member, 0] if member and not length else update(member, length)
+def reject_exact(member, name):
+    return [422, 0, 0, 0] if member and size(name)==100 else update(member,name)
 
 
-def truncate(member, length):
-    return update(member, min(100, length))
+def write_denied(member, name):
+    return [403, 1, 1, size(name)] if not member and 1<=size(name)<=100 else update(member,name)
 
 
-def coerce(member, length):
-    return update(member, {-1: 4, -2: 4, -3: 2}.get(length, length))
+def accept_empty(member, name):
+    return [200, 1, member, 0] if member and name=="" else update(member,name)
 
 
-def wrong_member(member, length):
-    return update(1 if member else 0, length)
+def truncate(member, name):
+    return update(member,name[:100] if isinstance(name,str) else name)
 
 
-def validate_first(member, length):
-    return [422, 0, 0, 0] if not 1 <= length <= 100 else update(member, length)
+def coerce(member, name):
+    return update(member,str(name))
 
 
-def truncate_valid(member, length):
-    return update(member, 50 if 50 < length <= 100 else length)
+def wrong_member(member, name):
+    return update(1 if member else 0,name)
+
+
+def validate_first(member, name):
+    return [422, 0, 0, 0] if not 1<=size(name)<=100 else update(member,name)
+
+
+def truncate_valid(member, name):
+    return update(member,name[:50] if 50<size(name)<=100 else name)
 
 
 def commit_on_failure(original, proposed, failed):
     return proposed
+
+
+def accept_blank(member, name):
+    if member and 1<=size(name)<=100:
+        return [200,1,member,len(name)]
+    return update(member,name)
