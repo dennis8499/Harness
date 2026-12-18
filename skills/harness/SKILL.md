@@ -1,9 +1,11 @@
 ---
 name: harness
-description: 新需求、新功能、行為變更、Bug 回報與修正、重構時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付審查過的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
+description: 新需求、新功能、行為變更、Bug 回報與修正、重構、規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付審查過的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness
+# Harness 4.0
+
+**雙向核對。** 只處理 v4 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。交易回滾、拒絕不寫入等各自驗證。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。任何缺口都不能宣稱驗收完成。
 
 讀取[工作與交接](references/workflow.md)。僅從本套件載入當前階段所需的資料，有舊版 verify-requirements 時不要重複執行兩套流程。使用者語言優先，文件預設繁體中文。
 
@@ -11,7 +13,7 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 **進入或續接。** 新工作從第一階段開始。既有工作或上下文壓縮後，先執行 `workflow.py status <id> --brief`。沿用既有決議，按下一步選讀相關檔案。若出現阻擋、版本失效或需要修改規格，用 `--explain` 核對差異和缺件。遇到 `FOLLOW-UP.md`、回填或按編號回覆，依[清單回填](references/questioning.md)核對未結項目。避免重問已決事項。從最早未完成或失效的步驟續作。
 
-**開工前驗證。** 新工作與 v3 續作讀取 [v3 匯入與三層契約](references/contract-v3.md)，沿用 [v2 驗收方法](references/contract-v2.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
+**開工前驗證。** 新工作與 v4 續作讀取 [v4 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
 
 | 階段 | 讀取時機與交接 |
 |---|---|
@@ -27,4 +29,4 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 | [10 驗收](references/phases/10-acceptance.md) | 核對同一版產品及指定人工結果 |
 | [11 回顧改善](references/phases/11-retrospective.md) | 對照結果提出後續改善，完成交接 |
 
-**交付。** 交付前執行 `workflow.py summary <id>`，依[摘要狀態](references/diagnostics.md)回報版本、階段、審查方式、實跑結果、缺口與下一步。附工作代號、同版計畫、v3 前端、後端及資料表文件、JSON 與 Gherkin 連結。只有 `ACCEPTED` 或 `COMPLETE` 可稱產品驗收通過。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。
+**交付。** 交付前核對 `workflow.py trace <id>` 與 `workflow.py summary <id>`，交付時用 trace --write 另存 TRACEABILITY.md。依[摘要狀態](references/diagnostics.md)回報版本、階段、審查方式、實跑結果、缺口與下一步。附工作代號、同版計畫、v4 前端、後端及資料表文件、JSON 與 Gherkin 連結。只有 `ACCEPTED` 或 `COMPLETE` 可稱產品驗收通過。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。

@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "request": "會員顯示名稱必填，最多 100 字。未授權、空值或超長時拒絕且不能改變資料。",
   "source_map": [
     {
@@ -59,6 +59,11 @@
       "depends": [],
       "ac": [
         "AC-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-7",
+        "CLAIM-8"
       ]
     },
     {
@@ -73,7 +78,16 @@
         "TASK-1"
       ],
       "ac": [
-        "AC-1"
+        "AC-1",
+        "AC-2"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3",
+        "CLAIM-4",
+        "CLAIM-5",
+        "CLAIM-6"
       ]
     },
     {
@@ -89,6 +103,9 @@
       ],
       "ac": [
         "AC-1"
+      ],
+      "claims": [
+        "CLAIM-7"
       ]
     }
   ],
@@ -97,7 +114,8 @@
       "id": "TEST-1",
       "repo": "member",
       "ac": [
-        "AC-1"
+        "AC-1",
+        "AC-2"
       ],
       "kind": "auto",
       "cases": [
@@ -112,26 +130,65 @@
         "CASE-09",
         "CASE-10",
         "CASE-11",
-        "CASE-12"
+        "CASE-12",
+        "CASE-13"
       ],
       "report": "unittest",
       "case_tests": {
-        "CASE-01": ["accept_profile.Product.test_api_CASE-01", "accept_profile.Product.test_sql_CASE-01"],
-        "CASE-02": ["accept_profile.Product.test_api_CASE-02", "accept_profile.Product.test_sql_CASE-02"],
-        "CASE-03": ["accept_profile.Product.test_api_CASE-03", "accept_profile.Product.test_sql_CASE-03"],
-        "CASE-04": ["accept_profile.Product.test_api_CASE-04", "accept_profile.Product.test_sql_CASE-04"],
-        "CASE-05": ["accept_profile.Product.test_api_CASE-05", "accept_profile.Product.test_sql_CASE-05"],
-        "CASE-06": ["accept_profile.Product.test_api_CASE-06", "accept_profile.Product.test_sql_CASE-06"],
-        "CASE-07": ["accept_profile.Product.test_api_CASE-07"],
-        "CASE-08": ["accept_profile.Product.test_api_CASE-08"],
-        "CASE-09": ["accept_profile.Product.test_api_CASE-09", "accept_profile.Product.test_sql_CASE-09"],
-        "CASE-10": ["accept_profile.Product.test_api_CASE-10"],
-        "CASE-11": ["accept_profile.Product.test_api_CASE-11"],
-        "CASE-12": ["accept_profile.Product.test_api_CASE-12"]
+        "CASE-01": [
+          "accept_profile.Product.test_api_CASE-01",
+          "accept_profile.Product.test_sql_CASE-01"
+        ],
+        "CASE-02": [
+          "accept_profile.Product.test_api_CASE-02",
+          "accept_profile.Product.test_sql_CASE-02"
+        ],
+        "CASE-03": [
+          "accept_profile.Product.test_api_CASE-03",
+          "accept_profile.Product.test_sql_CASE-03"
+        ],
+        "CASE-04": [
+          "accept_profile.Product.test_api_CASE-04",
+          "accept_profile.Product.test_sql_CASE-04",
+          "accept_profile.Product.test_form",
+          "test_current.Profile.test_form",
+          "test_current.Profile.test_api"
+        ],
+        "CASE-05": [
+          "accept_profile.Product.test_api_CASE-05",
+          "accept_profile.Product.test_sql_CASE-05",
+          "test_current.Profile.test_constraint"
+        ],
+        "CASE-06": [
+          "accept_profile.Product.test_api_CASE-06",
+          "accept_profile.Product.test_sql_CASE-06"
+        ],
+        "CASE-07": [
+          "accept_profile.Product.test_api_CASE-07"
+        ],
+        "CASE-08": [
+          "accept_profile.Product.test_api_CASE-08"
+        ],
+        "CASE-09": [
+          "accept_profile.Product.test_api_CASE-09",
+          "accept_profile.Product.test_sql_CASE-09"
+        ],
+        "CASE-10": [
+          "accept_profile.Product.test_api_CASE-10"
+        ],
+        "CASE-11": [
+          "accept_profile.Product.test_api_CASE-11"
+        ],
+        "CASE-12": [
+          "accept_profile.Product.test_api_CASE-12"
+        ],
+        "CASE-13": [
+          "accept_profile.Product.test_rollback"
+        ]
       },
-      "method": "accept_profile.py 核對 form method/action、按鈕、欄名、required、maxlength，經處理器依 12 例核對完整回應、寫入次數和兩位會員的資料。直接檢查 SQLite 宣告、NOT NULL、合法值完整回讀及 NULL、空字串、101 字被拒，並重跑更新後的 3 項基準測試",
-      "threshold": "23 項全部通過且無跳過，逐例核對執行結果",
-      "evidence": "12 個處理器案例、7 個直接 SQL 案例、1 個表單檢查和 3 個更新後基準案例的測試名稱與結果",
+      "method": "檢查完整表單、12 筆處理器結果及兩人資料、7 筆直接 SQL、寫入後例外回滾及 3 筆更新後的基準。",
+      "threshold": "24 項具名測試全數通過，關鍵反例均被指定斷言辨認。",
+      "evidence": "逐例測試結果、斷言指紋與 7 組產品反例。",
       "argv": [
         "{python}",
         "-B",
@@ -142,8 +199,297 @@
         "-v"
       ],
       "count": "Ran (\\d+) tests?",
-      "minimum": 23,
-      "success": "(?m)^OK\\s*$"
+      "minimum": 24,
+      "success": "(?m)^OK\\s*$",
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-01",
+            "accept_profile.Product.test_api_CASE-02",
+            "accept_profile.Product.test_api_CASE-03",
+            "accept_profile.Product.test_api_CASE-04"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(body, value",
+          "observe": "成功回應保留完整名稱",
+          "failure": "name truncated"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-05",
+            "accept_profile.Product.test_api_CASE-06",
+            "accept_profile.Product.test_api_CASE-08",
+            "accept_profile.Product.test_api_CASE-09",
+            "accept_profile.Product.test_api_CASE-10"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual((code, self.db.total_changes - before)",
+          "observe": "422 且零寫入",
+          "failure": "wrong status or writes"
+        },
+        {
+          "claims": [
+            "CLAIM-3"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-07",
+            "accept_profile.Product.test_api_CASE-11",
+            "accept_profile.Product.test_api_CASE-12"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual((code, self.db.total_changes - before)",
+          "observe": "403 且零寫入",
+          "failure": "wrong status or writes"
+        },
+        {
+          "claims": [
+            "CLAIM-4"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-01",
+            "accept_profile.Product.test_api_CASE-02",
+            "accept_profile.Product.test_api_CASE-03",
+            "accept_profile.Product.test_api_CASE-04"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(self.names(), expected",
+          "observe": "兩筆完整比對",
+          "failure": "wrong member"
+        },
+        {
+          "claims": [
+            "CLAIM-5"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-01",
+            "accept_profile.Product.test_api_CASE-02",
+            "accept_profile.Product.test_api_CASE-03",
+            "accept_profile.Product.test_api_CASE-04"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertFalse(self.db.in_transaction",
+          "observe": "交易已結束",
+          "failure": "commit missing"
+        },
+        {
+          "claims": [
+            "CLAIM-6"
+          ],
+          "tests": [
+            "accept_profile.Product.test_rollback"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual((self.names(), self.db.in_transaction)",
+          "observe": "回滾並結束",
+          "failure": "rollback failed"
+        },
+        {
+          "claims": [
+            "CLAIM-7"
+          ],
+          "tests": [
+            "accept_profile.Product.test_form"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(controls[\"input\"][\"maxlength\"]",
+          "observe": "必填、名稱與上限"
+        },
+        {
+          "claims": [
+            "CLAIM-8"
+          ],
+          "tests": [
+            "accept_profile.Product.test_sql_CASE-01",
+            "accept_profile.Product.test_sql_CASE-02",
+            "accept_profile.Product.test_sql_CASE-03",
+            "accept_profile.Product.test_sql_CASE-04",
+            "accept_profile.Product.test_sql_CASE-05",
+            "accept_profile.Product.test_sql_CASE-06",
+            "accept_profile.Product.test_sql_CASE-09"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(column[2:4]",
+          "observe": "欄位宣告和非空",
+          "failure": "wrong column"
+        },
+        {
+          "claims": [
+            "CLAIM-8"
+          ],
+          "tests": [
+            "accept_profile.Product.test_sql_CASE-01",
+            "accept_profile.Product.test_sql_CASE-02",
+            "accept_profile.Product.test_sql_CASE-03",
+            "accept_profile.Product.test_sql_CASE-04",
+            "accept_profile.Product.test_sql_CASE-05",
+            "accept_profile.Product.test_sql_CASE-06",
+            "accept_profile.Product.test_sql_CASE-09"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(self.names(), original)",
+          "observe": "完整回讀與拒絕保留"
+        },
+        {
+          "claims": [
+            "CLAIM-7"
+          ],
+          "tests": [
+            "test_current.Profile.test_form"
+          ],
+          "path": "test_current.py",
+          "quote": "self.assertIn('name=\"displayName\"",
+          "observe": "更新必填與長度"
+        },
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "test_current.Profile.test_api"
+          ],
+          "path": "test_current.py",
+          "quote": "self.assertEqual(update_profile(self.db, 1, {\"displayName\":\"李\"*100}",
+          "observe": "新上界"
+        },
+        {
+          "claims": [
+            "CLAIM-8"
+          ],
+          "tests": [
+            "test_current.Profile.test_constraint"
+          ],
+          "path": "test_current.py",
+          "quote": "with self.assertRaises(sqlite3.IntegrityError)",
+          "observe": "拒絕 101 字"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-05",
+            "accept_profile.Product.test_api_CASE-06",
+            "accept_profile.Product.test_api_CASE-08",
+            "accept_profile.Product.test_api_CASE-09",
+            "accept_profile.Product.test_api_CASE-10"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(self.names(), expected",
+          "observe": "兩筆保留"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-05",
+            "accept_profile.Product.test_api_CASE-06",
+            "accept_profile.Product.test_api_CASE-08",
+            "accept_profile.Product.test_api_CASE-09",
+            "accept_profile.Product.test_api_CASE-10"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(body, {403:",
+          "observe": "錯誤碼"
+        },
+        {
+          "claims": [
+            "CLAIM-3"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-07",
+            "accept_profile.Product.test_api_CASE-11",
+            "accept_profile.Product.test_api_CASE-12"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(self.names(), expected",
+          "observe": "兩筆保留"
+        },
+        {
+          "claims": [
+            "CLAIM-3"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-07",
+            "accept_profile.Product.test_api_CASE-11",
+            "accept_profile.Product.test_api_CASE-12"
+          ],
+          "path": "accept_profile.py",
+          "quote": "self.assertEqual(body, {403:",
+          "observe": "錯誤碼"
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-1",
+          "claim": "CLAIM-1",
+          "test": "accept_profile.Product.test_api_CASE-04",
+          "path": "member.py",
+          "old": "with db:",
+          "new": "name = name[:50]\n    with db:",
+          "message": "name truncated"
+        },
+        {
+          "id": "FAULT-2",
+          "claim": "CLAIM-2",
+          "test": "accept_profile.Product.test_api_CASE-05",
+          "path": "member.py",
+          "old": "return 422, \"INVALID_NAME\"",
+          "new": "db.execute(\"UPDATE members SET display_name = display_name WHERE id = 1\")\n        db.commit()\n        return 422, \"INVALID_NAME\"",
+          "message": "wrong status or writes"
+        },
+        {
+          "id": "FAULT-3",
+          "claim": "CLAIM-3",
+          "test": "accept_profile.Product.test_api_CASE-07",
+          "path": "member.py",
+          "old": "return 403, \"FORBIDDEN\"",
+          "new": "member_id = 1",
+          "message": "wrong status or writes"
+        },
+        {
+          "id": "FAULT-4",
+          "claim": "CLAIM-4",
+          "test": "accept_profile.Product.test_api_CASE-04",
+          "path": "member.py",
+          "old": "(name, member_id)",
+          "new": "(name, 1)",
+          "message": "wrong member"
+        },
+        {
+          "id": "FAULT-5",
+          "claim": "CLAIM-5",
+          "test": "accept_profile.Product.test_api_CASE-04",
+          "path": "member.py",
+          "old": "with db:",
+          "new": "if True:",
+          "message": "commit missing"
+        },
+        {
+          "id": "FAULT-6",
+          "claim": "CLAIM-6",
+          "test": "accept_profile.Product.test_rollback",
+          "path": "member.py",
+          "old": "with db:",
+          "new": "if True:",
+          "message": "rollback failed"
+        },
+        {
+          "id": "FAULT-8",
+          "claim": "CLAIM-8",
+          "test": "accept_profile.Product.test_sql_CASE-04",
+          "path": "schema.sql",
+          "old": "VARCHAR(100)",
+          "new": "VARCHAR(50)",
+          "message": "wrong column"
+        }
+      ]
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "name": "harness-workflow",
-  "displayName": "Harness｜需求驗證與開發計畫",
+  "displayName": "Harness｜規格與實作雙向驗證",
   "description": "匯入需求與靜態原型，核對程式碼、驗收模型和跨層契約，交付前端、後端及資料表開發文件。",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],
@@ -37,6 +37,7 @@
       {"command":"harness.preflight","title":"檢查工作環境","category":"Harness"},
       {"command":"harness.reviewTemplate","title":"列出待審項目","category":"Harness"},
       {"command":"harness.revisionTemplate","title":"預覽規格修訂範本","category":"Harness"},
+      {"command":"harness.trace","title":"檢視雙向一致性","category":"Harness"},
       {"command":"harness.summary","title":"檢視交付摘要","category":"Harness"},
       {"command":"harness.authorize","title":"登錄本版實作指示","category":"Harness"},
       {"command":"harness.replan","title":"預覽重新規劃差異","category":"Harness"},

@@ -1,4 +1,4 @@
-"""Render the checked v3 ledger. No independent prose copies of field definitions."""
+"""Render the checked v4 ledger. No independent prose copies of field definitions."""
 from development import LAYERS, MODES
 from handoff import literal
 from report import cell
@@ -56,7 +56,14 @@ def document(key, plan, ledger, report, data, verdict, proof):
         lines += [f"- 位置　{item['repo']} / {item['path']} · {item['symbol']}"]
         if "source_sha256" in check:
             lines.append(f"- 現況 SHA-256　{check['source_sha256']}")
-        lines += ["", *table(["項目", "設計與操作"], ((label, item[k]) for k, label in sections.items())),
+        def refs(key):
+            b = item["bindings"][key]
+            return "背景 · " + b["context"] if isinstance(b, dict) else ", ".join(b)
+        from claims import bound
+        from handoff import claim_table
+        ids = bound(item)
+        lines += ["", *table(["項目", "設計與操作", "依據"], ((label, item[k], refs(k)) for k, label in sections.items())),
+                  *claim_table({k:c for k,c in data["claims"].items() if k in ids}),
                   *field_table(item, key == "database")]
         mapping = []
         for aid in item["ac"]:
@@ -79,12 +86,14 @@ def document(key, plan, ledger, report, data, verdict, proof):
                 expected += "（待實作後實測）"
             if "args" in case:
                 expected += f"　{literal(case['args'])} → {literal(case['expect'])}"
-            cases.append([", ".join([*case["req"], case["ac"], case["id"]]),
+            local = [data["claims"][k] for k in case["claims"] if k in ids]
+            cases.append([", ".join([*sorted({r for c in local for r in c["req"]}), case["ac"], case["id"],
+                                     *(c["id"] for c in local)]),
                           case["given"]+"，"+case["when"], expected,
-                          ", ".join(case["tasks"]), ", ".join(case["checks"]), ", ".join(case["detects"]) or "—"])
+                          ", ".join(sorted({t for c in local for t in c["tasks"]})), ", ".join(sorted({t for c in local for t in c["checks"] if t in case["checks"]})), ", ".join(case["detects"]) or "—"])
         lines += list(table(["需求與案例", "前提及操作", "預期結果", "任務", "檢查", "辨認偏差"], cases))
         for test in plan["checks"]:
-            if test["repo"] == item["repo"] and set(test["ac"]) & set(item["ac"]):
+            if test["repo"] == item["repo"] and any(ids.intersection(a["claims"]) for a in test["assertions"]):
                 lines += [f"- {test['id']}　{test['method']}。{test['threshold']}"]
         lines.append("")
     lines += ["## 驗證範圍", "", ledger["limits"], "",

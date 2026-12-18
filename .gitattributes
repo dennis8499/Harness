@@ -1,0 +1,4 @@
+# Preserve the bytes verified by package checks and the v4 example receipts.
+skills/harness/** text=auto eol=lf
+vscode-extension/** text=auto eol=lf
+docs/example-v4/** text=auto eol=lf

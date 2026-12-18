@@ -1,0 +1,39 @@
+{
+  "repo": "member",
+  "command": {
+    "kind": "local",
+    "method": "確認現有表單與 API、SQLite 的 50 字限制",
+    "argv": [
+      "{python}",
+      "-B",
+      "-m",
+      "unittest",
+      "test_current",
+      "-v"
+    ],
+    "count": "Ran (\\d+) tests?",
+    "minimum": 3,
+    "success": "(?m)^OK\\s*$"
+  },
+  "revision": "7169621558282ff53d169376d78b042096e420b119bb2d7b1c9aa272f6f07471",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "72ef19e634f85b3486b817d639b42ec22449afdd8e0f2ddd42401b0083563ffa",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_current",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 3,
+  "success_match": true,
+  "observed": [
+    "OK",
+    "Ran 3 tests"
+  ],
+  "time": "2026-12-18T09:50:34.830718+00:00"
+}

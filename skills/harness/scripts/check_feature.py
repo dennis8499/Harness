@@ -13,7 +13,7 @@ def check(feature, data):
         if scenario["name"] != case["id"] + "　" + " ".join(case["title"].splitlines()).strip():
             raise ValueError(f"{case['id']} Gherkin 標題不符")
         tags = [t["name"] for t in scenario["tags"]]
-        names = [*case["req"], case["ac"], case["id"]]
+        names = [*case["req"], case["ac"], *case["claims"], case["id"]]
         if "manual" in case:
             names.append("manual")
         if case["pending"]:

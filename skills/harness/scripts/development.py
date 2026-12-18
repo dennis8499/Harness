@@ -1,4 +1,4 @@
-"""V3 checks compare each end of a flow to the independent acceptance contract."""
+"""V4 checks compare each end of a flow to the independent acceptance contract."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -76,6 +76,8 @@ def validate(ledger, used):
                         f"{name} 不適用不可混用設計")
                 continue
             fields(item, "repo", "path", "symbol", *sections)
+            if "removed_paths" in item:
+                strings(item["removed_paths"],name)
             active[name] = set(strings(item.get("ac"), name))
             require(active[name] <= acs, f"{name} 引用未知驗收")
             covered.update(active[name])
@@ -172,10 +174,10 @@ def difference(expected, actual):
 
 def checks(work, ledger):
     """Check all peers against the oracle, including a unanimous but incorrect design."""
-    if ledger.get("version") != 3:
+    if ledger.get("version") != 4:
         return []
     plan = read_json(child(work, "plan.json"))
-    require(plan["version"] == 3, "計畫與需求帳版本不同")
+    require(plan["version"] == 4, "計畫與需求帳版本不同")
     intake.validate(read_json(child(work, "request.json")), plan, work.parents[2])
     validate_sources(plan, ledger)
     repos = rows(plan, "repos")

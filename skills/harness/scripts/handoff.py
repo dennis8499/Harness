@@ -20,15 +20,21 @@ def line(value):
 
 
 def manifest(plan, ledger, report, revision, pending):
+    import claims
+    obligations = claims.describe(ledger, plan)
+    cases = claims.by_case(ledger)
     items = []
     for ac in ledger["acceptance"]:
         for case in scenarios(ac):
             name = case["id"]
-            item = dict(id=name, req=ac["req"], ac=ac["id"], risk=case["risk"],
+            ids = [c["id"] for c in cases[name]]
+            def links(field):
+                return sorted({v for k in ids for v in obligations[k][field]})
+            item = dict(id=name, req=links("req"), claims=ids, development=links("development"), ac=ac["id"], risk=case["risk"],
                         title=case.get("title", "檢查風險「" + case["risk"] + "」"),
                         role=ac.get("role", "manual"), basis=ac["basis"],
                         pending=ac["id"] in pending,
-                        tasks=[t["id"] for t in plan["tasks"] if ac["id"] in t["ac"]],
+                        tasks=links("tasks"),
                         checks=[c["id"] for c in plan["checks"] if name in c["cases"]],
                         detects=[r["id"] for r in report["checks"] if name in r.get("killed_by", [])])
             item["tests"] = {c["id"]: c["case_tests"][name] for c in plan["checks"]
@@ -43,17 +49,14 @@ def manifest(plan, ledger, report, revision, pending):
                 for key in ("args", "expect", "before"):
                     if key in case:
                         item[key] = case[key]
-            if plan["version"] == 3:
-                from development import items as designs
-                item["development"] = [i["id"] for _, i in designs(ledger) if ac["id"] in i.get("ac", [])]
             items.append(item)
-    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items)
+    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items, claims=obligations)
 
 
 def gherkin(title, data):
     lines = [f"# revision {data['revision']}", f"Feature: {line(title)}"]
     for item in data["scenarios"]:
-        tags = [*item["req"], item["ac"], item["id"]]
+        tags = [*item["req"], item["ac"], *item["claims"], item["id"]]
         if "manual" in item:
             tags.append("manual")
         if item["pending"]:
@@ -89,6 +92,17 @@ def check_feature(work, feature, data):
             + result.stderr.decode("utf8", "replace")[-600:])
 
 
+def claim_table(claims):
+    lines = ["", "### 逐項承諾", "", "| 承諾及來源 | 條件 → 預期 | 禁止的副作用 | 風險與驗法 | 案例 | 設計與任務 | 檢查 |",
+             "|---|---|---|---|---|---|---|"]
+    for c in claims.values():
+        row = [", ".join([c["id"], *c["req"], c["ac"]]), c["when"]+" → "+c["then"], c["forbidden"],
+               c["risk"]+" · "+c["method"], ", ".join(c["cases"]), ", ".join(c["development"]+c["tasks"]),
+               ", ".join(c["checks"])]
+        lines.append("| " + " | ".join(map(cell, row)) + " |")
+    return lines + [""]
+
+
 def tables(plan, data, baselines, request=None):
     lines = ["", "### 原話逐段對照", "", "| 來源 | 原文 | 對應需求、排除決議或待決問題 |",
              "|---|---|---|"]
@@ -117,7 +131,7 @@ def tables(plan, data, baselines, request=None):
         if item["pending"]:
             expected += "（待實測）"
         scenario = " ／ ".join(item[k] for k in ("risk", "given", "when", "then"))
-        row = [item["id"], ", ".join([*item["req"], item["ac"]]), scenario, actual, expected,
+        row = [item["id"], ", ".join([*item["req"], item["ac"], *item["claims"]]), scenario, actual, expected,
                ", ".join(item["detects"]) or "—", ", ".join(item["tasks"]), ", ".join(item["checks"])]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
     return lines

@@ -17,3 +17,10 @@ def update(member: int, length: int) -> list[int]:
     if length <= 0 or length > LIMIT:
         return [422, 0, 0, 0]
     return [200, 1, member, length]
+
+
+def rollback(original: int, proposed: int, failed: bool) -> int:
+    """
+    post: __return__ == (original if failed else proposed)
+    """
+    return original if failed else proposed

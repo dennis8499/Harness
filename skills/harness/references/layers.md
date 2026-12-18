@@ -1,6 +1,8 @@
-# v3 需求匯入、開發文件與驗證
+# v4 需求匯入、開發文件與驗證
 
-沿用 [v2 需求對帳、基準與變異測試](contract-v2.md)。新工作依序建立需求快照、獨立驗收、設計與任務，再執行驗證。範例可直接對照[會員需求帳](../assets/member/ledger.json)、[計畫](../assets/member/plan.json)及[現況程式](../assets/member/sample/)。
+搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+
+沿用 [需求對帳、基準與變異測試](acceptance.md)。新工作依序建立需求快照、獨立驗收、設計與任務，再執行驗證。範例可直接對照[會員需求帳](../assets/member/ledger.json)、[計畫](../assets/member/plan.json)及[現況程式](../assets/member/sample/)。
 
 ## 01　文字與多份本機文件
 
@@ -43,7 +45,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init member-name
 
 ## 05～06　驗證及發布
 
-1. new、change 的相同檔案和 AC 要落在同庫 TASK。reuse 亦需同庫 TEST，列出回歸門檻。每個 AC 至少有一個適用的設計。核對 SRC → REQ → AC → CASE、各端設計、TASK 及 TEST。
+1. new、change 的相同檔案和 AC 要落在同庫 TASK。reuse 亦需同庫 TEST，列出回歸門檻。每個 AC 至少有一個適用的設計。核對 SRC → REQ → AC → CLAIM → CASE、各端設計、TASK 及 TEST。
 2. 執行 preflight、bootstrap、plan。輸入指紋包含計畫、需求快照、模型、程式來源及工具。檢閱每一項 contract 結果。設計與期望不相容時，查看 counterexamples.json 的欄位及可區分輸入。例如需求最長 100 字而資料表只容納 50 字，應有 51 字反例。缺現況符號或實證需補查。
 3. 同一 revision 產生 PLAN.md、scenarios.json、scenarios.feature、FRONTEND.md、BACKEND.md、DB-TABLES.md。JSON 各情境含 development 編號。檢查三層文字及結構是否吻合，尤其原生型別、NULL、單位、例外、轉換與遷移。工具只核對結構化聲明、已列的證據和實際跑過的模型，不推定文字語意或真實產品已通過。
 4. 兩次審查 coverage 均涵蓋每個設計編號。依[審查規則](workflow.md)重新推導並核對各層。通過後才交付正式文件，逐項列出待實測事項。輸入變更需重驗、重產、重審。手改文件先保存，再將修改合併回對應輸入。只讀 status 不執行模型、解析器或安裝。

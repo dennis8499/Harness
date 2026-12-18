@@ -105,9 +105,11 @@ def coverage_ids(plan, ledger, implementation=False):
         ids.extend(row["id"] for row in plan["source_map"])
         ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
         ids.extend(item["id"] for _, item in mutations(ledger))
-    if plan["version"] == 3:
+    if plan["version"] == 4:
         from development import items
         ids.extend(i["id"] for _, i in items(ledger))
+        ids.extend(c["id"] for c in ledger["claims"])
+        ids.extend(f["id"] for check in plan["checks"] for f in check.get("faults", []))
     require(len(ids) == len(set(ids)), "來源、需求、驗收、情境、錯誤版本、任務、檢查編號須互異")
     return set(ids)
 
@@ -158,14 +160,16 @@ def validate_cases(plan, ledger, repos, tasks, checks):
             require(expected <= set(owner.values()), f"{key} 消費端引用未知驗收")
         else:
             expected = {a for t in tasks.values() if t["repo"] == key for a in t["ac"]}
-        required = {name for name, ac in owner.items() if ac in expected}
+        required = {case for c in ledger["claims"] if c["ac"] in expected and
+                    (repo["mode"] == "verify" or any(c["id"] in t.get("claims",[]) and t["repo"]==key for t in tasks.values()))
+                    for case in c["cases"]}
         require(required <= covered[key], f"{key} 缺少情境檢查 {sorted(required - covered[key])}")
 
 
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] in (1, 2, 3),
-            "需要 v1、v2 或 v3 計畫")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 4,
+            "僅支援 v4 計畫，請使用原版本續作或另建 v4 工作")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
     require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
@@ -236,11 +240,13 @@ def validate(work, plan, ledger, *, started=False):
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
     if plan["version"] >= 2:
         validate_cases(plan, ledger, repos, tasks, checks)
-    if plan["version"] == 3:
+    if plan["version"] == 4:
         import development
         import intake
         intake.validate(read_json(child(work, "request.json")), plan, root)
         development.validate_plan(ledger, repos, tasks, checks)
+        import claims
+        claims.validate_plan(ledger, plan, roots)
     return roots
 
 
@@ -322,6 +328,13 @@ def delta(plan, before, after):
 
 def hash_object(value):
     return digest(encode(value))
+
+
+def require_v4(work):
+    for path in ("plan.json", "verification/ledger.json"):
+        obj = read_json(child(work, path))
+        require(type(obj.get("version")) is int and obj["version"] == 4,
+                f"{path} 僅支援 v4，請以原版續作或另建工作重新驗收")
 
 
 def load(work, *, started=False):

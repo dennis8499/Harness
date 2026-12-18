@@ -1,0 +1,372 @@
+{
+  "subject": "9de24700fdf9cc2ed5894a3b6bed91537ed3fdaf1cc97ced30bf4093617793ce",
+  "id": "TEST-1",
+  "stage": "final",
+  "exit": 0,
+  "output_sha256": "66c2eb98e4d9652e807f0a78fbe4e40a64b201d1a2d82a7e6b0c70c71791c74b",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_current",
+    "accept_profile",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 24,
+  "passed": 24,
+  "success_match": true,
+  "report_sha256": "71a64e193782a8d32e50a66b46ac41b3dd358ad95ae05e3fcfdc466ca165e131",
+  "case_results": {
+    "CASE-01": {
+      "accept_profile.Product.test_api_CASE-01": "Passed",
+      "accept_profile.Product.test_sql_CASE-01": "Passed"
+    },
+    "CASE-02": {
+      "accept_profile.Product.test_api_CASE-02": "Passed",
+      "accept_profile.Product.test_sql_CASE-02": "Passed"
+    },
+    "CASE-03": {
+      "accept_profile.Product.test_api_CASE-03": "Passed",
+      "accept_profile.Product.test_sql_CASE-03": "Passed"
+    },
+    "CASE-04": {
+      "accept_profile.Product.test_api_CASE-04": "Passed",
+      "accept_profile.Product.test_sql_CASE-04": "Passed",
+      "accept_profile.Product.test_form": "Passed",
+      "test_current.Profile.test_form": "Passed",
+      "test_current.Profile.test_api": "Passed"
+    },
+    "CASE-05": {
+      "accept_profile.Product.test_api_CASE-05": "Passed",
+      "accept_profile.Product.test_sql_CASE-05": "Passed",
+      "test_current.Profile.test_constraint": "Passed"
+    },
+    "CASE-06": {
+      "accept_profile.Product.test_api_CASE-06": "Passed",
+      "accept_profile.Product.test_sql_CASE-06": "Passed"
+    },
+    "CASE-07": {
+      "accept_profile.Product.test_api_CASE-07": "Passed"
+    },
+    "CASE-08": {
+      "accept_profile.Product.test_api_CASE-08": "Passed"
+    },
+    "CASE-09": {
+      "accept_profile.Product.test_api_CASE-09": "Passed",
+      "accept_profile.Product.test_sql_CASE-09": "Passed"
+    },
+    "CASE-10": {
+      "accept_profile.Product.test_api_CASE-10": "Passed"
+    },
+    "CASE-11": {
+      "accept_profile.Product.test_api_CASE-11": "Passed"
+    },
+    "CASE-12": {
+      "accept_profile.Product.test_api_CASE-12": "Passed"
+    },
+    "CASE-13": {
+      "accept_profile.Product.test_rollback": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "accept_profile.py",
+      "line": 76,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "ebe23178bc95217e82d9c3cfda25b58e0f3f942d0376ce97b70dc8ae3639df50",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-01",
+        "accept_profile.Product.test_api_CASE-02",
+        "accept_profile.Product.test_api_CASE-03",
+        "accept_profile.Product.test_api_CASE-04"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 72,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "b90302dacc0c4a99d87757fbdcf54400e0c38235243008b8e2542cf06a0c29f1",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-05",
+        "accept_profile.Product.test_api_CASE-06",
+        "accept_profile.Product.test_api_CASE-08",
+        "accept_profile.Product.test_api_CASE-09",
+        "accept_profile.Product.test_api_CASE-10"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 72,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "b90302dacc0c4a99d87757fbdcf54400e0c38235243008b8e2542cf06a0c29f1",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-07",
+        "accept_profile.Product.test_api_CASE-11",
+        "accept_profile.Product.test_api_CASE-12"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 79,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "89c0ea39eda9e4e0104054a62594c37d36b1fbb27fa652f2423e5d1a79da5d6c",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-01",
+        "accept_profile.Product.test_api_CASE-02",
+        "accept_profile.Product.test_api_CASE-03",
+        "accept_profile.Product.test_api_CASE-04"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 70,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "f466764bfa3d0b25818c62a432699828ec74e53ae0e7a8f6674388c490e64537",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-01",
+        "accept_profile.Product.test_api_CASE-02",
+        "accept_profile.Product.test_api_CASE-03",
+        "accept_profile.Product.test_api_CASE-04"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 38,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "54425890f9f92014a70d9d12e3b2c24dcf8124c51f0da171bf95d90d19888428",
+      "tests": [
+        "accept_profile.Product.test_rollback"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 51,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "437270f18f080d01b5a6d1a2b0fda8e533c14ea5afc25b24b09f6f640c669325",
+      "tests": [
+        "accept_profile.Product.test_form"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 88,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "410ae2fb2f851b8e74c8bc797bf91a0d11319b8ed3bb397911e3ee3a97121001",
+      "tests": [
+        "accept_profile.Product.test_sql_CASE-01",
+        "accept_profile.Product.test_sql_CASE-02",
+        "accept_profile.Product.test_sql_CASE-03",
+        "accept_profile.Product.test_sql_CASE-04",
+        "accept_profile.Product.test_sql_CASE-05",
+        "accept_profile.Product.test_sql_CASE-06",
+        "accept_profile.Product.test_sql_CASE-09"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 97,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "c856cdf392b0f6deb9eac73996f6d4bb5fa21c0d8152f9e405fc18148d6a4fdb",
+      "tests": [
+        "accept_profile.Product.test_sql_CASE-01",
+        "accept_profile.Product.test_sql_CASE-02",
+        "accept_profile.Product.test_sql_CASE-03",
+        "accept_profile.Product.test_sql_CASE-04",
+        "accept_profile.Product.test_sql_CASE-05",
+        "accept_profile.Product.test_sql_CASE-06",
+        "accept_profile.Product.test_sql_CASE-09"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    {
+      "path": "test_current.py",
+      "line": 16,
+      "sha256": "5daca455aef4b898d0f5e015537a33439847ac0be96868057cf39ffec7260357",
+      "quote_hash": "5a669d1010d130d1126e11d3b61f9f258aa9b865838ef27824282a553225f521",
+      "tests": [
+        "test_current.Profile.test_form"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    {
+      "path": "test_current.py",
+      "line": 19,
+      "sha256": "5daca455aef4b898d0f5e015537a33439847ac0be96868057cf39ffec7260357",
+      "quote_hash": "c00369edd1e2eae158787bd3133f06d5111977eefb5e686b7a5431182982a8a5",
+      "tests": [
+        "test_current.Profile.test_api"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "test_current.py",
+      "line": 24,
+      "sha256": "5daca455aef4b898d0f5e015537a33439847ac0be96868057cf39ffec7260357",
+      "quote_hash": "69f5213363baafa77139515b1d0d369c8f17dced3c3ad6f1040b66948a986a74",
+      "tests": [
+        "test_current.Profile.test_constraint"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 79,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "89c0ea39eda9e4e0104054a62594c37d36b1fbb27fa652f2423e5d1a79da5d6c",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-05",
+        "accept_profile.Product.test_api_CASE-06",
+        "accept_profile.Product.test_api_CASE-08",
+        "accept_profile.Product.test_api_CASE-09",
+        "accept_profile.Product.test_api_CASE-10"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 78,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "78492819bc4c42176680ed0302018f11ff1910238e5e1d83166496f27842a8db",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-05",
+        "accept_profile.Product.test_api_CASE-06",
+        "accept_profile.Product.test_api_CASE-08",
+        "accept_profile.Product.test_api_CASE-09",
+        "accept_profile.Product.test_api_CASE-10"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 79,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "89c0ea39eda9e4e0104054a62594c37d36b1fbb27fa652f2423e5d1a79da5d6c",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-07",
+        "accept_profile.Product.test_api_CASE-11",
+        "accept_profile.Product.test_api_CASE-12"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "accept_profile.py",
+      "line": 78,
+      "sha256": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882",
+      "quote_hash": "78492819bc4c42176680ed0302018f11ff1910238e5e1d83166496f27842a8db",
+      "tests": [
+        "accept_profile.Product.test_api_CASE-07",
+        "accept_profile.Product.test_api_CASE-11",
+        "accept_profile.Product.test_api_CASE-12"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-1": {
+      "claim": "CLAIM-1",
+      "test": "accept_profile.Product.test_api_CASE-04",
+      "fault": "c85e173c1971ebb911df79e5128e38a3cc12282657e43c842c6f81b79730ebea",
+      "result": "PASS",
+      "report_sha256": "be9556eea6902ca402d4899dde8e1ca8a1c26a847cff14a52565ba7c72a08859",
+      "output_sha256": "cf6162ac4cd1ecdd884aed290b8631da6cc1f03706d19c7094c95eb22e5d08dd",
+      "exit": 1
+    },
+    "FAULT-2": {
+      "claim": "CLAIM-2",
+      "test": "accept_profile.Product.test_api_CASE-05",
+      "fault": "b9ecc5563a1e8e021b149dcbb343e9b8d0bd91457ef9b72e30a11194c26e2621",
+      "result": "PASS",
+      "report_sha256": "55c3bd48e715786b63cc417a792e3c8f6e0750d24326c04f225468dd115606ec",
+      "output_sha256": "1b7e233247a40fcbcee998cfcfab3f3254bf43d301077a6b23dc2506665234b7",
+      "exit": 1
+    },
+    "FAULT-3": {
+      "claim": "CLAIM-3",
+      "test": "accept_profile.Product.test_api_CASE-07",
+      "fault": "29eca96a3e26a963677d3f40f3c4016d405fd836765739c78410485fa227f15d",
+      "result": "PASS",
+      "report_sha256": "347a1800270044783a5e69469ed0436af97d6b7be283392727f2c50f7864d348",
+      "output_sha256": "941fe69f7dd172b321057c6e986bb2e19a8b9986a4f17d74c67a5fbe6867bc07",
+      "exit": 1
+    },
+    "FAULT-4": {
+      "claim": "CLAIM-4",
+      "test": "accept_profile.Product.test_api_CASE-04",
+      "fault": "94f40913aca31b7ccd0e7abfe460926e54500f75c88b3b1886826371cc8538a7",
+      "result": "PASS",
+      "report_sha256": "087fde857f18126c5e2da6e77a3454d4197ea4f2b2e1cb1fcc0a7ed0f88edcf3",
+      "output_sha256": "09c00ea0419022a569ef1b24b401f4260d4d61218ab3c89560c5f43548eb57ad",
+      "exit": 1
+    },
+    "FAULT-5": {
+      "claim": "CLAIM-5",
+      "test": "accept_profile.Product.test_api_CASE-04",
+      "fault": "ea88394f5e49241792b29f9311eec10fdcb566989bfd5d44683df09ae9537739",
+      "result": "PASS",
+      "report_sha256": "6f676adf54d4023bb8b6ca924805d3281da91f0962058158592abd71a541ca13",
+      "output_sha256": "54c6a64f6fe030299eb3e27c9cf5109ce41e25ce744f00e7f06beade07c0671d",
+      "exit": 1
+    },
+    "FAULT-6": {
+      "claim": "CLAIM-6",
+      "test": "accept_profile.Product.test_rollback",
+      "fault": "b5b1db826e5632ee5db3c96947ce29330fc840ece6894f9b37c4671391e7d2ed",
+      "result": "PASS",
+      "report_sha256": "6f676adf54d4023bb8b6ca924805d3281da91f0962058158592abd71a541ca13",
+      "output_sha256": "e432b56e2c1d6b21b18faa95a4d9f851f961299b497a74f745b186897e67409d",
+      "exit": 1
+    },
+    "FAULT-8": {
+      "claim": "CLAIM-8",
+      "test": "accept_profile.Product.test_sql_CASE-04",
+      "fault": "99a38baf9b405e0cf02c0f27ede1f6121951c5627855d5cfd9ad328e3689e815",
+      "result": "PASS",
+      "report_sha256": "3e2cd2f7e16d3b272b1a035527e62d00f0fbbb68bda181a53affbf4ec783ccad",
+      "output_sha256": "92ee635055351e5e506b4b65412f368c3d76ef17580aa082774f618f9de80f7b",
+      "exit": 1
+    }
+  },
+  "control_sha256": "71a64e193782a8d32e50a66b46ac41b3dd358ad95ae05e3fcfdc466ca165e131"
+}

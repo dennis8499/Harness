@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "kind": "feature",
   "title": "會員資料維護",
   "goal": "讓會員儲存最多 100 字的顯示名稱，拒絕時保留舊值。",
@@ -31,6 +31,11 @@
       "id": "REQ-2",
       "text": "未授權、缺鍵、非字串、空值或過長時拒絕，兩筆資料均不改變。",
       "source": "會員需求第二句"
+    },
+    {
+      "id": "REQ-3",
+      "text": "保留既有交易語意，例外時還原原值。",
+      "source": "sample/member.py"
     }
   ],
   "acceptance": [
@@ -303,6 +308,39 @@
           "risk": "只儲存合法名稱的前 50 字"
         }
       ]
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "role": "target",
+      "check": "rollback",
+      "transfer": false,
+      "given": "會員 1 原名小明，已授權",
+      "when": "寫入小林後 SQLite 觸發例外",
+      "then": "交易結束且兩人原名不變",
+      "basis": "現行 with db 交易及拒絕保留原值的規則。模型以不同代碼代表新舊名稱。",
+      "no_fields": "測試交易原子性，沿用 AC-1 欄位。",
+      "examples": [
+        {
+          "id": "CASE-13",
+          "args": [
+            1,
+            2,
+            true
+          ],
+          "expect": 1,
+          "risk": "寫入例外仍保留部分異動"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-10",
+          "risk": "錯誤時提交新值",
+          "function": "commit_on_failure"
+        }
+      ]
     }
   ],
   "development": {
@@ -320,9 +358,9 @@
         "reason": "解除現有表單 50 字限制，與會員需求一致。",
         "component": "會員資料頁的顯示名稱輸入框和儲存按鈕",
         "flow": "輸入顯示名稱，以 HTML 原生必填及長度限制檢查，使用表單按鈕送出。",
-        "states": "靜態表單初始空白，空白時瀏覽器阻止送出，合法輸入可提交。動態回填與送出動畫不在範例範圍。",
-        "api": "POST /me/profile，表單鍵 displayName。成功回應為 200 與完整名稱。",
-        "errors": "瀏覽器提供必填提示，處理器回傳 403 或 422 及錯誤碼。範例不提供動態錯誤畫面。",
+        "states": "靜態輸入可用且必填，未實測動態互動。",
+        "api": "POST /me/profile，表單鍵 displayName。",
+        "errors": "以原生 required 宣告必填，回應由後端負責。",
         "fields": [
           {
             "name": "displayName",
@@ -331,7 +369,24 @@
             "min_length": 1,
             "max_length": 100
           }
-        ]
+        ],
+        "bindings": {
+          "component": [
+            "CLAIM-7"
+          ],
+          "flow": [
+            "CLAIM-7"
+          ],
+          "states": [
+            "CLAIM-7"
+          ],
+          "api": [
+            "CLAIM-7"
+          ],
+          "errors": [
+            "CLAIM-7"
+          ]
+        }
       }
     ],
     "backend": [
@@ -340,7 +395,8 @@
         "name": "會員名稱更新處理器",
         "mode": "change",
         "ac": [
-          "AC-1"
+          "AC-1",
+          "AC-2"
         ],
         "repo": "member",
         "path": "member.py",
@@ -362,7 +418,44 @@
             "min_length": 1,
             "max_length": 100
           }
-        ]
+        ],
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "access": [
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "errors": [
+            "CLAIM-2",
+            "CLAIM-3"
+          ],
+          "transaction": [
+            "CLAIM-5",
+            "CLAIM-6"
+          ],
+          "persistence": [
+            "CLAIM-1",
+            "CLAIM-4"
+          ]
+        }
       }
     ],
     "database": [
@@ -394,8 +487,172 @@
             "nullable": false,
             "default": "無"
           }
-        ]
+        ],
+        "bindings": {
+          "before": {
+            "context": "既有結構"
+          },
+          "after": [
+            "CLAIM-8"
+          ],
+          "keys": {
+            "context": "沿用主鍵"
+          },
+          "indexes": {
+            "context": "無索引異動"
+          },
+          "migration": {
+            "context": "既有庫部署在範圍外"
+          },
+          "rollback": {
+            "context": "既有庫復原指引"
+          }
+        }
       }
     ]
-  }
+  },
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04"
+      ],
+      "when": "本人送出合法名稱",
+      "then": "200 且回傳完整名稱",
+      "forbidden": "截斷或改寫",
+      "risk": "write",
+      "method": "比對完整回應及寫入值"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-05",
+        "CASE-06",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10"
+      ],
+      "when": "已授權但缺鍵、非字串、空白長度或過長",
+      "then": "422 INVALID_NAME，兩筆不變",
+      "forbidden": "任何寫入",
+      "risk": "write",
+      "method": "比對回應、異動數及兩筆資料"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-07",
+        "CASE-11",
+        "CASE-12"
+      ],
+      "when": "未授權，包含空值或超長",
+      "then": "403 FORBIDDEN，兩筆不變",
+      "forbidden": "先驗長度或寫入",
+      "risk": "access",
+      "method": "比對身分優先、回應與異動數"
+    },
+    {
+      "id": "CLAIM-4",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04"
+      ],
+      "when": "合法異動",
+      "then": "只修改本人一筆",
+      "forbidden": "修改其他會員",
+      "risk": "write",
+      "method": "核對兩位會員名稱與累計寫入差"
+    },
+    {
+      "id": "CLAIM-5",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04"
+      ],
+      "when": "完成更新",
+      "then": "提交交易",
+      "forbidden": "交易懸置",
+      "risk": "transaction",
+      "method": "檢查交易狀態及資料"
+    },
+    {
+      "id": "CLAIM-6",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-13"
+      ],
+      "when": "更新後觸發例外",
+      "then": "回滾且交易結束",
+      "forbidden": "任何名稱異動",
+      "risk": "transaction",
+      "method": "AFTER UPDATE 觸發 RAISE(FAIL)，驗證資料與交易狀態"
+    },
+    {
+      "id": "CLAIM-7",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "靜態表單編輯名稱",
+      "then": "可操作、必填、上限 100，POST /me/profile",
+      "forbidden": "停用或錯誤的欄名及送出目標",
+      "risk": "standard",
+      "method": "解析表單控制項及屬性"
+    },
+    {
+      "id": "CLAIM-8",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-09"
+      ],
+      "when": "直接寫入資料表",
+      "then": "NOT NULL，僅容許長度 1 至 100",
+      "forbidden": "寫入不合規值或截斷",
+      "risk": "write",
+      "method": "核對宣告、合法值回讀及錯誤時原值"
+    }
+  ]
 }

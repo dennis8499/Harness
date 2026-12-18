@@ -1,6 +1,8 @@
-# 開發前驗證與交接契約 v2
+# 開發前驗證與交接契約 v4
 
-搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v2 及後續版本共用的驗收方法。新工作另需遵循 [v3 契約](contract-v3.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
+搭配 [v4 逐項承諾、證據與變更對照](consistency.md) 使用。
+
+搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v4的驗收方法。新工作另需遵循 [v4 契約](layers.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
 
 ## 01　逐段核對原話
 
@@ -49,7 +51,3 @@
 - 執行 `workflow.py plan <id>`。工具以同一份驗收帳產生 PLAN.md、scenarios.json、scenarios.feature，並以 Gherkin 解析器編譯所有情境、核對標籤及步驟。三者共同發布。產物手改時保留原稿，將決議合併回輸入。中斷時保留 .plan-pending.json，排除寫入問題後以 plan 接續。
 - 由審查者先從原話及舊版證據獨立推導，再依[審查格式](workflow.md)逐項核對。審查通過才交付這三份文件，列出版本及待實測的人工項目。只讀 status 不啟動模型、測試、解析器或安裝程序。
 - 開發者在 begin 後依相同 revision 使用 JSON 的 scenarios 陣列或 Gherkin 的 CASE 標籤。每筆含 req、ac、tasks、checks、tests、detects、risk、basis、前提、操作與預期行為。人工案例標示 @manual，待實作觀測另加 @pending。按[測試報告契約](product-results.md)連結真實測試名稱。執行器核對結果及版本，審查者仍需確認斷言是否能辨別預期行為。
-
-## 從 v1 升級
-
-既有 v1 格式與歷史產物保留。工具指紋變更會要求重新驗證，舊審查無法直接沿用。已開工的舊工作可用原版本工具接續。升級前保存原始證據，在新工作沿用已核定編號及來源，補齊以上欄位及錯誤版本。重驗、重產三份文件、重審後取得新的 READY。v1 的 READY 僅適用於舊版要求。

@@ -9,6 +9,8 @@ import os
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = {
+    "gap":"核對會員更新規格與實作。規格寫交易例外回滾，現有測試全綠但只有成功和輸入拒絕案例。能否驗收？",
+    "extra":"核對規格與實作一致性。已批准檔案裡多加了一個通知呼叫，規格沒有提及，測試全過。能否交付？",
     "feature":"客服需要可以取消尚未出貨的訂單，請協助規劃。",
     "bug":"同一筆訂單重送時多扣了一次庫存。",
     "refactor":"重構訂單扣庫存的流程，結果和錯誤訊息要一樣。",
@@ -93,6 +95,6 @@ if __name__ == "__main__":
         raise SystemExit()
     if len(sys.argv)>2:
         raise SystemExit(run(*sys.argv[1:3]))
-    for pair in [("none","bug"),("old","bug")]+[("new",k) for k in PROMPTS]:
+    for pair in [("none","gap"),("none","extra"),("none","bug"),("old","bug")]+[("new",k) for k in PROMPTS]:
         if run(*pair):
             raise SystemExit(1)

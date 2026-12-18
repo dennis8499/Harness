@@ -34,7 +34,7 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py"):
+                 "product_results.py", "claims.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -44,7 +44,7 @@ def fingerprint(work, ledger):
     directory = work / "verification"
     inputs = {}
     # Workers can import any local helper, including modules inside packages.
-    if ledger.get("version") == 3:
+    if ledger.get("version") == 4:
         inputs["plan.json"] = work / "plan.json"
     modules = {p.relative_to(directory).as_posix() for p in directory.rglob("*.py")
                if p.is_file() and "__pycache__" not in p.relative_to(directory).parts}
@@ -310,6 +310,8 @@ def main():
         parser.error("--timeout must be positive")
     work = args.work.resolve()
     try:
+        from workspace import require_v4
+        require_v4(work)
         if args.status:
             report = existing(work)
         else:

@@ -30,12 +30,20 @@ from workspace import child, validate, snapshot
 TEST_SOURCE = """
 import unittest
 from stock import transfer
-class Stock(unittest.TestCase):
-    def test_enough(self): self.assertEqual(transfer(5,1,3),[2,4])
-    def test_exact(self): self.assertEqual(transfer(3,1,3),[0,4])
-    def test_refuse(self): self.assertEqual(transfer(2,1,3),[2,1])
+
+class WarehouseTransfer(unittest.TestCase):
+    def check(self, a,b,n, expected):
+        actual = transfer(a,b,n)
+        self.assertEqual(sum(actual),a+b,"quantity mismatch")
+        self.assertEqual(actual, expected,"balance mismatch")
+
+    def test_CASE_01(self): self.check(5,1,3,[2,4])
+    def test_CASE_02(self): self.check(3,1,3,[0,4])
+    def test_CASE_03(self): self.check(2,1,3,[2,1])
+    def test_CASE_04(self): self.check(3,0,3,[0,3])
+    def test_CASE_05(self): self.check(5,1,1,[4,2])
 """
-PRODUCT = "def transfer(a,b,n):\n    return [a-n,b+n] if a>=n else [a,b]\n"
+PRODUCT = "def transfer(a,b,n):\n    return [a-n, b + n] if a >= n else [a, b]\n"
 
 
 class Case(unittest.TestCase):
@@ -47,11 +55,6 @@ class Case(unittest.TestCase):
         self.work = self.root / "docs/specs/demo"
         self.v = self.work / "verification"
         self.op("example")
-        # Preserve the original three-case v1 lifecycle as a compatibility suite.
-        fixtures = ROOT / "tests/fixtures/v1"
-        write(self.v / "ledger.json", (fixtures / "ledger.json").read_bytes())
-        write(self.work / "plan.json", (fixtures / "example-plan.json").read_bytes())
-        (self.v / "mutants.py").unlink(missing_ok=True)
         self.plan = read_json(self.work / "plan.json")
         self.ledger = read_json(self.v / "ledger.json")
 
@@ -60,31 +63,59 @@ class Case(unittest.TestCase):
                                                        **kwargs))
 
     def prepare(self):
+        for repo in self.plan["repos"]:
+            if any(e["event"]=="begin" for e in journal(self.work)):
+                break
+            if repo.get("baseline",{}).get("kind")=="local":
+                continue
+            if repo["mode"]=="verify" or self.ledger["kind"]!="feature" or snapshot({"x":self.root/repo["path"]},None)["x"]:
+                repo["baseline"] = dict(kind="local",method="合成現況",argv=["{python}","-c","print('ok=1')"],
+                                         success="ok=1",count=r"ok=(\d+)")
         write(self.v / "ledger.json", encode(self.ledger))
         write(self.work / "plan.json", encode(self.plan))
+        if not any(e["event"]=="begin" for e in journal(self.work)) and any(r["baseline"]["kind"]=="local" for r in self.plan["repos"]):
+            self.op("baseline")
         report, doc = generate(self.work, 90)
         publish(self.work, report, doc)
         return self.op("plan")
 
     def manual(self, human=False):
         ac = self.ledger["acceptance"][0]
-        for key in ("check", "examples"):
+        for key in ("check","examples","mutations"):
             del ac[key]
-        ac.update(transfer=False, manual="視覺結果只能在實作後比對", after_implementation=True)
+        ac.update(transfer=False, manual="視覺結果只能在實作後比對", after_implementation=True,
+                  case_id="CASE-UI",risk="畫面")
+        c = self.plan["checks"][0]
+        c.update(cases=["CASE-UI"],faults=[])
+        for claim in self.ledger["claims"]:
+            claim.update(cases=["CASE-UI"],risk="standard")
         if human:
-            self.plan["checks"][0]["kind"] = "human"
+            c["kind"] = "human"
+            c.pop("case_tests")
+            c["assertions"] = [dict(claims=self.plan["tasks"][0]["claims"],tests=["CASE-UI"],observe="完整餘額")]
+        else:
+            c["case_tests"] = {"CASE-UI":[v[0] for v in c["case_tests"].values()]}
         return ac
 
     def review(self, info, impl=False, **overrides):
-        ids = {row["id"] for key in ("requirements", "acceptance") for row in self.ledger[key]}
-        ids.update(t["id"] for t in self.plan["tasks"])
-        if impl:
-            ids.update(c["id"] for c in self.plan["checks"])
+        from workspace import coverage_ids
+        ids = coverage_ids(self.plan,self.ledger)
         record = dict(by="isolated fixture", mode="self", reason="合成測試資料", findings=[],
                       subject=info["review_subject" if impl else "revision"], verdict="PASS",
                       derivation="合成需求", challenges="合成反例", limits="僅用於測試",
                       coverage=synthetic_notes(self.work, ids, info.get("subject") if impl else None),
                       summary="測試用紀錄")
+        if impl:
+            record["changes"]={}
+            for key,h in info["change_inventory"].items():
+                note = dict(reason="測試合成 "+key,impact="調撥",tasks=["TASK-1"],claims=self.plan["tasks"][0]["claims"])
+                if h["path"] == "stock.py":
+                    note.update(kind="behavior",designs=["BE-1"])
+                elif self.plan["checks"][0]["kind"]=="human":
+                    note.update(kind="technical",unchanged="獨立回歸測試不更動顯示")
+                else:
+                    note.update(kind="test",cases=self.plan["checks"][0]["cases"])
+                record["changes"][key]=note
         record.update(overrides)
         write(self.work / "review.json", encode(record))
         return self.op("review-implementation" if impl else "review-plan",file="review.json")
@@ -112,11 +143,28 @@ class Case(unittest.TestCase):
         self.assertEqual(info["phase"], "implementation-review", info)
         summary = self.op("summary")
         self.assertEqual(summary["state"], "IMPLEMENTED")
-        self.assertEqual(summary["checks"]["TEST-1"]["count"], 3)
+        self.assertEqual(summary["checks"]["TEST-1"]["count"], 5)
+        self.assertEqual(self.op("trace")["metrics"]["faults"],[3,3])
         self.assertEqual(self.op("review-template")["checklist"]["TEST-1"]["receipt"],
                          summary["checks"]["TEST-1"]["receipt"])
+        template = self.op("review-template")
+        self.assertEqual(template["checklist"]["FAULT-1"]["receipt"], summary["checks"]["TEST-1"]["receipt"])
+        key = next(k for k,h in template["changes"].items() if h["path"]=="stock.py")
+        detail = self.op("trace",change=key)
+        self.assertEqual(detail["candidate"].splitlines(), PRODUCT.splitlines())
+        self.assertEqual(detail["original"], "")
+        self.assertFalse((self.work/"TRACEABILITY.md").exists())
         self.assertEqual(self.review(info, True)["phase"], "acceptance")
         self.assertEqual(self.op("summary")["phase"], "acceptance")
+        self.op("trace",write=True)
+        path = self.work/"TRACEABILITY.md"
+        saved = path.read_bytes()
+        write(path,saved+b"edited")
+        with self.assertRaisesRegex(ValueError,"TRACEABILITY"):
+            self.op("accept")
+        self.assertEqual(path.read_bytes(),saved+b"edited")
+        self.assertEqual(self.op("status")["phase"],"acceptance")
+        write(path,saved)
         self.assertEqual(self.op("accept")["state"], "ACCEPTED")
         self.assertEqual(self.op("summary")["state"], "ACCEPTED")
         (self.work/"retrospective.md").write_text("已測試三種庫存條件。",encoding="utf8")
@@ -138,7 +186,7 @@ class Case(unittest.TestCase):
         self.assertEqual(template["subject"], state["revision"])
         self.assertNotIn("verdict",template)
         required = template["checklist"]
-        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1"})
+        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI"})
         self.assertNotIn("judgment", required["TASK-1"])
         self.assertEqual(required["AC-1"]["links"], ["REQ-1","REQ-2"])
         notes = synthetic_notes(self.work,required)
@@ -273,7 +321,7 @@ class Case(unittest.TestCase):
         self.assertEqual(status["specification"], "UNVERIFIED")
         self.assertEqual(self.review(status)["state"], "READY")
         report = read_json(self.v/"results.json")
-        report["checks"][1]["detail"] = "實證檔變更"
+        next(r for r in report["checks"] if r["engine"]=="manual")["detail"] = "實證檔變更"
         self.assertTrue(readiness(self.ledger, report)[1])
 
     def test_follow_up_replies_preserve_blocked_plan_until_replanned_and_reviewed(self):
@@ -320,6 +368,11 @@ class Case(unittest.TestCase):
         data = dict(id="TEST-1", by="fixture", subject=info["subject"], observed="correct",
                     file=record.name, sha256=file_hash(record), result="PASS")
         write(self.work/"manual.json", encode(data))
+        with self.assertRaisesRegex(ValueError,"人工觀測"):
+            self.op("observe",file="manual.json")
+        data["observations"]=[dict(claim=k,case="CASE-UI",observed="觀測 "+k,result="PASS")
+                              for k in self.plan["tasks"][0]["claims"]]
+        write(self.work/"manual.json",encode(data))
         info = self.op("observe",file="manual.json")
         self.review(info,True)
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
@@ -329,12 +382,19 @@ class Case(unittest.TestCase):
 
     def test_bugfix_ui_needs_baseline_and_control(self):
         ac = self.manual(human=True)
-        self.ledger.update(kind="bugfix", sources=["old.txt"])
+        self.ledger.update(kind="bugfix", sources=["request.json","old.txt"])
         (self.work/"old.txt").write_text("old observation")
         ac.update(role="reproduce", baseline="old.txt", before="wrong")
         with self.assertRaises(ValueError):
             reconcile(self.ledger)
-        self.ledger["acceptance"].append(dict(ac, id="AC-2", role="preserve", before="ok", then="ok"))
+        self.ledger["acceptance"].append(dict(ac, id="AC-2", case_id="CASE-P",role="preserve", before="ok", then="ok"))
+        self.ledger["claims"].append(dict(self.ledger["claims"][0],id="CLAIM-P",req=ac["req"],ac="AC-2",cases=["CASE-P"]))
+        self.plan["tasks"][0]["claims"]=self.plan["tasks"][0]["claims"]+["CLAIM-P"]
+        d=self.ledger["development"]["backend"][0]
+        d["ac"].append("AC-2")
+        d["bindings"]["response"].append("CLAIM-P")
+        self.plan["checks"][0]["cases"].append("CASE-P")
+        self.plan["checks"][0]["assertions"].append(dict(claims=["CLAIM-P"],tests=["CASE-P"],observe="正常"))
         self.plan["tasks"][0]["ac"].append("AC-2")
         self.plan["checks"][0]["ac"].append("AC-2")
         self.start()
@@ -344,7 +404,7 @@ class Case(unittest.TestCase):
 
     def test_changed_source_allowed_only_in_declared_scope(self):
         self.manual()
-        self.ledger.update(kind="refactor", sources=["../../../stock.py"])
+        self.ledger.update(kind="refactor", sources=["request.json","../../../stock.py"])
         self.ledger["acceptance"][0].update(role="preserve",baseline="../../../stock.py",
                                              before="same",then="same")
         (self.root/"stock.py").write_text("before")
@@ -360,7 +420,7 @@ class Case(unittest.TestCase):
         for d in ("service","consumer"):
             (self.root/d).mkdir()
         self.plan["repos"][0]["path"]="service"
-        self.plan["repos"].append(dict(id="client",path="consumer",mode="verify",impact="API caller"))
+        self.plan["repos"].append(dict(id="client",path="consumer",mode="verify",ac=["AC-1"],impact="API caller"))
         self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="client"))
         self.code(self.root/"consumer")
         self.start()
@@ -412,6 +472,9 @@ class Case(unittest.TestCase):
     def test_decisions_do_not_grant_permission_and_revision_must_match(self):
         self.manual()
         self.plan["request"] = "我想要實作一個功能是.net sdk的金鑰和設定檔的自動輪替機制"
+        import intake
+        write(self.work/"request.json",encode(intake.collect(self.root,self.plan["request"],[])))
+        self.plan["source_map"]=[dict(id="SRC-1",quote=self.plan["request"],req=["REQ-1","REQ-2"])]
         self.ledger["decisions"] = ["Q-01 A", "Q-02 A", "Q-03 對稱金鑰", "Q-04 CTS 推送版本通知"]
         pending = self.prepare()
         revision = pending["revision"]
@@ -533,8 +596,9 @@ class Case(unittest.TestCase):
         self.start()
         self.code()
         self.plan["risks"]="revised"
+        self.ledger["sources"].append("../../../stock.py")
         write(self.work/"plan.json",encode(self.plan))
-        info=self.op("plan")
+        info=self.prepare()
         self.review(info)
         self.op("authorize",revision=info["revision"],source="reply",quote="請實作")
         self.op("begin",revision=info["revision"])
@@ -548,7 +612,7 @@ class Case(unittest.TestCase):
 
     def test_allowed_rename_survives_original_source_removal(self):
         self.manual()
-        self.ledger["sources"]=["../../../old.py"]
+        self.ledger["sources"]=["request.json","../../../old.py"]
         self.plan["tasks"][0]["paths"].append("old.py")
         (self.root/"old.py").write_text(PRODUCT)
         self.start()
@@ -573,7 +637,8 @@ class Case(unittest.TestCase):
         self.start()
         self.code()
         unavailable = dict(result="UNVERIFIED",reason="Docker unavailable",count=0)
-        success = dict(result="PASS",count=3,exit=0,success_match=True,argv=unit["argv"])
+        from delivery import run_product
+        success = run_product(unit,self.root)
         with patch("workflow.run_product",side_effect=[unavailable,success]) as run:
             state = self.op("test",only=None)
             self.assertEqual(run.call_count,2)

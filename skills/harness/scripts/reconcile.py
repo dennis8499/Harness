@@ -49,7 +49,7 @@ def reconcile(ledger):
     """Fail on broken links. Technical evidence is evaluated separately."""
     require(isinstance(ledger, dict), "需求帳必須是 JSON 物件")
     version = ledger.get("version", 1)
-    require(type(version) is int and version in (1, 2, 3), "不支援的需求帳版本")
+    require(type(version) is int and version == 4, "僅支援 v4 需求帳，請使用原版本續作或另建 v4 工作")
     kind = ledger.get("kind")
     require(kind in ("feature", "refactor", "bugfix"), "kind 應為 feature、refactor 或 bugfix")
     for key in ("title", "goal", "current", "scope", "design", "limits"):
@@ -130,7 +130,7 @@ def required_checks(ledger):
         engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
         keys.update((ac["id"], e) for e in engines)
     keys.update((item["id"], "mutation") for ac, item in mutations(ledger))
-    if ledger.get("version") == 3:
+    if ledger.get("version") == 4:
         from development import items
         keys.update((i["id"], "contract") for _, i in items(ledger))
     return keys
@@ -167,10 +167,12 @@ def validate_scenarios(ledger):
                     and not keyword.iskeyword(fn) and fn not in functions,
                     f"{item['id']} 缺少風險或錯誤函式名稱無效、重複")
             functions.add(fn)
-    if ledger["version"] == 3:
+    if ledger["version"] == 4:
         from development import validate
         require("request.json" in ledger["sources"], "缺少需求快照")
         validate(ledger, used)
+        import claims
+        claims.validate(ledger, used)
 
 
 def equal(left, right):

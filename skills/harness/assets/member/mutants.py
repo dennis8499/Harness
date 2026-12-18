@@ -35,3 +35,7 @@ def validate_first(member, length):
 
 def truncate_valid(member, length):
     return update(member, 50 if 50 < length <= 100 else length)
+
+
+def commit_on_failure(original, proposed, failed):
+    return proposed

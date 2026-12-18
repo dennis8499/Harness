@@ -38,16 +38,18 @@ def initialize(work, title, kind, example=False, request=None):
         for name in ("model-template.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json"):
             shutil.copyfile(assets / name, v / name.replace("-template", ""))
         shutil.copyfile(assets / "example-plan.json", work / "plan.json")
+        import intake
+        write(work/"request.json", encode(intake.collect(work.parents[2], read_json(work/"plan.json")["request"], [])))
         context = ("這是獨立練習。來源為需求帳內的示例決議 D1，沒有既有倉儲程式。\n"
                    "假設以整件為單位，只有 A 與 B 兩倉，轉入倉無上限。重送與並發留待後續討論。")
     else:
         import intake
         request = request or intake.collect(work.parents[2], title, [])
         write(work / "request.json", encode(request))
-        data = dict(version=3, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
-                    sources=["request.json"], decisions=[], questions=[], requirements=[], acceptance=[],
+        data = dict(version=4, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+                    sources=["request.json"], decisions=[], questions=[], requirements=[], acceptance=[], claims=[],
                     development=dict(frontend=[], backend=[], database=[]))
-        plan = dict(version=3, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
+        plan = dict(version=4, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
@@ -118,7 +120,8 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
-        request = read_json(child(work, "request.json")) if plan["version"] == 3 else None
+        request = read_json(child(work, "request.json")) if plan["version"] == 4 else None
+        lines.extend(handoff.claim_table(data["claims"]))
         lines.extend(handoff.tables(plan, data, baselines, request))
         if request:
             lines += ["", "### 三層開發文件", "",

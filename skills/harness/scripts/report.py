@@ -103,4 +103,8 @@ def render(ledger, report):
         command=report["rerun_command"],
         conclusion=conclusion,
     )
+    if ledger.get("claims"):
+        fields["rules"] += "\n\n### 可驗證承諾\n\n" + bullets(
+            f"**{c['id']}** （{', '.join(c['req'])}）{c['when']} → {c['then']}。禁止 {c['forbidden']}。"
+            f"驗法 {c['method']}（{', '.join(c['cases'])}）" for c in ledger["claims"])
     return TEMPLATE.read_text(encoding="utf-8").format_map(fields).encode()

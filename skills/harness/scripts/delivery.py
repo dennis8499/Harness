@@ -105,7 +105,17 @@ def final_proofs(events, subject, checks):
     return proofs
 
 
-def review(work, events, file, stage, subject, required, *, proofs=None):
+def review_proofs(events, subject, checks):
+    """Pin each product counterexample to the check that actually ran it."""
+    proofs = final_proofs(events, subject, checks)
+    for key, check in checks.items():
+        if key in proofs:
+            for fault in check.get("faults", []):
+                proofs[fault["id"]] = proofs[key]
+    return proofs
+
+
+def review(work, events, file, stage, subject, required, *, proofs=None, audit=None):
     data = read_json(child(work, file))
     fields(data, "by", "summary", "subject", "mode", "verdict")
     require(data["subject"] == subject, "審查版本不符")
@@ -114,6 +124,8 @@ def review(work, events, file, stage, subject, required, *, proofs=None):
     if data["mode"] == "self":
         fields(data, "reason")
     reviewing.validate(work, data, required, open_findings(work, events, stage), proofs or {})
+    if audit is not None and data["verdict"] == "PASS":
+        audit(data)
     current = events[events.index(last(events, "plan")):]
     count = sum(e["event"] == stage for e in current)
     require(count < 3, "三輪審查已用完，請先處理阻擋原因後重新規劃")
@@ -145,7 +157,7 @@ def evaluate(check, output, code):
         return "UNVERIFIED", 0
 
 
-def run_product(check, root, *, baseline=False):
+def run_product(check, root, *, baseline=False, fault=None):
     product_results.validate_mapping(check, check.get("id", "baseline"))
     argv = [sys.executable if s == "{python}" else s for s in check["argv"]]
     try:
@@ -164,6 +176,8 @@ def run_product(check, root, *, baseline=False):
                 try:
                     console = _console(check, output, proc.returncode) if check.get("report") == "unittest" else None
                     info.update(product_results.summarize(check, directory, output, proc.returncode, console))
+                    if fault:
+                        info["detected"] = product_results.detected(check, directory, output, info, fault)
                 except ValueError as exc:
                     return dict(info, result="UNVERIFIED", reason=str(exc), count=0)
                 if baseline:
@@ -182,11 +196,26 @@ def run_product(check, root, *, baseline=False):
     return info
 
 
+def observations(check, proof):
+    from claims import evidence_links
+    expected = {(c,case) for c,case,_,_ in evidence_links(check)}
+    rows = proof.get("observations")
+    require(isinstance(rows,list) and len(rows) == len(expected), "須逐項記錄 CLAIM 與 CASE 人工觀測")
+    seen = set()
+    for row in rows:
+        fields(row,"claim","case","observed","result")
+        require(row["result"] in ("PASS","FAILED"),"人工觀測結果無效")
+        seen.add((row["claim"],row["case"]))
+    require(seen == expected and proof["result"] == ("PASS" if all(r["result"]=="PASS" for r in rows) else "FAILED"),
+            "人工觀測缺漏、重複或結果不一致")
+
+
 def human(work, file, checks, subject):
     proof = read_json(child(work, file))
-    fields(proof, "id", "by", "observed", "file", "sha256", "subject")
+    fields(proof, "id", "by", "file", "sha256", "subject")
     require(proof["subject"] == subject and checks[proof["id"]]["kind"] == "human",
             "人工驗收版本或類型不符")
+    observations(checks[proof["id"]],proof)
     source = child(work, proof["file"])
     require(source.stat().st_size and file_hash(source) == proof["sha256"]
             and proof.get("result") in ("PASS", "FAILED"), "缺少有效的人工證據")
@@ -208,7 +237,7 @@ def test_runs(events):
     return runs
 
 
-def receipts(work, events, subject, checks):
+def receipts(work, events, subject, checks, roots):
     missing, failed, current = [], [], {}
     for key, check in checks.items():
         event = last(events, "check", subject=subject, check=key)
@@ -219,6 +248,7 @@ def receipts(work, events, subject, checks):
         require(proof["subject"] == subject and proof["id"] == key
                 and proof.get("stage", "final") == "final", "證據版本、階段或項目不符")
         if check["kind"] == "human":
+            observations(check,proof)
             path = child(work, proof["file"])
             if not path.is_file() or file_hash(path) != proof["sha256"]:
                 missing.append(key)
@@ -228,6 +258,8 @@ def receipts(work, events, subject, checks):
                     and proof["success_match"] and proof["argv"] == check["argv"], "測試紀錄不一致")
             if check.get("report") or "cases" in check:
                 product_results.confirm(check, proof)
+                import challenges
+                challenges.confirm(check, proof, roots[check["repo"]])
         current[key] = event["digest"]
         if proof["result"] == "UNVERIFIED":
             missing.append(key)

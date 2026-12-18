@@ -164,6 +164,10 @@ def main(argv=None):
     try:
         if not (3, 11) <= sys.version_info[:2] < (3, 15):
             raise SetupError("請使用 Python 3.11 至 3.14 啟動")
+        if args.work and (args.work/"plan.json").exists():
+            for path in ("plan.json","verification/ledger.json"):
+                if json.loads((args.work/path).read_text("utf-8-sig")).get("version") != 4:
+                    raise SetupError("僅支援 v4，舊工作請使用原版或另建 v4 工作")
         if args.status:
             return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", args.work])
         project = Path.cwd()

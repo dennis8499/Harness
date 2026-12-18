@@ -29,13 +29,16 @@ class WorkFixture(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name) / "docs" / "specs" / "測試 工作"
         self.v = self.work / "verification"
-        self.v.mkdir(parents=True)
-        for name in ("ledger.json", "model-template.py", "constraints.py", "test_properties.py"):
-            source = ROOT / ("tests/fixtures/v1" if name == "ledger.json" else "assets") / name
-            shutil.copyfile(source, self.v / name.replace("-template", ""))
+        from planning import initialize
+        initialize(self.work,"tests","feature",example=True)
         self.model = self.v / "model.py"
         self.ledger = read_json(self.v / "ledger.json")
         self.ac = self.ledger["acceptance"][0]
+        self.ac["examples"] = self.ac["examples"][:3]
+        self.ac["mutations"] = self.ac["mutations"][:2]
+        for claim in self.ledger["claims"]:
+            claim["cases"] = [k for k in claim["cases"] if k <= "CASE-03"]
+        write(self.v/"ledger.json", encode(self.ledger))
 
     def verify(self, expected):
         (self.v / "ledger.json").write_bytes(encode(self.ledger))
@@ -47,6 +50,10 @@ class WorkFixture(unittest.TestCase):
 
     def manual(self):
         self.ac.pop("examples")
+        self.ac.pop("mutations")
+        self.ac.update(case_id="CASE-UI",risk="未顯示")
+        for c in self.ledger["claims"]:
+            c.update(cases=["CASE-UI"],risk="standard")
         self.ac.pop("role")
         self.ac.pop("check")
         self.ac.update(transfer=False, manual="在測試機驗收畫面並保存報告")
@@ -63,7 +70,7 @@ class Work(WorkFixture):
     def test_real_engines_and_document(self):
         report = self.verify("VERIFIED")
         rows = {r["engine"]: r for r in report["checks"]}
-        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair"})
+        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair","contract","mutation"})
         self.assertTrue(all(r["status"] == "PASS" for r in rows.values()))
         self.assertEqual(rows["crosshair"]["detail"].count("Confirmed over all paths."), 2)
         doc = (self.work / "development-spec.md").read_text("utf-8")
@@ -132,6 +139,18 @@ class Work(WorkFixture):
         other = deepcopy(self.ac)
         other.update(id="AC-2", role="preserve", check="available", examples=[dict(args=[9], expect=True)])
         self.ledger["acceptance"].append(other)
+        self.ledger["claims"].clear()
+        design = self.ledger["development"]["backend"][0]
+        design["ac"].append("AC-2")
+        for i,ac in enumerate(self.ledger["acceptance"],1):
+            case = f"CASE-{i}"
+            ac["examples"][0].update(id=case,risk="錯誤布林")
+            ac["mutations"]=[dict(id=f"MUT-{i}",risk="布林相反",function=f"flipped_{i}")]
+            self.ledger["claims"].append(dict(id=f"CLAIM-{i}",ac=ac["id"],req=ac["req"],cases=[case],
+                when="呼叫",then=ac["then"],method="比較布林",risk="standard",forbidden="修改"))
+        design["bindings"]={k:v if isinstance(v,dict) else ["CLAIM-1","CLAIM-2"]
+                            for k,v in design["bindings"].items()}
+        write(self.v/"mutants.py",b"def flipped_1(n):return True\ndef flipped_2(n):return False\n")
         self.model.write_text('''
 def full(n: int) -> bool:
     """pre: n == 10
@@ -246,7 +265,7 @@ def expected_available(n): return True
         self.manual()
         source = self.work / "source.txt"
         source.write_text("a", encoding="utf-8")
-        self.ledger["sources"] = [source.name]
+        self.ledger["sources"].append(source.name)
         self.ledger["questions"] = ["決議？"]
         self.verify("WAITING_DECISION")
         command = [sys.executable, "-B", str(ROOT / "scripts" / "bootstrap.py"), "--status", str(self.work)]
@@ -260,6 +279,8 @@ class PublishedEvidence(WorkFixture):
     def test_automated_failure_cannot_be_promoted_by_editing_results(self):
         for failing in ("z3", "hypothesis", "crosshair"):
             def run(engine, directory, cases, timeout):
+                if engine=="mutation":
+                    return run_engine(engine,directory,cases,timeout)
                 status = "FAILED" if engine == failing else "PASS"
                 return [dict(id=self.ac["id"], engine=engine, status=status, detail="sample")]
 
@@ -447,6 +468,9 @@ def old_transfer(a: int, b: int, n: int) -> list[int]:
                 if expected == "PASS":
                     rest = [dict(id=name, engine=engine, status="PASS", detail="ok")
                             for name, engine in (("ledger", "reconcile"), ("AC-1", "z3"), ("AC-1", "hypothesis"))]
+                    rest.extend(dict(id=k,engine="contract",status="PASS",detail="verified")
+                                for k in ("FE-1","BE-1","DB-1"))
+                    rest.extend(run_engine("mutation",self.v,self.ac["mutations"],30))
                     self.assertEqual(outcome(rest + rows, self.ledger), "VERIFIED")
 
     def test_same_timestamp_and_length_cannot_reuse_cached_model(self):
@@ -496,7 +520,7 @@ def old_transfer(a: int, b: int, n: int) -> list[int]:
     def test_nested_helper_cannot_be_hidden_by_a_source_with_the_same_name(self):
         self.manual()
         (self.work / "rule.py").write_bytes(b"limit = 1\n")
-        self.ledger["sources"] = ["rule.py"]
+        self.ledger["sources"].append("rule.py")
         helper = self.v / "source" / "rule.py"
         helper.parent.mkdir()
         helper.write_bytes(b"limit = 1\n")
@@ -589,11 +613,14 @@ def old_transfer(a, b, n):
 
     def test_first_publication_and_revisions_recover_after_each_write_failure(self):
         self.manual()
+        original = self.work
         parent = self.work.parent
         for name in ("counterexamples.json", "development-spec.md", "results.json"):
             self.work = parent / name
             self.v = self.work / "verification"
             self.v.mkdir(parents=True)
+            for path in ("plan.json","request.json"):
+                shutil.copyfile(original/path,self.work/path)
             for revision in (1, 2):
                 with self.subTest(name=name, revision=revision):
                     self.ledger["goal"] = f"version {revision}"
@@ -644,6 +671,8 @@ def old_transfer(a, b, n):
         work = self.work.parents[2] / "custom work"
         directory = work / "verification"
         directory.mkdir(parents=True)
+        for file in ("request.json","plan.json"):
+            shutil.copyfile(self.work/file, work/file)
         (directory / "ledger.json").write_bytes(encode(self.ledger))
         python = ".verify-requirements/.venv/bin/python"
         with patch("report.sys.executable", str(Path.cwd() / python)):

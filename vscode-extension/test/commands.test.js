@@ -65,7 +65,11 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal((await cmd('status')).target,'plan');
   assert.deepEqual((await cmd('explain')).changed_inputs,[]);
   assert.equal((await cmd('summary')).state,'DRAFT');
-  assert.deepEqual((await cmd('reviewTemplate')).checklist['CASE-01'].links,['AC-1']);
+  assert.deepEqual((await cmd('trace')).metrics.faults,[0,3]);
+  assert.match(await fs.readFile(path.join(work,'TRACEABILITY.md'),'utf8'),/CLAIM-3/);
+  const template=await cmd('reviewTemplate');
+  assert.ok(template,errors.join(' ')+' '+logs.slice(-1));
+  assert.deepEqual(template.checklist['CASE-01'].links,['AC-1']);
   assert.equal((await cmd('revisionTemplate')).base,data.revision);
   assert.match(await fs.readFile(path.join(work,'scenarios.feature'),'utf8'),/@CASE-05/);
   await cmd('scenarios');
@@ -160,7 +164,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const work=path.join(root,'docs','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
-    await fs.writeFile(path.join(work,name),'{"version":3}');
+    await fs.writeFile(path.join(work,name),'{"version":4}');
   const handlers=new Map(),calls=[];
   let quote,choice;
   const run=async(_python,_root,_scripts,_file,args)=>{

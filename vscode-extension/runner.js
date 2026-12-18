@@ -15,7 +15,7 @@ function run(python, root, scripts, name, args, log, input='') {
     const proc = execFile(python, cmd, {cwd:root, windowsHide:true, shell:false,
       encoding:'utf8', timeout:900000, maxBuffer:4*1024*1024}, (err, stdout, stderr) => {
       if (stdout && args[0]!=='preview') log(stdout.trim());
-      const diagnostic=args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
+      const diagnostic=args[0]==='trace' || args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
         (args[0]==='preflight' && args[2]==='--environment');
       if (name==='workflow' && diagnostic && [1,2].includes(err?.code)) {
         try {

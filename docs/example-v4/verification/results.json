@@ -1,0 +1,367 @@
+{
+  "time": "2026-12-18T09:50:34+00:00",
+  "versions": {
+    "python": "3.14.7",
+    "uv": "0.13.1",
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118",
+    "gherkin-official": "43.1.1",
+    "pypdf": "7.4.0"
+  },
+  "timeout_seconds": 90,
+  "rerun_command": "python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 docs/specs/member-demo",
+  "checks": [
+    {
+      "id": "ledger",
+      "engine": "reconcile",
+      "status": "PASS",
+      "detail": "需求與驗收雙向連結完整"
+    },
+    {
+      "id": "FE-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "修改，核對 1 個欄位，profile.html · displayName",
+      "source_sha256": "7e65c5eaae63b92c7eb27400bf7890a65b8ebfe0b6a1f8d7019feede03e6642a"
+    },
+    {
+      "id": "BE-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "修改，核對 1 個欄位，member.py · update_profile",
+      "source_sha256": "b6fb97fc2872ba12eda7af444cc3d96d482f11a80ef1b4a46df62ec4d342b79d"
+    },
+    {
+      "id": "DB-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "修改，核對 1 個欄位，schema.sql · display_name",
+      "source_sha256": "27ed02ddc6592cb8230dbb45491945c4d167be6208046189f14f81ab30058f81"
+    },
+    {
+      "id": "AC-1",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "frontend 前提可滿足，否定性質無解。frontend拒絕缺值 前提可滿足，否定性質無解。backend 前提可滿足，否定性質無解。backend拒絕缺值 前提可滿足，否定性質無解。database 前提可滿足，否定性質無解。database拒絕缺值 前提可滿足，否定性質無解。拒絕不寫入 前提可滿足，否定性質無解。本人才可修改 前提可滿足，否定性質無解。上界可寫 前提可滿足，否定性質無解。超長不寫 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-2",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "回滾保留舊值 前提可滿足，否定性質無解。提交保留新值 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-1",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 12 組，性質測試 100 次"
+    },
+    {
+      "id": "AC-2",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 1 組，性質測試 100 次"
+    },
+    {
+      "id": "AC-1",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "update L12 Confirmed over all paths. / update L13 Confirmed over all paths."
+    },
+    {
+      "id": "AC-2",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "rollback L24 Confirmed over all paths."
+    },
+    {
+      "id": "MUT-1",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-03",
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-03",
+          "actual": [
+            422,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "case": "CASE-04",
+          "actual": [
+            422,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "仍保留 50 字上限，辨認案例 CASE-03, CASE-04"
+    },
+    {
+      "id": "MUT-2",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-04",
+          "actual": [
+            422,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "拒絕剛好 100 字，辨認案例 CASE-04"
+    },
+    {
+      "id": "MUT-3",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-07"
+      ],
+      "observations": [
+        {
+          "case": "CASE-07",
+          "actual": [
+            403,
+            1,
+            1,
+            51
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "未授權仍寫入，辨認案例 CASE-07"
+    },
+    {
+      "id": "MUT-4",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-06"
+      ],
+      "observations": [
+        {
+          "case": "CASE-06",
+          "actual": [
+            200,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "接受空字串，辨認案例 CASE-06"
+    },
+    {
+      "id": "MUT-5",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-05"
+      ],
+      "observations": [
+        {
+          "case": "CASE-05",
+          "actual": [
+            200,
+            1,
+            1,
+            100
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "超長仍寫入，辨認案例 CASE-05"
+    },
+    {
+      "id": "MUT-6",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-08",
+        "CASE-09",
+        "CASE-10"
+      ],
+      "observations": [
+        {
+          "case": "CASE-08",
+          "actual": [
+            200,
+            1,
+            1,
+            4
+          ]
+        },
+        {
+          "case": "CASE-09",
+          "actual": [
+            200,
+            1,
+            1,
+            4
+          ]
+        },
+        {
+          "case": "CASE-10",
+          "actual": [
+            200,
+            1,
+            1,
+            2
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "把缺鍵、空值或數字轉成字串，辨認案例 CASE-08, CASE-09, CASE-10"
+    },
+    {
+      "id": "MUT-7",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-04",
+          "actual": [
+            200,
+            1,
+            1,
+            100
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "固定寫入會員 1，辨認案例 CASE-04"
+    },
+    {
+      "id": "MUT-8",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-11",
+        "CASE-12"
+      ],
+      "observations": [
+        {
+          "case": "CASE-11",
+          "actual": [
+            422,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "case": "CASE-12",
+          "actual": [
+            422,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "權限檢查晚於長度拒絕，辨認案例 CASE-11, CASE-12"
+    },
+    {
+      "id": "MUT-9",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-03",
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-03",
+          "actual": [
+            200,
+            1,
+            1,
+            50
+          ]
+        },
+        {
+          "case": "CASE-04",
+          "actual": [
+            200,
+            1,
+            2,
+            50
+          ]
+        }
+      ],
+      "status": "PASS",
+      "detail": "只儲存合法名稱的前 50 字，辨認案例 CASE-03, CASE-04"
+    },
+    {
+      "id": "MUT-10",
+      "engine": "mutation",
+      "ac": "AC-2",
+      "killed_by": [
+        "CASE-13"
+      ],
+      "observations": [
+        {
+          "case": "CASE-13",
+          "actual": 2
+        }
+      ],
+      "status": "PASS",
+      "detail": "錯誤時提交新值，辨認案例 CASE-13"
+    }
+  ],
+  "subject": "34928e4d758676f6b75d0744412b941714023462062acc03553d13b04dd92f23",
+  "inputs": {
+    "ledger.json": "ddccd5523f80b28ac3fc83ed1f3cc6b7f9ab4730c26a92d68bb37de6adcad1a7",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/bootstrap.py": "89370a28e86a6fe6039bf5bf863b3cc6419e741ca9c64508508ce11847e98072",
+    "skill/verify.py": "0d0a6cf0ea68c385f1140878c34edb3ebb5d8f2db68e7d6509b20953c47bdacf",
+    "skill/verify.py.lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4",
+    "skill/reconcile.py": "fe9bd86b70adc709d41cd588e99fa7d3e63a97b585936fd4439fb1e150ec3542",
+    "skill/engines.py": "de0717e407fa5119ccc507d0f375a13010280d2d6ec96ff8fda402542e995af6",
+    "skill/check_model.py": "e38b46b886611a0bb321d79307a422563e6a28a15c9f49f1071c0cde960cb3b9",
+    "skill/report.py": "9ffcfdad66ec9ecbf2484e0f9398a509a8e43297eedb3c186859e30752b0cb59",
+    "skill/development.py": "7a5279c145dc0c10dee683833aa79eff8c7da0643a5ee93cabbe2b5d81bbcc77",
+    "skill/workspace.py": "b8f7b344301281de12c5081585822ddbc8391101e29c69d275ba845f49b83c44",
+    "skill/intake.py": "73f9f9fe19a25ed75964c318ff56575d21ec83482234e645a40331be61f27da3",
+    "skill/product_results.py": "46ba8c99a223e9be91ee1e99ca2f098a5cd1b077f67d0065a07df5cf9caa333e",
+    "skill/claims.py": "dd5c165cf59f2bbe6dd8124c8796969fc8442ff18406b6012dea3e7aea95cd79",
+    "plan.json": "1d5d8471beb6b99be5a0efc3f3a2ee72d308d2a55d30eb53a61a8abe1ff2cc61",
+    "constraints.py": "0c251eeb39dcef50a55ccc10becf4e9e11ae146eddaff81dc275940b5c4856c8",
+    "model.py": "ddf25257f9e552e02a077cf25729c1159455c5fff5d1d6f7e3ae9b35ffd32486",
+    "mutants.py": "5eca6600e65dcddf15a2d37449a30966a6f891dae63228268f215e68491a8966",
+    "test_properties.py": "cabb1443a764e3cc4d62348bac006da587cfe57259faf0c786a7ac20db3f1e91",
+    "source/request.json": "00d5534e5518ed5938da864cd535cc5b12519cd663e2941f9aa6911a5e5b8080",
+    "source/sample/profile.html": "7e65c5eaae63b92c7eb27400bf7890a65b8ebfe0b6a1f8d7019feede03e6642a",
+    "source/sample/member.py": "b6fb97fc2872ba12eda7af444cc3d96d482f11a80ef1b4a46df62ec4d342b79d",
+    "source/sample/schema.sql": "27ed02ddc6592cb8230dbb45491945c4d167be6208046189f14f81ab30058f81",
+    "source/sample/test_current.py": "12d93c8832045a9ffef23b2bbc765ae9d7d0d6571f5ff6722d03d0bc8b06a5a9",
+    "source/sample/accept_profile.py": "213adbc432780c5f4a551f1e7bf344ce79df2c75191fe71234ab6408e62e6882"
+  },
+  "evidence": {},
+  "questions": [],
+  "status": "VERIFIED",
+  "document_sha256": "690ac02701d9384eb6bb6cdb78b39ac39480699cf4074cd93674dc1c6512f8ac",
+  "counterexamples_sha256": "6fbe2f2e403a4d8d2c967a93a402c9544a0b74117ab3f2578650e3e02a3661cf"
+}

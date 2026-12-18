@@ -1,0 +1,73 @@
+{
+  "subject": "9de24700fdf9cc2ed5894a3b6bed91537ed3fdaf1cc97ced30bf4093617793ce",
+  "id": "TEST-1",
+  "stage": "green",
+  "exit": 0,
+  "output_sha256": "47af6c02a6928ebb819e7d4d9e6548ba11e58ad796f4725a9d512dc2cf97a621",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_current",
+    "accept_profile",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 24,
+  "passed": 24,
+  "success_match": true,
+  "report_sha256": "71a64e193782a8d32e50a66b46ac41b3dd358ad95ae05e3fcfdc466ca165e131",
+  "case_results": {
+    "CASE-01": {
+      "accept_profile.Product.test_api_CASE-01": "Passed",
+      "accept_profile.Product.test_sql_CASE-01": "Passed"
+    },
+    "CASE-02": {
+      "accept_profile.Product.test_api_CASE-02": "Passed",
+      "accept_profile.Product.test_sql_CASE-02": "Passed"
+    },
+    "CASE-03": {
+      "accept_profile.Product.test_api_CASE-03": "Passed",
+      "accept_profile.Product.test_sql_CASE-03": "Passed"
+    },
+    "CASE-04": {
+      "accept_profile.Product.test_api_CASE-04": "Passed",
+      "accept_profile.Product.test_sql_CASE-04": "Passed",
+      "accept_profile.Product.test_form": "Passed",
+      "test_current.Profile.test_form": "Passed",
+      "test_current.Profile.test_api": "Passed"
+    },
+    "CASE-05": {
+      "accept_profile.Product.test_api_CASE-05": "Passed",
+      "accept_profile.Product.test_sql_CASE-05": "Passed",
+      "test_current.Profile.test_constraint": "Passed"
+    },
+    "CASE-06": {
+      "accept_profile.Product.test_api_CASE-06": "Passed",
+      "accept_profile.Product.test_sql_CASE-06": "Passed"
+    },
+    "CASE-07": {
+      "accept_profile.Product.test_api_CASE-07": "Passed"
+    },
+    "CASE-08": {
+      "accept_profile.Product.test_api_CASE-08": "Passed"
+    },
+    "CASE-09": {
+      "accept_profile.Product.test_api_CASE-09": "Passed",
+      "accept_profile.Product.test_sql_CASE-09": "Passed"
+    },
+    "CASE-10": {
+      "accept_profile.Product.test_api_CASE-10": "Passed"
+    },
+    "CASE-11": {
+      "accept_profile.Product.test_api_CASE-11": "Passed"
+    },
+    "CASE-12": {
+      "accept_profile.Product.test_api_CASE-12": "Passed"
+    },
+    "CASE-13": {
+      "accept_profile.Product.test_rollback": "Passed"
+    }
+  }
+}

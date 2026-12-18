@@ -7,7 +7,7 @@ import subprocess
 import replan
 import reviewing
 import traceability
-from delivery import archived, final_proofs, journal, last, open_findings, start_authorization
+from delivery import archived, final_proofs, review_proofs, journal, last, open_findings, start_authorization
 from reconcile import read_json, require
 from report import file_hash
 from verify import current_hash
@@ -53,9 +53,12 @@ def review_template(work, status):
     require(status["revision"] == latest["revision"] == hash_object(frozen), "計畫版本已變更")
     current = events[events.index(latest):]
     checks = rows(frozen["plan"], "checks")
-    proofs = final_proofs(current, status.get("subject"), checks) if implementation else {}
+    proofs = review_proofs(current, status.get("subject"), checks) if implementation else {}
     subject = status["review_subject"] if implementation else status["revision"]
-    return dict(work=work.name, phase=stage, state="DRAFT", subject=subject,
+    import tracing
+    report = tracing.matrix(work,status)
+    return dict(work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
+                changes=status.get("change_inventory", {}),
                 checklist=traceability.checklist(frozen["plan"], frozen["ledger"], implementation, proofs),
                 open_findings=open_findings(work, events, stage))
 
@@ -94,7 +97,7 @@ def _checks(work, status, current, plan):
                 item["result"] = proof["result"]
             elif check["kind"] == "human":
                 item["reason"] = "人工證據已變更或缺失"
-            for k in ("count", "passed", "reason"):
+            for k in ("count", "passed", "reason", "assertions", "fault_results"):
                 if k in proof:
                     item[k] = proof[k]
             if proof.get("case_results"):

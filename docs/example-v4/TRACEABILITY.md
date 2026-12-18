@@ -1,0 +1,209 @@
+<!-- harness-v4 ec0a02276fb5cd0a99aced9b1909b31dc9fd89913da033e7b362d26e2704f088 -->
+# member-demo｜雙向一致性報告
+
+**COMPLETE** · retrospective　此份快照只適用於下列版本。即時結果請執行 trace。
+
+計畫版本 9a26a7a67654352270d3dd95de41d076412f9edc2dc8ade5cfdeebd34be1015d
+
+產品版本 9de24700fdf9cc2ed5894a3b6bed91537ed3fdaf1cc97ced30bf4093617793ce
+
+[開發計畫](PLAN.md) · [驗收情境](scenarios.json)
+
+- [計畫審查](reviews/eb463463a7785a7378f7a5a7d8ffa18254e28c9bd892c261a73f7a39ad29ffc0.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
+- [實作審查](reviews/ada44486c54388cd1e8d1df92ed060ea6ffc3bbe60a184065521a58549c30384.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
+
+| 項目 | 完成 | 必要 |
+|---|---:|---:|
+| 原話審查 | 2 | 2 |
+| 實作審查 | 8 | 8 |
+| 差異反查 | 6 | 6 |
+| 承諾實證 | 8 | 8 |
+| 產品反例 | 7 | 7 |
+
+## 待處理事項
+
+無未結項目
+
+## CLAIM-1　200 且回傳完整名稱
+
+本人送出合法名稱。禁止 截斷或改寫。
+
+風險 write　驗法 比對完整回應及寫入值
+
+SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-1, TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97, CHANGE-5b0e5daa27d1031691be84f1
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 成功回應保留完整名稱 | member/accept_profile.py L76 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 成功回應保留完整名稱 | member/accept_profile.py L76 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 成功回應保留完整名稱 | member/accept_profile.py L76 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 成功回應保留完整名稱 | member/accept_profile.py L76 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · test_current.Profile.test_api | 新上界 | member/test_current.py L19 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-1　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「name truncated」
+
+## CLAIM-2　422 INVALID_NAME，兩筆不變
+
+已授權但缺鍵、非字串、空白長度或過長。禁止 任何寫入。
+
+風險 write　驗法 比對回應、異動數及兩筆資料
+
+SRC-2 → REQ-2 → AC-1 → BE-1 → TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 422 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 422 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 422 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 422 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 422 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-2　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_api_CASE-05　預期失敗訊息「wrong status or writes」
+
+## CLAIM-3　403 FORBIDDEN，兩筆不變
+
+未授權，包含空值或超長。禁止 先驗長度或寫入。
+
+風險 access　驗法 比對身分優先、回應與異動數
+
+SRC-2 → REQ-2 → AC-1 → BE-1 → TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 403 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 403 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 403 且零寫入 | member/accept_profile.py L72 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 兩筆保留 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 錯誤碼 | member/accept_profile.py L78 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-3　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_api_CASE-07　預期失敗訊息「wrong status or writes」
+
+## CLAIM-4　只修改本人一筆
+
+合法異動。禁止 修改其他會員。
+
+風險 write　驗法 核對兩位會員名稱與累計寫入差
+
+SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 兩筆完整比對 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 兩筆完整比對 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 兩筆完整比對 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 兩筆完整比對 | member/accept_profile.py L79 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-4　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「wrong member」
+
+## CLAIM-5　提交交易
+
+完成更新。禁止 交易懸置。
+
+風險 transaction　驗法 檢查交易狀態及資料
+
+SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 交易已結束 | member/accept_profile.py L70 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 交易已結束 | member/accept_profile.py L70 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 交易已結束 | member/accept_profile.py L70 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 交易已結束 | member/accept_profile.py L70 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-5　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「commit missing」
+
+## CLAIM-6　回滾且交易結束
+
+更新後觸發例外。禁止 任何名稱異動。
+
+風險 transaction　驗法 AFTER UPDATE 觸發 RAISE(FAIL)，驗證資料與交易狀態
+
+sample/member.py → REQ-3 → AC-2 → BE-1 → TASK-2
+
+對應差異　CHANGE-8905836a9bb07df6a44e4f97
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-13 · TEST-1 · accept_profile.Product.test_rollback | 回滾並結束 | member/accept_profile.py L38 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-6　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　member.py → accept_profile.Product.test_rollback　預期失敗訊息「rollback failed」
+
+## CLAIM-7　可操作、必填、上限 100，POST /me/profile
+
+靜態表單編輯名稱。禁止 停用或錯誤的欄名及送出目標。
+
+風險 standard　驗法 解析表單控制項及屬性
+
+SRC-1 → REQ-1 → AC-1 → FE-1 → TASK-1, TASK-3
+
+對應差異　CHANGE-a2004dcb2f0a37a8058ced5c, CHANGE-538c7dcba204ab09e017ffce
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-04 · TEST-1 · accept_profile.Product.test_form | 必填、名稱與上限 | member/accept_profile.py L51 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · test_current.Profile.test_form | 更新必填與長度 | member/test_current.py L16 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+## CLAIM-8　NOT NULL，僅容許長度 1 至 100
+
+直接寫入資料表。禁止 寫入不合規值或截斷。
+
+風險 write　驗法 核對宣告、合法值回讀及錯誤時原值
+
+SRC-1, SRC-2 → REQ-1, REQ-2 → AC-1 → DB-1 → TASK-1
+
+對應差異　CHANGE-e5d811445c0879cdda9c8091, CHANGE-add3152d1e3f8d6194531c07
+
+| 案例與測試 | 斷言或觀測 | 位置 | 實證 |
+|---|---|---|
+| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 欄位宣告和非空 | member/accept_profile.py L88 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 完整回讀與拒絕保留 | member/accept_profile.py L97 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+| CASE-05 · TEST-1 · test_current.Profile.test_constraint | 拒絕 101 字 | member/test_current.py L24 | [PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json) |
+
+- FAULT-8　[PASS](evidence/012158c2593c5211ce0cb36b0ad360ff8d47cf428e87e562be1a10bc75a8d806.json)　schema.sql → accept_profile.Product.test_sql_CASE-04　預期失敗訊息「wrong column」
+
+## 差異反查
+
+| 編號與位置 | 類別 | 依據 | 理由及影響 |
+|---|---|---|---|
+| CHANGE-8905836a9bb07df6a44e4f97 · member/member.py -[6, 1] +[6, 1] | behavior | TASK-2, CLAIM-1, CLAIM-2, CLAIM-3, CLAIM-4, CLAIM-5, CLAIM-6, BE-1 | 將處理器允許的名稱長度從 1–50 改為 1–100。 舊有的 51 字拒絕改為成功。101 字仍須拒絕，身分優先順序、本人更新和交易處理不變。 |
+| CHANGE-a2004dcb2f0a37a8058ced5c · member/profile.html -[6, 1] +[6, 1] | behavior | TASK-3, CLAIM-7, FE-1 | 表單 maxlength 與 100 字需求對齊。 保留欄名、必填和 POST 目標，避免表單先擋下合法名稱。 |
+| CHANGE-e5d811445c0879cdda9c8091 · member/schema.sql -[3, 1] +[3, 1] | behavior | TASK-1, CLAIM-8, DB-1 | 同步調整 VARCHAR 與 CHECK 的上限。 直接 SQL 與處理器接受相同長度，空字串與 NULL 仍不得寫入。 |
+| CHANGE-538c7dcba204ab09e017ffce · member/test_current.py -[16, 1] +[16, 1] | test | TASK-1, CLAIM-7, CASE-04 | 更新原有表單斷言的上限。 保留欄名與必填檢查，另由表單解析測試核對操作性。 |
+| CHANGE-5b0e5daa27d1031691be84f1 · member/test_current.py -[19, 3] +[19, 3] | test | TASK-1, CLAIM-1, CASE-04 | 將成功、拒絕與回讀值改到 100、101 字的新邊界。 原有 50、51 字由逐案測試保留，回讀仍要比對完整內容。 |
+| CHANGE-add3152d1e3f8d6194531c07 · member/test_current.py -[25, 1] +[25, 1] | test | TASK-1, CLAIM-8, CASE-05 | 將資料庫拒絕用例從 51 字移到 101 字。 避免把新規格已允許的長度繼續當作錯誤，仍需觀察 IntegrityError。 |

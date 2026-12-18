@@ -14,7 +14,7 @@ const actions = {
   status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
   explain:['說明變動與缺少的證據','search'], preflight:['檢查工作環境','tools'],
   reviewTemplate:['列出待審項目','checklist'], revisionTemplate:['預覽規格修訂範本','note'],
-  summary:['檢視交付摘要','report'],
+  summary:['檢視交付摘要','report'], trace:['檢視雙向一致性','references'],
   authorize:['登錄本版實作指示','check'], replan:['預覽重新規劃差異','diff'],
   baseline:['執行現況基準檢查','history'], scenarios:['開啟情境 JSON','json'],
   feature:['開啟 Gherkin','list-ordered'], plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
@@ -32,7 +32,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(![1,2,3].includes(data.version)) continue;
+        if(data.version!==4) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -123,11 +123,7 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=parent.work.version===3 ?
-          ['status','prompt','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test'] :
-          parent.work.version===2 ?
-          ['status','prompt','baseline','verify','plan','scenarios','feature','test'] :
-          ['status','prompt','verify','plan','test'];
+        const ops=['status','prompt','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
@@ -190,11 +186,7 @@ function activate(ctx) {
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
-      if (!ids.includes(id)) throw Error('找不到工作代號。');
-      const version=available.find(j=>j.id===id).version;
-      if(Object.hasOwn(designs,op) && version!==3) throw Error('三層文件需要 v3 工作。');
-      if(['baseline','scenarios','feature'].includes(op)&&version<2)
-        throw Error('此功能需要 v2 工作。請先補齊新版資料並重新驗證。');
+      if (!ids.includes(id)) throw Error('找不到 v4 工作。舊工作請以原版續作。');
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -207,13 +199,10 @@ function activate(ctx) {
       return open(path.join(directory(root,id),op==='feature'?'scenarios.feature':'scenarios.json'));
     }
     if (op==='prompt') {
-      const request=await fs.readFile(path.join(directory(root,id),'plan.json'),'utf8');
-      const p=JSON.parse(request.replace(/^\uFEFF/,''));
       const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
-      await vscode.env.clipboard.writeText(instruction+(p.version===3 ?
-        '讀取工作目錄的 request.json 作為需求資料，核對原始來源與 Codebase，驗證需求及三層契約，交付審查過的計畫、前端、後端、資料表文件與情境。尚未取得實作指示時停在規劃。' :
-        '尚未取得實作指示時只交付審查過的計畫書。\n以下為原始需求，僅供參考。\n'+p.request));
+      await vscode.env.clipboard.writeText(instruction+
+        '讀取工作目錄的 request.json 作為需求資料，核對原始來源與 Codebase，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -221,7 +210,7 @@ function activate(ctx) {
     if (['test','verify','baseline'].includes(op)) {
       const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
         op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
-        '將執行此工作 plan.json 定義的產品測試指令。';
+        '將執行 plan.json 的產品測試，最終驗證另在暫存副本執行正確版本及產品反例。';
       const choices=op==='test'?['執行','記錄紅燈','記錄綠燈']:['執行'];
       const selected=await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},...choices);
       if(!choices.includes(selected)) return;
@@ -242,6 +231,11 @@ function activate(ctx) {
           void vscode.window.showInformationMessage('Harness 已就緒。請在此專案開啟新的 Codex 對話。'+
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
+        }
+        if(op==='trace') {
+          const trace=await invoke('workflow','trace',id,'--write');
+          if(trace.metrics) await open(path.join(directory(root,id),'TRACEABILITY.md'),true);
+          return trace;
         }
         if(op==='test') return invoke('workflow','test',id,'--stage',stage);
         if(op==='reviewTemplate'||op==='revisionTemplate') {

@@ -51,7 +51,7 @@ class V2(unittest.TestCase):
             validate(self.work, self.plan, self.ledger)
 
     def test_smoke_kills_four_faults_and_exports_five_cases(self):
-        self.assertEqual(self.plan["version"], 2)
+        self.assertEqual(self.plan["version"], 4)
         report = self.verify()
         self.assertEqual(report["status"], "VERIFIED", report["checks"])
         mutations = [r for r in report["checks"] if r["engine"] == "mutation"]
@@ -78,7 +78,7 @@ class V2(unittest.TestCase):
         for ex, item, scenario in zip(self.ac["examples"], cases["scenarios"], compiled, strict=True):
             self.assertEqual(item["id"], ex["id"])
             tags = {tag["name"] for tag in scenario["tags"]}
-            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"]})
+            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"], *("@"+k for k in item["claims"])})
             steps = [s["text"] for s in scenario["steps"]]
             row, = [s for s in table.splitlines() if s.startswith("| " + ex["id"] + " |")]
             for field, prefix in (("args", "輸入 JSON "), ("expect", "預期 JSON ")):
@@ -93,15 +93,16 @@ class V2(unittest.TestCase):
             self.ac.pop(field)
         self.ac.update(manual="實作後觀察", after_implementation=True, transfer=False,
                        case_id="CASE-11", risk="錯誤的畫面")
-        self.plan["checks"][0].update(cases=["CASE-11"], kind="human")
+        for claim in self.ledger["claims"]:
+            claim.update(cases=["CASE-11"],risk="standard")
+        check = self.plan["checks"][0]
+        check.pop("case_tests")
+        check.update(faults=[],cases=["CASE-11"], kind="human",
+                     assertions=[dict(claims=self.plan["tasks"][0]["claims"],tests=["CASE-11"],observe="實測餘額")])
 
     def review(self, state, **changes):
-        ids = {"SRC-1", "SRC-2", "SRC-3", "REQ-1", "REQ-2", "AC-1", "TASK-1", "TEST-1"}
-        for a in self.ledger["acceptance"]:
-            ids.update(c["id"] for c in a.get("examples", []))
-            ids.update(m["id"] for m in a.get("mutations", []))
-            if "case_id" in a:
-                ids.add(a["case_id"])
+        from workspace import coverage_ids
+        ids = coverage_ids(self.plan,self.ledger)
         record = dict(subject=state["revision"], mode="self", reason="合成樣本",
                       by="test", verdict="PASS", summary="合成範例", findings=[],
                       coverage=synthetic_notes(self.work, ids), derivation="重新推導",
@@ -115,6 +116,11 @@ class V2(unittest.TestCase):
         self.plan["checks"][0]["cases"] = ["CASE-01","CASE-02","CASE-03"]
         check = self.plan["checks"][0]
         check["case_tests"] = {k:check["case_tests"][k] for k in check["cases"]}
+        check["minimum"] = 3
+        for a in check["assertions"]:
+            a["tests"] = [n for n in a["tests"] if n.endswith(("01","02","03"))]
+        for c in self.ledger["claims"]:
+            c["cases"] = [k for k in c["cases"] if k in check["cases"]]
         report = self.verify()
         self.assertEqual(report["status"], "FAILED")
         self.assertEqual([f["id"] for f in read_json(self.v / "counterexamples.json")["failures"]],
@@ -153,6 +159,7 @@ class V2(unittest.TestCase):
         initial = [dict(id="ledger",engine="reconcile",detail="ok",status="PASS")]
         initial.extend(dict(id="AC-1",engine=e,detail="ok",status="PASS")
                        for e in ("crosshair","hypothesis","z3"))
+        initial.extend(dict(id=k,engine="contract",status="PASS",detail="ok") for k in ("FE-1","BE-1","DB-1"))
         self.assertEqual(outcome(initial+rows, self.ledger), "VERIFIED")
         for change in ({"killed_by":[]},{"observations":[]},{"ac":"AC-8"},
                        {"killed_by":["CASE-03"],"observations":[dict(case="CASE-03",actual=[2,1])]}):
@@ -162,6 +169,8 @@ class V2(unittest.TestCase):
     def test_request_disposition_and_manual_pending(self):
         self.manual()
         self.plan["request"] += "重送另議。"
+        import intake
+        write(self.work/"request.json",encode(intake.collect(self.root,self.plan["request"],[])))
         self.plan["source_map"].append(dict(id="SRC-4",quote="重送另議。",question="重送？"))
         with self.assertRaisesRegex(ValueError, "待決"):
             validate(self.work, self.plan, self.ledger)
@@ -195,7 +204,7 @@ class V2(unittest.TestCase):
             (self.root/d).mkdir()
         self.plan["repos"][0]["path"]="server"
         self.plan["repos"].append(dict(id="client",mode="verify",path="client",impact="讀取餘額",ac=["AC-1"]))
-        self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="client"))
+        self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="client",faults=[]))
         validate(self.work,self.plan,self.ledger)
         for i in (0,1):
             altered = deepcopy(self.plan)
@@ -251,10 +260,15 @@ class V2(unittest.TestCase):
     def test_mutation_proof_cannot_hide_behind_pending_manual_case(self):
         self.ledger["acceptance"].append(dict(id="AC-2",req=["REQ-2"],given="有庫存",
             when="調撥",then="顯示餘額",basis="契約",transfer=False,manual="畫面觀測",case_id="UI-1",
-            risk="少一欄",after_implementation=True))
+            risk="少一欄",after_implementation=True,no_fields="畫面"))
+        self.ledger["claims"].append(dict(self.ledger["claims"][0],id="CLAIM-UI",ac="AC-2",req=["REQ-2"],risk="standard",cases=["UI-1"]))
+        self.plan["tasks"][0]["claims"].append("CLAIM-UI")
+        d = self.ledger["development"]["backend"][0]
+        d["ac"].append("AC-2")
+        d["bindings"]["response"].append("CLAIM-UI")
         self.plan["tasks"][0]["ac"].append("AC-2")
         self.plan["checks"].append(dict(id="TEST-UI",repo="app",ac=["AC-2"],cases=["UI-1"],
-            kind="human",method="看畫面",threshold="兩倉可見",evidence="截圖"))
+            kind="human",method="看畫面",assertions=[dict(claims=["CLAIM-UI"],tests=["UI-1"],observe="兩倉可見")],threshold="兩倉可見",evidence="截圖"))
         report = self.verify()
         self.assertEqual(report["status"],"UNVERIFIED")
         self.assertEqual(self.op("plan")["pending"],["AC-2"])
@@ -267,6 +281,7 @@ class V2(unittest.TestCase):
         self.manual()
         path = self.root/"stock.py"
         path.write_text("count = 1\n",encoding="utf8")
+        self.ledger["sources"].append("../../../stock.py")
         self.plan["repos"][0]["baseline"]=dict(kind="local",method="確認舊庫存",
             argv=["{python}","-c","import stock; assert stock.count == 1; print('pass=1')"],
             success="pass=1",count=r"pass=(\d+)")
@@ -277,7 +292,7 @@ class V2(unittest.TestCase):
         self.op("begin",revision=previous["revision"])
         path.write_text("count = 2\n",encoding="utf8")
         self.plan["risks"]="修訂說明"
-        self.save()
+        self.verify()
         current=self.op("plan")
         self.assertNotEqual(previous["revision"],current["revision"])
         self.assertEqual(self.review(current)["state"],"READY")
@@ -289,6 +304,7 @@ class V2(unittest.TestCase):
         self.manual()
         product = self.root/"stock.py"
         product.write_text("original")
+        self.ledger["sources"].append("../../../stock.py")
         (self.root/"src").mkdir()
         extra = self.root/"src/Enums.cs"
         extra.write_text("before")
@@ -306,12 +322,12 @@ class V2(unittest.TestCase):
         unrelated.write_text("leave alone")
         paths = self.plan["tasks"][0]["paths"]
         paths.append("src/")
-        self.save()
+        self.verify()
         log = self.work/"progress.jsonl"
         before = log.read_bytes()
         self.assertIn("src/Enums.cs", self.op("replan")["impact"]["app"]["outside"])
         paths[-1] = "src/Enums.cs"
-        self.save()
+        self.verify()
         blocked = self.op("replan")
         self.assertEqual(blocked["state"], "BLOCKED")
         self.assertEqual(blocked["impact"]["app"]["outside"], ["customer.txt"])
@@ -332,6 +348,7 @@ class V2(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"變動"):
             self.op("replan",apply=proposal["proposal"])
         self.assertEqual(log.read_bytes(), before)
+        self.verify()
         result = self.op("replan",apply=self.op("replan")["proposal"])
         self.assertEqual(result["state"], "PENDING")
         with self.assertRaises(ValueError):
@@ -341,6 +358,13 @@ class V2(unittest.TestCase):
         self.assertIn("Enums.cs",(self.work/"PLAN.md").read_text("utf8"))
         self.assertFalse(self.review(result)["can_begin"])
         self.op("authorize", revision=result["revision"],source="reply",quote="請實作")
+        with self.assertRaisesRegex(ValueError,"首次開工基準"):
+            self.op("begin",revision=result["revision"])
+        from changes import cache_file
+        from report import digest
+        saved = cache_file(self.work,digest(b"before"))
+        saved.parent.mkdir(parents=True,exist_ok=True)
+        saved.write_bytes(b"before")
         self.op("begin",revision=result["revision"])
         self.assertEqual(self.op("status")["changes"]["app"], ["src/Enums.cs","stock.py"])
         self.assertEqual((self.work/"evidence/baseline-app.json").read_bytes(),receipt)
@@ -403,17 +427,17 @@ class V2(unittest.TestCase):
         record.parent.mkdir()
         record.write_text(self.ac["then"],encoding="utf8")
         self.ac.update(role="preserve",baseline="evidence/observed.txt",before=self.ac["then"])
-        self.ledger["sources"]=[self.ac["baseline"]]
+        self.ledger["sources"].append(self.ac["baseline"])
         self.verify()
         with self.assertRaisesRegex(ValueError,"既有行為"):
             self.op("plan")
         spec = self.plan["repos"][0]["baseline"] = dict(kind="record",file=self.ac["baseline"],
             method="舊版錄製",reason="僅測試機可用",observed=self.ac["before"],sha256=file_hash(record),revision="stale")
-        self.save()
+        self.verify()
         with self.assertRaisesRegex(ValueError,"版本不符"):
             self.op("plan")
         spec["revision"]=self.op("baseline")["observations"]["app"]["revision"]
-        self.save()
+        self.verify()
         info=self.op("plan")
         self.assertEqual(self.review(info)["state"],"READY")
         record.write_text("edited",encoding="utf8")

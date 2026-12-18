@@ -17,7 +17,7 @@ def receipt_path(work, key):
 def measure(work):
     """May run during context discovery, before tasks and acceptance are written."""
     plan = read_json(child(work, "plan.json"))
-    require(plan.get("version", 1) >= 2, "現況驗證需要 v2 或 v3 工作")
+    require(plan.get("version") == 4, "現況驗證需要 v4 工作")
     repos = rows(plan, "repos")
     roots = {key: child(work.parents[2], r["path"], dot=True) for key, r in repos.items()}
     for key, repo in repos.items():
@@ -74,7 +74,7 @@ def check_baselines(work, plan, ledger, origin):
             scaffold = {".gitignore", ".gitattributes", ".editorconfig", "license", "license.txt",
                         "readme", "readme.md", "readme.txt", "agents.md"}
             inputs = set()
-            if plan["version"] == 3:
+            if plan["version"] == 4:
                 for entry in read_json(child(work, "request.json"))["sources"]:
                     if entry.get("path") and entry["kind"] in ("md", "markdown", "txt", "pdf", "docx"):
                         file = child(work.parents[2], entry["path"])

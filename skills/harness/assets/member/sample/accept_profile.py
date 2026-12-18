@@ -28,6 +28,15 @@ class Product(unittest.TestCase):
     def names(self):
         return dict(self.db.execute("SELECT id, display_name FROM members"))
 
+    def test_rollback(self):
+        original = self.names()
+        # FAIL (unlike ABORT) preserves the modification until the transaction rolls back.
+        self.db.executescript("""CREATE TEMP TRIGGER fail_write AFTER UPDATE ON members
+            BEGIN SELECT RAISE(FAIL, 'after write'); END;""")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "after write"):
+            update_profile(self.db, 1, {"displayName": "小林"})
+        self.assertEqual((self.names(), self.db.in_transaction), (original, False), "rollback failed")
+
     def test_form(self):
         page = Form()
         page.feed(Path("profile.html").read_text("utf8"))
@@ -58,16 +67,16 @@ def handler_case(case):
         self.assertEqual(expected, {1:"小明", 2:"小美"})
         before = self.db.total_changes
         code, body = update_profile(self.db, member or None, form)
-        self.assertFalse(self.db.in_transaction)
+        self.assertFalse(self.db.in_transaction, "commit missing")
         status, count, target, length = case["expect"]
-        self.assertEqual((code, self.db.total_changes - before), (status, count))
+        self.assertEqual((code, self.db.total_changes - before), (status, count), "wrong status or writes")
         if status == 200:
             self.assertEqual((target, length), (member, n))
             expected[target] = value
-            self.assertEqual(body, value)
+            self.assertEqual(body, value, "name truncated")
         else:
             self.assertEqual(body, {403:"FORBIDDEN", 422:"INVALID_NAME"}[status])
-        self.assertEqual(self.names(), expected)
+        self.assertEqual(self.names(), expected, "wrong member")
     return test
 
 
@@ -76,7 +85,7 @@ def column_case(case):
         _, n = case["args"]
         value = None if n == -2 else name_of_length(n)
         column = next(r for r in self.db.execute("PRAGMA table_info(members)") if r[1] == "display_name")
-        self.assertEqual(column[2:4], ("VARCHAR(100)", 1))
+        self.assertEqual(column[2:4], ("VARCHAR(100)", 1), "wrong column")
         original = self.names()
         command = "UPDATE members SET display_name = ? WHERE id = 2"
         if case["expect"][0] == 200:
@@ -90,6 +99,8 @@ def column_case(case):
 
 
 for case in CASES:
+    if case["ac"] != "AC-1":
+        continue
     setattr(Product, "test_api_" + case["id"], handler_case(case))
     member, n = case["args"]
     if member and (n >= 0 or n == -2):

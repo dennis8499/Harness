@@ -1,0 +1,240 @@
+"""Exercise the packaged Skill on disposable projects. Ship only pending work plus separate solutions."""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT/"dist"
+VERSION = "4.0.0"
+PY = [sys.executable, "-I", "-B", "-X", "utf8"]
+EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo"}
+GUIDE = """# Harness 4.0 練習專案
+
+選擇 member 或 transfer 作為獨立專案根目錄。用 4.0.0 版安裝器將 Skill 安裝到所選目錄。
+工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
+兩倉練習請把 member-demo 換成 transfer-demo。
+
+~~~sh
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-demo
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template member-demo
+~~~
+
+依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
+solutions/member 下的四份檔案對應 member/docs/specs/member-demo/sample/。
+solutions/transfer 下的兩份檔案對應 transfer/ 根目錄。參考實作僅供練習，請保留原檔的換行格式。
+核對過命令後再執行 test，然後對照 trace、實作審查與驗收。
+若跨平台換行或版本不同令工作失效，請以 member-example 或 example 另建新代號，重新驗證與審查。
+"""
+
+
+def exercise(project, name):
+    sys.path[:0] = [str(project/".agents/skills/harness"/part) for part in ("scripts","tests")]
+    from argparse import Namespace
+    from reconcile import read_json
+    from report import write, encode
+    from review_fixtures import synthetic_notes, member_changes
+    from test_workflow import PRODUCT, TEST_SOURCE
+    from verify import generate, publish
+    from workflow import workflow
+
+    def run(op, **args):
+        return workflow(project, Namespace(command=op, work=key, title=key, kind="feature", **args))
+
+    key = EXAMPLES[name]
+    member = name == "member"
+    work = project/"docs/specs"/key
+    run("member-example" if member else "example")
+    if member:
+        assert run("baseline")["observations"]["member"]["count"] == 3
+    report, spec = generate(work, 90)
+    assert report["status"] == "VERIFIED", report["checks"]
+    publish(work, report, spec)
+    plan = run("plan")
+    assert plan["state"] == "PENDING", plan
+    run("trace", write=True)
+    out = project.parent/"out"
+    shutil.copytree(work, out/name/"docs/specs"/key)
+    solution = out/"solutions"/name
+    solution.mkdir(parents=True)
+
+    def review(state, implemented=False, omitted=None):
+        template = run("review-template")
+        note = dict(subject=template["subject"], by="QA fixture", mode="self",
+                    reason="隔離環境的合成流程測試，沒有真人核准", summary="合成審查，僅供測試",
+                    verdict="PASS", findings=[], derivation="範例的合成需求", challenges="實跑錯誤版本",
+                    limits="只驗證流程，不作專案審查依據",
+                    coverage=synthetic_notes(work,template["checklist"],state.get("subject")))
+        if implemented:
+            if member:
+                note["changes"] = member_changes(state)
+                if omitted:
+                    del template["changes"][omitted]
+                    del note["changes"][omitted]
+            else:
+                note["changes"] = {}
+                for h,entry in template["changes"].items():
+                    part = dict(reason="合成差異 "+h,impact="調撥練習",tasks=entry["tasks"],
+                                claims=list(template["claims"]))
+                    if entry["path"] == "stock.py":
+                        part.update(kind="behavior", designs=["BE-1"])
+                    else:
+                        part.update(kind="test", cases=[f"CASE-{i:02d}" for i in range(1,6)])
+                    note["changes"][h] = part
+        if member:
+            sys.path.insert(0,str(Path(__file__).resolve().parent))
+            from member_review import annotate
+            annotate(note,work,template,implemented)
+        write(work/"fixture.json", encode(note))
+        return run("review-implementation" if implemented else "review-plan", file="fixture.json")
+
+    assert review(plan)["state"] == "READY"
+    run("authorize",revision=plan["revision"],source="reply",quote="請實作練習範例（合成流程測試）")
+    run("begin",revision=plan["revision"])
+    if member:
+        assert run("test",only=None,stage="red")["state"] == "RECORDED"
+        target = work/"sample"
+        for filename in ("member.py","profile.html","schema.sql","test_current.py"):
+            raw = (target/filename).read_bytes()
+            write(solution/filename,raw.replace(b"50",b"100").replace(b"51",b"101"))
+    else:
+        target = project
+        write(solution/"stock.py", PRODUCT.encode())
+        write(solution/"test_stock.py", TEST_SOURCE.encode())
+    for path in solution.iterdir():
+        shutil.copyfile(path,target/path.name)
+    assert run("test",only=None,stage="green")["state"] == "RECORDED"
+    tested = run("test",only=None)
+    assert tested["phase"] == "implementation-review", tested
+    assert review(tested,True)["phase"] == "acceptance"
+    assert run("accept")["state"] == "ACCEPTED"
+    write(work/"retrospective.md","合成流程驗證完成。此範例不能替代實際專案的審查、授權與驗收。\n".encode())
+    assert run("retro")["state"] == "COMPLETE"
+    trace = run("trace")
+    proof = read_json(work/tested["runs"]["TEST-1"]["final"]["proof"])
+    assert not trace["gaps"] and all(got == total for got,total in trace["metrics"].values())
+    assert proof["passed"] == (24 if member else 5)
+    assert len(proof["fault_results"]) == (7 if member else 3)
+    print(json.dumps(dict(project=name, state=trace["state"], tests=proof["passed"],
+                          metrics=trace["metrics"], revision=trace["revision"], subject=trace["subject"])))
+    if member:
+        shutil.copytree(work,project.parent/"completed",ignore=shutil.ignore_patterns("fixture.json","__pycache__"))
+
+        # Negative controls run only after the published sample has been captured.
+        from changes import inspect
+        from challenges import measure
+        from delivery import journal, last, run_product
+        from workspace import snapshot
+
+        # Retain the test name and the exact assertion text, but bypass execution.
+        # Test the evidence collector separately from the approved-path gate.
+        spec = read_json(work/"plan.json")
+        check, = spec["checks"]
+        script = target/"accept_profile.py"
+        correct = script.read_bytes()
+        marker = b"    def test_rollback(self):"
+        assert correct.count(marker) == 1
+        write(script,correct.replace(marker,marker+b"\n        return"))
+        info = run_product(check,target)
+        assert info["result"] == "PASS" and info["passed"] == 24
+        roots = {"member":target}
+        measure(work,spec,roots,snapshot(roots,spec),check,info)
+        missed = [k for k,v in info["fault_results"].items() if v["result"] != "PASS"]
+        assert info["result"] == "FAILED" and missed == ["FAULT-6"], info
+        write(script,correct)
+        print("dead rollback assertion: 24 passed, FAULT-6 blocked",flush=True)
+
+        # Add an observable local stand-in for an unapproved notification.
+        handler = target/"member.py"
+        original = handler.read_bytes()
+        success = b"    return 200, name"
+        assert original.count(success) == 1
+        write(handler,original.replace(success,b'    print("notify: fixture only")\n'+success))
+        extra = run("test",only=None)
+        assert extra["phase"] == "implementation-review", extra
+        measured = read_json(work/extra["runs"]["TEST-1"]["final"]["proof"])
+        assert measured["passed"] == 24 and len(measured["fault_results"]) == 7
+        records = last(journal(work),"begin")["records"]
+        notify, = [key for key,h in extra["change_inventory"].items()
+                   if "notify: fixture only" in inspect(work,roots,h,records)["candidate"]]
+        assert len(extra["change_inventory"]) == 7
+        try:
+            review(extra,True,omitted=notify)
+        except ValueError as error:
+            assert "逐段核對所有 CHANGE" in str(error),error
+        else:
+            raise AssertionError("omitted change unexpectedly approved")
+        try:
+            run("accept")
+        except ValueError as error:
+            assert "實作審查" in str(error),error
+        else:
+            raise AssertionError("unreviewed side effect unexpectedly accepted")
+        print("unreviewed notification: 24 passed, 7 faults detected, missing CHANGE blocked",flush=True)
+
+
+def build():
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
+    with tempfile.TemporaryDirectory(prefix="harness4-examples-") as folder:
+        temp = Path(folder).resolve()
+        env = dict(os.environ,LOCALAPPDATA=str(temp/"cache"))
+        with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
+            assert not z.testzip()
+            for path in z.namelist():
+                assert path.startswith("skills/harness/") and (ROOT/path).read_bytes() == z.read(path)
+            z.extractall(temp/"source")
+        installer = temp/"source/skills/harness/scripts/install.py"
+
+        def install(project):
+            project.mkdir(exist_ok=True)
+            subprocess.run([*PY,installer,"--target",project],check=True,env=env,stdout=subprocess.DEVNULL)
+
+        for name in EXAMPLES:
+            install(temp/name)
+            subprocess.run([*PY,Path(__file__).resolve(),"--fixture",name],cwd=temp/name,env=env,check=True)
+        out = temp/"out"
+        (out/"README.md").write_bytes(GUIDE.encode())
+        for path in [*out.rglob("*"), *(temp/"completed").rglob("*")]:
+            if path.is_file():
+                assert "cache" not in path.name and path.suffix != ".pyc", path
+                assert temp.name.encode() not in path.read_bytes(), path
+        archive = temp/f"harness-example-{VERSION}.zip"
+        with ZipFile(archive, "w", ZIP_DEFLATED) as z:
+            for path in sorted(out.rglob("*")):
+                if path.is_file():
+                    z.write(path,path.relative_to(out).as_posix())
+        with ZipFile(archive) as z:
+            assert not z.testzip()
+            z.extractall(temp/"check")
+        for name,key in EXAMPLES.items():
+            project = temp/"check"/name
+            install(project)
+            command = [*PY,project/".agents/skills/harness/scripts/workflow.py","status",key]
+            state = json.loads(subprocess.check_output(command,cwd=project,env=env))
+            assert state["state"] == "PENDING" and not state["can_begin"], state
+            print(name, "reopened", state["state"],flush=True)
+        if "--check" in sys.argv:
+            return
+        shutil.copyfile(archive,DIST/archive.name)
+        sample = ROOT/"docs/example-v4"
+        if not sample.exists():
+            shutil.copytree(temp/"completed",sample)
+        items = sorted(p for p in DIST.glob("harness-*") if p.suffix in (".zip",".vsix") and p.is_file())
+        sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in items)
+        (DIST/"SHA256SUMS.txt").write_text(sums,encoding="ascii")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--fixture"]:
+        project = Path.cwd().resolve()
+        assert project.parent.name.startswith("harness4-examples-") and project.name == sys.argv[2]
+        exercise(project,sys.argv[2])
+    else:
+        build()

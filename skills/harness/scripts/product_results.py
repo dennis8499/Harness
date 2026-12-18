@@ -109,3 +109,52 @@ def confirm(check, proof):
     require(re.fullmatch("[0-9a-f]{64}", proof.get("report_sha256", "")) and proof.get("case_results") == expected
             and proof.get("passed") == proof["count"] >= sum(map(len, expected.values())),
             f"{check.get('id', 'baseline')} 逐例測試證據不完整")
+
+
+def detected(check, directory, output, info, fault):
+    """A specific failed assertion in a complete report. Never accept a build/runtime error."""
+    target = fault["test"]
+    rows, _, _ = _read(check,directory,output)
+    results = dict(rows)
+    required = {n for names in check["case_tests"].values() for n in names}
+    if (info["exit"] != 1 or not required <= results.keys() or results.get(target) != "Failed"
+            or any(v not in ("Passed","Failed") for v in results.values())):
+        return False
+    messages = []
+    if check["report"] == "unittest":
+        if _ran(check,output) != len(rows) or not re.search(r"(?m)^FAILED \(failures=\d+\)\s*$",output):
+            return False
+        for part in re.split(r"(?m)^={40,}\r?$",output):
+            match = re.match(r"\s*FAIL: (\S+) \(([^()\r\n]+)\)",part)
+            if match:
+                method, name = match.groups()
+                name = name if name.endswith("."+method) else name+"."+method
+                if name == target:
+                    anchor = next(a for a in check["assertions"] if a.get("failure")==fault["message"]
+                                  and fault["claim"] in a["claims"] and target in a["tests"])
+                    if anchor["quote"] in part and anchor["path"].replace("\\","/") in part.replace("\\","/"):
+                        messages.extend(re.findall(r"(?ms)^AssertionError: (.*)",part))
+    elif check["report"] == "trx":
+        for path in directory.glob("*.trx"):
+            run = ET.fromstring(path.read_bytes())
+            counters = run.find("./{*}ResultSummary/{*}Counters")
+            cases = run.findall("./{*}Results/{*}UnitTestResult")
+            failures = sum(row.get("outcome") == "Failed" for row in cases)
+            if (counters.get("failed", "0") != str(failures) or
+                    any(counters.get(k, "0") != "0" for k in
+                        ("error", "timeout", "aborted", "notExecuted", "inconclusive", "skipped"))):
+                return False
+            for row in cases:
+                if row.get("testName") == target:
+                    message = row.findtext("./{*}Output/{*}ErrorInfo/{*}Message") or ""
+                    if re.search(r"assert|expected|預期", message, re.I):
+                        messages.append(message)
+    else:
+        messages = [r.get("message","") for r in read_json(directory/"results.json")
+                    if r["name"] == target and r.get("failure_kind") == "assertion"]
+    return len(messages) == 1 and fault["message"] in messages[0]
+
+
+def _ran(check,output):
+    counts = re.findall(check["count"], output)
+    return int(counts[0]) if len(counts) == 1 and counts[0].isdecimal() else -1

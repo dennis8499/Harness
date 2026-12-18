@@ -5,6 +5,7 @@ from collections import defaultdict
 
 from reconcile import equal
 from workspace import coverage_ids
+from claims import bound
 
 
 def index(plan, ledger):
@@ -29,13 +30,18 @@ def index(plan, ledger):
             for j, row in enumerate(ac.get(section, [])):
                 if "id" in row:
                     add(kind, f"{path}/{section}/{j}", row, ac["id"])
+    for i, claim in enumerate(ledger.get("claims", [])):
+        add("CLAIM", f"verification/ledger.json#/claims/{i}", claim, claim["ac"], *claim["req"], *claim["cases"])
     for layer, kind in (("frontend", "FE"), ("backend", "BE"), ("database", "DB")):
         for i, row in enumerate(ledger.get("development", {}).get(layer, [])):
-            add(kind, f"verification/ledger.json#/development/{layer}/{i}", row, *row.get("ac", []))
+            add(kind, f"verification/ledger.json#/development/{layer}/{i}", row, *row.get("ac", []), *bound(row))
     for section, kind in (("tasks", "TASK"), ("checks", "TEST")):
         for i, row in enumerate(plan[section]):
             add(kind, f"plan.json#/{section}/{i}", row, *row.get("ac", []),
-                *row.get("depends", []), *row.get("cases", []))
+                *row.get("depends", []), *row.get("cases", []), *row.get("claims", []),
+                *(k for a in row.get("assertions", []) for k in a["claims"]))
+            for j, f in enumerate(row.get("faults", [])):
+                add("FAULT", f"plan.json#/checks/{i}/faults/{j}", f, row["id"], f["claim"])
     return entries
 
 
@@ -52,27 +58,33 @@ def checklist(plan, ledger, implementation, proofs):
 
 
 def affected(entries, direct):
-    """Follow requirements down to acceptance, then all dependent artifacts and tasks."""
-    selected = set(direct) & entries.keys()
-    for name in list(selected):
-        if entries[name]["kind"] == "SRC":
-            selected.update(entries[name]["links"])
-    for name, row in entries.items():
-        if row["kind"] == "AC" and selected.intersection(row["links"]):
-            selected.add(name)
-    for name in list(selected):
-        selected.update(link for link in entries[name]["links"]
-                        if link in entries and entries[link]["kind"] == "AC")
-    # Never fan out again through shared requirements or multi-AC test suites.
-    for name, row in entries.items():
-        if name in selected and row["kind"] == "AC":
-            selected.update(row["links"])
+    """An affected CASE reaches only its own commitments, even within a shared AC."""
+    changed = set(direct) & entries.keys()
+
+    def of(kind, names):
+        return {k for k in names if k in entries and entries[k]["kind"] == kind}
+
+    def links(names):
+        return {k for name in names for k in entries[name]["links"] if k in entries}
+
+    def consumers(kind, names):
+        return {k for k in of(kind, entries) if names.intersection(entries[k]["links"])}
+
+    reqs = of("REQ", changed | links(of("SRC", changed)))
+    acs = of("AC", changed)
+    rules = of("CLAIM", changed | links(changed)) | consumers("CLAIM", reqs | acs | of("CASE", changed))
+    context = links(rules) | links(acs) | links(changed)
+    parents = of("AC", context | acs) | consumers("AC", reqs)
+    selected = changed | rules | context | parents | consumers("MUT", parents)
+    selected.update(consumers("SRC", of("REQ", context | reqs)))
+    for kind in ("FE", "BE", "DB", "TASK", "TEST", "FAULT"):
+        selected.update(consumers(kind, rules))
+    # Carry task dependencies forward without expanding through an entire shared test suite.
     while True:
-        additions = {name for name, row in entries.items() if row["kind"] != "AC"
-                     and selected.intersection(row["links"])} - selected
-        if not additions:
+        following = consumers("TASK", of("TASK", selected)) - selected
+        if not following:
             return selected
-        selected.update(additions)
+        selected.update(following)
 
 
 def difference(frozen, plan, ledger):
@@ -86,7 +98,7 @@ def difference(frozen, plan, ledger):
     global_fields = []
     for name, before, after, sections in (
             ("plan.json", frozen["plan"], plan, {"source_map", "tasks", "checks"}),
-            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development"})):
+            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims"})):
         for field in sorted((before.keys() | after.keys()) - sections):
             if not equal(before.get(field), after.get(field)):
                 global_fields.append(f"{name}#/{field}")

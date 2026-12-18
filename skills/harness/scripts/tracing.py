@@ -1,0 +1,133 @@
+"""Live projections only. A published trace is a versioned snapshot."""
+from claims import describe, names
+from delivery import archived, final_proofs, journal, last
+from reconcile import require
+from report import cell, digest, write
+from workspace import child, rows
+
+
+def matrix(work, status):
+    events = journal(work)
+    latest = last(events,"plan")
+    active = events[events.index(latest):] if latest else []
+    report = {k:status[k] for k in ("state","phase","revision","subject","review_subject","reason","blockers",
+                                     "missing","failed","no_changes","next") if k in status}
+    report.update(work=work.name,changes={},claims={},metrics={},gaps=[])
+    gaps = report["gaps"]
+    if status["phase"]=="recheck" or not latest:
+        gaps.append(status.get("reason","尚未發布計畫，請先驗證規格與承諾對照"))
+        return report
+    frozen = archived(work,latest["frozen"])
+    require(status["revision"] == latest["revision"],"計畫版本已改變")
+    plan,ledger = frozen["plan"],frozen["ledger"]
+    reviewed = status.get("reviewed_changes",{})
+    paths = final_proofs(active,status["subject"],rows(plan,"checks")) if status.get("subject") else {}
+    proofs = {k:archived(work,v) for k,v in paths.items() if k not in status.get("missing",[])}
+    for key,change in status.get("change_inventory",{}).items():
+        report["changes"][key] = dict(change,review=reviewed.get(key))
+        if key not in reviewed:
+            gaps.append(f"{key} {change['repo']}/{change['path']} 待逐段審查")
+    rules = describe(ledger,plan)
+    for k,c in rules.items():
+        c.update(changes=[key for key,v in reviewed.items() if k in v.get("claims",[])],
+                 assertions=[],faults=[],sources=[r["id"] for r in plan["source_map"]
+                                                if set(c["req"]).intersection(r.get("req",[]))])
+        c["basis"] = [r["source"] for r in ledger["requirements"] if r["id"] in c["req"]]
+    for check in plan["checks"]:
+        tid = check["id"]
+        proof = proofs.get(tid,{})
+        tests = names(check)
+        for index,a in enumerate(check["assertions"]):
+            actual = proof.get("assertions",[])
+            anchor = actual[index] if index < len(actual) else {}
+            for test in a["tests"]:
+                for key in a["claims"]:
+                    observation = next((o for o in proof.get("observations",[]) if o["claim"]==key and o["case"]==test),{})
+                    rules[key]["assertions"].append(dict(check=tid,case=tests.get(test,test),repo=check["repo"],
+                        observed=observation.get("observed"),
+                        test=test,observe=a["observe"],path=a.get("path",proof.get("file")),line=anchor.get("line"),
+                        result=observation.get("result",proof.get("result","UNVERIFIED")),receipt=paths.get(tid) if proof else None))
+        for f in check.get("faults",[]):
+            hit = proof.get("fault_results",{}).get(f["id"],{})
+            rules[f["claim"]]["faults"].append(dict(id=f["id"], test=f["test"], path=f["path"],
+                    expected=f["message"], result=hit.get("result","UNVERIFIED"), receipt=paths.get(tid) if proof else None))
+        if proof.get("reason"):
+            gaps.append(tid+" "+proof["reason"])
+    for key,c in rules.items():
+        c["verified"] = bool(c["assertions"]) and all(a["result"]=="PASS" for a in c["assertions"])
+        if not c["verified"]:
+            gaps.append(f"{key} 缺少有效實證，核對 {', '.join(c['checks'])} 與 {', '.join(c['cases'])}")
+        for f in c["faults"]:
+            if f["result"]!="PASS":
+                gaps.append(f"{key} {f['id']} 待確認 {f['test']} 能辨認反例")
+        c["implementation_reviewed"] = "reviewed_changes" in status
+    faults = [f for c in rules.values() for f in c["faults"]]
+    source_ok = (last(active,"plan-review") or {}).get("verdict")=="PASS"
+    report["claims"] = rules
+    report["metrics"] = dict(
+        sources=[len(plan["source_map"]) if source_ok else 0,len(plan["source_map"])],
+        implementation=[sum(c["implementation_reviewed"] for c in rules.values()),len(rules)],
+        changes=[len(reviewed),len(report["changes"])],
+        evidence=[sum(c["verified"] for c in rules.values()),len(rules)],
+        faults=[sum(f["result"]=="PASS" for f in faults),len(faults)])
+    if not source_ok:
+        gaps.append("原話與承諾尚待計畫審查")
+    if "reviewed_changes" not in status:
+        gaps.append("尚未完成當前版本的實作審查")
+    gaps.extend(status.get("blockers",[]))
+    for stage in ("plan-review","implementation-review"):
+        event = last(active,stage)
+        if event and (stage=="plan-review" or event["subject"]==status.get("review_subject")):
+            rec = archived(work,event["proof"])
+            report[stage] = dict(mode=rec["mode"],reason=rec.get("reason"),proof=event["proof"],verdict=event["verdict"])
+    require(events == journal(work),"讀取對帳時工作已變動")
+    return report
+
+
+def markdown(report):
+    lines = [f"# {report['work']}｜雙向一致性報告", "",
+             f"**{report['state']}** · {report['phase']}　此份快照只適用於下列版本。即時結果請執行 trace。",
+             "",f"計畫版本 {report.get('revision','待發布')}","",f"產品版本 {report.get('subject','待實作')}","",
+             "[開發計畫](PLAN.md) · [驗收情境](scenarios.json)", ""]
+    for stage,label in (("plan-review","計畫審查"),("implementation-review","實作審查")):
+        if stage in report:
+            rev = report[stage]
+            lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
+    labels = dict(sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例")
+    lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
+    for name,(done,total) in report["metrics"].items():
+        lines.append(f"| {labels[name]} | {done} | {total} |")
+    lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    for k,c in report["claims"].items():
+        lines += ["",f"## {k}　{c['then']}","",f"{c['when']}。禁止 {c['forbidden']}。", "",
+                  f"風險 {c['risk']}　驗法 {c['method']}", "",
+                  " → ".join([", ".join(c["sources"] or c["basis"]),", ".join(c["req"]),c["ac"],
+                              ", ".join(c["development"]),", ".join(c["tasks"])]),
+                  "", "對應差異　"+(", ".join(c["changes"]) or "沿用或待審"), "",
+                  "| 案例與測試 | 斷言或觀測 | 位置 | 實證 |","|---|---|---|"]
+        for a in c["assertions"]:
+            link = f"[{a['result']}]({a['receipt']})" if a["receipt"] else a["result"]
+            loc = f"{a['repo']}/{a['path'] or '待補'}"+(f" L{a['line']}" if a["line"] else "")
+            observation = a["observe"] + (" · 實測 "+a["observed"] if a["observed"] else "")
+            lines.append("| "+" | ".join(map(cell,[f"{a['case']} · {a['check']} · {a['test']}",observation,loc,link]))+" |")
+        for f in c["faults"]:
+            link = f"[{f['result']}]({f['receipt']})" if f["receipt"] else f["result"]
+            lines += ["", f"- {f['id']}　{link}　{f['path']} → {f['test']}　預期失敗訊息「{f['expected']}」"]
+    lines += ["","## 差異反查","","| 編號與位置 | 類別 | 依據 | 理由及影響 |","|---|---|---|---|"]
+    for key,d in report["changes"].items():
+        note = d["review"] or {}
+        where = f"{key} · {d['repo']}/{d['path']} -{d['old']} +{d['new']}"
+        links = sum((note.get(k,[]) for k in ("tasks","claims","designs","cases")),[])
+        lines.append("| "+" | ".join(map(cell,[where,note.get("kind","待審"),", ".join(links),
+                                               note.get("reason","")+" "+note.get("impact","")]))+" |")
+    return "\n".join(lines)+"\n"
+
+
+def publish(work,report):
+    file = child(work,"TRACEABILITY.md")
+    body = markdown(report).encode()
+    if file.exists():
+        raw = file.read_bytes().replace(b"\r\n",b"\n")
+        header,_,old = raw.partition(b"\n")
+        require(header==f"<!-- harness-v4 {digest(old)} -->".encode(),"TRACEABILITY.md 有手動修改，請先另存")
+    write(file,f"<!-- harness-v4 {digest(body)} -->\n".encode()+body)

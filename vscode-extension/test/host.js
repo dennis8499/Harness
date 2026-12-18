@@ -52,9 +52,10 @@ exports.run=async()=>{
     assert.equal(template.subject,draft.revision);
     assert.equal(template.verdict,undefined);
     state.checklist=Object.keys(template.checklist).length;
-    assert.equal(state.checklist,17);
+    assert.equal(state.checklist,26);
     assert.match(await fs.readFile(path.join(root,work,'PLAN.md'),'utf8'),/兩倉調撥/);
     assert.equal(results.checks.filter(c=>c.engine==='mutation'&&c.status==='PASS').length,4);
+    assert.deepEqual((await call('trace')).metrics.evidence,[0,3]);
     await call('scenarios');
     await call('feature');
     state.scenarios=JSON.parse(await fs.readFile(path.join(root,work,'scenarios.json'),'utf8')).scenarios.length;
@@ -73,10 +74,10 @@ exports.run=async()=>{
     for (const [op,file] of Object.entries({frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'})) {
       await vs.commands.executeCommand('harness.'+op,{root,id:'member-demo'});
       const body=await fs.readFile(path.join(root,member,file),'utf8');
-      assert.ok(body.includes(result.revision) && body.includes('CASE-03'));
+      assert.ok(body.includes(result.revision) && body.includes('CASE-04'));
     }
     state.memberCases=JSON.parse(await fs.readFile(path.join(root,member,'scenarios.json'),'utf8')).scenarios.length;
-    assert.equal(state.memberCases,12);
+    assert.equal(state.memberCases,13);
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }
   finally { await fs.writeFile(receipt,JSON.stringify(state,null,2)); }

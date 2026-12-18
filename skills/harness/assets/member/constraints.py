@@ -19,3 +19,10 @@ def update():
     checks["上界可寫"] = (And(n == 100, allowed), writes == 1)
     checks["超長不寫"] = (And(n > 100, allowed), writes == 0)
     return checks
+
+
+def rollback():
+    original, proposed, failure = Int("old"), Int("proposed"), Int("failure")
+    result = If(failure == 1, original, proposed)
+    return {"回滾保留舊值": (And(failure == 1, original != proposed), result == original),
+            "提交保留新值": (failure == 0, result == proposed)}

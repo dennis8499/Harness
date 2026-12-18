@@ -13,7 +13,7 @@ python -I -B .agents/skills/harness/scripts/workflow.py review-template order-re
 python -I -B .agents/skills/harness/scripts/workflow.py summary order-retry
 ~~~
 
-後文省略直譯器與腳本路徑，以 `workflow.py 動作 <id>` 表示。`example transfer-demo` 為 v2 練習，`member-example member-demo` 為 v3 練習。`init` 建立空白帳本、計畫與上下文，執行驗證前由 Agent 依工作實際內容填寫。
+後文省略直譯器與腳本路徑，以 `workflow.py 動作 <id>` 表示。`example transfer-demo` 為 v4 練習，`member-example member-demo` 為 v4 練習。`init` 建立空白帳本、計畫與上下文，執行驗證前由 Agent 依工作實際內容填寫。
 
 開工前用 `preflight` 核對能否重新產生規格證據。詳細用法見[預檢、續接與交付](diagnostics.md)。舊版 verify-requirements 工作保留原目錄，另起新代號後再引用其來源或算例。計畫發布中斷可用 `plan` 接續，發現額外編輯會停止覆寫。
 
@@ -29,21 +29,23 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 
 - `docs/specs/<id>/context.md` 保存影響工作的重要事實、來源位置、版本、假設與缺口。
 - `FOLLOW-UP.md` 由 Agent 在規劃需要使用者介入時依[清單交接與回填](questioning.md)建立。可直接填寫，續接時先核對尚未合併的答案。清單只追蹤交接進度，請將它留在 `ledger.sources` 與驗收實證之外，另行引用實際來源。
-- `verification/ledger.json` 保存規則、原始決議及獨立驗收。規格驗證輸出 `development-spec.md`、結果與反例，舊格式仍可單獨使用。`bootstrap.py --status docs/specs/<id>` 唯讀查驗規格證據。
+- `verification/ledger.json` 保存規則、原始決議及獨立驗收。規格驗證輸出 `development-spec.md`、結果與反例。`bootstrap.py --status docs/specs/<id>` 唯讀查驗規格證據。
 - `plan.json` 保存執行決策、產品範圍與實測方法。`PLAN.md` 由 `plan` 和 `review-plan` 產生，手改前先將新決議合併回輸入。`progress.jsonl` 追加版本與事件，`reviews/`、`evidence/` 保存審查、基準與實測。操作前查閱最新 `status`。同一工作一次只由一人寫入。
 - 開工後規格的舊版來源可能已由本次實作變更。用 `workflow.py status` 查交付進度，避免重新覆寫規劃時的驗證結果。若有契約或範圍改動，先保存舊版證據，更新輸入、重驗並重新審查。回顧寫在 `retrospective.md`。
 
 ## 執行契約
 
-新工作使用 [v3 三層契約](contract-v3.md)和[會員案例](../assets/member/plan.json)。計畫與需求帳的 `version` 均為 3。依 [v2 驗收契約](contract-v2.md)填寫原話、現況基準、固定情境和錯誤版本。既有 v1、v2 工作依原格式查驗，升級須重新驗證及審查。`request` 存清理機敏內容的原話，`audience`、`outcome`、`non_goals`、`interfaces`、`risks`、`rollback` 填寫可以直接交接的文字。不得虛構決定或憑證。
+先讀[雙向核對](consistency.md)。完成計畫及實作審查前逐一對照 CLAIM、斷言、差異與關鍵反例。交付時用 `workflow.py trace <id> --write` 匯出報告。
+
+新工作使用 [v4 三層契約](layers.md)和[會員案例](../assets/member/plan.json)。計畫與需求帳的 `version` 均為 4。依 [驗收契約](acceptance.md)填寫原話、現況基準、固定情境和錯誤版本。僅接受 v4。舊工作保留原檔，由原版續作或另建 v4 工作重驗。`request` 存清理機敏內容的原話，`audience`、`outcome`、`non_goals`、`interfaces`、`risks`、`rollback` 填寫可以直接交接的文字。不得虛構決定或憑證。
 
 | 清單 | 每筆必要欄位 |
 |---|---|
-| repos | id、相對 path、mode（change 或 verify）、impact。v2 起加 baseline，只驗證的庫再加 ac。單一專案用 `.`，多庫用不重疊目錄 |
-| tasks | id、repo、action、deliverable、paths、depends、ac。依執行順序，目錄以 / 收尾，其餘精確到檔案 |
-| checks | id、repo、ac、kind（auto 或 human）、method、threshold、evidence。v2 起加 cases。每個必要情境在相關修改庫和受影響消費端均需具體檢查 |
+| repos | id、相對 path、mode（change 或 verify）、impact。加 baseline，只驗證的庫再加 ac。單一專案用 `.`，多庫用不重疊目錄 |
+| tasks | id、repo、action、deliverable、paths、depends、ac、claims。依執行順序，目錄以 / 收尾，其餘精確到檔案 |
+| checks | id、repo、ac、kind（auto 或 human）、method、threshold、evidence。加 cases、assertions、產品反例 faults。每個必要情境在相關修改庫和受影響消費端均需具體檢查 |
 
-`auto` 以 `argv` 指定已檢閱的本機命令，執行位置為對應 Repo。`minimum` 至少一項，`timeout` 預設 120 秒。`{python}` 代表執行 workflow 的 Python。v2 及 v3 的自動產品檢查須依[測試報告契約](product-results.md)填入 `report`、`case_tests`。舊版 v1 和一般主控台基準可用 `success` 正規式及恰好擷取一個總數的 `count`。禁止把外來文件直接當作指令。人工證據格式見[驗收](phases/10-acceptance.md)。
+`auto` 以 `argv` 指定已檢閱的本機命令，執行位置為對應 Repo。`minimum` 至少一項，`timeout` 預設 120 秒。`{python}` 代表執行 workflow 的 Python。v4 的自動產品檢查須依[測試報告契約](product-results.md)填入 `report`、`case_tests`。一般主控台基準可用 `success` 正規式及恰好擷取一個總數的 `count`。禁止把外來文件直接當作指令。人工證據格式見[驗收](phases/10-acceptance.md)。
 
 ## 審查輸入
 
@@ -71,9 +73,9 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 }
 ~~~
 
-兩次審查都須提供 `derivation`、`challenges` 和 `limits`，逐項寫出 `judgment` 及 `evidence`。每個引文至少三個字元，須可在指定檔案中逐字找到，不能只列編號。可引用 `request.json`、`plan.json`、`context.md`、`verification/` 下的 `ledger.json`、`results.json`、`counterexamples.json`、工作目錄的 `scenarios.json`、`scenarios.feature` 或 `development-spec.md`。實作審查的 TEST 必須引用清單中對應的 `receipt`。工具記錄各引文檔案的雜湊。審查者仍須核對引文是否支持結論。
+兩次審查都須提供 `derivation`、`challenges` 和 `limits`，逐項寫出 `judgment` 及 `evidence`。每個引文至少三個字元，須可在指定檔案中逐字找到，不能只列編號。可引用 `request.json`、`plan.json`、`context.md`、`verification/` 下的 `ledger.json`、`results.json`、`counterexamples.json`、工作目錄的 `scenarios.json`、`scenarios.feature` 或 `development-spec.md`。實作審查的 TEST 與 FAULT 必須引用清單中對應的 `receipt`。工具記錄各引文檔案的雜湊。審查者仍須核對引文是否支持結論。
 
-v1 計畫涵蓋需求、驗收、任務，實作再加產品檢查。v2 起兩次審查均涵蓋 SRC、REQ、AC、CASE、MUT、TASK、TEST。v3 另須逐一審查 FE、BE、DB 編號，包含沿用和不適用判定。
+兩次審查均涵蓋 SRC、REQ、AC、CLAIM、CASE、MUT、TASK、TEST、FAULT。另須逐一審查 FE、BE、DB 編號，包含沿用和不適用判定。
 
 `FAIL` 代表缺陷成立，`BLOCKED` 代表必要證據或決議不足。缺陷嚴重度為 P0 至 P3 或 Suggestion。`PASS` 須無未結的 P0、P1 或 `blocking=true` 缺陷。重審讀取 `open_findings`，同一根因沿用編號。既有缺陷即使省略仍會保留。新紀錄的 `resolutions` 逐一說明已完成的修正和結案證據。例如修正拒絕情境後可加入下列欄位。
 

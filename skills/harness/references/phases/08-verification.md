@@ -1,5 +1,7 @@
 # 08 自動化驗證
 
+依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
+
 核對[逐例結果](../product-results.md)中的 `case_results`、`report_sha256` 與 `status.subject`。紅燈和綠燈可回溯各自的產品版本，驗收只採用目前產品版本的 final 結果。
 
 重查 plan.json 的 argv、測試邊界與測試資料。確認目標為本機或獲授權的測試環境。執行 `workflow.py test <id>`，必要時以 `--only TEST-1` 重跑指定檢查。檢查每一個必要案例是否實際運行，核對數量、結果及失敗輸出。只執行既有檢查而沒有新舊行為對照時，回到實作補測。

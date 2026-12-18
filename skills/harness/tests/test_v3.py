@@ -22,7 +22,7 @@ from report import encode, write
 from verify import existing, generate, publish
 from workflow import workflow
 from workspace import coverage_ids, validate
-from review_fixtures import synthetic_notes
+from review_fixtures import synthetic_notes, member_changes
 
 
 def docx():
@@ -102,7 +102,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(run("init").returncode,0)
         work = self.root/"docs/specs/x"
         self.assertEqual(read_json(work/"plan.json")["request"], "中文\n第二行\nhello\nchanged")
-        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 3)
+        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 4)
 
     def test_invalid_files_and_no_text(self):
         with patch("bootstrap.prepare",return_value=sys.executable):
@@ -173,7 +173,11 @@ class V3(unittest.TestCase):
         self.assertEqual(impact["edited"],[case["id"]])
         self.assertEqual(impact["affected"]["TASK"], ["TASK-1","TASK-2","TASK-3"])
         self.assertEqual(impact["affected"]["REQ"], ["REQ-1","REQ-2"])
-        for group in ("FE","BE","DB","TEST","AC","MUT","CASE"):
+        self.assertNotIn("FE",impact["affected"])
+        self.assertEqual(impact["affected"]["CLAIM"],["CLAIM-1","CLAIM-4","CLAIM-5","CLAIM-8"])
+        self.assertNotIn("CASE-13",impact["affected"]["CASE"])
+        self.assertNotIn("FAULT-3",impact["affected"]["FAULT"])
+        for group in ("BE","DB","TEST","AC","MUT","CASE"):
             self.assertTrue(impact["affected"][group])
         previous = case["id"]
         case["id"] = "CASE-NEW"
@@ -190,7 +194,7 @@ class V3(unittest.TestCase):
         self.assertEqual(result["status"],"VERIFIED",result["checks"])
         self.assertEqual({r["engine"] for r in result["checks"]},
                          {"reconcile","contract","z3","hypothesis","crosshair","mutation"})
-        self.assertEqual(len([r for r in result["checks"] if r.get("killed_by")]),9)
+        self.assertEqual(len([r for r in result["checks"] if r.get("killed_by")]),10)
         state = self.op("plan")
         self.assertEqual(state["state"],"PENDING")
         for missing in ("FE-1","BE-1","DB-1"):
@@ -199,13 +203,13 @@ class V3(unittest.TestCase):
         ready = self.review(state)
         self.assertEqual(ready["state"],"READY")
         data = read_json(self.work/"scenarios.json")
-        self.assertEqual(data["version"],3)
-        self.assertEqual(data["scenarios"][2]["development"], ["FE-1","BE-1","DB-1"])
+        self.assertEqual(data["version"],4)
+        self.assertEqual(data["scenarios"][2]["development"], ["BE-1","DB-1"])
         self.assertIn("輸入文字 L1",(self.work/"PLAN.md").read_text("utf8"))
         for file in development.FILES:
             path = self.work/file
             saved = path.read_bytes()
-            for value in ("正式版",state["revision"],"CASE-03","REQ-1","TEST-1","TASK-1",
+            for value in ("正式版",state["revision"],"CASE-04","REQ-1","TEST-1","TASK-1",
                           "FE-1.displayName","BE-1.displayName","DB-1.display_name","最長 100"):
                 self.assertIn(value,saved.decode())
             write(path, saved+b"edit")
@@ -277,6 +281,7 @@ class V3(unittest.TestCase):
     def test_no_db_and_reused_api_in_a_second_repo(self):
         self.dev["database"]=[dict(id="DB-1",mode="na",name="資料表",reason="此情境無持久化")]
         del self.ac["contracts"][0]["targets"]["DB-1"]
+        self.ledger["claims"] = self.ledger["claims"][:-1]
         self.dev["backend"][0].update(mode="reuse",repo="api",reason="沿用既有 API")
         server = self.root/"api"
         server.mkdir()
@@ -284,7 +289,14 @@ class V3(unittest.TestCase):
         self.ledger["sources"].append("../../../api/member.py")
         self.plan["repos"].append(dict(id="api",path="api",mode="verify",impact="現況",ac=["AC-1"]))
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
-        self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="api"))
+        self.plan["tasks"][0].update(ac=["AC-1","AC-2"],claims=[c["id"] for c in self.ledger["claims"]])
+        check = self.plan["checks"][0]
+        check["assertions"]=[a for a in check["assertions"] if "CLAIM-8" not in a["claims"]]
+        tests = {v for a in check["assertions"] for v in a["tests"]}
+        check["case_tests"]={k:[n for n in ns if n in tests] for k,ns in check["case_tests"].items()}
+        check["minimum"]=len(tests)
+        faults=check.pop("faults")[:-1]
+        self.plan["checks"].append(dict(check,id="TEST-2",repo="api",faults=faults))
         self.save()
         validate(self.work,self.plan,self.ledger)
         self.assertTrue(all(r["status"]=="PASS" for r in self.check().values()))
@@ -326,9 +338,15 @@ class V3(unittest.TestCase):
             self.ac.pop(key)
         self.ac.update(no_fields="僅調整按鈕顯示",manual="實機觀察按鈕",after_implementation=True,
                        case_id="CASE-UI",risk="未顯示")
+        self.ledger["acceptance"] = [self.ac]
+        self.ledger["requirements"] = self.ledger["requirements"][:2]
+        self.ledger["claims"] = [dict(self.ledger["claims"][6],cases=["CASE-UI"],req=self.ac["req"])]
         self.dev["frontend"][0]["fields"]=[]
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
-        self.plan["checks"][0].update(cases=["CASE-UI"],kind="human")
+        check = self.plan["checks"][0]
+        check.pop("case_tests")
+        check.update(ac=["AC-1"],cases=["CASE-UI"],kind="human",faults=[],
+                     assertions=[dict(claims=["CLAIM-7"],tests=["CASE-UI"],observe="觀測按鈕")])
         self.assertEqual(self.verify()["status"],"UNVERIFIED")
         info = self.op("plan")
         self.assertEqual(info["pending"], ["AC-1"])
@@ -389,7 +407,7 @@ class V3(unittest.TestCase):
         self.assertNotEqual(runs["red"]["subject"],done["subject"])
         receipt = read_json(self.work/runs["final"]["proof"])
         self.assertEqual(receipt["subject"],done["subject"])
-        self.assertEqual(len(receipt["case_results"]),12)
+        self.assertEqual(len(receipt["case_results"]),13)
         self.assertEqual(receipt["case_results"]["CASE-01"]["accept_profile.Product.test_sql_CASE-01"],"Passed")
         self.assertEqual(read_json(self.work/"scenarios.json")["scenarios"][0]["tests"]["TEST-1"],
                          list(receipt["case_results"]["CASE-01"]))
@@ -399,9 +417,23 @@ class V3(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"收據"):
             self.op("review-implementation",file="tested.json")
         record["coverage"] = synthetic_notes(self.work,record["coverage"],done["subject"])
+        self.assertEqual(len(receipt["fault_results"]),7)
+        self.assertEqual(self.op("trace")["metrics"]["evidence"],[8,8])
+        template = self.op("review-template")
+        self.assertEqual(template["changes"],done["change_inventory"])
+        key = next(k for k,h in template["changes"].items() if h["path"]=="member.py")
+        detail = self.op("trace",change=key)
+        self.assertIn("50",detail["original"])
+        self.assertIn("100",detail["candidate"])
+        write(self.work/"tested.json",encode(record))
+        with self.assertRaisesRegex(ValueError,"CHANGE"):
+            self.op("review-implementation",file="tested.json")
+        record["changes"] = member_changes(done)
         write(self.work/"tested.json",encode(record))
         self.op("review-implementation",file="tested.json")
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
+        self.assertFalse(self.op("trace")["gaps"])
+        self.assertIn("CLAIM-6",(self.work/"TRACEABILITY.md").read_text("utf8"))
         with (sample/"member.py").open("a",encoding="utf8") as stream:
             stream.write("\n# new candidate\n")
         self.assertEqual(self.op("status")["missing"],["TEST-1"])
@@ -415,6 +447,7 @@ class V3(unittest.TestCase):
         write(spec,self.plan["request"].encode())
         write(self.work/"request.json",encode(intake.collect(self.root,None,[spec])))
         self.plan["repos"][0].update(path=".",baseline=dict(kind="new",reason="首次建立"))
+        self.ledger["requirements"][-1]["source"]=self.ledger["decisions"][0]
         self.ledger["sources"]=["request.json"]
         for layer in self.dev.values():
             layer[0].update(mode="new")
