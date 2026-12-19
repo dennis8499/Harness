@@ -27,7 +27,8 @@ def matrix(work, status):
         report["changes"][key] = dict(change,review=reviewed.get(key))
         if key not in reviewed:
             gaps.append(f"{key} {change['repo']}/{change['path']} 待逐段審查")
-    report.update(rules=ledger["rules"],probes=ledger["probes"],decisions=ledger["decisions"],
+    report.update(language=next(r["language"] for r in frozen["report"]["checks"] if r["engine"] == "semantics"),
+                  rules=ledger["rules"],probes=ledger["probes"],decisions=ledger["decisions"],
                   questions=frozen["report"].get("questions",[]))
     rules = describe(ledger,plan)
     for k,c in rules.items():
@@ -72,6 +73,8 @@ def matrix(work, status):
         changes=[len(reviewed),len(report["changes"])],
         evidence=[sum(c["verified"] for c in rules.values()),len(rules)],
         faults=[sum(f["result"]=="PASS" for f in faults),len(faults)])
+    view = report["language"]
+    report["metrics"]["language"] = [view["confirmed"], view["total"]]
     report["regressions"]={}
     case_results={a["case"]:[] for c in rules.values() for a in c["assertions"]}
     for c in rules.values():
@@ -108,11 +111,17 @@ def markdown(report):
         if stage in report:
             rev = report[stage]
             lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
-    labels = dict(decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例")
+    labels = dict(language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例")
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
     lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    if report.get("language"):
+        lines += ["", "## 統一領域語言", "", "[工作詞彙表](GLOSSARY.md)", ""]
+        for entry in report["language"]["rows"]:
+            item = entry["item"]
+            links = [k for k,c in report["claims"].items() if item.get("term", item["id"]) in c["terms"]]
+            lines.append(f"- {item['id']}　{cell(item['name'])} → {', '.join(links)}")
     lines+=["","## 語意規則與探索",""]
     for r in report.get("rules",[]):
         lines.append(f"- {r['id']} · {r['source']}　{cell(r['quote'])} → {', '.join(r['claims'])}")
@@ -154,5 +163,5 @@ def publish(work,report):
     if file.exists():
         raw = file.read_bytes().replace(b"\r\n",b"\n")
         header,_,old = raw.partition(b"\n")
-        require(header==f"<!-- harness-v5 {digest(old)} -->".encode(),"TRACEABILITY.md 有手動修改，請先另存")
-    write(file,f"<!-- harness-v5 {digest(body)} -->\n".encode()+body)
+        require(header==f"<!-- harness-v6 {digest(old)} -->".encode(),"TRACEABILITY.md 有手動修改，請先另存")
+    write(file,f"<!-- harness-v6 {digest(body)} -->\n".encode()+body)

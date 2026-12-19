@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "kind": "feature",
   "title": "交易重送",
   "goal": "核對相同交易與兩筆交易的入庫總數。",
@@ -42,7 +42,12 @@
     {
       "id": "REQ-1",
       "text": "依編號核對兩次請求，待需求單位確認重送行為。",
-      "source": "SRC-1"
+      "source": "SRC-1",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
     }
   ],
   "acceptance": [
@@ -197,7 +202,10 @@
           "persistence": {
             "context": "無儲存層"
           }
-        }
+        },
+        "technical": [
+          "TECH-001"
+        ]
       }
     ],
     "database": [
@@ -229,5 +237,43 @@
       "kind": "retry",
       "question": "Q-01"
     }
-  ]
+  ],
+  "language": {
+    "base": "4dcc995d46f3e036a1bbb50bb00f095332eb72ddecc47455eda26cd90f2be716",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "入庫",
+        "english": "Receipt",
+        "context": "入庫管理",
+        "definition": "將指定數量加入庫存。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-002",
+        "name": "交易編號",
+        "english": "Transaction ID",
+        "context": "入庫管理",
+        "definition": "辨識同一筆請求的業務編號。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-003",
+        "name": "重送",
+        "english": "Retry",
+        "context": "入庫管理",
+        "definition": "再次送出相同交易編號的請求。",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "receive",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      }
+    ]
+  }
 }

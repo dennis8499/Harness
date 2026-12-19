@@ -52,7 +52,7 @@ class V2(unittest.TestCase):
             validate(self.work, self.plan, self.ledger)
 
     def test_smoke_kills_four_faults_and_exports_five_cases(self):
-        self.assertEqual(self.plan["version"], 5)
+        self.assertEqual(self.plan["version"], 6)
         report = self.verify()
         self.assertEqual(report["status"], "VERIFIED", report["checks"])
         mutations = [r for r in report["checks"] if r["engine"] == "mutation"]
@@ -79,7 +79,7 @@ class V2(unittest.TestCase):
         for ex, item, scenario in zip(self.ac["examples"], cases["scenarios"], compiled, strict=True):
             self.assertEqual(item["id"], ex["id"])
             tags = {tag["name"] for tag in scenario["tags"]}
-            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"], *("@"+k for k in item["claims"]+item["rules"]+item["probes"])})
+            self.assertEqual(tags, {"@REQ-1", "@REQ-2", "@AC-1", "@" + ex["id"], *("@"+k for k in item["terms"]+item["claims"]+item["rules"]+item["probes"])})
             steps = [s["text"] for s in scenario["steps"]]
             row, = [s for s in table.splitlines() if s.startswith("| " + ex["id"] + " |")]
             for field, prefix in (("args", "輸入 JSON "), ("expect", "預期 JSON ")):

@@ -35,7 +35,7 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py", "claims.py", "semantics.py", "inquiry.py"):
+                 "product_results.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -45,8 +45,9 @@ def fingerprint(work, ledger):
     directory = work / "verification"
     inputs = {}
     # Workers can import any local helper, including modules inside packages.
-    if ledger.get("version") == 5:
+    if ledger.get("version") == 6:
         inputs["plan.json"] = work / "plan.json"
+        inputs["verification/language-base.json"] = directory / "language-base.json"
         if (directory/"answers.json").exists():
             inputs["verification/answers.json"] = directory/"answers.json"
     modules = {p.relative_to(directory).as_posix() for p in directory.rglob("*.py")
@@ -183,6 +184,7 @@ def generate(work, timeout):
     if ledger is None:
         report["status"] = "FAILED"
         return report, render(ledger, report)
+    inquiry.require_language(work, ledger)
     missing = [key for key, value in inputs.items() if value is None]
     if missing:
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
@@ -285,6 +287,7 @@ def existing(work):
         require(checks == [entry] and report.get("status") == "FAILED"
                 and "evidence" not in report and "questions" not in report, stale)
     else:
+        inquiry.require_language(work, ledger)
         summary=inquiry.check(work,ledger,checks)
         require([r for r in checks if r["engine"]=="semantics"]==[summary] and
                 report.get("questions")==summary["questions"],stale)
@@ -317,11 +320,12 @@ def main():
         parser.error("--timeout must be positive")
     work = args.work.resolve()
     try:
-        from workspace import require_v5
-        require_v5(work)
+        from workspace import require_v6
+        require_v6(work)
         if args.status:
             report = existing(work)
         else:
+            inquiry.require_language(work)
             report, document = generate(work, args.timeout)
             publish(work, report, document)
         print(report["status"], report["subject"])

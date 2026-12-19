@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+import glossary
 import intake
 import semantics
 from reconcile import equal, read_json, require, text
@@ -46,7 +47,11 @@ def scan(work, plan, ledger, checks=None):
     questions={q["id"]:q for q in ledger["questions"]}
     history=_history(work)
     recorded={a["id"]:a for h in history for a in h["answers"]}
+    language = glossary.inspect(work, plan, ledger, history)
+    gaps.extend(language["gaps"])
     for key,a in recorded.items():
+        if key.startswith("Q-UL-"):
+            continue
         questions.setdefault(key,a["question"])
     def matches(q,item):
         same_kind=[c for c in result["candidates"] if c["kind"]==item["kind"]]
@@ -123,14 +128,30 @@ def scan(work, plan, ledger, checks=None):
                 gaps.append(f"{key} 已回覆，待登錄決議及回歸證據")
             elif set(q.get("depends",[]))<=valid:
                 unanswered.append(q)
+    unanswered.extend(language["questions"])
+    active.extend(language["questions"])
     revision=hash_object([work.name,read_json(child(work,"request.json")),plan,ledger,
                           {p:file_hash(child(work,p)) for p in ("context.md","verification/answers.json")
                            if child(work,p).is_file()}])
     state="BLOCKED" if gaps else "WAITING_DECISION" if active else "DRAFT" if not ledger["rules"] else "CHECKED"
-    result.update(work=work.name,state=state,revision=revision,can_begin=False,
+    if state == "CHECKED" and language["state"] == "DRAFT":
+        state = "DRAFT"
+    result.update(work=work.name,language=language,state=state,revision=revision,can_begin=False,
                   questions=unanswered,pending=[q["id"] for q in active],
                   answers=list(recorded.values()),decisions=ledger["decisions"],rules=ledger["rules"])
     return result
+
+
+def language_status(work, ledger=None):
+    if ledger is None:
+        ledger = read_json(child(work,"verification/ledger.json"))
+    return glossary.inspect(work, read_json(child(work,"plan.json")), ledger, _history(work))
+
+
+def require_language(work, ledger=None):
+    view = language_status(work, ledger)
+    require(view["state"] == "READY", "統一領域語言 " + view["state"] + "　" + "、".join(glossary.blockers(view)))
+    return view
 
 
 def current(work):
@@ -146,22 +167,29 @@ def check(work, ledger, checks):
     gaps=info["gaps"]
     return dict(id="semantics",engine="semantics",status="FAILED" if gaps else "PASS",
                 detail="、".join(gaps) if gaps else f"核對 {len(ledger['rules'])} 條規則，{len(info['probes'])} 組固定探索",
-                gaps=gaps,questions=info["questions"],pending=info["pending"],probes=info["probes"])
+                gaps=gaps,language=info["language"],questions=info["questions"],pending=info["pending"],probes=info["probes"])
 
 
 def render(info):
     lines=[f"# {info['work']} 需求確認單","",f"工作版本 \x60{info['revision']}\x60","",
            "可分次回答。請保留題號及原文，提供選項或補件位置。填答後仍須重驗和審查。",""]
-    for prefix,title in (("A-","待補資料"),("Q-","待確認行為")):
-        group=[q for q in info["questions"] if q["id"].startswith(prefix)]
+    view = info["language"]
+    lines += [f"詞彙核定 {view['confirmed']} / {view['total']}。每一項獨立回覆，選 B 後須修訂再確認。",""]
+    lines += ["- " + cell(g) for g in glossary.blockers(view) if not g.startswith("Q-UL-")]
+    lines.append("")
+    for prefix,title in (("Q-UL-TERM-","業務詞彙"), ("Q-UL-ALIAS-","業務別名"), ("Q-UL-TECH-","技術名稱"),
+                         ("A-","待補資料"),("Q-","待確認行為")):
+        group=[q for q in info["questions"] if q["id"].startswith(prefix)
+               and not (prefix == "Q-" and q["id"].startswith("Q-UL-"))]
         lines += ["## "+title,""]
         if not group:
             lines += ["無",""]
         for q in group:
             lines += [f"### {q['id']}　{cell(q['prompt'])}",""]
-            for key,label in (("source","依據"),("scenario","重現情境"),("observed","目前觀測"),("impact","影響")):
+            scenario = "定義及適用範圍" if prefix.startswith("Q-UL-") else "重現情境"
+            for key,label in (("source","依據"),("scenario",scenario),("observed","目前觀測"),("impact","影響")):
                 lines.append(f"- {label}　{cell(q[key])}")
-            if prefix=="Q-":
+            if prefix.startswith("Q-"):
                 lines += [f"- 選項 {k}　{cell(v)}" for k,v in q["options"].items()]
                 lines.append(f"- 建議 {q['recommend']}　{cell(q['reason'])}")
             lines+=["- **我的回覆**　＿＿＿＿",""]
@@ -178,16 +206,16 @@ def follow_up(work, info):
     """Never overwrite human edits, including a partially filled answer sheet."""
     path=child(work,"FOLLOW-UP.md")
     body=render(info)
-    data=f"<!-- harness-v5 {digest(body)} -->\n".encode()+body
+    data=f"<!-- harness-v6 {digest(body)} -->\n".encode()+body
     if path.exists():
         old=path.read_bytes().replace(b"\r\n",b"\n")
         header,_,before=old.partition(b"\n")
-        if header!=f"<!-- harness-v5 {digest(before)} -->".encode():
+        if header!=f"<!-- harness-v6 {digest(before)} -->".encode():
             info["preserved"]=path.name
             path=child(work,"FOLLOW-UP.pending.md")
             if path.exists():
                 first,_,rest=path.read_bytes().replace(b"\r\n",b"\n").partition(b"\n")
-                require(first==f"<!-- harness-v5 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
+                require(first==f"<!-- harness-v6 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
     if not path.exists() or path.read_bytes()!=data:
         write(path,data)
     info["file"]=path.name
@@ -221,7 +249,11 @@ def resolve(work, filename):
             exact=rf"(?:{re.escape(key)}\s*[：:]?\s*)?(?:選擇|選|決定|採用|確認)?\s*{re.escape(choice)}[。.]?"
             require(re.fullmatch(exact,quote) or quote==q["options"][choice],
                     f"{key} 引文須明確指出唯一選項或逐字填寫選項內容")
-        records.append(dict(id=key,source=answer["source"],choice=answer.get("choice"),quote=quote,question=q))
+        entry = dict(id=key,source=answer["source"],choice=answer.get("choice"),quote=quote,question=q)
+        if key.startswith("Q-UL-"):
+            entry["decision"] = dict(item=q["target"], fingerprint=q["fingerprint"],
+                                     result="approved" if choice == "A" else "rejected")
+        records.append(entry)
     history=_history(work)
     record=dict(work=work.name,revision=info["revision"],answers=records,
                 previous=history[-1]["digest"] if history else None)

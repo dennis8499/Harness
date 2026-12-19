@@ -1,6 +1,7 @@
 """Render three views from one ordered set of typed, versioned scenarios."""
 from __future__ import annotations
 
+import glossary
 import json
 import os
 from pathlib import Path
@@ -33,7 +34,7 @@ def manifest(plan, ledger, report, revision, pending):
             decisions=[d["id"] for d in ledger["decisions"] if d.get("case")==name]
             def links(field):
                 return sorted({v for k in ids for v in obligations[k][field]})
-            item = dict(id=name,rules=rules,probes=probes,decisions=decisions, req=links("req"), claims=ids, development=links("development"), ac=ac["id"], risk=case["risk"],
+            item = dict(id=name,terms=glossary.used_terms(ledger, links("req")),rules=rules,probes=probes,decisions=decisions, req=links("req"), claims=ids, development=links("development"), ac=ac["id"], risk=case["risk"],
                         title=case.get("title", "檢查風險「" + case["risk"] + "」"),
                         role=ac.get("role", "manual"), basis=ac["basis"],
                         pending=ac["id"] in pending,
@@ -53,13 +54,13 @@ def manifest(plan, ledger, report, revision, pending):
                     if key in case:
                         item[key] = case[key]
             items.append(item)
-    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items, claims=obligations, rules=ledger["rules"],probes=ledger["probes"],decisions=ledger["decisions"])
+    return dict(version=plan["version"], revision=revision, subject=report["subject"], scenarios=items, language=ledger["language"], claims=obligations, rules=ledger["rules"],probes=ledger["probes"],decisions=ledger["decisions"])
 
 
 def gherkin(title, data):
     lines = [f"# revision {data['revision']}", f"Feature: {line(title)}"]
     for item in data["scenarios"]:
-        tags = [*item["req"], item["ac"], *item["claims"], *item["rules"], *item["probes"], *item["decisions"], item["id"]]
+        tags = [*item["terms"], *item["req"], item["ac"], *item["claims"], *item["rules"], *item["probes"], *item["decisions"], item["id"]]
         if "manual" in item:
             tags.append("manual")
         if item["pending"]:
@@ -99,7 +100,7 @@ def claim_table(claims):
     lines = ["", "### 逐項承諾", "", "| 承諾及來源 | 條件 → 預期 | 禁止的副作用 | 風險與驗法 | 案例 | 設計與任務 | 檢查 |",
              "|---|---|---|---|---|---|---|"]
     for c in claims.values():
-        row = [", ".join([c["id"], *c["req"], c["ac"]]), c["when"]+" → "+c["then"], c["forbidden"],
+        row = [", ".join([c["id"], *c["terms"], *c["req"], c["ac"]]), c["when"]+" → "+c["then"], c["forbidden"],
                c["risk"]+" · "+c["method"], ", ".join(c["cases"]), ", ".join(c["development"]+c["tasks"]),
                ", ".join(c["checks"])]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
@@ -117,7 +118,8 @@ def tables(plan, data, baselines, request=None):
         lines.append(f"| {row['id']}{position} | {cell(row['quote'])} | {cell(target)} |")
     lines += ["","### 規則、探索與決議",""]
     for r in data["rules"]:
-        lines.append(f"- {r['id']}　{cell(r['quote'])} → {cell(r['then'])}（{', '.join(r['claims'])}）")
+        terms = sorted({t for key in r["claims"] for t in data["claims"][key]["terms"]})
+        lines.append(f"- {r['id']}　{', '.join(terms)}　{cell(r['quote'])} → {cell(r['then'])}（{', '.join(r['claims'])}）")
     for p in data["probes"]:
         lines.append(f"- {p['id']}　{cell(p['kind'])} → {p.get('case') or p.get('question') or p.get('excluded')}　對照 {p.get('control','—')}")
     for d in data["decisions"]:

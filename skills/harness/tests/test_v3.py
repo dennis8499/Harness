@@ -103,7 +103,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(run("init").returncode,0)
         work = self.root/"docs/specs/x"
         self.assertEqual(read_json(work/"plan.json")["request"], "中文\n第二行\nhello\nchanged")
-        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 5)
+        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 6)
 
     def test_invalid_files_and_no_text(self):
         with patch("bootstrap.prepare",return_value=sys.executable):
@@ -204,7 +204,7 @@ class V3(unittest.TestCase):
         ready = self.review(state)
         self.assertEqual(ready["state"],"READY")
         data = read_json(self.work/"scenarios.json")
-        self.assertEqual(data["version"],5)
+        self.assertEqual(data["version"],6)
         self.assertEqual(data["scenarios"][2]["development"], ["BE-1","DB-1"])
         self.assertIn("輸入文字 L1",(self.work/"PLAN.md").read_text("utf8"))
         for file in development.FILES:

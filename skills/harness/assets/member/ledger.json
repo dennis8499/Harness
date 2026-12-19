@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "kind": "feature",
   "title": "會員資料維護",
   "goal": "讓會員儲存最多 100 字的顯示名稱，拒絕時保留舊值。",
@@ -46,17 +46,30 @@
     {
       "id": "REQ-1",
       "text": "顯示名稱須有可見字元，含首尾空格的原文 1 到 100 字均可儲存。",
-      "source": "會員需求第一句"
+      "source": "會員需求第一句",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
     },
     {
       "id": "REQ-2",
       "text": "未授權、缺鍵、非字串、空值、純半形或全形空格、過長均拒絕且零寫入。",
-      "source": "會員需求第二句"
+      "source": "會員需求第二句",
+      "terms": [
+        "TERM-001",
+        "TERM-002",
+        "TERM-003"
+      ]
     },
     {
       "id": "REQ-3",
       "text": "保留既有交易語意，例外時還原原值。",
-      "source": "sample/member.py"
+      "source": "sample/member.py",
+      "terms": [
+        "TERM-003"
+      ]
     }
   ],
   "acceptance": [
@@ -85,7 +98,8 @@
             "FE-1": "displayName",
             "BE-1": "displayName",
             "DB-1": "display_name"
-          }
+          },
+          "term": "TERM-001"
         }
       ],
       "examples": [
@@ -508,7 +522,11 @@
           "errors": [
             "CLAIM-7"
           ]
-        }
+        },
+        "technical": [
+          "TECH-001",
+          "TECH-005"
+        ]
       }
     ],
     "backend": [
@@ -577,7 +595,12 @@
             "CLAIM-1",
             "CLAIM-4"
           ]
-        }
+        },
+        "technical": [
+          "TECH-002",
+          "TECH-005",
+          "TECH-006"
+        ]
       }
     ],
     "database": [
@@ -629,7 +652,11 @@
           "rollback": {
             "context": "既有庫復原指引"
           }
-        }
+        },
+        "technical": [
+          "TECH-003",
+          "TECH-004"
+        ]
       }
     ]
   },
@@ -969,5 +996,93 @@
       "rule": "RULE-06",
       "case": "CASE-13"
     }
-  ]
+  ],
+  "language": {
+    "base": "6f442ebca95c78852ec46644ba6ebfff123cb38dec32c2f0b7ca5e59fd139d29",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "顯示名稱",
+        "english": "Display Name",
+        "context": "會員管理",
+        "definition": "會員資料頁顯示並允許本人修改的名稱。",
+        "source": "project",
+        "distinct": [
+          "登入帳號",
+          "真實姓名"
+        ]
+      },
+      {
+        "id": "TERM-002",
+        "name": "會員",
+        "english": "Member",
+        "context": "會員管理",
+        "definition": "持有可登入帳戶並擁有個人資料的人。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-003",
+        "name": "更新會員資料",
+        "english": "Update Profile",
+        "context": "會員管理",
+        "definition": "核對身分及欄位後，以單一交易更新登入者的資料。",
+        "source": "project"
+      },
+      {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "暱稱",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "會員資料表單",
+        "source": "project"
+      },
+      {
+        "id": "TECH-002",
+        "term": "TERM-001",
+        "name": "displayName",
+        "role": "field",
+        "owner": "更新資料請求",
+        "source": "project"
+      },
+      {
+        "id": "TECH-003",
+        "term": "TERM-001",
+        "name": "display_name",
+        "role": "field",
+        "owner": "members",
+        "source": "project"
+      },
+      {
+        "id": "TECH-004",
+        "term": "TERM-002",
+        "name": "members",
+        "role": "table",
+        "owner": "會員資料庫",
+        "source": "project"
+      },
+      {
+        "id": "TECH-005",
+        "term": "TERM-003",
+        "name": "POST /me/profile",
+        "role": "api",
+        "owner": "會員服務",
+        "source": "project"
+      },
+      {
+        "id": "TECH-006",
+        "term": "TERM-003",
+        "name": "update_profile",
+        "role": "function",
+        "owner": "member.py",
+        "source": "project"
+      }
+    ]
+  }
 }

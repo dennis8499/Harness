@@ -22,8 +22,12 @@ def index(plan, ledger):
             refs=[row[k] for k in ("source","rule","case","control","question","excluded","mutation","fault") if row.get(k)]
             add(kind,f"verification/ledger.json#/{section}/{i}",row,*refs,*row.get("claims",[]),
                 *row.get("cases",[]),*row.get("depends",[]))
+    for i, row in enumerate(ledger["language"]["items"]):
+        refs = [row.get("term"), row.get("source")]
+        add(row["id"].split("-")[0], f"verification/ledger.json#/language/items/{i}", row,
+            *(k for k in refs if k and k != "project"))
     for i, req in enumerate(ledger["requirements"]):
-        add("REQ", f"verification/ledger.json#/requirements/{i}", req)
+        add("REQ", f"verification/ledger.json#/requirements/{i}", req, *req.get("terms", []))
     for i, ac in enumerate(ledger["acceptance"]):
         path = f"verification/ledger.json#/acceptance/{i}"
         nested = {"examples", "mutations"} if ledger.get("version", 1) >= 2 else set()
@@ -39,7 +43,7 @@ def index(plan, ledger):
         add("CLAIM", f"verification/ledger.json#/claims/{i}", claim, claim["ac"], *claim["req"], *claim["cases"])
     for layer, kind in (("frontend", "FE"), ("backend", "BE"), ("database", "DB")):
         for i, row in enumerate(ledger.get("development", {}).get(layer, [])):
-            add(kind, f"verification/ledger.json#/development/{layer}/{i}", row, *row.get("ac", []), *bound(row))
+            add(kind, f"verification/ledger.json#/development/{layer}/{i}", row, *row.get("ac", []), *row.get("technical", []), *bound(row))
     for section, kind in (("tasks", "TASK"), ("checks", "TEST")):
         for i, row in enumerate(plan[section]):
             add(kind, f"plan.json#/{section}/{i}", row, *row.get("ac", []),
@@ -80,7 +84,9 @@ def affected(entries, direct):
         inputs=changed|attached
         attached.update(of(kind,inputs | links(inputs)) | consumers(kind,inputs))
     expanded=changed | attached
-    reqs = of("REQ", changed | links(of("SRC", changed)))
+    terms = of("TERM", changed | links(of("ALIAS", changed) | of("TECH", changed)))
+    expanded.update(terms | consumers("ALIAS", terms) | consumers("TECH", terms))
+    reqs = of("REQ", changed | links(of("SRC", changed))) | consumers("REQ", terms)
     acs = of("AC", changed)
     # A CASE can be a control for many unrelated probes. Follow the reverse
     # links for display, but propagate only its actual claims to tasks.
@@ -93,6 +99,7 @@ def affected(entries, direct):
     context = links(rules) | links(acs) | links(changed)
     parents = of("AC", context | acs) | consumers("AC", reqs)
     selected = expanded | rules | context | parents | consumers("MUT", parents)
+    selected.update(consumers("RULE", consumers("CLAIM", consumers("REQ", terms))))
     selected.update(consumers("SRC", of("REQ", context | reqs)))
     for kind in ("FE", "BE", "DB", "TASK", "TEST", "FAULT"):
         selected.update(consumers(kind, rules))
@@ -115,10 +122,12 @@ def difference(frozen, plan, ledger):
     global_fields = []
     for name, before, after, sections in (
             ("plan.json", frozen["plan"], plan, {"source_map", "tasks", "checks"}),
-            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims","rules","probes","questions","decisions"})):
+            ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims","rules","probes","questions","decisions","language"})):
         for field in sorted((before.keys() | after.keys()) - sections):
             if not equal(before.get(field), after.get(field)):
                 global_fields.append(f"{name}#/{field}")
+    if any(frozen["ledger"]["language"].get(k) != ledger["language"].get(k) for k in ("base", "reviewed", "none")):
+        global_fields.append("verification/ledger.json#/language")
     impacted = defaultdict(set)
     for entries in (old, new):
         for key in affected(entries, direct):

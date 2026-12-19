@@ -125,6 +125,7 @@ def validate(ledger, used):
                 if "rule" in item:
                     need("case")
             elif section=="questions":
+                require(not key.startswith("Q-UL-"), "詞彙題由系統依當版定義產生")
                 need("prompt","source","scenario","observed","impact")
                 if key.startswith("Q-"):
                     opts=item.get("options")

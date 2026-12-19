@@ -5,6 +5,7 @@ import re
 import subprocess
 
 import replan
+import glossary
 import reviewing
 import traceability
 from delivery import archived, final_proofs, review_proofs, journal, last, open_findings, start_authorization
@@ -199,12 +200,20 @@ def describe(work, status, mode, inputs):
         data["workflow_state"] = status["state"]
     if status.get("changes"):
         data["changed_files"] = {k: len(v) for k, v in status["changes"].items()}
+    import inquiry
+    if status.get("revision") and latest and last(current, "begin"):
+        saved = archived(work, latest["frozen"])["report"]
+        language = next(r["language"] for r in saved["checks"] if r["engine"] == "semantics")
+    else:
+        language = inquiry.language_status(work)
+    data["language"] = glossary.summary(language)
+    if language["state"] != "READY":
+        data["next"] = "用 glossary 核對詞彙，依 follow-up 逐項確認後重驗"
     if mode != "summary":
         ledger = read_json(child(work, "verification/ledger.json"))
         decisions = ledger.get("decisions", [])
         data.update(decisions=[d["text"][:160] for d in decisions[-8:]], decision_count=len(decisions),
                     questions=ledger.get("questions", []))
-        import inquiry
         view=inquiry.current(work)
         data.update(questions=view["questions"],pending_decisions=view["pending"],
                     decision_links=decisions,answer_revision=view["revision"],semantic_gaps=view["gaps"])

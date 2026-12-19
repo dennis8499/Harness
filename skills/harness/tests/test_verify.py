@@ -624,7 +624,7 @@ def old_transfer(a, b, n):
             self.work = parent / name
             self.v = self.work / "verification"
             self.v.mkdir(parents=True)
-            for path in ("plan.json","request.json"):
+            for path in ("plan.json","request.json","verification/language-base.json"):
                 shutil.copyfile(original/path,self.work/path)
             for revision in (1, 2):
                 with self.subTest(name=name, revision=revision):
@@ -676,7 +676,7 @@ def old_transfer(a, b, n):
         work = self.work.parents[2] / "custom work"
         directory = work / "verification"
         directory.mkdir(parents=True)
-        for file in ("request.json","plan.json"):
+        for file in ("request.json","plan.json","verification/language-base.json"):
             shutil.copyfile(self.work/file, work/file)
         (directory / "ledger.json").write_bytes(encode(self.ledger))
         python = ".verify-requirements/.venv/bin/python"

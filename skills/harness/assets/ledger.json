@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "kind": "feature",
   "title": "兩倉調撥",
   "goal": "庫管員能將庫存由 A 倉移往 B 倉，且總量不變。",
@@ -16,12 +16,19 @@
     {
       "id": "REQ-1",
       "text": "足額時等量移轉，不足時拒絕整筆。",
-      "source": "示例決議 D1"
+      "source": "示例決議 D1",
+      "terms": [
+        "TERM-001",
+        "TERM-002"
+      ]
     },
     {
       "id": "REQ-2",
       "text": "兩倉合計數量保持不變。",
-      "source": "示例庫存規則"
+      "source": "示例庫存規則",
+      "terms": [
+        "TERM-002"
+      ]
     }
   ],
   "acceptance": [
@@ -265,7 +272,10 @@
           "persistence": {
             "context": "無儲存層"
           }
-        }
+        },
+        "technical": [
+          "TECH-001"
+        ]
       }
     ],
     "database": [
@@ -320,5 +330,41 @@
       "case": "CASE-03",
       "control": "CASE-02"
     }
-  ]
+  ],
+  "language": {
+    "base": "471ba428fa3d6ca9ad41aae52e342f2b7f919629fefd8a18d85aa34a5db903f0",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TERM-001",
+        "name": "調撥",
+        "english": "Transfer",
+        "context": "倉儲管理",
+        "definition": "從來源倉整筆移動指定數量到目的倉。",
+        "source": "project"
+      },
+      {
+        "id": "TERM-002",
+        "name": "庫存數量",
+        "english": "Stock Quantity",
+        "context": "倉儲管理",
+        "definition": "單一倉庫內品項的整件數量。",
+        "source": "project"
+      },
+      {
+        "id": "ALIAS-001",
+        "term": "TERM-001",
+        "name": "移轉",
+        "source": "project"
+      },
+      {
+        "id": "TECH-001",
+        "term": "TERM-001",
+        "name": "transfer",
+        "role": "function",
+        "owner": "stock.py",
+        "source": "project"
+      }
+    ]
+  }
 }

@@ -105,6 +105,10 @@ def render(ledger, report):
     )
     fields["rules"] += "\n\n### 原話與規則\n\n" + bullets(
         f"{r['id']}　{r['source']}「{r['quote']}」→ {r['then']}　{', '.join(r['claims'])}" for r in ledger["rules"])
+    language = next((r.get("language") for r in checks if r.get("engine") == "semantics"), None)
+    if language:
+        from glossary import markdown
+        fields["rules"] += "\n\n" + markdown(ledger, language).replace("\n## ", "\n#### ").replace("# ", "### ", 1)
     if ledger.get("claims"):
         fields["rules"] += "\n\n### 可驗證承諾\n\n" + bullets(
             f"**{c['id']}** （{', '.join(c['req'])}）{c['when']} → {c['then']}。禁止 {c['forbidden']}。"

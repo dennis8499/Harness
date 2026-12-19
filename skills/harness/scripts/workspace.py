@@ -105,10 +105,11 @@ def coverage_ids(plan, ledger, implementation=False):
         ids.extend(row["id"] for row in plan["source_map"])
         ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
         ids.extend(item["id"] for _, item in mutations(ledger))
-    if plan["version"] == 5:
+    if plan["version"] == 6:
         from development import items
         ids.extend(i["id"] for _, i in items(ledger))
         ids.extend(c["id"] for c in ledger["claims"])
+        ids.extend(i["id"] for i in ledger["language"]["items"])
         for section in ("rules","probes","questions","decisions"):
             ids.extend(item["id"] for item in ledger[section])
         ids.extend(f["id"] for check in plan["checks"] for f in check.get("faults", []))
@@ -172,8 +173,8 @@ def validate_cases(plan, ledger, repos, tasks, checks):
 
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 5,
-            "僅支援 v5 計畫，請使用原版本續作或另建 v5 工作")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 6,
+            "僅支援 v6 計畫，請使用原版本續作或另建 v6 工作")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
     require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
@@ -244,7 +245,7 @@ def validate(work, plan, ledger, *, started=False):
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
     if plan["version"] >= 2:
         validate_cases(plan, ledger, repos, tasks, checks)
-    if plan["version"] == 5:
+    if plan["version"] == 6:
         import development
         import intake
         intake.validate(read_json(child(work, "request.json")), plan, root)
@@ -334,11 +335,11 @@ def hash_object(value):
     return digest(encode(value))
 
 
-def require_v5(work):
+def require_v6(work):
     for path in ("plan.json", "verification/ledger.json"):
         obj = read_json(child(work, path))
-        require(type(obj.get("version")) is int and obj["version"] == 5,
-                f"{path} 僅支援 v5，請以原版續作或另建工作重新驗收")
+        require(type(obj.get("version")) is int and obj["version"] == 6,
+                f"{path} 僅支援 v6，請以原版續作或另建工作重新驗收")
 
 
 def load(work, *, started=False):

@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import handoff
+import glossary
 
 from report import cell, encode, write
 from reconcile import require, read_json, required_checks
@@ -20,7 +21,7 @@ def member_example(work):
     shutil.copytree(assets / "sample", work / "sample", ignore=shutil.ignore_patterns("__pycache__"))
     plan["repos"][0]["path"] = (work / "sample").relative_to(root).as_posix()
     write(work / "plan.json", encode(plan))
-    for name in ("model.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json"):
+    for name in ("model.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json", "language-base.json"):
         shutil.copyfile(assets / name, work / "verification" / name)
     write(work / "context.md", (
         "本機範例沿 sample/profile.html 的 displayName 追至 sample/member.py 的 update_profile，"
@@ -34,19 +35,20 @@ def retry_example(work):
     plan = read_json(assets/"plan.json")
     initialize(work, "交易重送", "feature", request=collect(work.parents[2],plan["request"],[]))
     write(work/"plan.json",encode(plan))
-    for name in ("model.py","test_properties.py","constraints.py","mutants.py","ledger.json"):
+    for name in ("model.py","test_properties.py","constraints.py","mutants.py","ledger.json","language-base.json"):
         shutil.copyfile(assets/name,work/"verification"/name)
     write(work/"context.md","兩筆入庫的候選模型以選項 A 試算。尚待確認 Q-01。\n".encode())
 
 
 def initialize(work, title, kind, example=False, request=None):
     require(not work.exists(), "工作已存在，請使用 status 續接")
+    base = glossary.seed(work) if not example else None
     work.mkdir(parents=True)
     v = work / "verification"
     v.mkdir()
     assets = SKILL / "assets"
     if example:
-        for name in ("model-template.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json"):
+        for name in ("model-template.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json", "language-base.json"):
             shutil.copyfile(assets / name, v / name.replace("-template", ""))
         shutil.copyfile(assets / "example-plan.json", work / "plan.json")
         import intake
@@ -57,10 +59,10 @@ def initialize(work, title, kind, example=False, request=None):
         import intake
         request = request or intake.collect(work.parents[2], title, [])
         write(work / "request.json", encode(request))
-        data = dict(version=5, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
-                    sources=["request.json"], decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
+        data = dict(version=6, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+                    language=glossary.initial(work, base), sources=["request.json"], decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
                     development=dict(frontend=[], backend=[], database=[]))
-        plan = dict(version=5, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
+        plan = dict(version=6, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
@@ -120,7 +122,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
                       f"- 舊快照排除的建置產物共 {len(info['artifacts'])} 件",
                       f"- 影響項目　{', '.join(info['tasks'] + info['ac'] + info['checks']) or '無'}"]
     lines += ["", "## 4. 規則與不變條件", ""]
-    lines += [f"- **{r['id']}**　{r['text']}（{r['source']}）" for r in ledger["requirements"]]
+    lines += [f"- **{r['id']}**　{r['text']}（{r['source']}）　{', '.join(r.get('terms', []))}" for r in ledger["requirements"]]
     lines += ["", "## 5. 雙向對帳", "", "| 需求 | 驗收 | 角色 | 開發任務 | 產品檢查 | 規格證據 |",
               "|---|---|---|---|---|---|"]
     for ac in ledger["acceptance"]:
@@ -131,7 +133,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         lines.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
-        request = read_json(child(work, "request.json")) if plan["version"] == 5 else None
+        request = read_json(child(work, "request.json")) if plan["version"] == 6 else None
         lines.extend(handoff.claim_table(data["claims"]))
         lines.extend(handoff.tables(plan, data, baselines, request))
         if request:
@@ -190,5 +192,5 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
                       f"- 審查限制　{review['limits']}"]
     lines += ["", "取得實作指示後，按任務順序開發，保留測試及差異，逐項驗證同一候選版本。"
               "所有必要檢查及實作審查通過後才能驗收。", "",
-              "[上下文](context.md) · [計畫資料](plan.json) · [工作紀錄](progress.jsonl)"]
+              "[統一領域語言](GLOSSARY.md) · [上下文](context.md) · [計畫資料](plan.json) · [工作紀錄](progress.jsonl)"]
     return ("\n".join(lines) + "\n").encode()

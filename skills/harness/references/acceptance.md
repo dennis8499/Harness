@@ -1,8 +1,8 @@
-# 開發前驗證與交接契約 v5
+# 開發前驗證與交接契約 v6
 
-搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v6 逐項承諾、證據與變更對照](consistency.md) 使用。
 
-搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v5的驗收方法。新工作另需遵循 [v5 契約](layers.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
+搭配[需求帳範例](../assets/ledger.json)及[計畫範例](../assets/example-plan.json)。本頁說明 v6的驗收方法。新工作另需遵循 [v6 契約](layers.md)。先讀使用者原話、業務決議與現況證據，再寫模型和驗收。
 
 ## 01　逐段核對原話
 

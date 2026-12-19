@@ -3,3 +3,5 @@ skills/harness/** text=auto eol=lf
 vscode-extension/** text=auto eol=lf
 docs/example-v4/** text=auto eol=lf
 docs/example-v5/** text=auto eol=lf
+docs/example-v6/** text=auto eol=lf
+docs/language-demo-v6.md text eol=lf

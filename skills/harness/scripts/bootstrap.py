@@ -166,8 +166,12 @@ def main(argv=None):
             raise SetupError("請使用 Python 3.11 至 3.14 啟動")
         if args.work and (args.work/"plan.json").exists():
             for path in ("plan.json","verification/ledger.json"):
-                if json.loads((args.work/path).read_text("utf-8-sig")).get("version") != 5:
-                    raise SetupError("僅支援 v5，舊工作請使用原版或另建 v5 工作")
+                if json.loads((args.work/path).read_text("utf-8-sig")).get("version") != 6:
+                    raise SetupError("僅支援 v6，舊工作請使用原版或另建 v6 工作")
+        if args.work and (args.work/"plan.json").is_file() and not args.status:
+            sys.path.insert(0, str(HERE))
+            import inquiry
+            inquiry.require_language(args.work.resolve())
         if args.status:
             return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", args.work])
         project = Path.cwd()
@@ -180,7 +184,7 @@ def main(argv=None):
             print(f"READY {python}")
             return 0
         return subprocess.call([python, *PY_FLAGS, VERIFY, "--timeout", str(args.timeout), work])
-    except (OSError, ValueError, SetupError, KeyError) as error:
+    except (OSError, ValueError, SetupError, KeyError, TypeError, AttributeError) as error:
         print(f"UNVERIFIED {error}\n請參閱 {HERE.parent / 'references' / 'installation.md'}", file=sys.stderr)
         return 2
 

@@ -1,5 +1,7 @@
 # 10 驗收
 
+[統一領域語言](../ubiquitous-language.md)　核對 trace 的詞彙核定數、兩次審查和同版產品證據。任何新增名稱都要完成核定及重驗後再驗收。
+
 依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
 
 僅在主觀結果或使用者指定人工驗收時等待真人。事先列出操作、預期結果和目前的 status.subject。依真實觀測建立檔案，來源與指紋均須可核對。以 `workflow.py observe <id> --file observation.json` 登錄，資料格式如下。

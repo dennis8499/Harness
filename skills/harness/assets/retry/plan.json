@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "request": "入庫後連線中斷可能重送，請依交易編號處理兩次請求。",
   "source_map": [
     {

@@ -1,5 +1,7 @@
 # 08 自動化驗證
 
+[統一領域語言](../ubiquitous-language.md)　比對案例的 TERM 標籤與真實產品符號。新介面、名稱漂移或未核定技術名稱先回到第 02 階段核對。
+
 依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
 
 核對[逐例結果](../product-results.md)中的 `case_results`、`report_sha256` 與 `status.subject`。紅燈和綠燈可回溯各自的產品版本，驗收只採用目前產品版本的 final 結果。

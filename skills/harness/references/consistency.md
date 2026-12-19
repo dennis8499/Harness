@@ -1,6 +1,6 @@
-# v5 承諾、差異與實測
+# v6 承諾、差異與實測
 
-只處理 v5。舊版工作以原工具續作，或依原始資料另建代號重做驗收。計畫與需求帳的 version 均為 5。先對照[會員需求帳](../assets/member/ledger.json)、[會員計畫](../assets/member/plan.json)、[產品測試](../assets/member/sample/accept_profile.py)。無畫面、無資料表的純函式用[兩倉範例](../assets/example-plan.json)。
+只處理 v6。舊版工作以原工具續作，或依原始資料另建代號重做驗收。計畫與需求帳的 version 均為 5。先對照[會員需求帳](../assets/member/ledger.json)、[會員計畫](../assets/member/plan.json)、[產品測試](../assets/member/sample/accept_profile.py)。無畫面、無資料表的純函式用[兩倉範例](../assets/example-plan.json)。
 
 ## 01–06　從意圖推導可驗證承諾
 
@@ -16,7 +16,7 @@
 
 ## 07–08　保留原始內容並實跑反例
 
-begin 只為核准路徑保存可重建的首次開工內容。優先使用逐位元組相符的 Git index 或 HEAD 物件。其餘必要文字副本留在本機使用者快取 Harness/v5，位置依序採 LOCALAPPDATA、XDG_CACHE_HOME、家目錄下的 .cache。快取不打包、不推送。先排除機敏檔與不相關產物，內建辨識無法涵蓋全部機敏資料。缺件時依提示的 SHA-256 查找原始版本，切勿用目前版本頂替。重訂範圍沿用第一次開工基準。二進位項目核對整檔雜湊、用途及實測。
+begin 只為核准路徑保存可重建的首次開工內容。優先使用逐位元組相符的 Git index 或 HEAD 物件。其餘必要文字副本留在本機使用者快取 Harness/v6，位置依序採 LOCALAPPDATA、XDG_CACHE_HOME、家目錄下的 .cache。快取不打包、不推送。先排除機敏檔與不相關產物，內建辨識無法涵蓋全部機敏資料。缺件時依提示的 SHA-256 查找原始版本，切勿用目前版本頂替。重訂範圍沿用第一次開工基準。二進位項目核對整檔雜湊、用途及實測。
 
 產品反例宣告在自動檢查的 faults。先檢閱每個差異及實際命令。old 是候選版中唯一的原文片段，new 是只引入一種錯誤的替代內容，path 必須是同承諾的產品設計檔。test 指定必須失敗的測試，message 是該斷言失敗的可辨識片段，對應 assertions 也填相同的 failure。unittest 的失敗堆疊需能找到檔案及該行 quote。避免把敏感原始碼放進反例。
 

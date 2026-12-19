@@ -1,8 +1,12 @@
 # 預檢、續接與交付
 
-搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v6 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 在工作區根目錄執行 [workflow.py](../scripts/workflow.py)。下列操作只讀取檔案和本機狀態，不安裝套件、不啟動服務、不執行計畫命令或驗證模型，也不會授權開工。
+
+## 領域詞彙
+
+`status --brief`、`preflight` 和 `summary` 的 language 顯示盤點狀態、核定數、待答題號與缺口。用 `glossary <id>` 讀取個別定義及專案異動。依[詞彙核定](ubiquitous-language.md)處理後再進入規格。環境診斷 `--environment` 可在等待回覆時使用。
 
 ## 環境預檢
 

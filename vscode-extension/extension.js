@@ -6,6 +6,7 @@ const {workId,run} = require('./runner');
 
 const designs = {frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'};
 const actions = {
+  glossary:['檢視領域詞彙表','book'], publishGlossary:['預覽專案詞彙異動','diff'],
   explore:['探索需求缺口','search'], followUp:['檢視待確認事項','question'],
   decisions:['檢視決議與回歸案例','references'], retry:['建立交易重送範例','beaker'],
   member:['建立會員資料維護範例','beaker'],
@@ -34,7 +35,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(data.version!==5) continue;
+        if(data.version!==6) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -125,7 +126,7 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=['status','prompt','explore','followUp','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
+        const ops=['status','prompt','explore','glossary','followUp','publishGlossary','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
@@ -195,7 +196,7 @@ function activate(ctx) {
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
-      if (!ids.includes(id)) throw Error('找不到 v5 工作。舊工作請以原版續作。');
+      if (!ids.includes(id)) throw Error('找不到 v6 工作。舊工作請以原版續作。');
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -211,7 +212,7 @@ function activate(ctx) {
       const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取工作目錄的 request.json 作為需求資料，執行 explore 並核對原始來源與程式碼，遇到未決事項使用 follow-up，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
+        '讀取工作目錄的 request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，共用更新需另行同意。完成盤點後，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -240,6 +241,31 @@ function activate(ctx) {
           void vscode.window.showInformationMessage('Harness 已就緒。請在此專案開啟新的 Codex 對話。'+
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
+        }
+        if(op==='glossary'||op==='publishGlossary') {
+          const report=await invoke('workflow','glossary',id);
+          const lang=report.language;
+          const counts=id+'　詞彙已核定 '+lang.confirmed+' / '+lang.total;
+          if(op==='glossary') {
+            const doc=await vscode.workspace.openTextDocument({language:'markdown',content:report.markdown});
+            await vscode.window.showTextDocument(doc,{preview:true});
+            return report;
+          }
+          if(!report.proposal) {
+            const reason=report.publication_gaps[0] || (lang.state==='READY'?'無待更新詞彙':'請先完成詞彙盤點及核定');
+            void vscode.window.showInformationMessage(counts+'　'+reason);
+            return report;
+          }
+          const detail=report.changes.map(c=>c.id+'　'+JSON.stringify(c.before)+' → '+JSON.stringify(c.after)).join('\n');
+          const consent='同意更新專案詞彙表';
+          const choice=await vscode.window.showWarningMessage(
+            counts+'。將更新 '+report.changes.length+' 項共用詞彙，取消可保留本次核定並繼續工作。',
+            {modal:true,detail},consent);
+          if(choice!==consent) return report;
+          const updated=await invoke('workflow','glossary',id,'--apply',report.proposal,'--quote',choice);
+          if(updated.state!=='UPDATED') throw Error(updated.reason||'更新已停止，請重新預覽。');
+          void vscode.window.showInformationMessage(id+'　專案詞彙表已更新。');
+          return updated;
         }
         if(op==='followUp') {
           const report=await invoke('workflow','follow-up',id,'--write');
@@ -276,6 +302,8 @@ function activate(ctx) {
         if(op==='preflight') {
           const report=await invoke('workflow','preflight',id,'--environment');
           const problems=report.probes.filter(p=>p.level!=='OK');
+          if(report.language?.state && report.language.state!=='READY')
+            problems.push({detail:'詞彙 '+report.language.state});
           if(problems.length) void vscode.window.showWarningMessage(
             id+'　環境有 '+problems.length+' 項需核對，請查看 Harness 輸出。');
           else void vscode.window.showInformationMessage(id+'　環境預檢通過。');
@@ -284,7 +312,7 @@ function activate(ctx) {
         if(['status','explain','summary'].includes(op)) {
           const report=op==='summary'?await invoke('workflow','summary',id):
             await invoke('workflow','status',id,op==='status'?'--brief':'--explain');
-          const message=[id,report.state,report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
+          const message=[id,report.state,report.language && ('詞彙 '+report.language.confirmed+'/'+report.language.total),report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
           if(['BLOCKED','FAILED','FAIL'].includes(report.state)) void vscode.window.showWarningMessage(message);
           else void vscode.window.showInformationMessage(message);
           return report;
@@ -313,13 +341,13 @@ function activate(ctx) {
           return preview;
         }
         if(op==='verify') {
-          await invoke('workflow','preflight',id);
           const scan=await invoke('workflow','explore',id);
-          if (!scan.rules.length && scan.questions.length) {
+          if (scan.language.state!=='READY' || (!scan.rules.length && scan.questions.length)) {
             const sheet=await invoke('workflow','follow-up',id,'--write');
             await open(path.join(directory(root,id),sheet.file));
             return sheet;
           }
+          await invoke('workflow','preflight',id);
           await invoke('bootstrap',path.join('docs','specs',id));
           const result=await invoke('workflow','plan',id);
           if(result.contracts) {

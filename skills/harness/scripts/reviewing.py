@@ -27,7 +27,7 @@ def validate(work, data, required, prior, proofs):
     require(isinstance(coverage, dict) and set(coverage) == required, "須列出每個必要項目的審查依據")
     sources = {"plan.json", "request.json", "context.md", "verification/ledger.json",
                "verification/results.json", "verification/counterexamples.json", "scenarios.json",
-               "scenarios.feature", "development-spec.md", *proofs.values()}
+               "scenarios.feature", "GLOSSARY.md", "verification/language-base.json", "development-spec.md", *proofs.values()}
     cache, hashes = {}, {}
 
     def reference(record, key, receipt=None):

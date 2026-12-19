@@ -170,10 +170,11 @@ def validate_plan(ledger, plan, roots):
 
 def describe(ledger, plan):
     from development import items
+    from glossary import used_terms
     result = {}
     for c in ledger["claims"]:
         key = c["id"]
-        result[key] = dict(c, development=[i["id"] for _,i in items(ledger) if key in bound(i)],
+        result[key] = dict(c, terms=used_terms(ledger, c["req"]), development=[i["id"] for _,i in items(ledger) if key in bound(i)],
                            tasks=[t["id"] for t in plan["tasks"] if key in t["claims"]],
                            checks=[t["id"] for t in plan["checks"]
                                    if any(key in a["claims"] for a in t["assertions"])])

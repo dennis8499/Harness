@@ -1,4 +1,4 @@
-"""V5 checks compare each end of a flow to the independent acceptance contract."""
+"""V6 checks compare each end of a flow to the independent acceptance contract."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -174,10 +174,10 @@ def difference(expected, actual):
 
 def checks(work, ledger):
     """Check all peers against the oracle, including a unanimous but incorrect design."""
-    if ledger.get("version") != 5:
+    if ledger.get("version") != 6:
         return []
     plan = read_json(child(work, "plan.json"))
-    require(plan["version"] == 5, "計畫與需求帳版本不同")
+    require(plan["version"] == 6, "計畫與需求帳版本不同")
     intake.validate(read_json(child(work, "request.json")), plan, work.parents[2])
     validate_sources(plan, ledger)
     repos = rows(plan, "repos")

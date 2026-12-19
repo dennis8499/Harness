@@ -49,7 +49,7 @@ def reconcile(ledger):
     """Fail on broken links. Technical evidence is evaluated separately."""
     require(isinstance(ledger, dict), "需求帳必須是 JSON 物件")
     version = ledger.get("version", 1)
-    require(type(version) is int and version == 5, "僅支援 v5 需求帳，請使用原版本續作或另建 v5 工作")
+    require(type(version) is int and version == 6, "僅支援 v6 需求帳，請使用原版本續作或另建 v6 工作")
     kind = ledger.get("kind")
     require(kind in ("feature", "refactor", "bugfix"), "kind 應為 feature、refactor 或 bugfix")
     for key in ("title", "goal", "current", "scope", "design", "limits"):
@@ -130,7 +130,7 @@ def required_checks(ledger):
         engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
         keys.update((ac["id"], e) for e in engines)
     keys.update((item["id"], "mutation") for ac, item in mutations(ledger))
-    if ledger.get("version") == 5:
+    if ledger.get("version") == 6:
         from development import items
         keys.update((i["id"], "contract") for _, i in items(ledger))
     return keys
@@ -167,7 +167,7 @@ def validate_scenarios(ledger):
                     and not keyword.iskeyword(fn) and fn not in functions,
                     f"{item['id']} 缺少風險或錯誤函式名稱無效、重複")
             functions.add(fn)
-    if ledger["version"] == 5:
+    if ledger["version"] == 6:
         from development import validate
         require("request.json" in ledger["sources"], "缺少需求快照")
         validate(ledger, used)
@@ -175,6 +175,10 @@ def validate_scenarios(ledger):
         claims.validate(ledger, used)
         import semantics
         semantics.validate(ledger, used)
+        import glossary
+        require(isinstance(ledger.get("language"), dict), "缺少統一領域語言")
+        ids = glossary.validate_items(ledger["language"].get("items"))
+        require(not used.intersection(ids), "詞彙編號與既有項目重複")
 
 
 def equal(left, right):

@@ -55,7 +55,12 @@ exports.run=async()=>{
     assert.equal(template.subject,draft.revision);
     assert.equal(template.verdict,undefined);
     state.checklist=Object.keys(template.checklist).length;
-    assert.equal(state.checklist,30);
+    assert.equal(state.checklist,34);
+    assert.ok(template.checklist['TERM-001']);
+    state.language=(await call('glossary')).language.confirmed;
+    assert.equal(state.language,4);
+    assert.equal((await call('publishGlossary')).proposal,null);
+    assert.match(await fs.readFile(path.join(root,work,'GLOSSARY.md'),'utf8'),/ALIAS-001/);
     assert.match(await fs.readFile(path.join(root,work,'PLAN.md'),'utf8'),/兩倉調撥/);
     assert.equal(results.checks.filter(c=>c.engine==='mutation'&&c.status==='PASS').length,4);
     assert.deepEqual((await call('trace')).metrics.evidence,[0,3]);

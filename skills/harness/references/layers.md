@@ -1,6 +1,6 @@
-# v5 需求匯入、開發文件與驗證
+# v6 需求匯入、開發文件與驗證
 
-搭配 [v5 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v6 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 沿用 [需求對帳、基準與變異測試](acceptance.md)。新工作依序建立需求快照、獨立驗收、設計與任務，再執行驗證。範例可直接對照[會員需求帳](../assets/member/ledger.json)、[計畫](../assets/member/plan.json)及[現況程式](../assets/member/sample/)。
 
@@ -25,7 +25,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init member-name
 
 從原始需求、已確認決議與現況獨立建立 REQ、AC、CASE 及期望值，先決定正確結果，再填寫設計。每個 AC 有 `contracts` 欄位契約清單。無欄位的排程、顯示文案等行為用 `no_fields` 解釋。每項契約填入如下資訊。
 
-- `name` 是業務語意，`basis` 給出可定位依據。`targets` 將每個設計編號映射到該端原生欄位名，允許 displayName 對應 display_name。每個設計欄位都須有獨立對照。
+- 依[統一領域語言](ubiquitous-language.md)填入 `term`，`name` 使用標準業務名稱，`basis` 給出可定位依據。`targets` 將每個設計編號映射到該端原生欄位名，允許 displayName 對應 display_name。每個設計欄位都須有獨立對照。
 - `type` 使用 string、integer、number、boolean、array 或 object。`required` 是布林值。依需求提供字串 min_length、max_length、數字 min、max 或有限選項 enum。資料表的 required 對應非 NULL。把缺值、空字串、預設值及 DTO 的選填語義分開建模。
 - 有限列舉轉換可用 `conversions` 按目標設計編號列出 type、required、enum 及 reason。例，原值 ["draft","sent"]，資料表以 [1,2] 依序一對一對應。列出雙向往返及錯碼案例，實跑模型和合理的錯誤版本。其他換算以兩條獨立欄位契約記錄各端型別，用同一 AC 的模型驗證轉換與精度，避免省略差異。
 
@@ -33,7 +33,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init member-name
 
 `ledger.development` 的 frontend、backend、database 各為非空清單。按元件、公開介面或資料表分項。每項有唯一 `id`（FE-、BE-、DB- 開頭）、`name`、`reason` 與 `mode`。模式用 new、change、reuse。無關的層只填一筆 na 並給出判定依據。證據不足或尚待決議的層留在草稿，不可標為 na。
 
-適用項目另填 `ac` 清單、`repo` 代號、庫內相對 `path`、`symbol` 和 `fields`。既有檔案須列入 sources。change 和 reuse 的 symbol 為檔內可直接搜尋的識別字。new 記預計建立的符號。每個 field 指定 name、type、required 及實際限制。無欄位時用空清單。依層別補齊下表。
+適用項目用 `technical` 引用逐項核定的技術名稱，其他 DTO、業務類別、函式及狀態值另填 `names`。適用項目另填 `ac` 清單、`repo` 代號、庫內相對 `path`、`symbol` 和 `fields`。既有檔案須列入 sources。change 和 reuse 的 symbol 為檔內可直接搜尋的識別字。new 記預計建立的符號。每個 field 指定 name、type、required 及實際限制。無欄位時用空清單。依層別補齊下表。
 
 | 層 | 設計文字 |
 |---|---|

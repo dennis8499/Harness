@@ -11,20 +11,25 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
-VERSION = "5.0.0"
+VERSION = "6.0.0"
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-demo"}
-GUIDE = """# Harness 5.0 練習專案
+GUIDE = """# Harness 6.0 練習專案
 
-選擇 member、transfer 或 retry 作為獨立專案根目錄。用 5.0.0 版安裝器將 Skill 安裝到所選目錄。
+選擇 member、transfer 或 retry 作為獨立專案根目錄。用 6.0.0 版安裝器將 Skill 安裝到所選目錄。
 工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
+三個範例均採用合成詞彙核定，僅供隔離練習使用。language 是未核定的新工作，可練習逐項確認與沿用。
+
 兩倉練習使用 transfer-demo，交易重送使用 retry-demo。會員與交易重送的決議為合成資料。要練習從頭提問，另用 retry-example 建立草稿。
 
 ~~~sh
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py status member-demo --brief
+python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py glossary member-demo
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-demo
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template member-demo
 ~~~
+
+選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 docs/specs/language-demo/FOLLOW-UP.md，逐一核對會員、帳務兩個上下文內的「顯示名稱」、兩個別名與技術對應。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
 
 依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
 solutions/member 下的四份檔案對應 member/docs/specs/member-demo/sample/。
@@ -209,7 +214,7 @@ def exercise(project, name):
 def build():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    with tempfile.TemporaryDirectory(prefix="harness5-examples-") as folder:
+    with tempfile.TemporaryDirectory(prefix="harness6-examples-") as folder:
         temp = Path(folder).resolve()
         env = dict(os.environ,LOCALAPPDATA=str(temp/"cache"))
         with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
@@ -227,6 +232,31 @@ def build():
             install(temp/name)
             subprocess.run([*PY,Path(__file__).resolve(),"--fixture",name],cwd=temp/name,env=env,check=True)
         out = temp/"out"
+        language = out/"language"
+        language.mkdir()
+        def command(*args):
+            return json.loads(subprocess.check_output(
+                [*PY, installer.with_name("workflow.py"),*args],cwd=language,env=env))
+        title="會員顯示名稱，原型稱暱稱，客服稱會員名稱。帳務的顯示名稱用於發票。"
+        command("init","language-demo","--title",title)
+        work = language/"docs/specs/language-demo"
+        path = work/"verification/ledger.json"
+        data = json.loads(path.read_bytes())
+        data["language"].update(reviewed=True,items=[
+            dict(id="TERM-001",context="會員管理",name="顯示名稱",definition="供其他會員辨識的名稱。",
+                 distinct=["登入帳號"],source="request.json",quote="會員顯示名稱"),
+            dict(id="TERM-002",context="帳務",name="顯示名稱",definition="列印發票的買方名稱。",
+                 source="request.json",quote="帳務的顯示名稱用於發票"),
+            dict(id="ALIAS-001",name="暱稱",term="TERM-001",source="request.json",quote="原型稱暱稱"),
+            dict(id="ALIAS-002",name="會員名稱",term="TERM-001",source="request.json",quote="客服稱會員名稱"),
+            dict(id="TECH-001",role="field",owner="會員表單",name="displayName",term="TERM-001",
+                 source="request.json",quote="會員顯示名稱"),
+            dict(id="TECH-002",role="field",owner="members",name="display_name",term="TERM-001",
+                 source="request.json",quote="會員顯示名稱")])
+        path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2)+"\n").encode())
+        sheet = command("follow-up","language-demo","--write")
+        assert sheet["language"]["state"]=="WAITING_DECISION" and len(sheet["questions"])==6
+        print("language: six separate approvals pending, two bounded contexts",flush=True)
         (out/"README.md").write_bytes(GUIDE.encode())
         for path in [*out.rglob("*"), *(temp/"completed").rglob("*")]:
             if path.is_file():
@@ -250,7 +280,7 @@ def build():
         if "--check" in sys.argv:
             return
         shutil.copyfile(archive,DIST/archive.name)
-        sample = ROOT/"docs/example-v5"
+        sample = ROOT/"docs/example-v6"
         if not sample.exists():
             shutil.copytree(temp/"completed",sample)
         items = sorted(p for p in DIST.glob("harness-*") if p.suffix in (".zip",".vsix") and p.is_file())
@@ -261,7 +291,7 @@ def build():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--fixture"]:
         project = Path.cwd().resolve()
-        assert project.parent.name.startswith("harness5-examples-") and project.name == sys.argv[2]
+        assert project.parent.name.startswith("harness6-examples-") and project.name == sys.argv[2]
         exercise(project,sys.argv[2])
     else:
         build()

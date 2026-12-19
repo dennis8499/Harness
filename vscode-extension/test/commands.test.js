@@ -26,7 +26,8 @@ test('specification command: cancel, run, retain historical work and fail closed
       registerTreeDataProvider:()=>({}), showWarningMessage:async()=>confirm,
       showErrorMessage:s=>errors.push(s), showInformationMessage:()=>{},
       showTextDocument:async()=>{}, withProgress:async(_,cb)=>cb()},
-    workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''})},
+    workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''}),
+      openTextDocument:async doc=>{assert.match(doc.content,/統一領域語言/);return doc;}},
     commands:{registerCommand:(name,cb)=>handlers.set(name,cb),
       executeCommand:async(name,uri)=>previews.push([name,uri])},
     EventEmitter:class {fire(){}}, ProgressLocation:{Notification:1},Uri:{file:f=>f}
@@ -46,6 +47,8 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal((await cmd('followUp')).file,'FOLLOW-UP.md');
   assert.equal((await cmd('decisions')).decisions.length,0);
   const work=path.join(root,'docs','specs','transfer-demo');
+  assert.equal((await cmd('glossary')).language.confirmed,4);
+  assert.equal((await cmd('publishGlossary')).proposal,null);
   assert.equal((await cmd('preflight')).state,'READY');
   assert.equal((await cmd('summary')).state,'UNVERIFIED');
   await cmd('verify');
@@ -109,6 +112,13 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal(await cmd('retry'),'retry-demo');
   assert.equal((await cmd('explore','retry-demo')).questions[0].id,'Q-01');
   assert.match(await fs.readFile(path.join(member,'DB-TABLES.md'),'utf8'),/反例 51 字/);
+  const before=await fs.readFile(path.join(member,'verification/results.json'),'utf8');
+  bad.language.items.push({id:'ALIAS-extra',name:'新稱呼',term:'TERM-001',source:'SRC-1',quote:'顯示名稱'});
+  await fs.writeFile(ledger,JSON.stringify(bad));
+  const waiting=await cmd('verify','member-demo');
+  assert.equal(waiting?.language.state,'WAITING_DECISION',errors.join(' '));
+  assert.match(await fs.readFile(path.join(member,waiting.file),'utf8'),/Q-UL-ALIAS-extra/);
+  assert.equal(await fs.readFile(path.join(member,'verification/results.json'),'utf8'),before);
 });
 
 test('intake panel previews multiple sources, rejects stale content and hands off by ID',async t=>{
@@ -169,7 +179,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const work=path.join(root,'docs','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
-    await fs.writeFile(path.join(work,name),'{"version":5}');
+    await fs.writeFile(path.join(work,name),'{"version":6}');
   const handlers=new Map(),calls=[];
   let quote,choice;
   const run=async(_python,_root,_scripts,_file,args)=>{
@@ -177,6 +187,8 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
     if(args[0]==='status') return {phase:'plan-review',state:'READY',revision:'abcd',can_begin:false};
     if(args[0]==='replan') return {impact:{app:{expanded:['Enums.cs']}},blockers:[]};
     if(args[0]==='authorize') return {can_begin:true};
+    if(args[0]==='glossary') return args.includes('--apply')?{state:'UPDATED'}:
+      {proposal:'abc',language:{confirmed:1,total:1},changes:[{id:'TERM-1',before:null,after:{name:'庫存'}}]};
   };
   const vscode={EventEmitter:class{fire(){}},ProgressLocation:{Notification:1},
     workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''})},
@@ -197,6 +209,11 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   assert.deepEqual(calls.at(-1),['authorize','demo','--revision','abcd','--source','reply','--quote',quote]);
   await cmd('replan');
   assert.deepEqual(calls.at(-1),['replan','demo']);
+  await cmd('publishGlossary');
+  assert.deepEqual(calls.at(-1),['glossary','demo']);
+  choice='同意更新專案詞彙表';
+  assert.equal((await cmd('publishGlossary')).state,'UPDATED');
+  assert.deepEqual(calls.at(-1),['glossary','demo','--apply','abc','--quote',choice]);
   for(const [selection,stage] of [['記錄紅燈','red'],['記錄綠燈','green'],['執行','final']]) {
     choice=selection;
     await cmd('test');

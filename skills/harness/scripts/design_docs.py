@@ -1,4 +1,4 @@
-"""Render the checked v5 ledger. No independent prose copies of field definitions."""
+"""Render the checked v6 ledger. No independent prose copies of field definitions."""
 from development import LAYERS, MODES
 from handoff import literal
 from report import cell
@@ -41,7 +41,7 @@ def document(key, plan, ledger, report, data, verdict, proof):
     lines = [f"# {ledger['title']}｜{label}開發文件", "",
              f"**{status}**　計畫審查 {verdict}　規格驗證 {report['status']}", "",
              f"內容版本 `{data['revision']}`", "",
-             "[開發計畫](PLAN.md) · [需求快照](request.json) · [情境](scenarios.json) · "
+             "[統一領域語言](GLOSSARY.md) · [開發計畫](PLAN.md) · [需求快照](request.json) · [情境](scenarios.json) · "
              "[驗證結果](verification/results.json) · [反例](verification/counterexamples.json)", ""]
     if proof:
         lines.extend([f"[本版審查紀錄]({proof})", ""])
@@ -51,6 +51,8 @@ def document(key, plan, ledger, report, data, verdict, proof):
         check = next(r for r in report["checks"] if r["engine"] == "contract" and r["id"] == name)
         lines.extend([f"## {name}　{item['name']}（{MODES[item['mode']]}）", "", item["reason"], "",
                       f"契約核對 **{check['status']}**　{check['detail']}", ""])
+        if item.get("technical"):
+            lines.extend(["技術名稱　" + "、".join(item["technical"]), ""])
         if item["mode"] == "na":
             continue
         lines += [f"- 位置　{item['repo']} / {item['path']} · {item['symbol']}"]
@@ -73,7 +75,7 @@ def document(key, plan, ledger, report, data, verdict, proof):
                 path = " ↔ ".join(f"{k}.{v}" for k, v in rule["targets"].items())
                 transforms = "、".join(f"{k} {v['reason']} {literal(rule['enum'])} ↔ {literal(v['enum'])}"
                                       for k, v in rule.get("conversions", {}).items())
-                mapping.append([aid, rule["name"], rule["basis"], path, transforms or "原值"])
+                mapping.append([aid, rule["term"] + " " + rule["name"], rule["basis"], path, transforms or "原值"])
         if mapping:
             lines += ["### 欄位對照", "", *table(["驗收", "語意", "依據", "各層位置", "轉換"], mapping)]
         lines += ["### 驗收與回歸", ""]

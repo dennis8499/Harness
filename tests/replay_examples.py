@@ -25,7 +25,7 @@ def member(update, schema, name):
 def replay():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    archive = DIST / "harness-example-5.0.0.zip"
+    archive = DIST / "harness-example-6.0.0.zip"
     digest = sha256(archive.read_bytes()).hexdigest()
     assert f"{digest}  {archive.name}" in (DIST / "SHA256SUMS.txt").read_text("ascii").splitlines()
     rows = []

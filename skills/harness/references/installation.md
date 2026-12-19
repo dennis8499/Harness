@@ -35,7 +35,7 @@ python -I -B .agents/skills/harness/scripts/bootstrap.py --setup-only
 python -I -B .agents/skills/harness/scripts/bootstrap.py --status docs/specs/order-cancel
 ```
 
-首次啟動使用標準庫 `venv` 建立 `.verify-requirements/.venv`，在其中以 pip 安裝指定版本 uv。v5 預覽或匯入 PDF 也會先準備同一個環境，以鎖定的 pypdf 擷取文字。啟動程式以 `uv export --locked` 讀取 `verify.py.lock`，把帶有雜湊的完整清單交給 `uv pip install --require-hashes`。執行檔和安裝目標均指向同一專用環境。既有的專案 `.venv` 與系統 Python 保持原樣。技能更新時保留完整鎖定檔，不複製虛擬環境。
+首次啟動使用標準庫 `venv` 建立 `.verify-requirements/.venv`，在其中以 pip 安裝指定版本 uv。v6 預覽或匯入 PDF 也會先準備同一個環境，以鎖定的 pypdf 擷取文字。啟動程式以 `uv export --locked` 讀取 `verify.py.lock`，把帶有雜湊的完整清單交給 `uv pip install --require-hashes`。執行檔和安裝目標均指向同一專用環境。既有的專案 `.venv` 與系統 Python 保持原樣。技能更新時保留完整鎖定檔，不複製虛擬環境。
 
 只有安裝 uv 的 pip 子程序會停用 `pip.ini`、`pip.conf` 及自訂 `PIP_CONFIG_FILE`，避免設定檔將安裝位置導向其他目錄。安裝後會檢查 uv 執行檔的位置及版本。若企業套件來源或代理只寫在設定檔中，請先依組織規定設定 `PIP_INDEX_URL`、`HTTPS_PROXY` 等環境變數，並為 uv 配置相同的套件來源。`UV_OFFLINE=1` 時 pip 也會停用索引。
 

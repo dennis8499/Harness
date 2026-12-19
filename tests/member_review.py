@@ -41,7 +41,7 @@ HUNKS = {
 
 
 def annotate(note, work, template, implemented):
-    assert work.name == "member-demo" and work.parents[3].name.startswith("harness5-examples-")
+    assert work.name == "member-demo" and work.parents[3].name.startswith("harness6-examples-")
     plan = json.loads((work/"plan.json").read_bytes())
     ledger = json.loads((work/"verification/ledger.json").read_bytes())
     notes = {}
@@ -52,6 +52,13 @@ def annotate(note, work, template, implemented):
     def add(key, judgment, quote, source="verification/ledger.json", **more):
         notes[key] = dict(judgment=judgment,evidence=dict(file=source,quote=quote),**more)
 
+    for row,reason in zip(ledger["language"]["items"], [
+            "會員頁公開用名，登入帳號仍是另一概念。","會員身分決定可修改的資料列。",
+            "更新動作涵蓋權限、有效輸入及交易。","暱稱在會員管理中只指向顯示名稱。",
+            "表單使用小駝峰鍵名送出欄位。","請求沿用同一個小駝峰鍵接收名稱。",
+            "持久層以底線欄位保存原值。","資料表存放會員資料，主鍵區分會員。",
+            "會員服務採 POST 送至個人資料端點。","處理器驗證登入者後更新個人資料。"], strict=True):
+        add(row["id"],reason,'"name": "'+row["name"]+'"')
     for row,reason in zip(plan["source_map"],["必填和上界需同時反映在三層。","拒絕結果和沒有寫入都要觀測。"]):
         add(row["id"],reason,row["quote"],"plan.json")
     for row,reason in zip(ledger["requirements"],["上下界都包含在內，長度 51 是越過舊上限的首例。",

@@ -188,7 +188,7 @@ class Case(unittest.TestCase):
         self.assertEqual(template["subject"], state["revision"])
         self.assertNotIn("verdict",template)
         required = template["checklist"]
-        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI","RULE-01","RULE-02","RULE-03","PROBE-01"})
+        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI","RULE-01","RULE-02","RULE-03","PROBE-01","TERM-001","TERM-002","ALIAS-001","TECH-001"})
         self.assertNotIn("judgment", required["TASK-1"])
         self.assertEqual(required["AC-1"]["links"], ["REQ-1","REQ-2"])
         notes = synthetic_notes(self.work,required)
