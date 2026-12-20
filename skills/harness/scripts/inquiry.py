@@ -58,14 +58,17 @@ def scan(work, plan, ledger, checks=None):
         return q.get("kind")==item["kind"] and (q.get("target","")==item.get("target","")
                 or not q.get("target") and len(same_kind)==1)
     missing=result.pop("missing")
+    space_targets=[item["target"] for item in result["candidates"] if item["kind"]=="space"]
     for item in result["candidates"]:
         kind=item["kind"]
-        explicit_space=semantics.space_rule(plan["request"])
+        space_policy=semantics.space_policy(plan["request"],item["target"],space_targets) if kind=="space" else None
+        explicit_space=space_policy in ("accept","reject")
         bound=next((p for p in ledger["probes"] if p["kind"]==kind and p.get("target","")==item["target"]),{})
         if kind in ("space","retry") and not bound.get("excluded") and (
                 kind=="space" and not explicit_space or kind=="retry" and not re.search(
                 r"只[能可]?計一次|僅一次|只扣一次|不再|不得重複|只入帳一次|每次都",plan["request"])):
             backed=any(d["kind"]=="behavior" and d["rule"]==bound.get("rule") and d["case"]==bound.get("case")
+                       and (space_policy!="conflict" or d.get("question") in recorded)
                        for d in ledger["decisions"])
             if not backed and not any(matches(q,item) or q["id"]==bound.get("question") for q in questions.values()):
                 num=1

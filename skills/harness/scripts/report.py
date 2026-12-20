@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 from shlex import quote
-import sys
 import tempfile
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "development-spec.md"
@@ -54,9 +53,6 @@ def rerun_command(work, timeout):
         path = work.relative_to(project)
         if script.is_relative_to(project):
             script = script.relative_to(project)
-    python = Path(sys.executable)
-    if python.is_relative_to(project / ".verify-requirements" / ".venv"):
-        launcher = "./" + python.relative_to(project).as_posix()
     return f"{launcher} -I -B {quote(script.as_posix())} --timeout {timeout} {quote(path.as_posix())}"
 
 

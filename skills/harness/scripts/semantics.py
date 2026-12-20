@@ -24,18 +24,46 @@ BLANK = r"空格|純空白|只含空白|全空白|whitespace|spaces? only"
 SPLIT = re.compile(r"[。！？；;，,、\n]|(?<![a-zA-Z])(?:並且|而且|且|以及|也不得|同時不得)|\band\b", re.I)
 
 
-def space_rule(request):
-    """Only treat a stated policy as authoritative, never infer it from a question."""
-    for clause in re.split(r"[。;；！？?\n]",request):
-        if not re.search(BLANK,clause,re.I):
+def space_policy(request, target="", targets=()):
+    """Return an explicit policy, a conflict, or None for an unresolved policy."""
+    negative = (r"不(?:接受|允許|合法|有效|予接受)|拒絕|不(?:可|得|能|應(?:該)?|該)(?:以)?(?:接受|允許|為)?|無效|算空值|視為空值|視同空值|"
+                r"\b(?:reject(?:ed|s)?|invalid|disallow(?:ed|s)?|not\s+(?:valid|allowed|accepted|acceptable)"
+                r"|not\s+(?:accept|allow)|(?:cannot|can['’]t|doesn['’]t)\s+(?:be\s+)?(?:accept(?:ed)?|allow(?:ed)?|valid))\b")
+    positive = r"允許|接受|合法|有效|保留原文|\b(?:accept(?:ed|s|able)?|valid|allowed)\b"
+    uncertain = (r"未(?:說|寫|定|明|確認)|沒(?:說|寫|有規定)|是否|如何|怎麼|待決|待確認|不清楚|[嗎麼]"
+                 r"|不(?:可|得|能|允許)(?:以)?(?:拒絕|禁止|不接受)"
+                 r"|\b(?:whether|undecided|unspecified|not\s+(?:invalid|reject(?:ed)?|disallowed))\b"
+                 r"|^\s*(?:is|are|can|may|should|do|does)\b")
+    names = {t: t.partition("/")[2] for t in targets if "/" in t}
+    found = set()
+    for sentence in re.split(r"(?<=[。;；！？?\n])|(?<=\.)\s+", request):
+        # Keep question marks until the entire sentence has been classified.
+        if re.search(r"[？?]", sentence):
             continue
-        if re.search(r"未(?:說|寫|定|明|確認)|沒(?:說|寫|有規定)|是否|如何|怎麼|待決|待確認|不清楚",clause):
-            continue
-        if re.search(r"拒絕|不允許|不可|不得|無效|算空值|視為空值|視同空值|reject|invalid",clause,re.I):
-            return "reject"
-        if re.search(r"允許|接受|合法|有效|保留原文|accept|valid",clause,re.I):
-            return "accept"
-    return None
+        for clause in re.split(r"[,，]", sentence):
+            if not re.search(BLANK, clause, re.I) or re.search(uncertain, clause, re.I):
+                continue
+            mentioned = {t for t, name in names.items() if name and re.search(
+                r"(?<![A-Za-z0-9_])" + re.escape(name) + r"(?![A-Za-z0-9_])", clause, re.I)}
+            if target and mentioned and target not in mentioned:
+                continue
+            if len(mentioned) > 1:
+                found.add("conflict")
+                continue
+            rejected = bool(re.search(negative, clause, re.I))
+            accepted = bool(re.search(positive, re.sub(negative, " ", clause, flags=re.I), re.I))
+            if rejected:
+                found.add("reject")
+            if accepted:
+                found.add("accept")
+    if len(found) > 1 or "conflict" in found:
+        return "conflict"
+    return next(iter(found), None)
+
+
+def space_rule(request, target="", targets=()):
+    policy = space_policy(request, target, targets)
+    return policy if policy in ("accept", "reject") else None
 
 
 def fragments(request):
@@ -316,13 +344,14 @@ def inspect(plan,ledger,checks=None):
                         not equal(probe["expect"],cases[other]["expect"]) or probe["kind"] in ("space","wide","retry")):
                     gaps.append(f"{name} 與 {other} 模型參數無法區分")
     needed=candidates(plan["request"],ledger)
+    space_targets=[item["target"] for item in needed if item["kind"]=="space"]
     missing=[]
     for item in needed:
         kind=item["kind"]
         p=by_kind.get((kind,item["target"]))
         if not p:
             missing.append(item)
-        elif kind=="space" and (policy:=space_rule(plan["request"])):
+        elif kind=="space" and (policy:=space_rule(plan["request"],item["target"],space_targets)):
             if "rule" not in p:
                 gaps.append(f"{p['id']} 原文明定空格規則，須直接核對案例")
             else:

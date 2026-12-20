@@ -12,6 +12,7 @@ SKILL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL / "scripts"))
 
 import preflight
+import handoff
 from reconcile import read_json
 from report import encode, write
 from workflow import workflow
@@ -21,7 +22,11 @@ class Preflight(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="Harness preflight ")
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name).resolve()
+        self.root = Path(tmp.name).resolve() / "project"
+        self.root.mkdir()
+        cache = patch("bootstrap.user_cache_root", return_value=Path(tmp.name).resolve()/"cache"/"environments")
+        cache.start()
+        self.addCleanup(cache.stop)
         self.work = self.root/"docs/specs/demo"
         workflow(self.root, Namespace(command="example", work="demo", kind="feature", title="測試"))
         self.plan = read_json(self.work/"plan.json")
@@ -42,7 +47,24 @@ class Preflight(unittest.TestCase):
             self.assertFalse((self.root/"touched").exists())
             self.assertFalse((self.root/".verify-requirements").exists())
             (self.root/".verify-requirements/.venv").mkdir(parents=True)
+            self.assertEqual(self.inspect()["blocked"]["planning"],[])
+            import bootstrap
+            bootstrap.environment_directory(self.root).mkdir(parents=True)
             self.assertEqual(self.inspect()["blocked"]["planning"],["venv"])
+
+    def test_feature_validation_uses_user_environment(self):
+        import bootstrap
+        directory = bootstrap.environment_directory(self.root)
+        binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        binary.parent.mkdir(parents=True)
+        binary.touch()
+        (directory / bootstrap.OWNER).touch()
+        legacy = self.root / ".verify-requirements/.venv"
+        legacy.mkdir(parents=True)
+        (legacy / ".verify-requirements-v1").touch()
+        with patch("handoff.subprocess.run", return_value=subprocess.CompletedProcess([], 0, b"", b"")) as run:
+            handoff.check_feature(self.work, b"Feature: sample", {})
+        self.assertEqual(run.call_args.args[0][0], binary)
 
     def test_environment_absent_docker_only_blocks_declared_integration(self):
         sql = dict(self.check,id="TEST-SQL",requires=["testcontainers","sqlserver"])

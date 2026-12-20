@@ -1,6 +1,6 @@
 ---
 name: verify-requirements
-description: 新增功能、修改既有行為、重構、修正 Bug 或檢查需求可行性時主動使用。包括使用者只描述異常並要求修好，或直接請求實作的情況。自動準備專案虛擬環境，用雙向對帳、Z3、Hypothesis 和 CrossHair 驗證需求，逐題釐清歧義並產生開發規格。純解說、現況查詢、PR 審查和已驗證的實作交接除外。
+description: 新增功能、修改既有行為、重構、修正 Bug 或檢查需求可行性時主動使用。包括使用者只描述異常並要求修好，或直接請求實作的情況。自動準備使用者專用驗證環境，用雙向對帳、Z3、Hypothesis 和 CrossHair 驗證需求，逐題釐清歧義並產生開發規格。純解說、現況查詢、PR 審查和已驗證的實作交接除外。
 ---
 
 # 需求可行性驗證
@@ -15,11 +15,11 @@ description: 新增功能、修改既有行為、重構、修正 Bug 或檢查�
 
 ## 自動啟動
 
-在目標專案根目錄操作。外部安裝時用本技能的實際路徑，以下 `order-cancel` 改為工作代號。先確認能執行的 Python 版本，依平台檢查 `python`、`py -3.14`、`python3` 或已有的專用環境。選擇 3.11～3.14，優先 3.14。無合適 Python 或啟動失敗時，讀[安裝步驟與排錯](references/installation.md)。只有 uv 時，用 `uv run --no-project --python 3.14 python` 取代下方第一條的 `python`。兩者皆缺就提供對應平台的 Python 安裝步驟。
+在目標專案根目錄操作。以下以本儲存庫根目錄為例。其他目標專案請使用本技能腳本的絕對路徑，並將 `order-cancel` 改為工作代號。透過 Harness 安裝器部署時，使用 `.agents/skills/harness/scripts/bootstrap.py`。先確認工作區外可信 Python 的版本，依平台檢查 `python`、`py -3.14` 或 `python3`。選擇 3.11～3.14，優先 3.14。無合適 Python 或啟動失敗時，讀[安裝步驟與排錯](references/installation.md)。只有 uv 時，用 `uv run --no-project --python 3.14 python` 取代下方指令的 `python`。兩者皆缺就提供對應平台的 Python 安裝步驟。
 
 ```sh
-python -I -B .agents/skills/verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
-python -I -B .agents/skills/verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
+python -I -B verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
+python -I -B verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
 ```
 
-第一條會在 `.verify-requirements/.venv` 內準備 uv 和鎖定套件再驗證。第二條只查既有證據，限用已安裝的直譯器，不下載或安裝。僅準備環境時，將第一條的工作目錄換成 `--setup-only`。若宿主僅允許讀取，在對話中保留可交接的草稿與缺口。未執行的檢查仍屬未驗證。
+第一條會在使用者家目錄的 `.harness/environments/<hash>` 下準備 uv 和鎖定套件再驗證。`--setup-only` 會輸出 `READY` 及實際直譯器路徑。工作區內的舊環境會保留且不會執行。第二條只查既有證據，限用已安裝的直譯器，不下載或安裝。僅準備環境時，將第一條的工作目錄換成 `--setup-only`。若宿主僅允許讀取，在對話中保留可交接的草稿與缺口。未執行的檢查仍屬未驗證。

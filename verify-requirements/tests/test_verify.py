@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_model
 from engines import crosshair_rows, run_engine
 from reconcile import balance, read_json, reconcile
-from report import encode, file_hash, write
+from report import encode, file_hash, rerun_command, write
 from verify import existing, generate, generated_hash, outcome, publish
 
 
@@ -638,17 +638,17 @@ def old_transfer(a, b, n):
         self.assertEqual(args[args.index("--timeout") + 1], str(report["timeout_seconds"]))
         self.assertEqual(args[-1], "docs/specs/" + self.work.name)
 
-    def test_rerun_for_custom_work_uses_the_current_project_environment(self):
+    def test_rerun_for_custom_work_uses_system_launcher(self):
         self.manual()
         work = self.work.parents[2] / "custom work"
         directory = work / "verification"
         directory.mkdir(parents=True)
         (directory / "ledger.json").write_bytes(encode(self.ledger))
         python = ".verify-requirements/.venv/bin/python"
-        with patch("report.sys.executable", str(Path.cwd() / python)):
-            _, doc = generate(work, 150)
-        args = shlex.split(next(s for s in doc.decode().splitlines() if " -I -B " in s))
-        self.assertEqual(args[0], "./" + python)
+        with patch("sys.executable", str(Path.cwd() / python)):
+            command = rerun_command(work, 150)
+        args = shlex.split(command)
+        self.assertEqual(args[0], "python" if os.name == "nt" else "python3")
         self.assertEqual(args[-3:], ["--timeout", "150", work.as_posix()])
 
 

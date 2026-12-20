@@ -18,10 +18,15 @@ import bootstrap as boot
 
 class Setup(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix="skill setup ")
+        temp = tempfile.TemporaryDirectory(prefix=".setup-", dir=ROOT)
         self.addCleanup(temp.cleanup)
-        self.project = Path(temp.name).resolve()
-        self.env = self.project / ".verify-requirements" / ".venv"
+        self.project = Path(temp.name).resolve() / "project"
+        self.project.mkdir()
+        self.cache = Path(temp.name).resolve() / "cache" / "environments"
+        cache = patch.object(boot, "user_cache_root", return_value=self.cache)
+        cache.start()
+        self.addCleanup(cache.stop)
+        self.env = boot.environment_directory(self.project)
         self.bin = self.env / ("Scripts" if os.name == "nt" else "bin")
         self.python = self.bin / ("python.exe" if os.name == "nt" else "python")
         self.uv = self.bin / ("uv.exe" if os.name == "nt" else "uv")
@@ -38,7 +43,8 @@ class Setup(unittest.TestCase):
         self.assertIn("pip", packages)
         self.assertNotIn("crosshair-tool", packages)
         self.assertEqual(marker.read_bytes(), b"original")
-        self.assertTrue((self.env.parent / ".gitignore").is_file())
+        self.assertFalse(self.env.is_relative_to(self.project))
+        self.assertTrue((self.env / boot.OWNER).is_file())
         with patch.object(boot, "run", wraps=boot.run) as calls:
             self.assertEqual(boot.ensure_venv(self.project)[0], self.python)
             self.assertEqual(calls.call_count, 1)
@@ -51,7 +57,7 @@ class Setup(unittest.TestCase):
         with self.assertRaises(boot.SetupError):
             boot.ensure_venv(self.project)
         self.assertEqual(sentinel.read_bytes(), b"prior")
-        self.assertEqual(list(self.env.parent.glob(".venv.broken-*")), [])
+        self.assertEqual(list(self.env.parent.glob(self.env.name + ".broken-*")), [])
 
     def test_bad_interpreter_preserves_owned_environment(self):
         self.env.mkdir(parents=True)
@@ -60,10 +66,45 @@ class Setup(unittest.TestCase):
         with patch.object(boot, "inspect_env", side_effect=[boot.SetupError("bad"), {}]), \
                 patch.object(boot, "run") as create, contextlib.redirect_stderr(io.StringIO()):
             boot.ensure_venv(self.project)
-        backup, = self.env.parent.glob(".venv.broken-*")
+        backup, = self.env.parent.glob(self.env.name + ".broken-*")
         self.assertEqual((backup / "previous").read_bytes(), b"prior")
         self.assertTrue((self.env / boot.OWNER).is_file())
         self.assertEqual(create.call_args.args[-2:], ("venv", self.env))
+
+    def test_workspace_environment_is_never_used_or_modified(self):
+        legacy = self.project / ".verify-requirements" / ".venv"
+        legacy.mkdir(parents=True)
+        (legacy / ".verify-requirements-v1").touch()
+        with patch.object(boot, "run", side_effect=AssertionError("unexpected execution")):
+            self.assertIsNone(boot.existing_python(self.project))
+        self.assertTrue((legacy / ".verify-requirements-v1").exists())
+
+    def test_cache_in_workspace_is_rejected(self):
+        with patch.object(boot, "user_cache_root", return_value=self.project / "cache"):
+            with self.assertRaises(boot.SetupError):
+                boot.ensure_venv(self.project)
+
+    def test_cache_identity_separates_projects(self):
+        other = self.project.parent / "other"
+        self.assertNotEqual(boot.environment_directory(other), self.env)
+        self.assertEqual(boot.environment_directory(self.project), self.env)
+        lock = self.project.parent / "different.lock"
+        lock.write_bytes(boot.LOCK.read_bytes() + b"\n")
+        with patch.object(boot, "LOCK", lock):
+            self.assertNotEqual(boot.environment_directory(self.project), self.env)
+
+    def test_workspace_interpreter_is_rejected_before_execution(self):
+        with patch.object(sys, "executable", str(self.project / "python.exe")), \
+                patch.object(boot, "run", side_effect=AssertionError("unexpected execution")):
+            with self.assertRaises(boot.SetupError):
+                boot.ensure_venv(self.project)
+
+    @unittest.skipIf(os.name == "nt", "POSIX permissions")
+    def test_shared_cache_directory_is_rejected(self):
+        self.cache.mkdir(parents=True)
+        self.cache.chmod(0o777)
+        with self.assertRaises(boot.SetupError):
+            boot.ensure_venv(self.project)
 
     def test_uv_installs_with_local_pip_even_if_global_uv_exists(self):
         self.bin.mkdir(parents=True)

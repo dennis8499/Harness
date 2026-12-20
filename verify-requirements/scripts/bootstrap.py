@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 VERIFY = HERE / "verify.py"
 LOCK = HERE / "verify.py.lock"
 UV_VERSION = "0.13.1"
-OWNER = ".verify-requirements-v1"
+OWNER = ".harness-environment-v2"
 PY_FLAGS = ("-I", "-B", "-X", "utf8")
 INSPECT = """
 import json, sys
@@ -59,28 +60,88 @@ def inspect_env(directory, python):
     return info["packages"]
 
 
+def user_cache_root():
+    """Keep executable environments outside repositories, under the user's home."""
+    return Path.home().resolve() / ".harness" / "environments"
+
+
+def trusted_python(project):
+    project = project.resolve()
+    executable = Path(sys.executable).absolute()
+    base = Path(getattr(sys, "_base_executable", None) or sys.executable).resolve()
+    if (executable.is_relative_to(project) or executable.resolve().is_relative_to(project)
+            or Path(sys.prefix).resolve().is_relative_to(project) or base.is_relative_to(project)):
+        raise SetupError("請使用工作區之外的可信 Python 啟動環境準備")
+    return sys.executable
+
+
+def environment_directory(project):
+    project = project.resolve()
+    root = user_cache_root()
+    if (root.resolve() != root or root.is_relative_to(project)
+            or project.is_relative_to(root)):
+        raise SetupError("使用者環境目錄不可位於工作區或其連結中")
+    # A changed lock or Python installation gets a separate environment.
+    base_python = Path(getattr(sys, "_base_executable", None) or sys.executable).resolve()
+    identity = "\0".join((os.path.normcase(str(project)), str(base_python),
+                          str(sys.version_info[:2]), hashlib.sha256(LOCK.read_bytes()).hexdigest()))
+    return root / hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+
+def check_private_directory(path):
+    if path.resolve() != path or not path.is_dir():
+        raise SetupError(f"環境目錄為連結或無效 {path}")
+    if os.name != "nt":
+        info = path.stat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o022:
+            raise SetupError(f"環境目錄須由目前使用者擁有且不可供其他使用者寫入 {path}")
+
+
+def checked_directory(project, *, create=False):
+    directory = environment_directory(project)
+    root = directory.parent
+    if create:
+        root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        check_private_directory(root.parent)
+        root.mkdir(mode=0o700, exist_ok=True)
+    for path in (root.parent, root, directory):
+        if path.exists() or path.is_symlink():
+            check_private_directory(path)
+    if directory.exists() and not (directory / OWNER).is_file():
+        raise SetupError(f"無法確認 {directory} 屬於此技能，已保留原目錄")
+    return directory
+
+
+def existing_python(project):
+    """Locate a previously prepared environment without creating or executing it."""
+    trusted_python(project)
+    directory = checked_directory(project)
+    if not directory.exists():
+        return None
+    binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not binary.is_file():
+        return None
+    base_python = Path(getattr(sys, "_base_executable", None) or sys.executable).resolve()
+    if not binary.resolve().is_relative_to(directory) and binary.resolve() != base_python:
+        raise SetupError(f"直譯器指向環境之外 {binary}")
+    return binary
+
+
 def ensure_venv(project):
-    home = project.resolve() / ".verify-requirements"
-    directory = home / ".venv"
-    if home.resolve() != home or directory.resolve() != directory:
-        raise SetupError(f"專用目錄指向別處，請檢查 {directory}")
-    home.mkdir(exist_ok=True)
-    ignore = home / ".gitignore"
-    if not ignore.exists():
-        with ignore.open("x", encoding="utf-8") as out:
-            out.write("*\n")
+    project = project.resolve()
+    trusted_python(project)
+    directory = checked_directory(project, create=True)
     binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if directory.exists():
-        if not (directory / OWNER).is_file():
-            raise SetupError(f"無法確認 {directory} 屬於此技能，已保留原目錄")
         try:
+            existing_python(project)
             return binary, inspect_env(directory, binary)
         except (SetupError, ValueError) as error:
-            # Only replace a marked environment with a missing or incompatible interpreter.
-            backup = home / f".venv.broken-{time.time_ns()}"
+            # Preserve the previous environment before rebuilding in the private cache.
+            backup = directory.with_name(directory.name + f".broken-{time.time_ns()}")
             directory.rename(backup)
             print(f"{error}。原環境保留於 {backup}", file=sys.stderr)
-    directory.mkdir()
+    directory.mkdir(mode=0o700)
     (directory / OWNER).touch(exist_ok=False)
     run("建立虛擬環境，請確認 venv 和 ensurepip 可用", sys.executable, *PY_FLAGS,
         "-m", "venv", directory)

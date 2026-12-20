@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import glossary
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -84,10 +83,8 @@ def artifacts(ledger, data):
 
 def check_feature(work, feature, data):
     """Check the actual bytes before publication. Status only compares saved bytes."""
-    venv = work.parents[2] / ".verify-requirements" / ".venv"
-    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    if not (venv / ".verify-requirements-v1").is_file() or not python.is_file():
-        python = sys.executable
+    from bootstrap import existing_python
+    python = existing_python(work.parents[2]) or sys.executable
     program = Path(__file__).with_name("check_feature.py")
     result = subprocess.run([python, "-I", "-B", "-X", "utf8", program],
                             input=encode(dict(feature=feature.decode(), data=data)),

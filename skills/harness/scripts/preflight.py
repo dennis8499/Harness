@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from bootstrap import OWNER
+from bootstrap import SetupError, existing_python
 from reconcile import require
 from workspace import child, matches, reserved, rows, validate_command, validate_dependencies
 
@@ -98,14 +98,12 @@ def inspect(root, plan, ledger):
     version = sys.version_info[:2]
     note("planning", "python", "python", "OK" if (3, 11) <= version <= (3, 14) else "BLOCKED",
          f"{sys.executable} ({version[0]}.{version[1]})，支援 Python 3.11 至 3.14")
-    venv = root / ".verify-requirements/.venv"
-    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    if venv.resolve() != venv or venv.exists() and not (venv / OWNER).is_file():
-        note("planning", "venv", "venv", "BLOCKED", "專用環境為連結或缺少擁有標記，請先確認目錄")
-    elif not python.is_file():
-        note("planning", "venv", "venv", "WARNING", "專用環境尚未就緒，由 bootstrap 準備")
-    else:
-        note("planning", "venv", "venv", "OK", "已找到專用環境與直譯器")
+    try:
+        python = existing_python(root)
+        note("planning", "venv", "venv", "OK" if python else "WARNING",
+             "已找到使用者專用環境與直譯器" if python else "使用者專用環境尚未就緒，由 bootstrap 準備")
+    except (SetupError, OSError) as error:
+        note("planning", "venv", "venv", "BLOCKED", str(error))
     cache = _cache()
     usable = _writable(cache)
     note("planning", "uv-cache", "uv-cache", "OK" if usable else "WARNING",

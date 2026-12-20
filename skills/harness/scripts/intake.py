@@ -18,11 +18,30 @@ FORM = {"input", "select", "textarea", "option", "button", "form"}
 ATTRS = ("id", "name", "type", "placeholder", "aria-label", "required", "maxlength",
          "minlength", "min", "max", "step", "pattern", "readonly", "disabled", "multiple",
          "checked", "selected", "for", "method", "action")
+EMAIL_DOMAIN = re.compile(r"[\w.-]+\.[a-zA-Z]{2,}")
+
+
+def mask_email(value):
+    """Find email candidates in linear time, including Unicode word characters."""
+    parts, cursor, search = [], 0, 0
+    while (at := value.find("@", search)) != -1:
+        start = at
+        while start > cursor and (value[start - 1].isalnum() or value[start - 1] in "_.+-"):
+            start -= 1
+        domain = EMAIL_DOMAIN.match(value, at + 1)
+        if start < at and domain:
+            parts.extend((value[cursor:start], "〔電子郵件〕"))
+            cursor = domain.end()
+            search = cursor
+        else:
+            search = at + 1
+    parts.append(value[cursor:])
+    return "".join(parts)
 
 
 def clean(value):
     """Conservative masking of common literal values. The agent must still check context."""
-    value = re.sub(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}", "〔電子郵件〕", value)
+    value = mask_email(value)
     value = re.sub(r"(?<!\d)09\d{2}[- ]?\d{3}[- ]?\d{3}(?!\d)", "〔手機〕", value)
     return re.sub(r"(?i)\b(password|token|api[_-]?key|密碼)([=:：]\s*)[^\s,，]+",
                   r"\1\2〔已隱去〕", value)
@@ -140,9 +159,9 @@ def extract(raw, kind, root):
 
 def collect(root, message, paths):
     sources, chunks = [], []
-    cursor = 0
+    cursor = raw_cursor = 0
     def add(raw, kind, name, local=None):
-        nonlocal cursor
+        nonlocal cursor, raw_cursor
         try:
             parts = extract(raw, kind, root)
         except (ValueError, KeyError, BadZipFile, RuntimeError, ElementTree.ParseError, UnicodeError,
@@ -151,6 +170,8 @@ def collect(root, message, paths):
         require(any(text(v) for _, v in parts), f"{name} 無可用的需求內容")
         spans = []
         for position, part in parts:
+            raw_cursor += len(part) + bool(chunks)
+            require(raw_cursor <= 500_000, "合併需求過長，請拆分工作")
             part = clean(part)
             if chunks:
                 cursor += 1

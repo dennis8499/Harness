@@ -15,6 +15,32 @@ from workflow import workflow
 from verify import generate, existing, publish
 
 
+class SpaceRules(unittest.TestCase):
+    def test_explicit_and_unresolved_forms(self):
+        cases = {
+            "不接受純空格。": "reject", "純空白不合法。": "reject",
+            "不得接受純空格。": "reject", "純空格不可接受。": "reject",
+            "不能接受純空格。": "reject", "不應接受純空格。": "reject",
+            "半形空格也算空值。": "reject", "允許純空格。": "accept",
+            "Whitespace is not valid.": "reject", "Whitespace is accepted.": "accept",
+            "Whitespace cannot be accepted.": "reject", "The field doesn't accept whitespace.": "reject",
+            "純空格可接受嗎？": None, "純空格可接受嗎": None,
+            "Is whitespace valid?": None, "Whether whitespace is valid is undecided.": None,
+            "不可拒絕純空格。": None, "Whitespace is not invalid.": None,
+            "接受純空格。拒絕純空格。": None,
+        }
+        for request, expected in cases.items():
+            with self.subTest(request=request):
+                self.assertEqual(semantics.space_rule(request), expected)
+
+    def test_field_policies_are_scoped(self):
+        targets = ["AC-1/名稱", "AC-1/密碼"]
+        request = "名稱接受空格，密碼拒絕空格。"
+        self.assertEqual(semantics.space_rule(request, targets[0], targets), "accept")
+        self.assertEqual(semantics.space_rule(request, targets[1], targets), "reject")
+        self.assertIsNone(semantics.space_rule("名稱與密碼接受及拒絕空格。", targets[0], targets))
+
+
 class Business(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -139,6 +165,25 @@ class Business(unittest.TestCase):
         scan=self.op("explore")
         self.assertFalse(scan["questions"])
         self.assertTrue(any("空格規則與預期" in g for g in scan["gaps"]))
+
+    def test_question_and_conflict_require_confirmation(self):
+        decisions = deepcopy(self.ledger["decisions"])
+        for clause in ("純空格可接受嗎？", "接受純空格。拒絕純空格。"):
+            with self.subTest(clause=clause):
+                self.ledger["decisions"] = [] if "嗎" in clause else decisions
+                self.plan["request"] = "會員顯示名稱必填。" + clause
+                self.save()
+                scan = self.op("explore")
+                self.assertTrue(any(q.get("kind") == "space" for q in scan["questions"]), scan)
+
+    def test_field_specific_space_policies_do_not_apply_to_other_fields(self):
+        self.ledger["acceptance"][0]["contracts"].append(
+            dict(name="密碼", type="string", required=True, targets={}))
+        self.plan["request"] = "顯示名稱拒絕空格，密碼接受空格。"
+        self.save()
+        scan = self.op("explore")
+        self.assertFalse(any(q.get("kind") == "space" for q in scan["questions"]), scan)
+        self.assertFalse(any("空格規則與預期" in g for g in scan["gaps"]), scan)
 
     def test_passing_case_does_not_authorize_its_own_business_rule(self):
         self.ledger["decisions"]=[]

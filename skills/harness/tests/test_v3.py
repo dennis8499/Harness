@@ -62,6 +62,23 @@ class Intake(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
 
+    def test_email_masking_and_source_offsets(self):
+        value = "甲.乙+tag@example.org、a@b.co and no@domain; token=secret"
+        result = intake.collect(self.root, value, [])
+        self.assertEqual(result["request"], "〔電子郵件〕、〔電子郵件〕 and no@domain; token=〔已隱去〕")
+        intake.validate(result, result, self.root)
+        self.assertEqual(intake.mask_email("09 words without an address"), "09 words without an address")
+
+    def test_input_limit_is_checked_before_masking(self):
+        with patch("intake.clean", side_effect=AssertionError("masking oversized input")):
+            with self.assertRaisesRegex(ValueError, "過長"):
+                intake.collect(self.root, "a" * 500_001, [])
+        program = ("import sys; sys.path.insert(0, sys.argv[1]); import intake; "
+                   "assert len(intake.collect(__import__('pathlib').Path.cwd(), 'a' * 500000, [])['request']) == 500000")
+        result = subprocess.run([sys.executable, "-I", "-B", "-c", program, str(SKILL / "scripts")],
+                                cwd=self.root, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf8", "replace"))
+
     def test_all_formats_order_locations_redaction_and_form_controls(self):
         data = {"notes.txt": b"\xef\xbb\xbfno write\r\non error", "甲.md":"# 需求\n- 儲存".encode(),
                 "req.docx":docx(), "sheet.pdf":pdf(), "page.html":"""<h1>編輯</h1>

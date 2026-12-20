@@ -13,7 +13,7 @@ ROOT = HERE.parents[1]
 VSIX = ROOT / "dist" / ("harness-workflow-" + json.loads((HERE.parent/"package.json").read_text("utf8"))["version"] + ".vsix")
 CODE = Path(shutil.which("code") or "code").resolve()
 APP = CODE.parents[1]/"Code.exe" if os.name=="nt" else CODE
-PY = ROOT/".verify-requirements"/".venv"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+PY = Path(sys.executable)
 
 
 def run():

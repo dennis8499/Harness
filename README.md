@@ -128,15 +128,17 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
-在此專案根目錄準備驗證環境，再以該環境執行測試。其他平台將 Python 路徑換成 `.verify-requirements/.venv/bin/python`。
+在此專案根目錄準備驗證環境，再使用 `READY` 顯示的使用者環境直譯器執行測試。以下為 PowerShell 範例，其他平台可直接使用 `READY` 顯示的路徑。
 
-~~~sh
-python -I -B skills/harness/scripts/bootstrap.py --setup-only
-.verify-requirements/.venv/Scripts/python.exe -I -B -X utf8 -m unittest discover -s skills/harness/tests -v
+~~~powershell
+$ready = python -I -B skills/harness/scripts/bootstrap.py --setup-only
+if ($LASTEXITCODE -ne 0) { throw '環境準備失敗' }
+$python = $ready.Substring(6)
+& $python -I -B -X utf8 -m unittest discover -s skills/harness/tests -v
 node --test vscode-extension/test/runner.test.js vscode-extension/test/commands.test.js
 python -B -X utf8 vscode-extension/build.py
-python -B -X utf8 vscode-extension/test/smoke.py
-.verify-requirements/.venv/Scripts/python.exe -I -B -X utf8 tests/release_examples.py
+& $python -I -B -X utf8 vscode-extension/test/smoke.py
+& $python -I -B -X utf8 tests/release_examples.py
 python -I -B -X utf8 tests/verify_release.py
 ~~~
 

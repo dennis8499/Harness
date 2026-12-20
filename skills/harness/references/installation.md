@@ -4,7 +4,7 @@
 
 ## 選擇直譯器
 
-按順序測試可用的指令。確認實際版本為 Python 3.11 至 3.14，優先 3.14。只找到可執行檔路徑還不夠，Windows 可能只提供商店捷徑。若有已建立且可執行的專用環境，可直接以其 Python 啟動。
+按順序測試可用的指令。確認實際版本為 Python 3.11 至 3.14，優先 3.14。只找到可執行檔路徑還不夠，Windows 可能只提供商店捷徑。請從工作區外的可信 Python 啟動。
 
 | 平台 | 版本檢查 | 兩種工具都缺少時 |
 |---|---|---|
@@ -35,18 +35,20 @@ python -I -B .agents/skills/harness/scripts/bootstrap.py --setup-only
 python -I -B .agents/skills/harness/scripts/bootstrap.py --status docs/specs/order-cancel
 ```
 
-首次啟動使用標準庫 `venv` 建立 `.verify-requirements/.venv`，在其中以 pip 安裝指定版本 uv。v6 預覽或匯入 PDF 也會先準備同一個環境，以鎖定的 pypdf 擷取文字。啟動程式以 `uv export --locked` 讀取 `verify.py.lock`，把帶有雜湊的完整清單交給 `uv pip install --require-hashes`。執行檔和安裝目標均指向同一專用環境。既有的專案 `.venv` 與系統 Python 保持原樣。技能更新時保留完整鎖定檔，不複製虛擬環境。
+首次啟動使用標準庫 `venv` 在使用者家目錄的 `.harness/environments` 下建立專用環境，在其中以 pip 安裝指定版本 uv。環境依專案、Python 與鎖定檔區分。v6 預覽或匯入 PDF 也會先準備環境，以鎖定的 pypdf 擷取文字。啟動程式以 `uv export --locked` 讀取 `verify.py.lock`，把帶有雜湊的完整清單交給 `uv pip install --require-hashes`。工作區內的舊環境會保留且不會執行。技能更新時保留完整鎖定檔，不複製虛擬環境。
 
 只有安裝 uv 的 pip 子程序會停用 `pip.ini`、`pip.conf` 及自訂 `PIP_CONFIG_FILE`，避免設定檔將安裝位置導向其他目錄。安裝後會檢查 uv 執行檔的位置及版本。若企業套件來源或代理只寫在設定檔中，請先依組織規定設定 `PIP_INDEX_URL`、`HTTPS_PROXY` 等環境變數，並為 uv 配置相同的套件來源。`UV_OFFLINE=1` 時 pip 也會停用索引。
 
-`READY` 表示環境可用。正式規格仍需要[完成驗證](verification.md)。後續重跑先核對鎖定版本、套件相依性及實際匯入，環境齊全時可離線使用。Windows 的專用直譯器為 `.verify-requirements/.venv/Scripts/python.exe`，macOS 和 Linux 為 `.verify-requirements/.venv/bin/python`。
+`READY` 表示環境可用，後方為專用直譯器的完整路徑。正式規格仍需要[完成驗證](verification.md)。後續重跑先核對鎖定版本、套件相依性及實際匯入，環境齊全時可離線使用。
+
+Windows 的使用者家目錄須保有僅授權使用者及系統管理員寫入的 ACL。若家目錄為共用位置，請先由管理員確認權限。
 
 ## 安裝失敗時
 
 - **無法建立 venv 或 pip**　確認目前直譯器支援 `venv` 和 `ensurepip`。Linux 安裝對應版本的 venv 套件，例如 `python3.12-venv`。已有 uv 時也可用上方 uv 指令啟動。
 - **網路、代理或套件來源錯誤**　先檢查對 PyPI 或組織套件站的存取權。允許下載後重跑原指令。完整的專用環境支援離線重跑，只有部分套件時仍可能需要下載。無法連線又缺少套件時，記錄缺口。
-- **目錄無法寫入**　確認目標專案根目錄和宿主權限。專用目錄若指向其他位置或缺少技能建立的識別標記，先確認歸屬並保留原資料。
-- **套件異常**　重跑會修復缺少或版本不符的套件。匯入失敗時會嘗試一次重新安裝。當已標記的直譯器損壞時，原目錄會另存為 `.venv.broken-<時間戳>`。若系統正在使用舊直譯器，關閉相關程序，改用外部相容 Python 重跑。
+- **目錄無法寫入**　確認使用者家目錄和宿主權限。專用目錄若為連結或缺少技能建立的識別標記，先確認歸屬並保留原資料。
+- **套件異常**　重跑會修復缺少或版本不符的套件。匯入失敗時會嘗試一次重新安裝。當已標記的直譯器損壞時，原目錄會另存為 `<環境識別碼>.broken-<時間戳>`。若系統正在使用舊直譯器，關閉相關程序，改用外部相容 Python 重跑。
 - **鎖定檔不符**　確認技能腳本和鎖定檔來自同一版本，還原成套檔案後重跑。不要手動略過雜湊檢查。
 
 尚未成功初始化時回報 `UNVERIFIED`，附上失敗階段與對應修復方式。成功後以相同工作代號接續驗證。
