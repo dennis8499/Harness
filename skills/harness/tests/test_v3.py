@@ -79,6 +79,17 @@ class Intake(unittest.TestCase):
                                 cwd=self.root, capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf8", "replace"))
 
+    def test_masking_large_email_candidates(self):
+        program = (
+            "import sys; sys.path.insert(0, sys.argv[1]); import intake; "
+            "value = 'a' * 249990 + '@' + 'b' * 249990; "
+            "assert intake.clean(value) == value; "
+            "assert intake.clean(value + '.co') == '〔電子郵件〕'"
+        )
+        result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", program,
+                                 str(SKILL / "scripts")], cwd=self.root, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf8", "replace"))
+
     def test_all_formats_order_locations_redaction_and_form_controls(self):
         data = {"notes.txt": b"\xef\xbb\xbfno write\r\non error", "甲.md":"# 需求\n- 儲存".encode(),
                 "req.docx":docx(), "sheet.pdf":pdf(), "page.html":"""<h1>編輯</h1>
