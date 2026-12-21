@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path, PureWindowsPath
 import tempfile
 
+from layout import SPECS
 from changes import sensitive
 from delivery import run_product
 from reconcile import require
@@ -45,7 +46,7 @@ def _attempt(work,plan,roots,after,check,fault):
                 dest.write_bytes(raw)
                 copied[dest] = sha
         # BDD tests may read the reviewed, typed scenario file outside the product directory.
-        scenarios = child(base, "docs/specs/"+work.name+"/scenarios.json")
+        scenarios = child(base, f"{SPECS}/{work.name}/scenarios.json")
         scenarios.parent.mkdir(parents=True,exist_ok=True)
         scenarios.write_bytes(child(work,"scenarios.json").read_bytes())
         copied[scenarios] = file_hash(scenarios)

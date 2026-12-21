@@ -53,7 +53,7 @@ class Case(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve() / "測試 專案"
         self.root.mkdir()
-        self.work = self.root / "docs/specs/demo"
+        self.work = self.root / ".harness/specs/demo"
         self.v = self.work / "verification"
         self.op("example")
         self.plan = read_json(self.work / "plan.json")
@@ -759,7 +759,7 @@ class Case(unittest.TestCase):
         (self.root/"bin/customer.py").write_text("changed")
         with self.assertRaisesRegex(ValueError, "超出"):
             self.op("status")
-        for name in ("../", "./", "stock.py", "docs/specs/"):
+        for name in ("../", "./", "stock.py", "docs/specs/", ".harness/", ".harness/specs/"):
             repo["artifact_dirs"] = [name]
             with self.assertRaises(ValueError):
                 validate(self.work,self.plan,self.ledger)

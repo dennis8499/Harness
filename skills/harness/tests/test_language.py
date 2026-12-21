@@ -33,7 +33,7 @@ class Language(unittest.TestCase):
         return workflow(self.root, Namespace(work=self.work.name, command=op, **opts))
 
     def create(self, name, op="init"):
-        self.work = self.root / "docs/specs" / name
+        self.work = self.root / ".harness/specs" / name
         self.cmd(op, kind="feature", title="會員顯示名稱，原型稱暱稱，又稱會員名稱。")
         self.path = self.work / "verification/ledger.json"
         self.ledger = read_json(self.path)

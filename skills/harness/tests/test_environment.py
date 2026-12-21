@@ -27,7 +27,7 @@ class Preflight(unittest.TestCase):
         cache = patch("bootstrap.user_cache_root", return_value=Path(tmp.name).resolve()/"cache"/"environments")
         cache.start()
         self.addCleanup(cache.stop)
-        self.work = self.root/"docs/specs/demo"
+        self.work = self.root/".harness/specs/demo"
         workflow(self.root, Namespace(command="example", work="demo", kind="feature", title="測試"))
         self.plan = read_json(self.work/"plan.json")
         self.check = self.plan["checks"][0]

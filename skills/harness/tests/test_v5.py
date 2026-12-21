@@ -46,7 +46,7 @@ class Business(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        self.work = self.root/"docs/specs/demo"
+        self.work = self.root/".harness/specs/demo"
         self.op("member-example")
         self.plan = read_json(self.work/"plan.json")
         self.path = self.work/"verification/ledger.json"
@@ -99,7 +99,7 @@ class Business(unittest.TestCase):
         self.assertTrue(self.op("explore")["gaps"])
 
     def test_questions_work_without_a_plan_or_model(self):
-        work=self.root/"docs/specs/raw"
+        work=self.root/".harness/specs/raw"
         def call(op, **opts):
             return workflow(self.root,Namespace(command=op,work="raw",**opts))
         call("init",kind="feature",title="會員顯示名稱必填。")

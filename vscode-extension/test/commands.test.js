@@ -54,13 +54,15 @@ test('specification command: cancel, run, retain historical work and fail closed
   const legacy=path.join(root,'docs','specs','legacy');
   await fs.mkdir(path.join(legacy,'verification'),{recursive:true});
   await fs.writeFile(path.join(legacy,'development-spec.md'),'old');
+  await fs.writeFile(path.join(legacy,'plan.json'),'{"version":6}');
+  await fs.writeFile(path.join(legacy,'context.md'),'old');
   await fs.writeFile(path.join(legacy,'verification','ledger.json'),'{}');
   assert.equal((await cmd('install'))?.action,'install',errors.join(' '));
   assert.equal(await cmd('example'),'transfer-demo');
   assert.equal((await cmd('explore')).candidates[0].kind,'transfer');
   assert.equal((await cmd('followUp')).file,'FOLLOW-UP.md');
   assert.equal((await cmd('decisions')).decisions.length,0);
-  const work=path.join(root,'docs','specs','transfer-demo');
+  const work=path.join(root,'.harness','specs','transfer-demo');
   assert.equal((await cmd('glossary')).language.confirmed,4);
   assert.equal((await cmd('publishGlossary')).proposal,null);
   assert.equal((await cmd('preflight')).state,'READY');
@@ -71,12 +73,14 @@ test('specification command: cancel, run, retain historical work and fail closed
   confirm='執行';
   await cmd('verify','legacy');
   assert.equal(errors.length,1);
+  assert.match(errors[0],/原版續作/);
   assert.equal(await fs.readFile(path.join(legacy,'development-spec.md'),'utf8'),'old');
   assert.equal((await cmd('verify'))?.state,'PENDING',errors.join(' ')+' '+logs.slice(-2).join(' '));
   assert.equal(previews.length,1);
   assert.equal(previews[0][0],'markdown.showPreview');
   const results=path.join(work,'verification','results.json');
   const raw=await fs.readFile(results,'utf8');
+  assert.ok(JSON.parse(raw).rerun_command.endsWith('.harness/specs/transfer-demo'));
   assert.equal(JSON.parse(raw).status,'VERIFIED');
   assert.equal(JSON.parse(raw).checks.filter(r=>r.engine==='mutation'&&r.status==='PASS').length,4);
   const data=JSON.parse(await fs.readFile(path.join(work,'scenarios.json'),'utf8'));
@@ -115,7 +119,7 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal(errors.length,2);
   await cmd('frontend','transfer-demo');
   assert.equal(errors.length,3);
-  const member=path.join(root,'docs/specs/member-demo');
+  const member=path.join(root,'.harness/specs/member-demo');
   const ledger=path.join(member,'verification/ledger.json');
   const bad=JSON.parse(await fs.readFile(ledger,'utf8'));
   bad.development.database[0].fields[0].storage='NVARCHAR(50)';
@@ -167,6 +171,7 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   const act=op=>onMessage({op,text});
   await act('pick');
   await act('preview');
+  await assert.rejects(fs.access(path.join(root,'.harness')));
   assert.match(sent.at(-1).request,/第二行\n上限 100/);
   assert.doesNotMatch(sent.at(-1).request,/ignoreMe/);
   await fs.writeFile(files[0].fsPath,'上限 120');
@@ -175,11 +180,12 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   await act('preview');
   await act('create');
   assert.equal(await creating,'case');
-  const request=JSON.parse(await fs.readFile(path.join(root,'docs/specs/case/request.json'),'utf8'));
+  const request=JSON.parse(await fs.readFile(path.join(root,'.harness/specs/case/request.json'),'utf8'));
   assert.match(request.request,/上限 120/);
   assert.equal(request.sources.length,3);
   await handlers.get('harness.prompt')({root,id:'case'});
-  assert.match(clipboard,/request.json/);
+  assert.ok(clipboard.includes('.harness/specs/case/request.json'));
+  await assert.rejects(fs.access(path.join(root,'docs')));
   assert.match(clipboard,/can_begin/);
   assert.match(clipboard,/status case --brief/);
   assert.match(clipboard,/--explain/);
@@ -190,7 +196,7 @@ test('intake panel previews multiple sources, rejects stale content and hands of
 test('explicit grant, replan preview and product test stages stay separate',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness controls '));
   t.after(async()=>fs.rm(root,{recursive:true,force:true}));
-  const work=path.join(root,'docs','specs','demo');
+  const work=path.join(root,'.harness','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
     await fs.writeFile(path.join(work,name),'{"version":6}');

@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import handoff
 import glossary
+import layout
 
 from report import cell, encode, write
 from reconcile import require, read_json, required_checks
@@ -43,6 +44,7 @@ def retry_example(work):
 def initialize(work, title, kind, example=False, request=None):
     require(not work.exists(), "工作已存在，請使用 status 續接")
     base = glossary.seed(work) if not example else None
+    layout.ensure_project(work.parents[2])
     work.mkdir(parents=True)
     v = work / "verification"
     v.mkdir()

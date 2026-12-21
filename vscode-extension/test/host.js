@@ -37,7 +37,8 @@ exports.run=async()=>{
     const scripts=path.join(installed.destination,'scripts');
     const run=async(file,...args)=>(await promisify(execFile)(process.env.HARNESS_PYTHON,
       ['-I','-B','-X','utf8',path.join(scripts,file),...args],{cwd:root,windowsHide:true,timeout:300000})).stdout;
-    const work='docs/specs/transfer-demo';
+    const work='.harness/specs/transfer-demo';
+    for (const name of ['docs','.verify-requirements']) await assert.rejects(fs.access(path.join(root,name)));
     assert.match(await run('verify.py',work),/^VERIFIED /);
     const results=JSON.parse(await fs.readFile(path.join(root,work,'verification/results.json'),'utf8'));
     state.engines=results.checks.map(r=>r.engine+' '+r.status);
@@ -71,7 +72,7 @@ exports.run=async()=>{
     assert.match(await fs.readFile(path.join(root,work,'scenarios.feature'),'utf8'),/@CASE-04/);
     await call('plan');
     assert.equal(await call('member'),'member-demo');
-    const member='docs/specs/member-demo';
+    const member='.harness/specs/member-demo';
     const measured=JSON.parse(await run('workflow.py','baseline','member-demo'));
     assert.equal(measured.observations.member.count,3);
     assert.match(await run('verify.py',member),/^VERIFIED /);

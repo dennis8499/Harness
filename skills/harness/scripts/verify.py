@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 
 import development
 import inquiry
+import layout
 from engines import run_engine
 from reconcile import read_json, reconcile, require, text, mutations, required_checks, equal
 from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, write
@@ -33,7 +34,7 @@ from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, w
 def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
-    for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
+    for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
                  "product_results.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py"):
         inputs["skill/" + name] = HERE / name
@@ -312,14 +313,14 @@ def existing(work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("work", type=Path, help="docs/specs/<work-id>")
+    parser.add_argument("work", type=Path, help=f"{layout.SPECS}/<work-id>")
     parser.add_argument("--status", action="store_true", help="Inspect freshness without executing case code")
     parser.add_argument("--timeout", type=int, default=90, help="Wall-clock seconds per engine")
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
-    work = args.work.resolve()
     try:
+        work = layout.checked_work(args.work)
         from workspace import require_v6
         require_v6(work)
         if args.status:

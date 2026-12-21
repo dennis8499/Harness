@@ -23,11 +23,16 @@ const actions = {
   feature:['開啟 Gherkin','list-ordered'], plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
 };
 const folders = () => vscode.workspace.workspaceFolders || [];
-const directory = (root,id) => path.join(root,'docs','specs',workId(id));
+const specs = path.join('.harness','specs');
+const directory = (root,id) => path.join(root,specs,workId(id));
+const legacyHint = 'docs/specs 的舊工作請用原版續作，或另建新代號。';
 
 async function cases(root) {
-  const dir = path.join(root,'docs','specs');
+  const dir = path.join(root,specs);
   try {
+    if (path.relative(path.join(await fs.realpath(root),specs),await fs.realpath(dir))) {
+      throw Error('工作目錄不可經由連結。');
+    }
     const entries = await fs.readdir(dir,{withFileTypes:true});
     const ids=[];
     for (const e of entries) {
@@ -192,11 +197,11 @@ function activate(ctx) {
     if (op!=='install') {
       const available=await cases(root);
       const ids=available.map(job=>job.id);
-      if (!ids.length) throw Error('請先建立工作或範例。');
+      if (!ids.length) throw Error('請先建立工作或範例。'+legacyHint);
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
-      if (!ids.includes(id)) throw Error('找不到 v6 工作。舊工作請以原版續作。');
+      if (!ids.includes(id)) throw Error('找不到 .harness/specs 下的 v6 工作。'+legacyHint);
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -212,7 +217,7 @@ function activate(ctx) {
       const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取工作目錄的 request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，共用更新需另行同意。完成盤點後，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
+        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，共用更新需另行同意。完成盤點後，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -348,7 +353,7 @@ function activate(ctx) {
             return sheet;
           }
           await invoke('workflow','preflight',id);
-          await invoke('bootstrap',path.join('docs','specs',id));
+          await invoke('bootstrap',path.join(specs,id));
           const result=await invoke('workflow','plan',id);
           if(result.contracts) {
             const label=Object.entries(result.contracts).map(([k,v])=>k+' '+v).join(' · ');

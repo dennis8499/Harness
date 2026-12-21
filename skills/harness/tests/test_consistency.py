@@ -26,7 +26,7 @@ class Consistency(unittest.TestCase):
         self.base = Path(tmp.name).resolve()
         self.root = self.base/"project"/"nested"
         self.root.mkdir(parents=True)
-        self.work = self.base/"docs/specs/example"
+        self.work = self.base/".harness/specs/example"
         self.roots = {"app": self.root}
         self.plan = dict(tasks=[dict(id="TASK-1",repo="app",paths=["stock.py","photo.bin"],claims=["CLAIM-1"])])
         env = patch.dict(os.environ,LOCALAPPDATA=str(self.base/"cache"))

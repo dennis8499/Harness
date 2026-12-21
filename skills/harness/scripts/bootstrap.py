@@ -11,6 +11,10 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE))
+import layout
+
 VERIFY = HERE / "verify.py"
 LOCK = HERE / "verify.py.lock"
 UV_VERSION = "0.13.1"
@@ -218,29 +222,24 @@ def main(argv=None):
     mode.add_argument("--setup-only", action="store_true", help="Prepare the current project only")
     mode.add_argument("--status", action="store_true", help="Read previous results without installation")
     parser.add_argument("--timeout", type=int, default=90, help="Wall-clock seconds per engine")
-    parser.add_argument("work", nargs="?", type=Path, help="docs/specs/<work-id>")
+    parser.add_argument("work", nargs="?", type=Path, help=f"{layout.SPECS}/<work-id>")
     args = parser.parse_args(argv)
     if args.setup_only == bool(args.work) or args.timeout <= 0:
         parser.error("provide a work directory or --setup-only, with a positive timeout")
     try:
         if not (3, 11) <= sys.version_info[:2] < (3, 15):
             raise SetupError("請使用 Python 3.11 至 3.14 啟動")
-        if args.work and (args.work/"plan.json").exists():
+        work = layout.checked_work(args.work) if args.work else None
+        if work and (work/"plan.json").exists():
             for path in ("plan.json","verification/ledger.json"):
-                if json.loads((args.work/path).read_text("utf-8-sig")).get("version") != 6:
+                if json.loads((work/path).read_text("utf-8-sig")).get("version") != 6:
                     raise SetupError("僅支援 v6，舊工作請使用原版或另建 v6 工作")
-        if args.work and (args.work/"plan.json").is_file() and not args.status:
-            sys.path.insert(0, str(HERE))
+        if work and (work/"plan.json").is_file() and not args.status:
             import inquiry
-            inquiry.require_language(args.work.resolve())
+            inquiry.require_language(work)
         if args.status:
-            return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", args.work])
-        project = Path.cwd()
-        if args.work:
-            work = args.work.resolve()
-            if work.parent.name == "specs" and work.parent.parent.name == "docs":
-                project = work.parents[2]
-        python = prepare(project)
+            return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", work])
+        python = prepare(work.parents[2] if work else Path.cwd())
         if args.setup_only:
             print(f"READY {python}")
             return 0

@@ -9,6 +9,7 @@ import tempfile
 from zipfile import ZipFile
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
+VERSION = json.loads((DIST.parent/"vscode-extension/package.json").read_bytes())["version"]
 
 
 def member(update, schema, name):
@@ -25,7 +26,7 @@ def member(update, schema, name):
 def replay():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    archive = DIST / "harness-example-6.0.0.zip"
+    archive = DIST/f"harness-example-{VERSION}.zip"
     digest = sha256(archive.read_bytes()).hexdigest()
     assert f"{digest}  {archive.name}" in (DIST / "SHA256SUMS.txt").read_text("ascii").splitlines()
     rows = []
@@ -34,7 +35,7 @@ def replay():
         def module(path):
             return runpy.run_path(z.extract(path, folder))
 
-        before = "member/docs/specs/member-demo/sample/"
+        before = "member/.harness/specs/member-demo/sample/"
         after = "solutions/member/"
         samples = {
             key: (module(prefix+"member.py")["update_profile"], z.read(prefix+"schema.sql").decode("utf-8"))

@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
+VERSION = json.loads((DIST.parent/"vscode-extension/package.json").read_bytes())["version"]
 SKILL = ROOT/"skills/harness"
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 
@@ -28,7 +29,7 @@ def check_archives():
     for file in files.values():
         with ZipFile(file) as z:
             assert not z.testzip() and len(set(z.namelist())) == len(z.namelist()),file
-    with ZipFile(DIST/"harness-skill-6.0.0.zip") as z, ZipFile(DIST/"harness-workflow-6.0.0.vsix") as ext:
+    with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z, ZipFile(DIST/f"harness-workflow-{VERSION}.vsix") as ext:
         source = {p.relative_to(ROOT).as_posix() for p in SKILL.rglob("*") if p.is_file()
                   and "__pycache__" not in p.parts and p.suffix != ".pyc" and p.name != ".harness-install.json"}
         assert source == set(z.namelist()) == {p[10:] for p in ext.namelist() if p.startswith("extension/skills/")}
@@ -41,13 +42,13 @@ def check_archives():
 
 def check_links():
     total = 0
-    for p in [ROOT/"README.md",ROOT/"docs/verification-v6.md",*(ROOT/"docs/example-v6").rglob("*.md"),*SKILL.rglob("*.md")]:
+    for p in [ROOT/"README.md",ROOT/"docs/verification-v6.1.md",*(ROOT/"docs/example-v6.1").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
             if not name or ":" in name or "{" in name or "<" in name:
                 continue
             # Template links are relative to the work where the document is rendered.
-            base = ROOT/"docs/example-v6" if p == SKILL/"assets/development-spec.md" else p.parent
+            base = ROOT/"docs/example-v6.1" if p == SKILL/"assets/development-spec.md" else p.parent
             assert (base/name).exists(), (p.name,name)
             total += 1
     print(f"{total} links resolved",flush=True)
@@ -55,16 +56,22 @@ def check_links():
 
 def check_examples():
     """Verify the shipped receipts and the public commands, in a disposable project."""
-    with ZipFile(DIST/"harness-example-6.0.0.zip") as examples:
-        sheet = examples.read("language/docs/specs/language-demo/FOLLOW-UP.md")
-        assert sheet == (ROOT/"docs/language-demo-v6.md").read_bytes()
+    with ZipFile(DIST/f"harness-example-{VERSION}.zip") as examples:
+        for name in ("language", "member", "transfer", "retry"):
+            assert b"/backups/" in examples.read(name+"/.harness/.gitignore")
+        for path in examples.namelist():
+            assert not any(part in path for part in ("/docs/specs/", "/.harness/cache/",
+                                                      "/.harness/backups/", "/.verify-requirements/")), path
+        sheet = examples.read("language/.harness/specs/language-demo/FOLLOW-UP.md")
+        assert sheet == (ROOT/"docs/language-demo-v6.1.md").read_bytes()
         assert sheet.count(b"### Q-UL-") == 6 and "。。" not in sheet.decode("utf-8")
         for name, count, mutations, faults in (("member",19,11,8),("transfer",5,4,3),("retry",2,2,2)):
-            prefix=f"{name}/docs/specs/{name}-demo/"
+            prefix=f"{name}/.harness/specs/{name}-demo/"
             def load(path):
                 return json.loads(examples.read(prefix+path))
             ledger=load("verification/ledger.json")
             report=load("verification/results.json")
+            assert report["rerun_command"].endswith(f".harness/specs/{name}-demo")
             plan=load("plan.json")
             assert ledger["version"]==plan["version"]==6
             scenarios=load("scenarios.json")["scenarios"]
@@ -96,7 +103,7 @@ def check_examples():
 
     with tempfile.TemporaryDirectory(prefix="harness6-follow-up-") as temp:
         root=Path(temp)
-        with ZipFile(DIST/"harness-skill-6.0.0.zip") as z:
+        with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
             z.extractall(root)
         def command(*args, expected=0):
             result=subprocess.run([*PY,root/"skills/harness/scripts/workflow.py",*args],
@@ -106,22 +113,23 @@ def check_examples():
         for key,title,questions in (("open","顯示名稱必填，未說明空格如何處理。",1),
                                     ("clear","顯示名稱必填，僅含半形空格視為空值。",0)):
             command("init",key,"--kind","feature","--title",title)
-            before=snapshot(root/"docs")
+            assert not (root/"docs").exists() and not (root/".verify-requirements").exists()
+            before=snapshot(root/".harness")
             result=command("explore",key)
             assert len(result["questions"])==questions and not result["can_begin"]
-            assert before==snapshot(root/"docs")
-        with ZipFile(DIST/"harness-example-6.0.0.zip") as sample:
+            assert before==snapshot(root/".harness")
+        with ZipFile(DIST/f"harness-example-{VERSION}.zip") as sample:
             key = "language-demo"
-            work = root/"docs/specs"/key
+            work = root/".harness/specs"/key
             for name in sample.namelist():
-                if name.startswith("language/docs/specs/"):
+                if name.startswith("language/.harness/specs/"):
                     target = root/name.removeprefix("language/")
                     target.parent.mkdir(parents=True,exist_ok=True)
                     target.write_bytes(sample.read(name))
         preview = command("glossary",key)
         assert preview["state"]=="WAITING_DECISION" and len(preview["language"]["pending"])==6
         assert not preview["proposal"]
-        shared = root/"docs/specs/.harness/ubiquitous-language.json"
+        shared = root/".harness/ubiquitous-language.json"
         for n, left in [(2,4),(4,0)]:
             draft = command("follow-up",key)
             questions = draft["language"]["questions"][:n]
@@ -138,7 +146,7 @@ def check_examples():
         assert command(*args,"--quote","同意更新專案詞彙表")["state"]=="UPDATED"
         command(*args,"--quote","同意更新專案詞彙表",expected=2)
         command("init","reuse","--title","會員資料上的暱稱與顯示名稱")
-        ledger=root/"docs/specs/reuse/verification/ledger.json"
+        ledger=root/".harness/specs/reuse/verification/ledger.json"
         data=json.loads(ledger.read_bytes())
         selected=[dict(e["item"],source="project") for e in command("glossary","reuse")["available"]
                   if e["item"]["id"] in ("TERM-001","ALIAS-001")]
@@ -154,7 +162,7 @@ def check_examples():
         proposals = {}
         for job, definition in (("profile", "核對會員歸屬的名稱"), ("billing", "帳單上的買方名稱")):
             command("init", job, "--title", "釐清客戶名稱")
-            folder = root/"docs/specs"/job
+            folder = root/".harness/specs"/job
             path = folder/"verification/ledger.json"
             data = json.loads(path.read_bytes())
             item = dict(id="TERM-003", name="客戶名稱", context="客服", definition=definition,
@@ -181,7 +189,7 @@ def check_examples():
         assert len(pinned["available"]) == 6 and pinned["language"]["confirmed"] == 2
         print("UL: concurrent conflicting write refused, unrelated entries retained, original work pinned", flush=True)
         command("retry-example","demo")
-        work=root/"docs/specs/demo"
+        work=root/".harness/specs/demo"
         draft=command("follow-up","demo","--write")
         assert draft["state"]=="WAITING_DECISION"
         sheet=work/draft["file"]
@@ -205,10 +213,10 @@ def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
     with tempfile.TemporaryDirectory(prefix="harness6-completed-") as temp:
         project=Path(temp).resolve()/"project"
-        work=project/"docs/specs/member-demo"
-        with ZipFile(DIST/"harness-skill-6.0.0.zip") as z:
+        work=project/".harness/specs/member-demo"
+        with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
             z.extractall(project/".agents")
-        shutil.copytree(ROOT/"docs/example-v6",work)
+        shutil.copytree(ROOT/"docs/example-v6.1",work)
         cache=Path(temp).resolve()/"cache"
         env=dict(os.environ, LOCALAPPDATA=str(cache))
         command=[*PY,project/".agents/skills/harness/scripts/workflow.py"]
@@ -225,9 +233,9 @@ def check_published_example():
         # The CLI independently checks their hashes against the original snapshot.
         location=cache/"Harness/v6"/hashlib.sha256(str(work).encode()).hexdigest()
         location.mkdir(parents=True,exist_ok=True)
-        with ZipFile(DIST/"harness-example-6.0.0.zip") as z:
+        with ZipFile(DIST/f"harness-example-{VERSION}.zip") as z:
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
-                raw=z.read("member/docs/specs/member-demo/sample/"+filename)
+                raw=z.read("member/.harness/specs/member-demo/sample/"+filename)
                 (location/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
         status=run("status","--brief")
         trace=run("trace")
@@ -241,13 +249,13 @@ def check_published_example():
 def check_legacy():
     with tempfile.TemporaryDirectory(prefix="harness-v6-legacy-") as folder:
         base = Path(folder)
-        with ZipFile(DIST/"harness-skill-6.0.0.zip") as z:
+        with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
             z.extractall(base/"current")
         scripts = base/"current/skills/harness/scripts"
-        for version in ("1.0.0","2.0.0","3.0.0","3.1.0","3.2.0","4.0.0","5.0.0"):
+        for version in ("1.0.0","2.0.0","3.0.0","3.1.0","3.2.0","4.0.0","5.0.0","6.0.0"):
             project = base/version
             project.mkdir()
-            if version in ("3.1.0","3.2.0","4.0.0","5.0.0"):
+            if version in ("3.1.0","3.2.0","4.0.0","5.0.0","6.0.0"):
                 with ZipFile(DIST/f"harness-skill-{version}.zip") as z:
                     z.extractall(base/("previous-"+version))
                 subprocess.run([*PY,base/("previous-"+version)/"skills/harness/scripts/workflow.py","member-example","demo"],
@@ -258,17 +266,36 @@ def check_legacy():
             work, = (project/"docs/specs").iterdir()
             key = work.name
             before = snapshot(project)
-            for script,args in [("workflow.py",["status",key]), ("workflow.py",["plan",key]),
+            for script,args in [("workflow.py",["init",key]), ("workflow.py",["status",key]), ("workflow.py",["plan",key]),
                                 ("workflow.py",["trace",key,"--write"]), ("workflow.py",["test",key]),
                                 ("workflow.py",["explore",key]),("workflow.py",["follow-up",key,"--write"]),
                                 ("workflow.py",["resolve",key,"--file","test.json"]),
                                 ("workflow.py",["glossary",key,"--apply","obsolete","--quote","同意更新專案詞彙表"]),
                                 ("workflow.py",["begin",key,"--revision","obsolete"]),
-                                ("bootstrap.py",[str(work)]), ("verify.py",[str(work)])]:
+                                ("bootstrap.py",[str(work)]), ("verify.py",[str(work)]),
+                                ("bootstrap.py",["--status",str(work)]), ("verify.py",["--status",str(work)])]:
                 result = subprocess.run([*PY,scripts/script,*args],cwd=project,capture_output=True,timeout=20)
-                assert result.returncode == 2 and b"v6" in result.stdout+result.stderr, (version,script,args,result)
-                assert before == snapshot(project), (version,script,args)
-            print(version,len(before),"files unchanged across 11 refusals",flush=True)
+                assert result.returncode == 2 and b"docs/specs" in result.stdout+result.stderr, (version,script,args,result)
+                assert before == snapshot(project) and not (project/".harness").exists(), (version,script,args)
+            print(version,len(before),"files unchanged across 14 refusals",flush=True)
+            if version == "6.0.0":
+                installed = project/".agents/skills/harness"
+                old = base/("previous-"+version)/"skills/harness/scripts"
+                subprocess.run([*PY,old/"install.py","--target",project],check=True,capture_output=True)
+                original = snapshot(installed)
+                upgrade = [*PY,scripts/"install.py","--target",project]
+                assert json.loads(subprocess.check_output([*upgrade,"--check"]))["action"] == "update"
+                assert not (project/".harness").exists()
+                update = json.loads(subprocess.check_output(upgrade))
+                backup = Path(update["backup"])
+                assert backup.parent == project/".harness/backups" and snapshot(backup) == original
+                assert not (project/".verify-requirements").exists()
+                subprocess.run([*PY,installed/"scripts/workflow.py","init","new-case"],
+                               cwd=project,check=True,capture_output=True)
+                assert (project/".harness/specs/new-case/plan.json").is_file()
+                after = snapshot(project)
+                assert all(after.get(path) == sha for path,sha in before.items())
+                print("6.0.0 installation backed up, old work intact, new work in .harness",flush=True)
 
 
 if __name__ == "__main__":
@@ -277,7 +304,7 @@ if __name__ == "__main__":
     check_archives()
     check_examples()
     replay=json.loads(subprocess.check_output([*PY,ROOT/"tests/replay_examples.py"],timeout=45))
-    assert replay==json.loads((ROOT/"docs/replay-v6.json").read_bytes()),"packaged behavior changed"
+    assert replay==json.loads((ROOT/"docs/replay-v6.1.json").read_bytes()),"packaged behavior changed"
     print("Original vs solution: 6 member inputs, 2 retry sequences match the saved observations",flush=True)
     check_published_example()
     check_legacy()

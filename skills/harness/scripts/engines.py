@@ -4,12 +4,14 @@ from __future__ import annotations
 import ast
 from collections import defaultdict
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 
+import layout
 from reconcile import require
 
 WORKER = Path(__file__).with_name("check_model.py").resolve()
@@ -93,12 +95,20 @@ def run_engine(engine, directory, cases, timeout):
     else:
         args = [str(WORKER), engine, str(directory)]
     try:
-        # Each run gets a fresh working directory, including Hypothesis's transient storage.
-        with tempfile.TemporaryDirectory(prefix="verify-req-") as cwd:
+        # Keep executable scratch files outside the workspace and isolate each property run.
+        cache = None
+        project = layout.project_root(directory.parent)
+        if engine == "hypothesis" and project is not None:
+            cache = project / layout.CACHE
+            require(cache.resolve() == cache, f"快取位置不可經由連結 {cache}")
+            cache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="verify-req-") as cwd, \
+                tempfile.TemporaryDirectory(dir=cache or cwd, prefix="hypothesis-") as storage:
             # -B alone still permits loading a stale timestamp-based .pyc.
             python = [sys.executable, "-I", "-B", "-X", "utf8", "-X", f"pycache_prefix={cwd}"]
             proc = subprocess.run(python + args, cwd=cwd, encoding="utf-8", errors="replace",
-                                  capture_output=True, timeout=timeout)
+                                  capture_output=True, timeout=timeout,
+                                  env=dict(os.environ, HYPOTHESIS_STORAGE_DIRECTORY=storage))
         if engine == "crosshair":
             return crosshair_rows(cases, model, proc)
         require(proc.returncode == 0, proc.stderr.strip() or f"程序結束碼 {proc.returncode}")

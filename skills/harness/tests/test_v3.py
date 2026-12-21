@@ -127,9 +127,9 @@ class Intake(unittest.TestCase):
         self.assertEqual(before["request"],"中文\n第二行\nhello\nworld")
         write(self.root/"b.html",b"changed")
         self.assertEqual(run("init","--preview-hash",before["sha256"]).returncode,2)
-        self.assertFalse((self.root/"docs").exists())
+        self.assertFalse((self.root/".harness").exists())
         self.assertEqual(run("init").returncode,0)
-        work = self.root/"docs/specs/x"
+        work = self.root/".harness/specs/x"
         self.assertEqual(read_json(work/"plan.json")["request"], "中文\n第二行\nhello\nchanged")
         self.assertEqual(read_json(work/"verification/ledger.json")["version"], 6)
 
@@ -159,7 +159,7 @@ class V3(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(prefix="Harness v3 ")
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        self.work = self.root/"docs/specs/example"
+        self.work = self.root/".harness/specs/example"
         self.op("member-example")
         self.plan = read_json(self.work/"plan.json")
         self.ledger = read_json(self.work/"verification/ledger.json")

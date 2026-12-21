@@ -204,13 +204,13 @@ class Setup(unittest.TestCase):
         with patch.object(boot, "prepare", side_effect=boot.SetupError("offline")), \
                 patch.object(boot.subprocess, "call") as call, \
                 contextlib.redirect_stderr(io.StringIO()) as output:
-            self.assertEqual(boot.main(["docs/specs/example"]), 2)
+            self.assertEqual(boot.main([".harness/specs/example"]), 2)
         call.assert_not_called()
         self.assertIn("UNVERIFIED", output.getvalue())
         self.assertIn("offline", output.getvalue())
 
     def test_timeout_and_exit_status_propagate_to_verifier_in_target_project(self):
-        work = self.project / "docs" / "specs" / "含 空格"
+        work = self.project / ".harness" / "specs" / "含 空格"
         with patch.object(boot, "prepare", return_value=self.python) as prepare, \
                 patch.object(boot.subprocess, "call", return_value=3) as run:
             self.assertEqual(boot.main(["--timeout", "42", str(work)]), 3)
@@ -222,7 +222,7 @@ class Setup(unittest.TestCase):
     def test_status_bypasses_install_and_setup_only_skips_verifier(self):
         with patch.object(boot, "prepare", return_value=self.python) as prepare, \
                 patch.object(boot.subprocess, "call", return_value=2) as call:
-            self.assertEqual(boot.main(["--status", "docs/specs/one"]), 2)
+            self.assertEqual(boot.main(["--status", ".harness/specs/one"]), 2)
             prepare.assert_not_called()
             self.assertIn("--status", call.call_args.args[0])
             call.reset_mock()

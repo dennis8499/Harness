@@ -19,6 +19,7 @@ import design_docs
 import intake
 import inquiry
 import glossary
+import layout
 import insights
 import preflight
 import replan
@@ -170,32 +171,33 @@ def result(phase, state, *, can_begin=False, **details):
 
 def workflow(root, args):
     op = args.command
+    work = child(root, f"{layout.SPECS}/{identifier(args.work)}")
+    if not work.exists():
+        layout.check_legacy(root, work.name)
     if op not in ("init", "preview", "example", "member-example", "retry-example"):
-        target = child(root, "docs/specs/" + identifier(args.work))
-        require(target.is_dir(),"找不到工作目錄")
-        require_v6(target)
+        require(work.is_dir(),"找不到工作目錄")
+        require_v6(work)
         if op == "glossary":
-            return glossary.project(target, getattr(args, "apply", None), getattr(args, "quote", None))
+            return glossary.project(work, getattr(args, "apply", None), getattr(args, "quote", None))
         if op in ("plan", "begin", "authorize") or op == "replan" and getattr(args, "apply", None):
-            inquiry.require_language(target)
+            inquiry.require_language(work)
         if op=="resolve":
-            return inquiry.resolve(target,args.file)
+            return inquiry.resolve(work,args.file)
         if op in ("explore","follow-up"):
-            view=inquiry.current(target)
+            view=inquiry.current(work)
             if op=="follow-up" and getattr(args,"write",False):
-                return inquiry.follow_up(target,view)
+                return inquiry.follow_up(work,view)
             return view
     if op == "status" and (getattr(args, "brief", False) or getattr(args, "explain", False)):
         mode = "explain" if getattr(args, "explain", False) else "brief"
     elif op in ("summary", "review-template", "revision-template", "trace"):
         mode = op
     else:
-        return _workflow(root, args)
-    work = child(root, "docs/specs/" + identifier(args.work))
+        return _workflow(work, args)
     before = None
     try:
         before = journal(work)
-        status = _workflow(root, argparse.Namespace(command="status", work=args.work))
+        status = _workflow(work, argparse.Namespace(command="status", work=args.work))
     except insights.ERRORS as error:
         status = result("recheck", "BLOCKED", reason=str(error))
     if mode == "review-template":
@@ -239,8 +241,8 @@ def workflow(root, args):
     return data
 
 
-def _workflow(root, args):
-    work = child(root, "docs/specs/" + identifier(args.work))
+def _workflow(work, args):
+    root = work.parents[2]
     op = args.command
     if op in ("init", "preview", "example", "member-example", "retry-example"):
         require(not work.exists(), "工作已存在，請使用 status 續接")
@@ -299,7 +301,7 @@ def _workflow(root, args):
                 inquiry.require_language(work, ledger)
             scope = preflight.task_scope(root, plan, task, paths)
             if active:
-                _workflow(root, argparse.Namespace(command="status", work=args.work))
+                _workflow(work, argparse.Namespace(command="status", work=args.work))
             return result("implementation" if active else "planning",
                           "BLOCKED" if scope["outside"] else "READY", **scope)
         env = preflight.inspect(root, plan, ledger)
@@ -523,7 +525,7 @@ def main():
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
                  "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
-        p.add_argument("work", help="工作代號，工作區根目錄下的 docs/specs/<id>")
+        p.add_argument("work", help=f"工作代號，工作區根目錄下的 {layout.SPECS}/<id>")
         if name in ("init", "preview", "example"):
             p.add_argument("--kind", choices=("feature", "refactor", "bugfix"), default="feature")
             p.add_argument("--title")

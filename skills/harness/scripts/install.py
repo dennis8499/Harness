@@ -11,6 +11,10 @@ import tempfile
 import uuid
 
 SOURCE = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SOURCE / "scripts"))
+import layout
+
 MARK = ".harness-install.json"
 
 
@@ -63,9 +67,10 @@ def install(target, check=False):
         if action == "update":
             if manifest(dest) != old:
                 raise ValueError("安裝期間目的地有異動")
-            backup = root / ".verify-requirements" / "backups" / uuid.uuid4().hex
+            backup = root / layout.BACKUPS / uuid.uuid4().hex
             if backup.resolve() != backup:
                 raise ValueError("備份位置指向其他目錄")
+            layout.ensure_project(root)
             backup.parent.mkdir(parents=True, exist_ok=True)
             dest.rename(backup)
             result["backup"] = str(backup)

@@ -4,12 +4,12 @@ from __future__ import annotations
 import json
 import re
 
+from layout import CATALOG, ensure_project
 from reconcile import read_json, require, text
 from report import cell, digest, encode, write
 from workspace import child, fields, strings
 
 BASE = "verification/language-base.json"
-CATALOG = "docs/specs/.harness/ubiquitous-language.json"
 CONSENT = "同意更新專案詞彙表"
 ROLES = {"symbol", "field", "table", "api", "dto", "state", "class", "function"}
 API = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\s+(/[^\s，。；、)）]+)", re.I)
@@ -352,7 +352,7 @@ def project(work, apply=None, quote=None):
     require(quote == CONSENT, f"需另行取得明確指示「{CONSENT}」")
     require(apply and apply == report["proposal"], "詞彙預覽已失效或尚未具備更新條件")
     path = child(work.parents[2], CATALOG)
-    path.parent.mkdir(exist_ok=True)
+    ensure_project(work.parents[2])
     lock = path.with_suffix(".lock")
     lock.touch(exist_ok=False)
     try:

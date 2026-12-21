@@ -11,12 +11,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
-VERSION = "6.0.0"
+VERSION = json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-demo"}
-GUIDE = """# Harness 6.0 練習專案
+GUIDE = f"""# Harness {VERSION} 練習專案
 
-選擇 member、transfer 或 retry 作為獨立專案根目錄。用 6.0.0 版安裝器將 Skill 安裝到所選目錄。
+選擇 member、transfer 或 retry 作為獨立專案根目錄。用 {VERSION} 版安裝器將 Skill 安裝到所選目錄。
 工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
 三個範例均採用合成詞彙核定，僅供隔離練習使用。language 是未核定的新工作，可練習逐項確認與沿用。
 
@@ -29,10 +29,10 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-dem
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template member-demo
 ~~~
 
-選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 docs/specs/language-demo/FOLLOW-UP.md，逐一核對會員、帳務兩個上下文內的「顯示名稱」、兩個別名與技術對應。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
+選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 .harness/specs/language-demo/FOLLOW-UP.md，逐一核對會員、帳務兩個上下文內的「顯示名稱」、兩個別名與技術對應。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
 
 依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
-solutions/member 下的四份檔案對應 member/docs/specs/member-demo/sample/。
+solutions/member 下的四份檔案對應 member/.harness/specs/member-demo/sample/。
 solutions/transfer 和 solutions/retry 分別對應各自的根目錄。參考實作僅供練習，請保留原檔的換行格式。
 核對過命令後再執行 test，然後對照 trace、實作審查與驗收。
 若跨平台換行或版本不同令工作失效，請以 member-example、retry-example 或 example 另建新代號，重新驗證與審查。
@@ -55,7 +55,7 @@ def exercise(project, name):
     key = EXAMPLES[name]
     member = name == "member"
     retry = name == "retry"
-    work = project/"docs/specs"/key
+    work = project/".harness/specs"/key
     run("member-example" if member else "retry-example" if retry else "example")
     if retry:
         draft = run("follow-up",write=True)
@@ -88,7 +88,8 @@ def exercise(project, name):
     assert plan["state"] == "PENDING", plan
     run("trace", write=True)
     out = project.parent/"out"
-    shutil.copytree(work, out/name/"docs/specs"/key)
+    shutil.copytree(work, out/name/".harness/specs"/key)
+    shutil.copyfile(project/".harness/.gitignore", out/name/".harness/.gitignore")
     solution = out/"solutions"/name
     solution.mkdir(parents=True)
 
@@ -239,7 +240,7 @@ def build():
                 [*PY, installer.with_name("workflow.py"),*args],cwd=language,env=env))
         title="會員顯示名稱，原型稱暱稱，客服稱會員名稱。帳務的顯示名稱用於發票。"
         command("init","language-demo","--title",title)
-        work = language/"docs/specs/language-demo"
+        work = language/".harness/specs/language-demo"
         path = work/"verification/ledger.json"
         data = json.loads(path.read_bytes())
         data["language"].update(reviewed=True,items=[
@@ -280,12 +281,15 @@ def build():
         if "--check" in sys.argv:
             return
         shutil.copyfile(archive,DIST/archive.name)
-        sample = ROOT/"docs/example-v6"
+        sample = ROOT/"docs/example-v6.1"
         if not sample.exists():
             shutil.copytree(temp/"completed",sample)
+        shutil.copyfile(work/"FOLLOW-UP.md", ROOT/"docs/language-demo-v6.1.md")
         items = sorted(p for p in DIST.glob("harness-*") if p.suffix in (".zip",".vsix") and p.is_file())
         sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in items)
         (DIST/"SHA256SUMS.txt").write_text(sums,encoding="ascii")
+        replay = subprocess.check_output([*PY, ROOT/"tests/replay_examples.py"])
+        (ROOT/"docs/replay-v6.1.json").write_bytes(replay.replace(b"\r\n", b"\n"))
 
 
 if __name__ == "__main__":

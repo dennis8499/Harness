@@ -8,6 +8,8 @@ from pathlib import Path
 from shlex import quote
 import tempfile
 
+from layout import project_root
+
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "development-spec.md"
 
 
@@ -46,10 +48,9 @@ def rerun_command(work, timeout):
     """Resolve installation-dependent paths once, when the report is generated."""
     script = Path(__file__).resolve().with_name("bootstrap.py")
     launcher = "python" if os.name == "nt" else "python3"
-    project = Path.cwd()
+    project = project_root(work)
     path = work
-    if work.parent.name == "specs" and work.parent.parent.name == "docs":
-        project = work.parents[2]
+    if project is not None:
         path = work.relative_to(project)
         if script.is_relative_to(project):
             script = script.relative_to(project)

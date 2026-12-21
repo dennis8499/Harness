@@ -1,6 +1,6 @@
 # v6 承諾、差異與實測
 
-只處理 v6。舊版工作以原工具續作，或依原始資料另建代號重做驗收。計畫與需求帳的 version 均為 5。先對照[會員需求帳](../assets/member/ledger.json)、[會員計畫](../assets/member/plan.json)、[產品測試](../assets/member/sample/accept_profile.py)。無畫面、無資料表的純函式用[兩倉範例](../assets/example-plan.json)。
+只處理 v6。舊版工作以原工具續作，或依原始資料另建代號重做驗收。計畫與需求帳的 version 均為 6。先對照[會員需求帳](../assets/member/ledger.json)、[會員計畫](../assets/member/plan.json)、[產品測試](../assets/member/sample/accept_profile.py)。無畫面、無資料表的純函式用[兩倉範例](../assets/example-plan.json)。
 
 ## 01–06　從意圖推導可驗證承諾
 

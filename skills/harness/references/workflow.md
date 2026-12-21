@@ -2,6 +2,10 @@
 
 工作區是單一專案根目錄，或涵蓋相關 Repo 的本機共同目錄。工作代號沿用工單編號或取短英文主題，同名時先核對原話。所有命令在該根目錄執行。以下用專案安裝位置示範，若技能位於其他位置則改用實際絕對路徑。Python 3.11 至 3.14，優先 3.14。詳見[安裝與排錯](installation.md)。
 
+6.1 從 `.harness/specs/<id>/` 讀寫工作。每件工作沿用自己的詞彙快照，只有取得同意才更新 `.harness/ubiquitous-language.json`。安裝備份、驗證快取和詞彙鎖檔由 `.harness/.gitignore` 排除。產品快照會略過 `.harness/`，專案原始碼仍放在計畫核准的產品路徑。
+
+遇到舊版 `docs/specs/<id>/` 時保留全部原件和舊版共用表。續作用原工具。若要使用 6.1，另建工作代號並重新核定、驗證與審查。並用兩版時請分開工作區，避免舊版把 `.harness/` 納入快照。
+
 ~~~sh
 python -I -B .agents/skills/harness/scripts/workflow.py init order-retry --kind bugfix --title "重送後訂單重複"
 python -I -B .agents/skills/harness/scripts/workflow.py status order-retry --brief
@@ -10,7 +14,7 @@ python -I -B .agents/skills/harness/scripts/workflow.py follow-up order-retry --
 # 依逐項回覆完成核定，再補齊規格、設計與驗收。
 python -I -B .agents/skills/harness/scripts/workflow.py preflight order-retry
 python -I -B .agents/skills/harness/scripts/workflow.py baseline order-retry
-python -I -B .agents/skills/harness/scripts/bootstrap.py docs/specs/order-retry
+python -I -B .agents/skills/harness/scripts/bootstrap.py .harness/specs/order-retry
 python -I -B .agents/skills/harness/scripts/workflow.py plan order-retry
 python -I -B .agents/skills/harness/scripts/workflow.py review-template order-retry
 python -I -B .agents/skills/harness/scripts/workflow.py summary order-retry
@@ -26,15 +30,15 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 
 1. 開工後先查 `status`。若計畫失效或出現範圍外差異，執行 `workflow.py replan <id>`。預覽唯讀，保留使用者的變更和首次開工快照。不可還原檔案來通過檢查或重測覆蓋原始基準。
 2. 核對各庫的 `approved`、`expanded`、`outside` 和舊版忽略產物 `artifacts`。工作需要的新增差異逐檔明列於任務 `paths`，追溯至 AC 和 TEST。新增整個目錄無法納入已修改的範圍外檔案。無關差異留在 `outside`，保留阻擋並報告。開工後保持 Repo、角色和產物排除目錄不變。
-3. 修訂來源、規格、模型及任務後重跑 `bootstrap.py docs/specs/<id>`。重新預覽，檢視影響和 `proposal`。執行 `workflow.py replan <id> --apply <proposal>` 發布待審草稿。產品或計畫有變動須重新預覽。每個新版都要重審並對照原始實作指示，舊版測試不移用。
+3. 修訂來源、規格、模型及任務後重跑 `bootstrap.py .harness/specs/<id>`。重新預覽，檢視影響和 `proposal`。執行 `workflow.py replan <id> --apply <proposal>` 發布待審草稿。產品或計畫有變動須重新預覽。每個新版都要重審並對照原始實作指示，舊版測試不移用。
 
 ## 文件權責
 
 - 先讀[統一領域語言](ubiquitous-language.md)。工作詞彙採用 ledger.language 和固定的 verification/language-base.json。GLOSSARY.md 由計畫發布程序產生，與同版文件一併核對。
 
-- `docs/specs/<id>/context.md` 保存影響工作的重要事實、來源位置、版本、假設與缺口。
+- `.harness/specs/<id>/context.md` 保存影響工作的重要事實、來源位置、版本、假設與缺口。
 - 規劃時先用 `workflow.py explore <id>` [探索反例](exploration.md)。核對未決事項，執行 `workflow.py follow-up <id> --write` 依[清單交接與回填](questioning.md)建立 `FOLLOW-UP.md`。可直接填寫，續接時先核對尚未合併的答案。清單只追蹤交接進度，請將它留在 `ledger.sources` 與驗收實證之外，另行引用實際來源。
-- `verification/ledger.json` 保存逐句規則、探索、問題、決議及獨立驗收。`workflow.py resolve <id> --file <回覆.json>` 追加答覆至 `verification/answers.json`，先補決議回歸證據再驗證。規格驗證輸出 `development-spec.md`、結果與反例。`bootstrap.py --status docs/specs/<id>` 唯讀查驗規格證據。
+- `verification/ledger.json` 保存逐句規則、探索、問題、決議及獨立驗收。`workflow.py resolve <id> --file <回覆.json>` 追加答覆至 `verification/answers.json`，先補決議回歸證據再驗證。規格驗證輸出 `development-spec.md`、結果與反例。`bootstrap.py --status .harness/specs/<id>` 唯讀查驗規格證據。
 - `plan.json` 保存執行決策、產品範圍與實測方法。`PLAN.md` 由 `plan` 和 `review-plan` 產生，手改前先將新決議合併回輸入。`progress.jsonl` 追加版本與事件，`reviews/`、`evidence/` 保存審查、基準與實測。操作前查閱最新 `status`。同一工作一次只由一人寫入。
 - 開工後規格的舊版來源可能已由本次實作變更。用 `workflow.py status` 查交付進度，避免重新覆寫規劃時的驗證結果。若有契約或範圍改動，先保存舊版證據，更新輸入、重驗並重新審查。回顧寫在 `retrospective.md`。
 
@@ -42,7 +46,7 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 
 先讀[雙向核對](consistency.md)。完成計畫及實作審查前逐一對照 CLAIM、斷言、差異與關鍵反例。交付時用 `workflow.py trace <id> --write` 匯出報告。
 
-新工作使用 [v6 三層契約](layers.md)和[會員案例](../assets/member/plan.json)。計畫與需求帳的 `version` 均為 5。依 [驗收契約](acceptance.md)填寫原話、現況基準、固定情境和錯誤版本。僅接受 v6。舊工作保留原檔，由原版續作或另建 v6 工作重驗。`request` 存清理機敏內容的原話，`audience`、`outcome`、`non_goals`、`interfaces`、`risks`、`rollback` 填寫可以直接交接的文字。不得虛構決定或憑證。
+新工作使用 [v6 三層契約](layers.md)和[會員案例](../assets/member/plan.json)。計畫與需求帳的 `version` 均為 6。依 [驗收契約](acceptance.md)填寫原話、現況基準、固定情境和錯誤版本。僅接受 v6。舊工作保留原檔，由原版續作或另建 v6 工作重驗。`request` 存清理機敏內容的原話，`audience`、`outcome`、`non_goals`、`interfaces`、`risks`、`rollback` 填寫可以直接交接的文字。不得虛構決定或憑證。
 
 | 清單 | 每筆必要欄位 |
 |---|---|

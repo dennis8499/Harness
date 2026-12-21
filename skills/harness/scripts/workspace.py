@@ -7,6 +7,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 import product_results
+import layout
 
 from reconcile import read_json, require, text, reconcile, scenarios, mutations
 from report import digest, encode, file_hash
@@ -45,7 +46,8 @@ def child(base, rel, *, dot=False):
 
 def reserved(name):
     parts = [part.lower() for part in name.split("/")]
-    return (bool(set(parts) & SKIP) or parts[:2] == ["docs", "specs"]
+    return (bool(set(parts) & SKIP) or parts[0] == layout.HARNESS
+            or "/".join(parts[:2]) == layout.LEGACY_SPECS
             or parts[:3] == [".agents", "skills", "harness"]
             or name.endswith((".pyc", ".pyo")))
 

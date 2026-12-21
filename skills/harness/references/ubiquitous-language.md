@@ -45,7 +45,7 @@
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py glossary <id> --apply <proposal> --quote "同意更新專案詞彙表"
 ~~~
 
-共用檔案位於專案根目錄下的 `docs/specs/.harness/ubiquitous-language.json`。更新時合併本次核定項目，未使用的專案詞彙繼續保留。若專案檔已改變，重新預覽並取得當版同意。同一編號存在並行修改或舊別名仍依賴變動定義時，先核對來源及相關對應，禁止覆蓋。既有工作保持原快照。合成練習的核定資料只供測試。
+共用檔案位於專案根目錄下的 `.harness/ubiquitous-language.json`。更新時合併本次核定項目，未使用的專案詞彙繼續保留。若專案檔已改變，重新預覽並取得當版同意。同一編號存在並行修改或舊別名仍依賴變動定義時，先核對來源及相關對應，禁止覆蓋。既有工作保持原快照。合成練習的核定資料只供測試。
 
 ## 03～11　讓規格、設計與實作共用定義
 

@@ -28,7 +28,9 @@ test('preflight, install, create fixture and read status in real Python',async t
   assert.equal((await invoke('install','--target',root)).action,'current');
   const req='新增 "a & b" 內容';
   await invoke('workflow','init','job-1','--title',req);
-  const plan=JSON.parse(await fs.readFile(path.join(root,'docs/specs/job-1/plan.json'),'utf8'));
+  const plan=JSON.parse(await fs.readFile(path.join(root,'.harness/specs/job-1/plan.json'),'utf8'));
+  for (const name of ['docs','.verify-requirements']) await assert.rejects(fs.access(path.join(root,name)));
+  assert.match(await fs.readFile(path.join(root,'.harness','.gitignore'),'utf8'),/\/backups\//);
   assert.equal(plan.request,req);
   assert.equal(plan.version,6);
   assert.deepEqual(plan.source_map,[]);
@@ -56,7 +58,7 @@ test('read-only diagnostics return blocked reports without enabling a write comm
   t.after(async()=>fs.rm(root,{recursive:true,force:true}));
   const invoke=(...args)=>run(python,root,scripts,'workflow',args,()=>{});
   await invoke('example','demo');
-  const work=path.join(root,'docs/specs/demo');
+  const work=path.join(root,'.harness/specs/demo');
   const plan=JSON.parse(await fs.readFile(path.join(work,'plan.json'),'utf8'));
   delete plan.checks[0].case_tests;
   await fs.writeFile(path.join(work,'plan.json'),JSON.stringify(plan));

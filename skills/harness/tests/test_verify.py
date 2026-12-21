@@ -28,7 +28,7 @@ class WorkFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.work = Path(tmp.name) / "docs" / "specs" / "測試 工作"
+        self.work = Path(tmp.name) / ".harness" / "specs" / "測試 工作"
         self.v = self.work / "verification"
         from planning import initialize
         initialize(self.work,"tests","feature",example=True)
@@ -669,7 +669,7 @@ def old_transfer(a, b, n):
         report, doc = generate(self.work, 207)
         args = shlex.split(next(s for s in doc.decode().splitlines() if " -I -B " in s))
         self.assertEqual(args[args.index("--timeout") + 1], str(report["timeout_seconds"]))
-        self.assertEqual(args[-1], "docs/specs/" + self.work.name)
+        self.assertEqual(args[-1], ".harness/specs/" + self.work.name)
 
     def test_rerun_for_custom_work_uses_system_launcher(self):
         self.manual()

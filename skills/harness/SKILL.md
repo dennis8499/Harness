@@ -3,7 +3,9 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付審查過的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 6.0
+# Harness 6.1
+
+**定位工作。** 在目標專案或多庫工作區根目錄執行命令。將本次工作文件與證據放入 `.harness/specs/<工作代號>/`。若代號指向 `docs/specs/` 的舊工作，保留原檔，依[工作與交接](references/workflow.md)提示使用原版或另建新代號。
 
 **先核定統一領域語言。** 新工作、續作中的詞義或技術名稱變動，先讀[領域詞彙與核定](references/ubiquitous-language.md)。逐句對照業務詞、別名與技術名稱。執行 `workflow.py glossary <id>` 核對共用基準，沿用同義且已核定的項目。每個新詞、新別名、技術名稱或定義變更都用 `follow-up` 逐項確認。只有 `language.state=READY` 才進入第 03 階段。後續發現新名稱時回到第 02 階段。共用表更新另行取得明確同意。
 

@@ -22,7 +22,7 @@ class Contract(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        self.work = self.root/"docs/specs/demo"
+        self.work = self.root/".harness/specs/demo"
         self.op("member-example")
         self.plan = read_json(self.work/"plan.json")
         self.ledger = read_json(self.work/"verification/ledger.json")
