@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -13,6 +14,25 @@ test('workspace IDs must be single safe components',()=>{
   for (const name of ['..','./a','../a','CON','nul.txt','a\\b','a/b','name.','foo & bar','-x']) {
     assert.throws(()=>workId(name));
   }
+});
+test('workspace IDs agree with the Python CLI on reserved names and boundaries',()=>{
+  const valid=['測試_02','work.2','_','A'.repeat(80),'COM0','COM¹-ok','LPT²x'];
+  const invalid=['','-a','abc.','A'.repeat(81),'CON.txt','COM1','LPT9','COM¹','com²','.','LPT².csv','lPt³.demo'];
+  const names=[...valid,...invalid];
+  const script = [
+    'import json, sys',
+    'sys.path.insert(0, sys.argv[1])',
+    'from workspace import identifier',
+    'def accepts(name):',
+    '    try: return identifier(name) == name',
+    '    except ValueError: return False',
+    'print(json.dumps([accepts(s) for s in json.load(sys.stdin)]))'
+  ].join('\n');
+  const cli=JSON.parse(execFileSync(python,['-I','-B','-X','utf8','-c',script,scripts],
+    {input:JSON.stringify(names),encoding:'utf8',windowsHide:true}));
+  assert.deepEqual(cli,names.map(name=>valid.includes(name)));
+  for (const name of valid) assert.equal(workId(name),name);
+  for (const name of invalid) assert.throws(()=>workId(name),undefined,name);
 });
 test('preflight, install, create fixture and read status in real Python',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness 測試 '));

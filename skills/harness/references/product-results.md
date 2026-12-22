@@ -24,9 +24,11 @@
 
 `{results}` 必須是獨立參數，執行時會替換成本次專用的空白暫存目錄。工具逐份解析該目錄的 TRX，核對摘要與逐例結果。主控台語言不影響判定。
 
+反例驗收時，TRX 的 `Failed` 也可能來自執行期例外。Harness 會檢查錯誤訊息開頭是否有可辨識的斷言標記，例如 `Assert.Equal() Failure` 或 `AssertFailedException`，並比對指定測試與預期訊息片段。只有 `Expected`、`Unexpected` 或「預期」等文字不足以證明斷言失敗。框架無法提供明確標記時，請用能區分失敗類型的 JSON 適配器。
+
 ## Python 與其他專案
 
-- `report=unittest` 使用 `python -m unittest ... -v`，以 `模組.類別.方法` 精確比對。`count` 正規式只有一個擷取群組，`success` 代表成功。參考[會員範例](../assets/member/plan.json)。
+- `report=unittest` 使用 `python -m unittest ... -v`，以 `模組.類別.方法` 精確比對。測試方法有說明字串時，下一行的簡短說明與執行結果仍歸屬同一方法。`count` 正規式只有一個擷取群組，`success` 代表成功。參考[會員範例](../assets/member/plan.json)。
 - `report=json` 使用已檢閱的專案適配器，傳入 `{results}`，依測試框架實際輸出在該目錄建立 `results.json`。格式為 `[{"name":"App.Tests.Rotation.Prepared","outcome":"Passed"}]`。每項結果須有唯一名稱，未通過保留 `Failed`、`NotExecuted` 或 `Error`。不得從預期清單產生通過結果。
 
 ## 證據與驗收

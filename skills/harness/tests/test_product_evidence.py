@@ -59,6 +59,38 @@ class ProductEvidence(unittest.TestCase):
         self.assertNotEqual(self.run_trx([trx(self.new[:-1])])["result"],"PASS")
         self.assertNotEqual(self.run_trx([trx(self.new)],code=1)["result"],"PASS")
 
+    def test_unittest_verbose_method_descriptions_and_outcomes(self):
+        name = "tiny_suite.Profile.test_limit"
+        quote = 'self.assertEqual(1, 2, "wrong limit")'
+        check = dict(argv=["{python}", "-m", "unittest", "tiny_suite", "-v"], report="unittest",
+                     cases=["CASE-1"], case_tests={"CASE-1":[name]}, minimum=1,
+                     count=r"Ran (\d+) tests?", success=r"(?m)^OK\s*$",
+                     assertions=[dict(path="tiny_suite.py", quote=quote, tests=[name],
+                                      failure="wrong limit", claims=["CLAIM-1"])])
+        fault = dict(test=name, message="wrong limit", claim="CLAIM-1")
+        for description, statement, expected in (
+                ("", "self.assertEqual(1, 1)", "Passed"),
+                ('"""A valid limit."""', "self.assertEqual(1, 1)", "Passed"),
+                ('"""Limit (inclusive)"""', "self.assertEqual(1, 1)", "Passed"),
+                ('"""A bad limit."""', quote, "Failed"),
+                ('"""No result."""', 'self.skipTest("disabled")', "NotExecuted"),
+                ('"""No result."""', 'raise ValueError("wrong limit")', "Error")):
+            with self.subTest(description=description, expected=expected):
+                (self.root/"tiny_suite.py").write_text(
+                    "import unittest\nclass Profile(unittest.TestCase):\n    def test_limit(self):\n"
+                    f"        {description}\n        {statement}\n", encoding="utf-8")
+                info = run_product(check, self.root, fault=fault)
+                self.assertEqual(info["case_results"], {"CASE-1":{name:expected}})
+                self.assertEqual(info["count"], 1)
+                self.assertEqual(info["result"], "PASS" if expected == "Passed" else "FAILED")
+                self.assertEqual(info["detected"], expected == "Failed")
+
+    def test_unittest_description_cannot_steal_next_result(self):
+        check = dict(report="unittest", cases=["CASE-1"], case_tests={"CASE-1":["app.C.test_a"]},
+                     count=r"Ran (\d+) tests?", success=r"(?m)^OK\s*$")
+        output = "test_a (app.C.test_a)\r\ntest_b (app.C.test_b) ... ok\r\nRan 1 test\r\nOK\r\n"
+        self.assertEqual(evaluate(check, output, 0), ("FAILED", 1))
+
     def test_fresh_trx_per_run_english_chinese_multi_and_baseline(self):
         for lang in ("en","zh"):
             info = self.run_trx([trx(self.old), trx(self.new[-2:])],lang=lang)

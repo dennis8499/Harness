@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_model
 from engines import crosshair_rows, run_engine
 from review_fixtures import question, scope, member_solution
-from reconcile import balance, read_json, reconcile
+from reconcile import balance, equal, read_json, reconcile
 from report import encode, file_hash, rerun_command, write
 from verify import existing, generate, generated_hash, outcome, publish
 
@@ -102,6 +102,15 @@ class Work(WorkFixture):
         for key in [("T2", "kg", "B"), ("T1", "件", "B"), ("T1", "kg", "A")]:
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 balance([("T1", "kg", "A", -2), (*key, 2)])
+
+    def test_nested_json_values_require_matching_types(self):
+        for value in (True, False, 1, 0, 1.0, 0.0, "1", None):
+            left = {"v":[value]}
+            self.assertTrue(equal(left, deepcopy(left)))
+            for other in (True, False, 1, 0, 1.0, 0.0, "1", None):
+                if type(value) is not type(other) or value != other:
+                    with self.subTest(value=value, other=other):
+                        self.assertFalse(equal(left, {"v":[other]}))
 
     def test_unbalanced_generated_postings_fail(self):
         path = self.v / "test_properties.py"

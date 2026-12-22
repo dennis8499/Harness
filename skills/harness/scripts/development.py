@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+import math
 import re
 
 import intake
@@ -150,6 +151,54 @@ def source(work, ledger, repos, item):
     return file_hash(path)
 
 
+def _outside_enum(field, values):
+    """Find a value admitted by the side without an enum, within its other bounds."""
+    excluded = set(values)
+    kind = field.get("type")
+    if kind == "boolean":
+        return next((v for v in (False, True) if v not in excluded), None)
+    if kind == "string":
+        if field.get("max_length") == 0:
+            return "" if "" not in excluded else None
+        size = max(1, field.get("min_length", 0))
+        if size > 1024:
+            return None
+        prefix = "A" * (size - 1)
+        suffixes = {v[-1] for v in excluded if isinstance(v, str) and len(v) == size and v.startswith(prefix)}
+        for code in range(ord("A"), 0x110000):
+            letter = chr(code)
+            if letter.isprintable() and letter not in suffixes:
+                return prefix + letter
+    if kind in ("integer", "number"):
+        low, high = field.get("min", -math.inf), field.get("max", math.inf)
+        # At most len(excluded) consecutive integers can be occupied.
+        start = 0
+        if "min" in field:
+            start = math.ceil(low)
+        elif "max" in field:
+            start = math.floor(high) - len(excluded)
+        for candidate in range(start, start + len(excluded) + 1):
+            if candidate > high:
+                break
+            if candidate not in excluded:
+                return candidate
+        if kind == "number":
+            # A narrow interval can have no free integer but still admit a float.
+            if low not in excluded:
+                return low
+            if high not in excluded:
+                return high
+            try:
+                candidate = math.nextafter(low, math.inf)
+                while candidate <= high and math.isfinite(candidate):
+                    if candidate not in excluded:
+                        return candidate
+                    candidate = math.nextafter(candidate, math.inf)
+            except OverflowError:
+                return None
+    return None
+
+
 def difference(expected, actual):
     for key in DOMAIN:
         left, right = expected.get(key), actual.get(key)
@@ -165,8 +214,16 @@ def difference(expected, actual):
                     if n <= 1024:
                         issue["input"] = "A"*n
             elif key == "enum":
-                issue["input"] = next(iter(v for v in (left or [])+(right or [])
-                                             if v not in (left or []) or v not in (right or [])), None)
+                if left is None or right is None:
+                    field = expected if left is None else actual
+                    witness = _outside_enum(field, left or right)
+                else:
+                    distinct = set(left) ^ set(right)
+                    witness = next(v for v in left + right if v in distinct)
+                if witness is None:
+                    issue["reason"] = "其餘欄位限制下未找到可區分的列舉輸入"
+                else:
+                    issue["input"] = witness
             elif key == "required":
                 issue["input"] = None
             yield issue

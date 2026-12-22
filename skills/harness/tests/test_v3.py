@@ -289,8 +289,56 @@ class V3(unittest.TestCase):
             original = fields[0]
             fields[0] = changes if "type" in changes else dict(original,**changes)
             with self.subTest(changes=changes):
-                self.assertEqual(self.check()[key]["status"],"FAILED")
+                row = self.check()[key]
+                self.assertEqual(row["status"], "FAILED")
+                if "enum" in changes:
+                    self.assertNotIn(row["counterexample"][0]["input"], changes["enum"])
             fields[0] = original
+
+    def test_enum_witness_distinguishes_real_contracts_in_both_directions(self):
+        rule = self.ac["contracts"][0]
+        field = self.dev["backend"][0]["fields"][0]
+        for left, right in ((None, ["A","B"]), (["A","B"], None), (["A","B"], ["A","C"]),
+                            (["A","B"], ["B","A"])):
+            with self.subTest(left=left, right=right):
+                for spec, values in ((rule, left), (field, right)):
+                    if values is None:
+                        spec.pop("enum", None)
+                    else:
+                        spec["enum"] = values
+                row = self.check()["BE-1"]
+                if left and right and set(left) == set(right):
+                    self.assertEqual(row["status"], "PASS")
+                    continue
+                self.assertEqual(row["status"], "FAILED")
+                issue, = row["counterexample"]
+                self.assertEqual(issue["property"], "enum")
+                value = issue["input"]
+                self.assertIsInstance(value, str)
+                self.assertLessEqual(rule["min_length"], len(value))
+                self.assertLessEqual(len(value), rule["max_length"])
+                self.assertNotEqual(left is None or value in left, right is None or value in right)
+
+    def test_enum_witness_obeys_remaining_domain_and_reports_exhaustion(self):
+        for domain, values in (
+                (dict(type="string", min_length=2, max_length=2), ["AA","AB"]),
+                (dict(type="integer", min=-3, max=-1), [-3,-1]),
+                (dict(type="integer", max=-10), [-10]),
+                (dict(type="number", min=0.25, max=0.5), [0.25,0.5]),
+                (dict(type="boolean"), [True])):
+            with self.subTest(domain=domain):
+                field = dict(domain, required=True)
+                issue, = development.difference(field, dict(field, enum=values))
+                value = issue["input"]
+                development.check_domain(dict(field, enum=[value]), "witness")
+                self.assertNotIn(value, values)
+        for domain, values in ((dict(type="boolean"), [False,True]),
+                               (dict(type="integer", min=0, max=1), [0,1]),
+                               (dict(type="string", max_length=0), [""])):
+            with self.subTest(domain=domain):
+                issue, = development.difference(dict(domain, enum=values), domain)
+                self.assertNotIn("input", issue)
+                self.assertTrue(issue["reason"])
 
     def test_mapped_enum_and_non_bijective_conversion(self):
         rule = self.ac["contracts"][0]

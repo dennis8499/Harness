@@ -50,9 +50,22 @@ def _trx(path):
 
 
 def _unittest(output):
-    # Python 3.11+ verbose output contains a fully qualified TestCase id.
-    pattern = r"^(\S+) \(([^()\r\n]+)\) \.\.\. (ok|FAIL|ERROR|skipped\b[^\r\n]*)\r?$"
-    for method, name, outcome in re.findall(pattern, output, re.M):
+    # TextTestResult puts an optional shortDescription on the line after the test id.
+    header = re.compile(r"(\S+) \(([^()\s]+\.[^()\s]+)\)")
+    result = re.compile(r" \.\.\. (ok|FAIL|ERROR|skipped\b.*)$")
+    pending = None
+    for line in output.splitlines():
+        match = result.search(line)
+        if not match:
+            pending = header.fullmatch(line)
+            continue
+        # A fresh test id takes precedence over an incomplete previous result.
+        case = header.fullmatch(line[:match.start()]) or pending
+        pending = None
+        if not case:
+            continue
+        method, name = case.groups()
+        outcome = match[1]
         if not name.endswith("." + method):
             name += "." + method
         yield name, {"ok":"Passed", "FAIL":"Failed", "ERROR":"Error"}.get(outcome, "NotExecuted")
@@ -111,6 +124,16 @@ def confirm(check, proof):
             f"{check.get('id', 'baseline')} 逐例測試證據不完整")
 
 
+# TRX uses Failed for both assertions and runtime exceptions. Only accept an
+# assertion marker at the start of ErrorInfo/Message, never a word in its body.
+_TRX_ASSERTION = re.compile(
+    r"(?:Assert(?:\.\w+(?:\(\))?)?[ \t]+(?:failed|failure|失敗)"
+    r"|(?:Microsoft\.VisualStudio\.TestTools\.UnitTesting\.)?AssertFailedException"
+    r"|(?:NUnit\.Framework\.)?AssertionException"
+    r"|Xunit\.Sdk\.(?:Xunit|Equal|NotEqual|True|False|Contains|Throws)Exception)"
+    r"(?=$|[\s.:：。])", re.IGNORECASE)
+
+
 def detected(check, directory, output, info, fault):
     """A specific failed assertion in a complete report. Never accept a build/runtime error."""
     target = fault["test"]
@@ -147,7 +170,7 @@ def detected(check, directory, output, info, fault):
             for row in cases:
                 if row.get("testName") == target:
                     message = row.findtext("./{*}Output/{*}ErrorInfo/{*}Message") or ""
-                    if re.search(r"assert|expected|預期", message, re.I):
+                    if _TRX_ASSERTION.match(message.lstrip()):
                         messages.append(message)
     else:
         messages = [r.get("message","") for r in read_json(directory/"results.json")

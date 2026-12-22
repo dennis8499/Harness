@@ -136,6 +136,19 @@ class Consistency(unittest.TestCase):
             write(self.root/"receipt.trx",text.encode())
             return product_results.detected(check,self.root,"",{"exit":1},fault)
         self.assertTrue(detected(body))
+        for message in ("Assert failed: wrong user", "Assert.Equal() Failure: wrong user",
+                        "Assert.AreEqual failed. Expected wrong user",
+                        "NUnit.Framework.AssertionException : wrong user",
+                        "Microsoft.VisualStudio.TestTools.UnitTesting.AssertFailedException: wrong user"):
+            with self.subTest(message=message):
+                self.assertTrue(detected(body.replace("Assert.Equal failed: wrong user", message)))
+        for message in ("System.InvalidOperationException : Unexpected status: wrong user",
+                        "System.InvalidOperationException: 未預期的結果 wrong user",
+                        "System.IO.IOException: Assert.Equal failed: wrong user",
+                        "System.Exception: wrong user\nAssert failed: wrong user",
+                        "Expected wrong user", "預期 wrong user", "wrong user"):
+            with self.subTest(message=message):
+                self.assertFalse(detected(body.replace("Assert.Equal failed: wrong user", message)))
         self.assertFalse(detected(body.replace("Assert.Equal","IOException")))
         self.assertFalse(detected(body.replace("wrong user","timeout")))
         self.assertFalse(detected(body.replace('failed="1"', 'failed="1" timeout="1"')))

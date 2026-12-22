@@ -4,7 +4,7 @@ const path = require('node:path');
 
 function workId(value) {
   if (typeof value !== 'string' || !/^[\p{L}\p{N}_][\p{L}\p{N}_.-]{0,79}$/u.test(value) ||
-      value.endsWith('.') || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(value))
+      value.endsWith('.') || /^(con|prn|aux|nul|(?:com|lpt)[1-9¹²³])(\.|$)/i.test(value))
     throw Error('請使用 1 至 80 個字母、數字、底線、連字號或點，首字須為文字、數字或底線。');
   return value;
 }
