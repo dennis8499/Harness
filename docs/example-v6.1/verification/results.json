@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-21T04:06:47+00:00",
+  "time": "2026-12-22T05:29:47+00:00",
   "versions": {
     "python": "3.14.7",
     "uv": "0.13.1",
@@ -1139,7 +1139,7 @@
       ]
     }
   ],
-  "subject": "a8c8898657a19123641d94c42ab17485c586ca95a1129c034760b2286f2ffec1",
+  "subject": "7e0b5e920da31a63465c0ddf50250f57432e49a8d3f268d535bb776887335417",
   "inputs": {
     "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -1151,10 +1151,10 @@
     "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
     "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
     "skill/report.py": "207154dcd42d188d056aad53b73af69b5660aea2ba7657448f7d5307bf4a81fb",
-    "skill/development.py": "3738af67202fde51a54c689288fa54f1410461d178bede763995d92942b819fc",
+    "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
     "skill/workspace.py": "85fa6f3b39dc8ee4c5f74adede1bb90f0f6d3e8bded796519b5010b83499dd95",
     "skill/intake.py": "d69eaceb605b2c7a2a500328b976a0fd0bf19d6434d2a3253a2cda763ef16b94",
-    "skill/product_results.py": "46ba8c99a223e9be91ee1e99ca2f098a5cd1b077f67d0065a07df5cf9caa333e",
+    "skill/product_results.py": "a1dac1d18def5759832d40cdec6466cd67af89969ad16e52a73278b78af67b98",
     "skill/claims.py": "1af342a6a2b96cbd23e71413a7e49470809b9b7dce2d6d9c9c9a300dfa8d2813",
     "skill/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
     "skill/inquiry.py": "cc2446be56aa38494f3eea532bb4f38fe8d3884387c18df6f451142531346ad4",
@@ -1176,6 +1176,6 @@
   "evidence": {},
   "questions": [],
   "status": "VERIFIED",
-  "document_sha256": "08c843cd30eed967536a028a49322795b54092a84d73c9efa035390109afea91",
-  "counterexamples_sha256": "636505506ed48776b2efbc7729046c8543a2c671df8ec319ed06859260001b17"
+  "document_sha256": "95e3ca3d5bb889b971cde8efff92b21a0bff2d53ab302fc7c7cac19a837df0cd",
+  "counterexamples_sha256": "79d8aaa730a76d6850528f6b09745b37e34f4795cbf46ce4bd901c2e9df84d13"
 }

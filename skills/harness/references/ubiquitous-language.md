@@ -37,6 +37,12 @@
 - `resolve` 將詞彙決議、版本與回覆原文一起記在 `verification/answers.json`。保留舊紀錄，更新候選內容後以新題號重問。無需將 Q-UL 另填入 questions 或建立行為 DEC。若牽涉業務結果，依原流程另列行為問題、決議及回歸案例。
 - 查看 `glossary` 的 `language.state`。DRAFT 先完成盤點，WAITING_DECISION 回填缺少的項目，BLOCKED 修正 gaps。只有 READY 才進入第 03 階段。詞彙核定不授權開工。
 
+部分回覆後的示例，假設詞彙練習只剩最後一題。請用當前清單的完整題號、定義和連結。
+
+> **【Harness｜02 上下文工程｜待確認】**
+>
+> language-demo 已核定 5 項，剩下 `Q-UL-TECH-002-d99088e9`。會員資料表的 `members.display_name` 是否對應「供其他會員辨識的名稱」？請回覆完整題號加 A 核定，或加 B 並說明要修正的地方。核定後進入第 03 階段，由我整理驗收條件。
+
 ## 共用異動須另行同意
 
 核定完畢後用 `workflow.py glossary <id>` 預覽 changes 的前後內容與 publication_gaps。未取得共用更新同意時保留工作快照，繼續本次工作。使用者明確選擇「同意更新專案詞彙表」後，才可用本次 proposal 及原話執行下列命令。

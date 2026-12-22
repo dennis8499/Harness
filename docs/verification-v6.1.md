@@ -1,10 +1,20 @@
 # Harness 6.1.0 驗證紀錄
 
-2026 年 12 月 21 日在 Windows 使用 Python 3.14.7、Node.js 24.21.0、vsce 3.6.2 與 VS Code 1.151.1 測試。
-
 [VSIX](../dist/harness-workflow-6.1.0.vsix) · [獨立 Skill](../dist/harness-skill-6.1.0.zip) · [四個練習專案](../dist/harness-example-6.1.0.zip) · [SHA-256](../dist/SHA256SUMS.txt)
 
-## 工作目錄與升級
+## 2026 年 12 月 22 日階段對話更新
+
+**同版更新提醒**　這次重建的 6.1.0 安裝包納入了前次打包後的驗證程式修正。可用上方 SHA-256 清單辨識安裝包。既有工作保存了工具版本，更新後若顯示證據失效，先用 `status <id> --explain` 核對原因，保留原始紀錄並依[續接與修訂](../skills/harness/references/diagnostics.md#續接與修訂)重驗。
+
+- [對話檢查](../tests/test_skill_dialogue.py)涵蓋 Harness 的 11 個階段及 [Verify Code Logic](verify-code-logic.md) 的 5 個階段。執行 `python -I -B -X utf8 tests/test_skill_dialogue.py -v`，13 項均通過。檢查標題、交付物、轉場分工、代跑與重試的操作歸屬、重複起句、預期與實測、規則待決和觀測不足等情境。
+- [操作分工複測](dialogue-eval-20261222/roles.md)、[起句複測](dialogue-eval-20261222/actions.md)、[語氣複測](dialogue-eval-20261222/tone.md)、[分工與交付物複測](dialogue-eval-20261222/retest.md)及[逐階段對照頁](dialogue-eval-20261222/index.html)保留三個模型修改前後的實際回答。兩套 Skill 更新對話指引與示例，沿用原版號重建安裝包。工作事件是合成資料，產品驗證結果另見下方紀錄。
+- 詞彙練習已補上原文中的兩項需求和空白專案基準。實測未回答及已答 5 題時，`status --brief` 均停在第 02 階段。6 題全數核定後進入第 03 階段，規格待驗證，仍未授權實作。
+- Harness 的 193 項 Python 測試有 192 項通過，Windows 略過 1 項 POSIX 權限測試。使用解開的 VSIX 執行 Node.js 測試，8 項均通過。會員、調撥與重送練習重新驗證後均能以待審狀態開啟，完整會員範例可還原為 `COMPLETE`。發行檢查核對 103 個 Skill 檔案，22 個歷史發行檔的雜湊維持不變。
+- Verify Code Logic 1.0.0 的 18 項測試均通過。獨立 ZIP 經安裝、盤點、診斷、查詢與重放，能再次重現範例中的入庫錯誤。
+
+## 2026 年 12 月 21 日工作目錄與升級
+
+在 Windows 使用 Python 3.14.7、Node.js 24.21.0、vsce 3.6.2 與 VS Code 1.151.1 測試。
 
 Python 測試共 188 項，187 項通過，1 項僅適用 POSIX 目錄權限的測試在 Windows 略過。Node.js 的 7 項測試均通過。另以已安裝的 VSIX 重跑指令整合測試，結果一致。
 

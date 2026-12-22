@@ -238,11 +238,18 @@ def build():
         def command(*args):
             return json.loads(subprocess.check_output(
                 [*PY, installer.with_name("workflow.py"),*args],cwd=language,env=env))
-        title="會員顯示名稱，原型稱暱稱，客服稱會員名稱。帳務的顯示名稱用於發票。"
-        command("init","language-demo","--title",title)
+        member_name="會員顯示名稱，原型稱暱稱，客服稱會員名稱。"
+        billing_name="帳務的顯示名稱用於發票。"
+        command("init","language-demo","--title",member_name+billing_name)
         work = language/".harness/specs/language-demo"
         path = work/"verification/ledger.json"
         data = json.loads(path.read_bytes())
+        # The exercise starts at context engineering, with the two source statements identified.
+        data["requirements"] = [
+            dict(id="REQ-1",text=member_name,source="request.json",terms=["TERM-001"]),
+            dict(id="REQ-2",text=billing_name,source="request.json",terms=["TERM-002"])]
+        (work/"context.md").write_bytes(
+            "本練習是空白專案，無舊版程式。依 request.json 分別核對會員管理與帳務的「顯示名稱」。\n".encode())
         data["language"].update(reviewed=True,items=[
             dict(id="TERM-001",context="會員管理",name="顯示名稱",definition="供其他會員辨識的名稱。",
                  distinct=["登入帳號"],source="request.json",quote="會員顯示名稱"),

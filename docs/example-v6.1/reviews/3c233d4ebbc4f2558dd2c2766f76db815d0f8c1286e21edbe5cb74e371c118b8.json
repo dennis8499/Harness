@@ -1,5 +1,5 @@
 {
-  "subject": "82dc9cf47459391957f111108d348311f75b4758eb060a4e821a07a1705f46da",
+  "subject": "c96737c0ccd0e33d870173b8c0db8e0ade55be5c7c084662ac73623ed57c5b9a",
   "by": "QA fixture",
   "mode": "self",
   "reason": "隔離環境的合成流程測試，沒有真人核准",
@@ -507,7 +507,7 @@
         "quote": "比對完整回應及寫入值"
       },
       "assertions": "比較成功回應與輸入全文，再重讀資料表，51 和 100 字都涵蓋舊上限以外的情況。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 的長度上界放寬到 100，UPDATE 和成功回應使用相同名稱。"
     },
     "CLAIM-2": {
       "judgment": "缺鍵、空值、非字串和超長都應先拒絕，不能為了驗長度先強制轉字串。",
@@ -516,7 +516,7 @@
         "quote": "比對回應、異動數及兩筆資料"
       },
       "assertions": "422 與 INVALID_NAME 分別核對。以 total_changes 的增量捕捉寫入原值的情況，另比對兩筆原名。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 在進入交易前拒絕不合法名稱，長度上限改變後 101 字仍在拒絕區。"
     },
     "CLAIM-3": {
       "judgment": "身分檢查在長度檢查前，無權限且資料不合規時仍要回覆 403。",
@@ -525,7 +525,7 @@
         "quote": "比對身分優先、回應與異動數"
       },
       "assertions": "未授權搭配 51、0、101 字，核對 FORBIDDEN、零異動及兩筆會員原值。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 的身分判斷仍在讀取表單之前。既有呼叫端依舊提供已驗證的會員代碼。"
     },
     "CLAIM-4": {
       "judgment": "合法名稱只可作用在傳入的會員，不能將主鍵固定為第一筆。",
@@ -534,7 +534,7 @@
         "quote": "核對兩位會員名稱與累計寫入差"
       },
       "assertions": "核對寫入數和兩位會員的完整資料，特別以會員 2 提交 100 字。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 仍以 member_id 綁定 WHERE id，沒有更換身分來源。"
     },
     "CLAIM-5": {
       "judgment": "成功路徑必須提交，不能在同一連線看見值就當作成功。",
@@ -543,7 +543,7 @@
         "quote": "檢查交易狀態及資料"
       },
       "assertions": "檢查資料回讀相符，另以 in_transaction 為假確認交易結束。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 的 with db 在傳回 200 之前結束，交易界線保持不變。"
     },
     "CLAIM-6": {
       "judgment": "寫入後的例外和輸入拒絕是兩條路徑，前者需觸發真正的回滾。",
@@ -552,7 +552,7 @@
         "quote": "AFTER UPDATE 觸發 RAISE(FAIL)，驗證資料與交易狀態"
       },
       "assertions": "AFTER UPDATE 觸發 RAISE(FAIL)，捕捉指定錯誤後比對兩筆原值及交易狀態。",
-      "implementation": "預定核對 BE-1"
+      "implementation": "member.py 保留連線的交易區塊，例外傳給呼叫端，SQLite 會還原更新。"
     },
     "CLAIM-7": {
       "judgment": "靜態表單必須能輸入 100 字並送到原處理器。",
@@ -561,7 +561,7 @@
         "quote": "解析表單控制項及屬性"
       },
       "assertions": "解析欄名、必填、可編輯狀態、上限、按鈕與 POST 目的地。未涵蓋瀏覽器互動。",
-      "implementation": "預定核對 FE-1"
+      "implementation": "profile.html 只調整 maxlength，displayName、必填和提交介面均保留。"
     },
     "CLAIM-8": {
       "judgment": "SQLite 的欄位宣告還須配合 CHECK 和 NOT NULL 才能限制寫入。",
@@ -570,74 +570,166 @@
         "quote": "核對宣告、合法值回讀及錯誤時原值"
       },
       "assertions": "對照 PRAGMA 中的宣告與非空旗標，直接寫入邊界值，拒絕後再讀原值。",
-      "implementation": "預定核對 DB-1"
+      "implementation": "schema.sql 的 VARCHAR 與 CHECK 同時放寬至 100，既有主鍵與兩筆範例資料不變。"
     },
     "TEST-1": {
       "judgment": "逐名比對表單、處理器、SQL、回滾及既有回歸共 36 項。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "核對表單、18 項 API、13 項 SQL、回滾及三項基準。"
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"passed\": 36"
       }
     },
     "FAULT-1": {
       "judgment": "合法的 100 字在提交前被截為 50 字，回應會先失去後半段。須讓 accept_profile.Product.test_api_CASE-04 命中「name truncated」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"c85e173c1971ebb911df79e5128e38a3cc12282657e43c842c6f81b79730ebea\""
       }
     },
     "FAULT-2": {
       "judgment": "超長拒絕路徑仍執行同值更新，僅比較最終姓名會漏掉寫入。須讓 accept_profile.Product.test_api_CASE-05 命中「wrong status or writes」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-05\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"b9ecc5563a1e8e021b149dcbb343e9b8d0bd91457ef9b72e30a11194c26e2621\""
       }
     },
     "FAULT-3": {
       "judgment": "匿名請求被指定為第一位會員，原本應拒絕的合法長度會進入更新路徑。須讓 accept_profile.Product.test_api_CASE-07 命中「wrong status or writes」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-07\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"29eca96a3e26a963677d3f40f3c4016d405fd836765739c78410485fa227f15d\""
       }
     },
     "FAULT-4": {
       "judgment": "把會員 2 導向第一筆資料，即使回應正確也必須抓到錯誤歸屬。須讓 accept_profile.Product.test_api_CASE-04 命中「wrong member」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"94f40913aca31b7ccd0e7abfe460926e54500f75c88b3b1886826371cc8538a7\""
       }
     },
     "FAULT-5": {
       "judgment": "略過交易管理會留下未提交的成功更新，需比對交易狀態。須讓 accept_profile.Product.test_api_CASE-04 命中「commit missing」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"ea88394f5e49241792b29f9311eec10fdcb566989bfd5d44683df09ae9537739\""
       }
     },
     "FAULT-6": {
       "judgment": "拿掉回滾機制後，觸發例外仍能讀到新值或尚未結束的交易。須讓 accept_profile.Product.test_rollback 命中「rollback failed」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_rollback\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"b5b1db826e5632ee5db3c96947ce29330fc840ece6894f9b37c4671391e7d2ed\""
       }
     },
     "FAULT-8": {
       "judgment": "欄寬宣告退回 50 時 CHECK 仍可接受 100 字，因此必須獨立檢查欄位定義。須讓 accept_profile.Product.test_sql_CASE-04 命中「wrong column」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_sql_CASE-04\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"99a38baf9b405e0cf02c0f27ede1f6121951c5627855d5cfd9ad328e3689e815\""
       }
     },
     "FAULT-7": {
       "judgment": "讓處理器將純空格回報成功，應被狀態和寫入斷言攔下。須讓 accept_profile.Product.test_api_CASE-14 命中「wrong status or writes」。",
       "evidence": {
-        "file": "plan.json",
-        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-14\""
+        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "quote": "\"fault\": \"a461aef50e7118a2b4a066c1ea582cd3b760d99db7cdea80206590a28818a939\""
       }
+    }
+  },
+  "changes": {
+    "CHANGE-1fdc015adc83696fcf3a5496": {
+      "tasks": [
+        "TASK-2"
+      ],
+      "reason": "處理器接受一至一百字，拒絕純半形及全形空格。",
+      "impact": "舊有的 51 字拒絕改為成功。101 字仍須拒絕，身分優先順序、本人更新和交易處理不變。",
+      "kind": "behavior",
+      "designs": [
+        "BE-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3",
+        "CLAIM-4",
+        "CLAIM-5",
+        "CLAIM-6"
+      ]
+    },
+    "CHANGE-a2004dcb2f0a37a8058ced5c": {
+      "tasks": [
+        "TASK-3"
+      ],
+      "reason": "表單 maxlength 與 100 字需求對齊。",
+      "impact": "保留欄名、必填和 POST 目標，避免表單先擋下合法名稱。",
+      "kind": "behavior",
+      "designs": [
+        "FE-1"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    "CHANGE-1ef4063f6dd6502f82e24102": {
+      "tasks": [
+        "TASK-1"
+      ],
+      "reason": "同步調整 VARCHAR、CHECK 及純空格約束。",
+      "impact": "直接 SQL 與處理器接受相同長度，空字串與 NULL 仍不得寫入。",
+      "kind": "behavior",
+      "designs": [
+        "DB-1"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    "CHANGE-538c7dcba204ab09e017ffce": {
+      "tasks": [
+        "TASK-1"
+      ],
+      "reason": "更新原有表單斷言的上限。",
+      "impact": "保留欄名與必填檢查，另由表單解析測試核對操作性。",
+      "kind": "test",
+      "claims": [
+        "CLAIM-7"
+      ],
+      "cases": [
+        "CASE-04"
+      ]
+    },
+    "CHANGE-5b0e5daa27d1031691be84f1": {
+      "tasks": [
+        "TASK-1"
+      ],
+      "reason": "將成功、拒絕與回讀值改到 100、101 字的新邊界。",
+      "impact": "原有 50、51 字由逐案測試保留，回讀仍要比對完整內容。",
+      "kind": "test",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "cases": [
+        "CASE-04"
+      ]
+    },
+    "CHANGE-add3152d1e3f8d6194531c07": {
+      "tasks": [
+        "TASK-1"
+      ],
+      "reason": "將資料庫拒絕用例從 51 字移到 101 字。",
+      "impact": "避免把新規格已允許的長度繼續當作錯誤，仍需觀察 IntegrityError。",
+      "kind": "test",
+      "claims": [
+        "CLAIM-8"
+      ],
+      "cases": [
+        "CASE-05"
+      ]
     }
   },
   "reference_hashes": {
     "verification/ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
-    "plan.json": "2eb735f14369bdb0f1a43845d6f6b4f94e2a2e8847652709eabc10db238eeaf2"
+    "plan.json": "2eb735f14369bdb0f1a43845d6f6b4f94e2a2e8847652709eabc10db238eeaf2",
+    "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json": "c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b"
   }
 }

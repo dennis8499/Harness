@@ -4,6 +4,8 @@
 
 [獨立安裝包](../dist/verify-code-logic-1.0.0.zip) · [SHA-256](../dist/verify-code-logic-1.0.0.sha256) · [Skill 原始碼](../skills/verify-code-logic/SKILL.md) · [檢查格式與範例](../skills/verify-code-logic/references/execution.md)
 
+[逐階段實測](dialogue-eval-20261222/index.html#V01/flow/roles)可以比較三個模型的開場交付物、轉場措辭、各階段分工及診斷結果。當規則尚未決定時，[待確認案例](dialogue-eval-20261222/index.html#V-ask/solo/roles)展示如何分開說明已觀測的事實與各選項的預期影響。[轉交重跑](dialogue-eval-20261222/index.html#V-transfer/solo/roles)則展示如何區分先前由誰操作、目前由誰重跑，以及誰判讀結果。
+
 ## 使用方式
 
 開啟目標專案，在已載入技能的新對話輸入以下提示。

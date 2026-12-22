@@ -1,16 +1,16 @@
-<!-- harness-v6 3b8b60c430161529f7933d470957c4caa5646068dfd5bec58e79aecc5e025051 -->
+<!-- harness-v6 2ab615b3758c0ddb901392d190d357bb3c34ef6f5b1554cdcd30a5d5d0410c20 -->
 # member-demo｜雙向一致性報告
 
 **COMPLETE** · retrospective　此份快照只適用於下列版本。即時結果請執行 trace。
 
-計畫版本 82dc9cf47459391957f111108d348311f75b4758eb060a4e821a07a1705f46da
+計畫版本 67499114ed3cb0c10581c2fb57c4478c9cd47f42eb8b7c6b9a7641d4d84d70ca
 
-產品版本 fad7914ff520a75f5db7ebaa35f714a4eab5fed5b33bc4a829a05bedc135ae80
+產品版本 74938103430f54adc9f012db6bf9023ed3079423c7e768516147ebc7fbbaf773
 
 [開發計畫](PLAN.md) · [驗收情境](scenarios.json)
 
-- [計畫審查](reviews/7b1f43fcba0345f3ac8d9678175a20c59435719c0ccc564c7a17da318edf68db.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
-- [實作審查](reviews/46c6399bb6d0436658379ba96b4969500c2fe89aa98c1d9a63faea342f5f001a.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
+- [計畫審查](reviews/9c668fd30386ba543600827cbe0b5181c34cfb1bdb5b26cd1e5f66db284cd4e5.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
+- [實作審查](reviews/3c233d4ebbc4f2558dd2c2766f76db815d0f8c1286e21edbe5cb74e371c118b8.json)　self PASS　隔離環境的合成流程測試，沒有真人核准
 
 | 項目 | 完成 | 必要 |
 |---|---:|---:|
@@ -76,16 +76,16 @@ SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-1, TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · test_current.Profile.test_api | 新上界 | member/test_current.py L19 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 成功回應保留完整名稱 | member/accept_profile.py L71 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · test_current.Profile.test_api | 新上界 | member/test_current.py L19 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-1　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「name truncated」
+- FAULT-1　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「name truncated」
 
 ## CLAIM-2　422 INVALID_NAME，兩筆不變
 
@@ -99,34 +99,34 @@ SRC-2 → REQ-2 → AC-1 → BE-1 → TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 422 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_api_CASE-05 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_api_CASE-06 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-08 · TEST-1 · accept_profile.Product.test_api_CASE-08 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_api_CASE-09 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-10 · TEST-1 · accept_profile.Product.test_api_CASE-10 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-14 · TEST-1 · accept_profile.Product.test_api_CASE-14 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-15 · TEST-1 · accept_profile.Product.test_api_CASE-15 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-19 · TEST-1 · accept_profile.Product.test_api_CASE-19 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-2　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-05　預期失敗訊息「wrong status or writes」
+- FAULT-2　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-05　預期失敗訊息「wrong status or writes」
 
-- FAULT-7　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-14　預期失敗訊息「wrong status or writes」
+- FAULT-7　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-14　預期失敗訊息「wrong status or writes」
 
 ## CLAIM-3　403 FORBIDDEN，兩筆不變
 
@@ -140,17 +140,17 @@ SRC-2 → REQ-2 → AC-1 → BE-1 → TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 403 且零寫入 | member/accept_profile.py L67 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 兩筆保留 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-07 · TEST-1 · accept_profile.Product.test_api_CASE-07 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-11 · TEST-1 · accept_profile.Product.test_api_CASE-11 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-12 · TEST-1 · accept_profile.Product.test_api_CASE-12 | 錯誤碼 | member/accept_profile.py L73 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-3　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-07　預期失敗訊息「wrong status or writes」
+- FAULT-3　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-07　預期失敗訊息「wrong status or writes」
 
 ## CLAIM-4　只修改本人一筆
 
@@ -164,15 +164,15 @@ SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 兩筆完整比對 | member/accept_profile.py L74 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-4　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「wrong member」
+- FAULT-4　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「wrong member」
 
 ## CLAIM-5　提交交易
 
@@ -186,15 +186,15 @@ SRC-1 → REQ-1 → AC-1 → BE-1 → TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_api_CASE-01 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_api_CASE-02 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_api_CASE-03 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_api_CASE-04 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-16 · TEST-1 · accept_profile.Product.test_api_CASE-16 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-17 · TEST-1 · accept_profile.Product.test_api_CASE-17 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-18 · TEST-1 · accept_profile.Product.test_api_CASE-18 | 交易已結束 | member/accept_profile.py L65 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-5　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「commit missing」
+- FAULT-5　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_api_CASE-04　預期失敗訊息「commit missing」
 
 ## CLAIM-6　回滾且交易結束
 
@@ -208,9 +208,9 @@ sample/member.py → REQ-3 → AC-2 → BE-1 → TASK-2
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-13 · TEST-1 · accept_profile.Product.test_rollback | 回滾並結束 | member/accept_profile.py L38 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-13 · TEST-1 · accept_profile.Product.test_rollback | 回滾並結束 | member/accept_profile.py L38 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-6　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　member.py → accept_profile.Product.test_rollback　預期失敗訊息「rollback failed」
+- FAULT-6　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　member.py → accept_profile.Product.test_rollback　預期失敗訊息「rollback failed」
 
 ## CLAIM-7　可操作、必填、上限 100，POST /me/profile
 
@@ -224,8 +224,8 @@ SRC-1 → REQ-1 → AC-1 → FE-1 → TASK-1, TASK-3
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-04 · TEST-1 · accept_profile.Product.test_form | 必填、名稱與上限 | member/accept_profile.py L51 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · test_current.Profile.test_form | 更新必填與長度 | member/test_current.py L16 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_form | 必填、名稱與上限 | member/accept_profile.py L51 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · test_current.Profile.test_form | 更新必填與長度 | member/test_current.py L16 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
 ## CLAIM-8　NOT NULL，長度 1 至 100 且不得只有半形或全形空格
 
@@ -239,35 +239,35 @@ SRC-1, SRC-2 → REQ-1, REQ-2 → AC-1 → DB-1 → TASK-1
 
 | 案例與測試 | 斷言或觀測 | 位置 | 實證 |
 |---|---|---|
-| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-14 · TEST-1 · accept_profile.Product.test_sql_CASE-14 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-15 · TEST-1 · accept_profile.Product.test_sql_CASE-15 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-16 · TEST-1 · accept_profile.Product.test_sql_CASE-16 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-17 · TEST-1 · accept_profile.Product.test_sql_CASE-17 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-18 · TEST-1 · accept_profile.Product.test_sql_CASE-18 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-19 · TEST-1 · accept_profile.Product.test_sql_CASE-19 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-14 · TEST-1 · accept_profile.Product.test_sql_CASE-14 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-15 · TEST-1 · accept_profile.Product.test_sql_CASE-15 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-16 · TEST-1 · accept_profile.Product.test_sql_CASE-16 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-17 · TEST-1 · accept_profile.Product.test_sql_CASE-17 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-18 · TEST-1 · accept_profile.Product.test_sql_CASE-18 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-19 · TEST-1 · accept_profile.Product.test_sql_CASE-19 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
-| CASE-05 · TEST-1 · test_current.Profile.test_constraint | 拒絕 101 字 | member/test_current.py L24 | [PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-14 · TEST-1 · accept_profile.Product.test_sql_CASE-14 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-15 · TEST-1 · accept_profile.Product.test_sql_CASE-15 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-16 · TEST-1 · accept_profile.Product.test_sql_CASE-16 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-17 · TEST-1 · accept_profile.Product.test_sql_CASE-17 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-18 · TEST-1 · accept_profile.Product.test_sql_CASE-18 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-19 · TEST-1 · accept_profile.Product.test_sql_CASE-19 | 欄位宣告和非空 | member/accept_profile.py L82 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-01 · TEST-1 · accept_profile.Product.test_sql_CASE-01 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-02 · TEST-1 · accept_profile.Product.test_sql_CASE-02 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-03 · TEST-1 · accept_profile.Product.test_sql_CASE-03 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-04 · TEST-1 · accept_profile.Product.test_sql_CASE-04 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-05 · TEST-1 · accept_profile.Product.test_sql_CASE-05 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-06 · TEST-1 · accept_profile.Product.test_sql_CASE-06 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-09 · TEST-1 · accept_profile.Product.test_sql_CASE-09 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-14 · TEST-1 · accept_profile.Product.test_sql_CASE-14 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-15 · TEST-1 · accept_profile.Product.test_sql_CASE-15 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-16 · TEST-1 · accept_profile.Product.test_sql_CASE-16 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-17 · TEST-1 · accept_profile.Product.test_sql_CASE-17 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-18 · TEST-1 · accept_profile.Product.test_sql_CASE-18 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-19 · TEST-1 · accept_profile.Product.test_sql_CASE-19 | 完整回讀與拒絕保留 | member/accept_profile.py L91 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
+| CASE-05 · TEST-1 · test_current.Profile.test_constraint | 拒絕 101 字 | member/test_current.py L24 | [PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json) |
 
-- FAULT-8　[PASS](evidence/70626f06e9223045e212ff77d004bfc4acfbdab8a6716c6ed1c2dca80bf0e5dc.json)　schema.sql → accept_profile.Product.test_sql_CASE-04　預期失敗訊息「wrong column」
+- FAULT-8　[PASS](evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json)　schema.sql → accept_profile.Product.test_sql_CASE-04　預期失敗訊息「wrong column」
 
 ## 差異反查
 

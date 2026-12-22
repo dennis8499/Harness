@@ -1,7 +1,7 @@
-<!-- harness-v6 461eb469018c670af54fdcc22823a5ca2195e7dd9be7b5236ade629f660cc4bf -->
+<!-- harness-v6 2dede1f5418ef532112a883bd475f123117ce3e2a008c0cb0af5397b4a18f8f6 -->
 # language-demo 需求確認單
 
-工作版本 `06a1c63ac66dd87e9880023351caf63e5da8bcdcf5451d1615b76d814ff03fee`
+工作版本 `7748d8bd7bd3e8d55e5fa2d1c8e1510eccb04bca0b0625117b3b9359e07c31ec`
 
 可分次回答。請保留題號及原文，提供選項或補件位置。填答後仍須重驗和審查。
 

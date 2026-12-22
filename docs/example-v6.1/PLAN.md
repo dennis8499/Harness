@@ -2,7 +2,7 @@
 
 **正式計畫**　工作代號 member-demo　類型 feature　計畫審查 PASS
 
-內容版本 `82dc9cf47459391957f111108d348311f75b4758eb060a4e821a07a1705f46da`
+內容版本 `67499114ed3cb0c10581c2fb57c4478c9cd47f42eb8b7c6b9a7641d4d84d70ca`
 
 ## 1. 目標及成功條件
 
@@ -89,7 +89,7 @@ profile.html、update_profile 與 members.display_name 的現況上限均為 50 
 
 ### 開工基準
 
-- member · local　確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-21T04:06:47.534992+00:00　版本 `515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976`　[基準證據](<evidence/d0d175ccb4ec52c314dce2f3db98e36488c360c9cd8590e88830a3c0742c7b6c.json>)
+- member · local　確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-22T05:29:47.334703+00:00　版本 `515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976`　[基準證據](<evidence/3586bf3402da45901458e3006391fe9b56778bd1d558c01ea014a12d581df80c.json>)
 
 ### BDD／TDD 情境
 
@@ -261,7 +261,7 @@ python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 .harness/s
 
 本版審查　PASS
 
-[QA fixture 的審查紀錄](reviews/7b1f43fcba0345f3ac8d9678175a20c59435719c0ccc564c7a17da318edf68db.json)　self　合成審查，僅供測試
+[QA fixture 的審查紀錄](reviews/9c668fd30386ba543600827cbe0b5181c34cfb1bdb5b26cd1e5f66db284cd4e5.json)　self　合成審查，僅供測試
 - 自審原因　隔離環境的合成流程測試，沒有真人核准
 - 從原話推導　必填和最多 100 字構成閉區間。另從舊版處理器追出身分優先與交易回滾義務。
 - 反例查核　分開核對 50、51、100、101 字及無權限伴隨錯誤輸入。另測寫入後例外。

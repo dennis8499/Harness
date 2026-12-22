@@ -129,6 +129,7 @@ def check_examples():
         preview = command("glossary",key)
         assert preview["state"]=="WAITING_DECISION" and len(preview["language"]["pending"])==6
         assert not preview["proposal"]
+        assert command("status",key,"--brief")["phase"]=="context-engineering"
         shared = root/".harness/ubiquitous-language.json"
         for n, left in [(2,4),(4,0)]:
             draft = command("follow-up",key)
@@ -137,6 +138,9 @@ def check_examples():
             (work/"reply.json").write_bytes(json.dumps(dict(work=key,revision=draft["revision"],answers=answers)).encode())
             result=command("resolve",key,"--file","reply.json")
             assert len(result["language"]["questions"])==left and not result["can_begin"]
+            progress=command("status",key,"--brief")
+            assert progress["phase"]==("context-engineering" if left else "specification"),progress
+            assert progress["language"]["confirmed"]==6-left and not progress["can_begin"]
             assert not shared.exists()
         approved=command("glossary",key)
         assert approved["state"]=="READY" and len(approved["changes"])==6
