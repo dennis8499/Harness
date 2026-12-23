@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22T05:29:47+00:00",
+  "time": "2026-12-23T11:54:24+00:00",
   "versions": {
     "python": "3.14.7",
     "uv": "0.13.1",
@@ -1139,7 +1139,7 @@
       ]
     }
   ],
-  "subject": "7e0b5e920da31a63465c0ddf50250f57432e49a8d3f268d535bb776887335417",
+  "subject": "5b47933dc8b5d0bdfafd64be7902756eb43dad5c7176f16b0ddfe467aeee006b",
   "inputs": {
     "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -1150,7 +1150,7 @@
     "skill/layout.py": "34841df955daaedd2f6797a6d25a7041ecf40f4c1236749466c961500a8a469e",
     "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
     "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
-    "skill/report.py": "207154dcd42d188d056aad53b73af69b5660aea2ba7657448f7d5307bf4a81fb",
+    "skill/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
     "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
     "skill/workspace.py": "85fa6f3b39dc8ee4c5f74adede1bb90f0f6d3e8bded796519b5010b83499dd95",
     "skill/intake.py": "d69eaceb605b2c7a2a500328b976a0fd0bf19d6434d2a3253a2cda763ef16b94",
@@ -1176,6 +1176,6 @@
   "evidence": {},
   "questions": [],
   "status": "VERIFIED",
-  "document_sha256": "95e3ca3d5bb889b971cde8efff92b21a0bff2d53ab302fc7c7cac19a837df0cd",
-  "counterexamples_sha256": "79d8aaa730a76d6850528f6b09745b37e34f4795cbf46ce4bd901c2e9df84d13"
+  "document_sha256": "224b35f02ebcc95ec9a1fa6385d3edf7f136ecffc33e85b7a2230bea0e0dc85a",
+  "counterexamples_sha256": "eeff805172246ed055b30ecab16c15be8671d9f4b01c7f11df312be8f38f8cac"
 }

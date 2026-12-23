@@ -1,5 +1,5 @@
 {
-  "subject": "c96737c0ccd0e33d870173b8c0db8e0ade55be5c7c084662ac73623ed57c5b9a",
+  "subject": "baef6c698735d830a56ad50d87c8c1996e7adef8ab18023fc89397373e5f75df",
   "by": "QA fixture",
   "mode": "self",
   "reason": "隔離環境的合成流程測試，沒有真人核准",
@@ -575,63 +575,63 @@
     "TEST-1": {
       "judgment": "逐名比對表單、處理器、SQL、回滾及既有回歸共 36 項。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"passed\": 36"
       }
     },
     "FAULT-1": {
       "judgment": "合法的 100 字在提交前被截為 50 字，回應會先失去後半段。須讓 accept_profile.Product.test_api_CASE-04 命中「name truncated」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"c85e173c1971ebb911df79e5128e38a3cc12282657e43c842c6f81b79730ebea\""
       }
     },
     "FAULT-2": {
       "judgment": "超長拒絕路徑仍執行同值更新，僅比較最終姓名會漏掉寫入。須讓 accept_profile.Product.test_api_CASE-05 命中「wrong status or writes」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"b9ecc5563a1e8e021b149dcbb343e9b8d0bd91457ef9b72e30a11194c26e2621\""
       }
     },
     "FAULT-3": {
       "judgment": "匿名請求被指定為第一位會員，原本應拒絕的合法長度會進入更新路徑。須讓 accept_profile.Product.test_api_CASE-07 命中「wrong status or writes」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"29eca96a3e26a963677d3f40f3c4016d405fd836765739c78410485fa227f15d\""
       }
     },
     "FAULT-4": {
       "judgment": "把會員 2 導向第一筆資料，即使回應正確也必須抓到錯誤歸屬。須讓 accept_profile.Product.test_api_CASE-04 命中「wrong member」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"94f40913aca31b7ccd0e7abfe460926e54500f75c88b3b1886826371cc8538a7\""
       }
     },
     "FAULT-5": {
       "judgment": "略過交易管理會留下未提交的成功更新，需比對交易狀態。須讓 accept_profile.Product.test_api_CASE-04 命中「commit missing」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"ea88394f5e49241792b29f9311eec10fdcb566989bfd5d44683df09ae9537739\""
       }
     },
     "FAULT-6": {
       "judgment": "拿掉回滾機制後，觸發例外仍能讀到新值或尚未結束的交易。須讓 accept_profile.Product.test_rollback 命中「rollback failed」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"b5b1db826e5632ee5db3c96947ce29330fc840ece6894f9b37c4671391e7d2ed\""
       }
     },
     "FAULT-8": {
       "judgment": "欄寬宣告退回 50 時 CHECK 仍可接受 100 字，因此必須獨立檢查欄位定義。須讓 accept_profile.Product.test_sql_CASE-04 命中「wrong column」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"99a38baf9b405e0cf02c0f27ede1f6121951c5627855d5cfd9ad328e3689e815\""
       }
     },
     "FAULT-7": {
       "judgment": "讓處理器將純空格回報成功，應被狀態和寫入斷言攔下。須讓 accept_profile.Product.test_api_CASE-14 命中「wrong status or writes」。",
       "evidence": {
-        "file": "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json",
+        "file": "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json",
         "quote": "\"fault\": \"a461aef50e7118a2b4a066c1ea582cd3b760d99db7cdea80206590a28818a939\""
       }
     }
@@ -730,6 +730,6 @@
   "reference_hashes": {
     "verification/ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "plan.json": "2eb735f14369bdb0f1a43845d6f6b4f94e2a2e8847652709eabc10db238eeaf2",
-    "evidence/c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b.json": "c98094d2d1bb7ead19825f38aac6156c0b90ead94763457beb2ec549eccc2a6b"
+    "evidence/25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098.json": "25c6767d6abf2bf0dc9083b2f3bf3b710ddeb7971a73a7728a3e2e4837624098"
   }
 }

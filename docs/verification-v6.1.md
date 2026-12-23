@@ -1,6 +1,15 @@
 # Harness 6.1.0 驗證紀錄
 
-[VSIX](../dist/harness-workflow-6.1.0.vsix) · [獨立 Skill](../dist/harness-skill-6.1.0.zip) · [四個練習專案](../dist/harness-example-6.1.0.zip) · [SHA-256](../dist/SHA256SUMS.txt)
+[VSIX](../dist/harness-workflow-6.1.0.vsix) · [獨立 Skill](../dist/harness-skill-6.1.0.zip) · [四個練習專案](../dist/harness-example-6.1.0.zip) · [SHA-256](../dist/SHA256SUMS.txt) · [Verify Code Logic 1.0.0](../dist/verify-code-logic-1.0.0.zip) · [Verify Code Logic SHA-256](../dist/verify-code-logic-1.0.0.sha256)
+
+## 2026 年 12 月 23 日發行前重建
+
+從目前 `main` 重建 6.1.0 安裝包，納入 Markdown 表格儲存格跳脫修正。完整會員範例已用目前 verifier 重跑，重新產生同版驗證、審查及追溯證據。
+
+- Windows 使用 Python 3.14.7、Node.js 24.21.0、vsce 3.6.2 與 VS Code 1.151.1。Harness Python 測試 194 項，193 項通過，1 項僅適用 POSIX 權限的測試略過；Node 測試 8 項全通過；Skill 對話測試 13 項全通過。
+- 新版 VSIX extension-host smoke 通過，註冊 30 個指令，reconcile、contract、Z3、Hypothesis、CrossHair、mutation 與 semantics 檢查全通過。會員範例的 19 個案例及前端、後端、資料表契約全通過。
+- 會員、調撥與重送練習均重新通過。發行檢查核對 25 個 Harness 壓縮檔、103 個 Skill 檔案及 366 個文件連結；會員完整範例在暫時移除基準時受阻，還原原始基準後回到 `COMPLETE`。1.0.0 至 6.0.0 歷史安裝保護檢查均通過。
+- Verify Code Logic 1.0.0 的 18 項測試全通過；獨立 ZIP 的校驗碼檢查與安裝、scan、run、status、replay smoke 均通過。
 
 ## 2026 年 12 月 22 日階段對話更新
 

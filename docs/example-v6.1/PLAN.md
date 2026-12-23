@@ -2,7 +2,7 @@
 
 **正式計畫**　工作代號 member-demo　類型 feature　計畫審查 PASS
 
-內容版本 `67499114ed3cb0c10581c2fb57c4478c9cd47f42eb8b7c6b9a7641d4d84d70ca`
+內容版本 `8ba6adc78e33dffff305070ae269f44300270d2bb0799edd40cb3a4bc66496a4`
 
 ## 1. 目標及成功條件
 
@@ -89,7 +89,7 @@ profile.html、update_profile 與 members.display_name 的現況上限均為 50 
 
 ### 開工基準
 
-- member · local　確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-22T05:29:47.334703+00:00　版本 `515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976`　[基準證據](<evidence/3586bf3402da45901458e3006391fe9b56778bd1d558c01ea014a12d581df80c.json>)
+- member · local　確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-23T11:54:24.673483+00:00　版本 `515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976`　[基準證據](<evidence/98836810fffbdb24f0df682c3de30ac94dc4f23356f0522337724eb2f74ab2d6.json>)
 
 ### BDD／TDD 情境
 
@@ -110,11 +110,11 @@ profile.html、update_profile 與 members.display_name 的現況上限均為 50 
 | CASE-11 | REQ-2, AC-1, CLAIM-3 | 先檢查空值 ／ 會員 1 為小明，會員 2 為小美 ／ 無權限且送出空字串 ／ 回傳 403，兩人名稱均不變 | [0,""] | [403,0,0,0] | MUT-8 | TASK-2 | TEST-1 |
 | CASE-12 | REQ-2, AC-1, CLAIM-3 | 權限檢查被長度錯誤蓋過 ／ 會員 1 為小明，會員 2 為小美 ／ 無權限且送出 101 字 ／ 回傳 403，兩人名稱均不變 | [0,"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z"] | [403,0,0,0] | MUT-8 | TASK-2 | TEST-1 |
 | CASE-14 | REQ-1, REQ-2, AC-1, CLAIM-2, CLAIM-8 | 半形空格被視為可見名稱 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 ' ' ／ 拒絕，零寫入 | [1," "] | [422,0,0,0] | MUT-11 | TASK-1, TASK-2 | TEST-1 |
-| CASE-15 | REQ-1, REQ-2, AC-1, CLAIM-2, CLAIM-8 | 全形空格未拒絕 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 '\u3000' ／ 拒絕，零寫入 | [1,"　"] | [422,0,0,0] | MUT-11 | TASK-1, TASK-2 | TEST-1 |
+| CASE-15 | REQ-1, REQ-2, AC-1, CLAIM-2, CLAIM-8 | 全形空格未拒絕 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 '\\u3000' ／ 拒絕，零寫入 | [1,"　"] | [422,0,0,0] | MUT-11 | TASK-1, TASK-2 | TEST-1 |
 | CASE-16 | REQ-1, REQ-2, AC-1, CLAIM-1, CLAIM-4, CLAIM-5, CLAIM-8 | 意外裁掉合法名稱兩側空格 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 ' 林 ' ／ 原文完整寫入 | [1," 林 "] | [200,1,1,3] | — | TASK-1, TASK-2 | TEST-1 |
 | CASE-17 | REQ-1, REQ-2, AC-1, CLAIM-1, CLAIM-4, CLAIM-5, CLAIM-8 | 兩字名稱被誤判 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 '李林' ／ 原文完整寫入 | [1,"李林"] | [200,1,1,2] | — | TASK-1, TASK-2 | TEST-1 |
 | CASE-18 | REQ-1, REQ-2, AC-1, CLAIM-1, CLAIM-4, CLAIM-5, CLAIM-8 | 上界前一字遭拒絕 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 '李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李' ／ 原文完整寫入 | [1,"李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李"] | [200,1,1,99] | MUT-1, MUT-9 | TASK-1, TASK-2 | TEST-1 |
-| CASE-19 | REQ-1, REQ-2, AC-1, CLAIM-2, CLAIM-8 | 混用半形與全形空格被接受 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 ' \u3000' ／ 拒絕，零寫入 | [1," 　"] | [422,0,0,0] | MUT-11 | TASK-1, TASK-2 | TEST-1 |
+| CASE-19 | REQ-1, REQ-2, AC-1, CLAIM-2, CLAIM-8 | 混用半形與全形空格被接受 ／ 會員 1 為小明，會員 2 為小美 ／ 小明送出 ' \\u3000' ／ 拒絕，零寫入 | [1," 　"] | [422,0,0,0] | MUT-11 | TASK-1, TASK-2 | TEST-1 |
 | CASE-13 | REQ-3, AC-2, CLAIM-6 | 寫入例外仍保留部分異動 ／ 會員 1 原名小明，已授權 ／ 寫入小林後 SQLite 觸發例外 ／ 交易結束且兩人原名不變 | [1,2,true] | 1 | MUT-10 | TASK-2 | TEST-1 |
 
 ### 三層開發文件
@@ -261,7 +261,7 @@ python -I -B .agents/skills/harness/scripts/bootstrap.py --timeout 90 .harness/s
 
 本版審查　PASS
 
-[QA fixture 的審查紀錄](reviews/9c668fd30386ba543600827cbe0b5181c34cfb1bdb5b26cd1e5f66db284cd4e5.json)　self　合成審查，僅供測試
+[QA fixture 的審查紀錄](reviews/bc102186c0c0bc4228fbbb1443e94f4a31c7966ff2e15aa4229ba8a24b72dbbc.json)　self　合成審查，僅供測試
 - 自審原因　隔離環境的合成流程測試，沒有真人核准
 - 從原話推導　必填和最多 100 字構成閉區間。另從舊版處理器追出身分優先與交易回滾義務。
 - 反例查核　分開核對 50、51、100、101 字及無權限伴隨錯誤輸入。另測寫入後例外。

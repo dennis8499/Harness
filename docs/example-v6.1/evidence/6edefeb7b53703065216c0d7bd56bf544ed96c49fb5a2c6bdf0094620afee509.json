@@ -1,9 +1,9 @@
 {
-  "subject": "8979d47393f24a362a107318fa1c20b75e78b0da011e073ca4d0790c200be7d6",
+  "subject": "8a2595fdba6f15d1768305ace481f35116888fa4d4473ea1785004b1ba5a9b40",
   "id": "TEST-1",
   "stage": "red",
   "exit": 1,
-  "output_sha256": "ba4054b29577859f8150cfefc81f769e50c8c0db6292394c473005008d6c6138",
+  "output_sha256": "02082b698cbf12fdc56ffe48670113b302dd9617be0790964506f154e03f66c8",
   "argv": [
     "{python}",
     "-B",

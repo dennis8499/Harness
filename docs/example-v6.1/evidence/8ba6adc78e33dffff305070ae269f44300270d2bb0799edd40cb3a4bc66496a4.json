@@ -1,5 +1,5 @@
 {
-  "inputs": "d75404108878e81c6bc7375ec18759eea85a72d19658d22fdf7dfff33f0b6925",
+  "inputs": "56609ba4a30db73b51674350437c1fbd0c2a71b31543eee147f7e8d517c292e7",
   "input_hashes": {
     "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -10,7 +10,7 @@
     "skill/layout.py": "34841df955daaedd2f6797a6d25a7041ecf40f4c1236749466c961500a8a469e",
     "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
     "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
-    "skill/report.py": "207154dcd42d188d056aad53b73af69b5660aea2ba7657448f7d5307bf4a81fb",
+    "skill/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
     "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
     "skill/workspace.py": "85fa6f3b39dc8ee4c5f74adede1bb90f0f6d3e8bded796519b5010b83499dd95",
     "skill/intake.py": "d69eaceb605b2c7a2a500328b976a0fd0bf19d6434d2a3253a2cda763ef16b94",
@@ -26,9 +26,9 @@
     "mutants.py": "131ee62d2856b918632be4d020e96b5987c0a9fbb681cd3a894289c6815dcb73",
     "test_properties.py": "205852bedc27134e1c46c1db6df3ba355fd5a818be471b3669a060852bc4bebc",
     "context.md": "268b9decd90e77d43a9aa72c2a23a57e3aeb5d9a8b22649508f8119bd6b87fdc",
-    "verification/results.json": "f400016526a59637f39086e75290670a1ba2d8d26acf82445bb4cda746ad754b",
-    "development-spec.md": "95e3ca3d5bb889b971cde8efff92b21a0bff2d53ab302fc7c7cac19a837df0cd",
-    "verification/counterexamples.json": "79d8aaa730a76d6850528f6b09745b37e34f4795cbf46ce4bd901c2e9df84d13",
+    "verification/results.json": "c509bef8a0c80736f68d49c5923931b0a5e749452b46ea26768a39dca75ec9ba",
+    "development-spec.md": "224b35f02ebcc95ec9a1fa6385d3edf7f136ecffc33e85b7a2230bea0e0dc85a",
+    "verification/counterexamples.json": "eeff805172246ed055b30ecab16c15be8671d9f4b01c7f11df312be8f38f8cac",
     "proofs": {},
     "tool/baseline.py": "fc4ad3408c15953d78a5a0dbe1c09e75c9b6dc2d6d79979e33b9da3bbec277b7",
     "tool/bootstrap.py": "03761385cdd7f4a0722c5ebe075d16b179eabcb6a33e040bb20d83fed3b95ae5",
@@ -53,7 +53,7 @@
     "tool/product_results.py": "a1dac1d18def5759832d40cdec6466cd67af89969ad16e52a73278b78af67b98",
     "tool/reconcile.py": "72a8ccfded68163e6292fca5ae11846d08c910fc421f409cdc3536bf65f70655",
     "tool/replan.py": "8a1b8f1593504b2f33cbc3a95dcd379641e9d6430943b84cb0f71f636cee3e8c",
-    "tool/report.py": "207154dcd42d188d056aad53b73af69b5660aea2ba7657448f7d5307bf4a81fb",
+    "tool/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
     "tool/reviewing.py": "21cfae4cdf1873b9bc0e84b153335f7f47b24e944bacb41e4797d32f209bcc27",
     "tool/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
     "tool/traceability.py": "b3edf85af6056d68afde6be58e3be516a9c3cd6eac6b3f74f7f73e3bb3635865",
@@ -1736,7 +1736,7 @@
     }
   },
   "report": {
-    "time": "2026-12-22T05:29:47+00:00",
+    "time": "2026-12-23T11:54:24+00:00",
     "versions": {
       "python": "3.14.7",
       "uv": "0.13.1",
@@ -2876,7 +2876,7 @@
         ]
       }
     ],
-    "subject": "7e0b5e920da31a63465c0ddf50250f57432e49a8d3f268d535bb776887335417",
+    "subject": "5b47933dc8b5d0bdfafd64be7902756eb43dad5c7176f16b0ddfe467aeee006b",
     "inputs": {
       "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
       "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -2887,7 +2887,7 @@
       "skill/layout.py": "34841df955daaedd2f6797a6d25a7041ecf40f4c1236749466c961500a8a469e",
       "skill/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
       "skill/check_model.py": "3e248d32f053abe6f419401f07edbe9f651c08ca5cc4c021c394b5a29c4ef90e",
-      "skill/report.py": "207154dcd42d188d056aad53b73af69b5660aea2ba7657448f7d5307bf4a81fb",
+      "skill/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
       "skill/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
       "skill/workspace.py": "85fa6f3b39dc8ee4c5f74adede1bb90f0f6d3e8bded796519b5010b83499dd95",
       "skill/intake.py": "d69eaceb605b2c7a2a500328b976a0fd0bf19d6434d2a3253a2cda763ef16b94",
@@ -2913,16 +2913,16 @@
     "evidence": {},
     "questions": [],
     "status": "VERIFIED",
-    "document_sha256": "95e3ca3d5bb889b971cde8efff92b21a0bff2d53ab302fc7c7cac19a837df0cd",
-    "counterexamples_sha256": "79d8aaa730a76d6850528f6b09745b37e34f4795cbf46ce4bd901c2e9df84d13"
+    "document_sha256": "224b35f02ebcc95ec9a1fa6385d3edf7f136ecffc33e85b7a2230bea0e0dc85a",
+    "counterexamples_sha256": "eeff805172246ed055b30ecab16c15be8671d9f4b01c7f11df312be8f38f8cac"
   },
   "context": "本機範例沿 sample/profile.html 的 displayName 追至 sample/member.py 的 update_profile，最後寫入 sample/schema.sql 的 members.display_name。現有表單、處理器與 CHECK 上限均為 50。基準測試使用記憶體 SQLite。\n",
   "baselines": {
     "member": {
       "kind": "local",
       "revision": "515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976",
-      "sha256": "3586bf3402da45901458e3006391fe9b56778bd1d558c01ea014a12d581df80c",
-      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-22T05:29:47.334703+00:00"
+      "sha256": "98836810fffbdb24f0df682c3de30ac94dc4f23356f0522337724eb2f74ab2d6",
+      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-23T11:54:24.673483+00:00"
     }
   }
 }
