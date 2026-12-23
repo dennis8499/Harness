@@ -41,7 +41,8 @@ def bullets(lines):
 
 
 def cell(value):
-    return str(value).replace("|", r"\|").replace("\n", " ")
+    text = str(value).replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    return text.replace("\\", "\\\\").replace("|", r"\|")
 
 
 def rerun_command(work, timeout):

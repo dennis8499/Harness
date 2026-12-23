@@ -20,8 +20,19 @@ import check_model
 from engines import crosshair_rows, run_engine
 from review_fixtures import question, scope, member_solution
 from reconcile import balance, equal, read_json, reconcile
-from report import encode, file_hash, rerun_command, write
+from report import cell, encode, file_hash, rerun_command, write
 from verify import existing, generate, generated_hash, outcome, publish
+
+
+class ReportFormatting(unittest.TestCase):
+    def test_cell_escapes_markdown_table_boundaries(self):
+        self.assertEqual(cell("left|right"), r"left\|right")
+        self.assertEqual(cell(r"left\|right"), r"left\\\|right")
+        self.assertEqual(cell(r"left\\|right"), r"left\\\\\|right")
+        self.assertEqual(cell(r"left\right"), r"left\\right")
+        self.assertEqual(cell("left\r\nright"), "left right")
+        self.assertEqual(cell("left\rright"), "left right")
+        self.assertEqual(cell("left\nright"), "left right")
 
 
 class WorkFixture(unittest.TestCase):
