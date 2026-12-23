@@ -148,6 +148,8 @@ class Regression(unittest.TestCase):
                      ["import smtp, smtp.client","import sys"],["import smtp","from . import smtp"]):
             with self.assertRaises(ValueError):
                 static_checks.control(self.root,rule,pair)
+        with self.assertRaises(ValueError):
+            static_checks.control(self.root,rule,["import smtp, storage","import sys"],[dict(forbid="storage")])
         static_checks.control(self.root,rule,["from smtp.client import send","import smtp_tools"])
 
     def test_R10_R11_R12_paths_ambiguity_and_catalog(self):

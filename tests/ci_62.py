@@ -55,6 +55,7 @@ def main():
             sys.path.insert(0,str(ROOT/"tests"))
             from verify_release import check_published_example
             check_published_example()
+            subprocess.run([python,*FLAGS,ROOT/"tests/check_gate_example.py"],cwd=installed,check=True)
 
 
 if __name__=="__main__":

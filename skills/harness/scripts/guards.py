@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 import re
 
 from delivery import archived, last, final_proofs
-import layout
 from reconcile import read_json, require, text
 from report import encode, file_hash, write
 from workspace import child, fields, hash_object, identifier, matches, reserved, strings
@@ -228,7 +227,10 @@ def prevention(work, events, status, plan, ledger, *, evaluate=False):
                 pair.append(raw.decode("utf-8-sig"))
             if evaluate:
                 import static_checks
-                static_checks.control(work.parents[2], rule, pair)
+                other = [r for r in bindings(work,plan)["rules"] if r["id"]!=key
+                         and r["language"]==rule["language"] and r["repo"]==repo
+                         and (any(matches(p,r["paths"]) for p in scope) or any(matches(p,scope) for p in r["paths"]))]
+                static_checks.control(work.parents[2], rule, pair, other)
         owner, = [r["path"] for r in plan["repos"] if r["id"] == repo]
         entry.update(id=key, kind=kind, repo=owner, paths=scope, work=work.name, source=source,
                      proof=hash_object([status["review_subject"],row,files]),version=1,active=True)
@@ -256,7 +258,8 @@ def project(work, args, read_status):
     def preview():
         current = catalog(root)
         info = bindings(work, plan)
-        info.update(work=work.name, state="READY", changes=[], proposal=None,
+        active = [e for e in current["entries"] if e["active"]] if not frozen["sample"] else []
+        info.update(work=work.name, state="READY", changes=[], proposal=None,active=active,
                     catalog_changed=hash_object(current)!=frozen["catalog"])
         if apply and any(p["proposal"] == apply and p["work"] == work.name
                          and p["change"]["id"] == (publish or retire) and p["change"]["active"] == bool(publish)
@@ -270,6 +273,7 @@ def project(work, args, read_status):
             if status["state"] in ("ACCEPTED","COMPLETE"):
                 actions = prevention(work, events, status, plan, ledger)
                 info["prevention"] = actions
+                info["can_publish"] = status["state"]=="COMPLETE" and not frozen["sample"]
                 info["gaps"].extend(actions["missing"])
             if not publish:
                 return info, current

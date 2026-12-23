@@ -1,5 +1,5 @@
 {
-  "inputs": "3445adf05d7fab5a1a452b9cb77c912c73811acc266e0ec6bebdf70596286d44",
+  "inputs": "a38747591259a92fada734b7f455eb968981caed3af1c89219f91efe57899a21",
   "input_hashes": {
     "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -19,11 +19,11 @@
     "skill/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
     "skill/inquiry.py": "cc2446be56aa38494f3eea532bb4f38fe8d3884387c18df6f451142531346ad4",
     "skill/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
-    "skill/guards.py": "b9cb66d3d4c4865d2f21fc975510941e87e264360895fee9631f8de3ffad0a65",
+    "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
     "skill/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
     "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
-    "skill/static_checks.py": "1843a0ba3c06055b309d7dbfb0a52b0896fd4526a79afd12b82b4cf7aa216cd2",
-    "skill/gate.py": "2dfd3303c85ca73ec5f504eb1c8d7c858df826481bd1cecdc7655bb3d2a31872",
+    "skill/static_checks.py": "52adead5cd93e4484c84d56b7e5b84590c0d9d8bdffa59d06de5a83ffd2d8506",
+    "skill/gate.py": "c1d4f6b05ccbc2f60bc06938595d707b55e80649fbe1e41b4f99f3f5fb884fe5",
     "plan.json": "c2b6696e4139ce75278f8069cfe49086d63ca1c0ca41909d3e0230e884f6d1ba",
     "verification/guards-base.json": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
     "verification/language-base.json": "765ec6c627d29fd555ad8535338c96721b8781cdac7234cf7f7a8c414fafceb5",
@@ -32,9 +32,9 @@
     "mutants.py": "131ee62d2856b918632be4d020e96b5987c0a9fbb681cd3a894289c6815dcb73",
     "test_properties.py": "205852bedc27134e1c46c1db6df3ba355fd5a818be471b3669a060852bc4bebc",
     "context.md": "268b9decd90e77d43a9aa72c2a23a57e3aeb5d9a8b22649508f8119bd6b87fdc",
-    "verification/results.json": "b06758722b80ddbb6f0361961dcb809ede70b557d0518ae180f53f302327e5fe",
-    "development-spec.md": "7ab6fb12fe72efc04c63effdd5efaa702a61a8f87cfa50acd87c6221d34a07eb",
-    "verification/counterexamples.json": "52e8dc37293b5525291aec2258e02ea3d3e796f1911e7cd33c418d10d5525152",
+    "verification/results.json": "44ba7582850c5722325afb51bee914ceb39b11a0be72d95972e39412de3cd614",
+    "development-spec.md": "125d34fcc5db5ad801c21554871557ec9022d0820dfc75642f0b540ba53d564d",
+    "verification/counterexamples.json": "6fed041e42cfb0253ed99f7a2a04634e53c0c0b88147b1a52a45b2d3080cc300",
     "proofs": {},
     "tool/baseline.py": "fc4ad3408c15953d78a5a0dbe1c09e75c9b6dc2d6d79979e33b9da3bbec277b7",
     "tool/bootstrap.py": "72bc997dc3134c53ceb7696d0103c604558a4ea0ac86a46f803c9329c3680f23",
@@ -48,9 +48,9 @@
     "tool/design_docs.py": "265be0deabd7f09a4be568a1005a2af5d36220c5c7cc1aa5ad7159d169fdf380",
     "tool/development.py": "a966595d56f599c533f6d3a8c12c800aeb3ec0255e8ca432f5b582d2e96e51df",
     "tool/engines.py": "5d1c89d1e47dbb5e0876f19095daa104e90a1c8f8566b857c6de488422cc8243",
-    "tool/gate.py": "2dfd3303c85ca73ec5f504eb1c8d7c858df826481bd1cecdc7655bb3d2a31872",
+    "tool/gate.py": "c1d4f6b05ccbc2f60bc06938595d707b55e80649fbe1e41b4f99f3f5fb884fe5",
     "tool/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
-    "tool/guards.py": "b9cb66d3d4c4865d2f21fc975510941e87e264360895fee9631f8de3ffad0a65",
+    "tool/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
     "tool/handoff.py": "8359743c92677a8bd5ad054528e8b2f058182fe95797e22e43ab46e504a0666b",
     "tool/inquiry.py": "cc2446be56aa38494f3eea532bb4f38fe8d3884387c18df6f451142531346ad4",
     "tool/insights.py": "4841ddcfd49f2698b684bf729da881931ba26567be0d1a9970498ec9ac6c87c2",
@@ -65,7 +65,7 @@
     "tool/report.py": "a8030d9e6029dca4a30a604b4b57337f105ca820e39f5d2ae130d9361c308d09",
     "tool/reviewing.py": "21492d191daa010276ffe018542f4279b4bfa4c9bc1ec3f4d1d76b288359ce03",
     "tool/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
-    "tool/static_checks.py": "1843a0ba3c06055b309d7dbfb0a52b0896fd4526a79afd12b82b4cf7aa216cd2",
+    "tool/static_checks.py": "52adead5cd93e4484c84d56b7e5b84590c0d9d8bdffa59d06de5a83ffd2d8506",
     "tool/traceability.py": "b3edf85af6056d68afde6be58e3be516a9c3cd6eac6b3f74f7f73e3bb3635865",
     "tool/tracing.py": "cbfe1f906f59a2a6b72198420a338ad4b6262cc7bd93160658da2eef9109e6dc",
     "tool/verify.py": "44ca9763d5bb2537e4f37de104e8c2890c0e956b169efb1e6216ab4b8b66d977",
@@ -1753,7 +1753,7 @@
     }
   },
   "report": {
-    "time": "2026-12-23T13:06:12+00:00",
+    "time": "2026-12-23T13:14:36+00:00",
     "versions": {
       "python": "3.14.7",
       "uv": "0.13.1",
@@ -2893,7 +2893,7 @@
         ]
       }
     ],
-    "subject": "7537814a8e651f4dccf5a9361fddd083e0ad1b47034a3b9c00bb9c20b4eac9ae",
+    "subject": "20262d17b34f7f9352b6279c968aebd131e2df96c646ca04e4bf5036f265fcff",
     "inputs": {
       "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
       "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -2913,11 +2913,11 @@
       "skill/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
       "skill/inquiry.py": "cc2446be56aa38494f3eea532bb4f38fe8d3884387c18df6f451142531346ad4",
       "skill/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
-      "skill/guards.py": "b9cb66d3d4c4865d2f21fc975510941e87e264360895fee9631f8de3ffad0a65",
+      "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
       "skill/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
       "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
-      "skill/static_checks.py": "1843a0ba3c06055b309d7dbfb0a52b0896fd4526a79afd12b82b4cf7aa216cd2",
-      "skill/gate.py": "2dfd3303c85ca73ec5f504eb1c8d7c858df826481bd1cecdc7655bb3d2a31872",
+      "skill/static_checks.py": "52adead5cd93e4484c84d56b7e5b84590c0d9d8bdffa59d06de5a83ffd2d8506",
+      "skill/gate.py": "c1d4f6b05ccbc2f60bc06938595d707b55e80649fbe1e41b4f99f3f5fb884fe5",
       "plan.json": "c2b6696e4139ce75278f8069cfe49086d63ca1c0ca41909d3e0230e884f6d1ba",
       "verification/guards-base.json": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
       "verification/language-base.json": "765ec6c627d29fd555ad8535338c96721b8781cdac7234cf7f7a8c414fafceb5",
@@ -2936,16 +2936,16 @@
     "evidence": {},
     "questions": [],
     "status": "VERIFIED",
-    "document_sha256": "7ab6fb12fe72efc04c63effdd5efaa702a61a8f87cfa50acd87c6221d34a07eb",
-    "counterexamples_sha256": "52e8dc37293b5525291aec2258e02ea3d3e796f1911e7cd33c418d10d5525152"
+    "document_sha256": "125d34fcc5db5ad801c21554871557ec9022d0820dfc75642f0b540ba53d564d",
+    "counterexamples_sha256": "6fed041e42cfb0253ed99f7a2a04634e53c0c0b88147b1a52a45b2d3080cc300"
   },
   "context": "本機範例沿 sample/profile.html 的 displayName 追至 sample/member.py 的 update_profile，最後寫入 sample/schema.sql 的 members.display_name。現有表單、處理器與 CHECK 上限均為 50。基準測試使用記憶體 SQLite。\n",
   "baselines": {
     "member": {
       "kind": "local",
       "revision": "515a55fd986dbdbd4a9087d21be1794b2cdffa3a558f84ca82502d86c58e3976",
-      "sha256": "e51e53cb7caa2336e6b3c921004a6a5e4932e127ceeaaace141365e094acd727",
-      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-23T13:06:12.920369+00:00"
+      "sha256": "efd0b519b26ef654646a2cbdad65bf95b6cbe2d8e0e1b853c0806902013306bb",
+      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-23T13:14:36.382896+00:00"
     }
   }
 }

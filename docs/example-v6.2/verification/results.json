@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-23T13:06:12+00:00",
+  "time": "2026-12-23T13:14:36+00:00",
   "versions": {
     "python": "3.14.7",
     "uv": "0.13.1",
@@ -1139,7 +1139,7 @@
       ]
     }
   ],
-  "subject": "7537814a8e651f4dccf5a9361fddd083e0ad1b47034a3b9c00bb9c20b4eac9ae",
+  "subject": "20262d17b34f7f9352b6279c968aebd131e2df96c646ca04e4bf5036f265fcff",
   "inputs": {
     "ledger.json": "2426438f56f33ec5e76bd45dab0b51a6ab0228e045175ef7bc3c63f936571d58",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -1159,11 +1159,11 @@
     "skill/semantics.py": "bd714a32ac888ea92ad8a26882560ad2d9c7b676685311bb637691499b100b3d",
     "skill/inquiry.py": "cc2446be56aa38494f3eea532bb4f38fe8d3884387c18df6f451142531346ad4",
     "skill/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
-    "skill/guards.py": "b9cb66d3d4c4865d2f21fc975510941e87e264360895fee9631f8de3ffad0a65",
+    "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
     "skill/csharp.py": "04233833b0a6289240bd85f8617b3f8d6f8082dac31530ff15ad1d91c648a887",
     "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
-    "skill/static_checks.py": "1843a0ba3c06055b309d7dbfb0a52b0896fd4526a79afd12b82b4cf7aa216cd2",
-    "skill/gate.py": "2dfd3303c85ca73ec5f504eb1c8d7c858df826481bd1cecdc7655bb3d2a31872",
+    "skill/static_checks.py": "52adead5cd93e4484c84d56b7e5b84590c0d9d8bdffa59d06de5a83ffd2d8506",
+    "skill/gate.py": "c1d4f6b05ccbc2f60bc06938595d707b55e80649fbe1e41b4f99f3f5fb884fe5",
     "plan.json": "c2b6696e4139ce75278f8069cfe49086d63ca1c0ca41909d3e0230e884f6d1ba",
     "verification/guards-base.json": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
     "verification/language-base.json": "765ec6c627d29fd555ad8535338c96721b8781cdac7234cf7f7a8c414fafceb5",
@@ -1182,6 +1182,6 @@
   "evidence": {},
   "questions": [],
   "status": "VERIFIED",
-  "document_sha256": "7ab6fb12fe72efc04c63effdd5efaa702a61a8f87cfa50acd87c6221d34a07eb",
-  "counterexamples_sha256": "52e8dc37293b5525291aec2258e02ea3d3e796f1911e7cd33c418d10d5525152"
+  "document_sha256": "125d34fcc5db5ad801c21554871557ec9022d0820dfc75642f0b540ba53d564d",
+  "counterexamples_sha256": "6fed041e42cfb0253ed99f7a2a04634e53c0c0b88147b1a52a45b2d3080cc300"
 }

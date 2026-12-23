@@ -255,30 +255,41 @@ function activate(ctx) {
           if(op==='gate'&&!target) return;
           const report=await invoke('workflow',op,id,...(target?['--target',target]:[]));
           const verdict=report.verdict || report.state;
-          const summary=id+'　'+(target || 'lint')+'　'+verdict;
+          const detail=report.reasons?.map(r=>r.code).join('、') || report.diagnostics?.[0]?.reason;
+          const summary=[id,target || 'lint',verdict,detail,report.next].filter(Boolean).join('　');
           if(verdict==='PASS') void vscode.window.showInformationMessage(summary);
           else void vscode.window.showWarningMessage(summary+'　詳見 Harness 輸出。');
           return report;
         }
         if(op==='guards'||op==='publishGuard') {
           const report=await invoke('workflow','guard',id);
-          const entries=Object.keys(report.prevention?.entries || {});
-          if(op==='guards'||!entries.length) {
+          const entries=report.can_publish===false?[]:Object.keys(report.prevention?.entries || {});
+          const retire=(report.active || []).map(r=>r.id);
+          if(op==='guards'||(!entries.length&&!retire.length)) {
             const msg=op==='guards'?'命中 '+report.matches.length+' 項，缺漏 '+report.gaps.length+' 項':
               '目前沒有可發布的自動處置。';
             void vscode.window.showInformationMessage(id+'　'+msg+'　詳見 Harness 輸出。');
             return report;
           }
-          const key=entries.length===1?entries[0]:await vscode.window.showQuickPick(entries,{title:'選擇要預覽的回歸規則'});
-          if(!key) return;
-          const preview=await invoke('workflow','guard',id,'--publish',key);
+          const options=[...entries.map(key=>({label:'發布 '+key,key})),
+                         ...retire.map(key=>({label:'退役 '+key,key,retire:true}))];
+          const selected=options.length===1?options[0]:await vscode.window.showQuickPick(options,{title:'選擇要預覽的回歸規則'});
+          if(!selected) return;
+          const key=selected.key;
+          const args=['--publish',key];
+          if(selected.retire) {
+            const reason=await vscode.window.showInputBox({title:'退役 '+key+' 的原因'});
+            if(!reason?.trim()) return;
+            args.splice(0,2,'--retire',key,'--reason',reason);
+          }
+          const preview=await invoke('workflow','guard',id,...args);
           if(preview.state!=='PREVIEW'||!preview.proposal||preview.changes.length!==1 ||
              preview.changes[0].after.id!==key) throw Error('回歸提案不完整。');
           const consent='同意更新專案回歸規則';
-          const choice=await vscode.window.showWarningMessage(id+'　共用 '+key+' 至此專案後續工作',
+          const choice=await vscode.window.showWarningMessage(id+'　'+selected.label+'，影響此專案後續工作',
             {modal:true,detail:JSON.stringify(preview.changes,null,2)},consent);
           if(choice!==consent) return preview;
-          return invoke('workflow','guard',id,'--publish',key,'--apply',preview.proposal,'--quote',choice);
+          return invoke('workflow','guard',id,...args,'--apply',preview.proposal,'--quote',choice);
         }
         if(op==='glossary'||op==='publishGlossary') {
           const report=await invoke('workflow','glossary',id);

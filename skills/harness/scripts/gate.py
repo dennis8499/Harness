@@ -4,12 +4,11 @@ from pathlib import Path
 import os
 
 from changes import BaselineMissing
-from delivery import journal, last, archived
-import insights
+from delivery import journal, last
 import tracing
 from reconcile import read_json, require
 from report import file_hash
-from workspace import child, snapshot, rows, hash_object
+from workspace import child, snapshot, hash_object
 
 TARGETS = ("plan","verify","accept","complete")
 VERDICTS = ("PASS","FAIL","UNVERIFIED","WAITING_DECISION")
@@ -31,7 +30,7 @@ def decide(target, status, events, trace):
     active = events[events.index(first):] if first else []
     approved = last(active, "plan-review")
     if state == "WAITING_DECISION" or (phase=="discovery" and status.get("questions")):
-        return 3,"DECISION_REQUIRED",[]
+        return 3,"DECISION_REQUIRED",[q["id"] for q in status.get("questions",[]) if isinstance(q,dict) and "id" in q]
     if not approved or approved["verdict"]!="PASS":
         if state in ("FAILED","FAIL") or status.get("verification")=="FAILED":
             return 1,"PLAN_FAILED",[]

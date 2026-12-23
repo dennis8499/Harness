@@ -39,7 +39,8 @@ class WorkFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.work = Path(tmp.name) / ".harness" / "specs" / "測試 工作"
+        # Windows CI may supply an 8.3 TEMP alias. CLI roots are resolved before validation.
+        self.work = Path(tmp.name).resolve() / ".harness" / "specs" / "測試 工作"
         self.v = self.work / "verification"
         from planning import initialize
         initialize(self.work,"tests","feature",example=True)

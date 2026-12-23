@@ -1,6 +1,6 @@
 # Harness 6.2｜回歸規則、靜態檢查與交付關卡
 
-新命令「檢視回歸規則」顯示本次命中與缺口。「預覽專案回歸規則異動」在完成回顧後可選擇自動處置，只有另行確認這次異動後才寫入。「檢查產品宣告與匯入」在開工後列出逐檔診斷。「查驗交付關卡」可選 plan、verify、accept 或 complete，完整 JSON 位於 Harness 輸出。
+新命令「檢視回歸規則」顯示本次命中與缺口。「預覽專案回歸規則異動」在完成回顧後可選擇自動處置，也可選擇現行規則並填寫退役原因，只有另行確認這次異動後才寫入。「檢查產品宣告與匯入」在開工後列出逐檔診斷。「查驗交付關卡」可選 plan、verify、accept 或 complete，完整 JSON 位於 Harness 輸出。
 
 使用 6.1 的既有工作請留在原版工具。升級前請保留已安裝的 Skill、工作證據及本機基準。C# 語法檢查需先在專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。
 

@@ -7,6 +7,8 @@ on:
       - 'skills/harness/**'
       - 'dist/harness-*-6.2.0.*'
       - 'tests/ci_62.py'
+      - 'tests/check_gate_example.py'
+      - 'docs/ci-gate-v6.2.yml'
       - '.github/workflows/harness-62.yml'
 permissions:
   contents: read

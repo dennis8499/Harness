@@ -133,10 +133,11 @@ def forbidden(value, rule):
     return value == rule["forbid"] or value.startswith(rule["forbid"]+".")
 
 
-def control(project, rule, pair):
+def control(project, rule, pair, other=()):
     bad, good = parse(project, ".py" if rule["language"] == "python" else ".cs", pair)
     for nodes, count in ((bad,1),(good,0)):
-        require(not any(k in ("relative","dynamic") for k,*_ in nodes)
+        require(not any(k in ("relative","dynamic","api","dto") for k,*_ in nodes)
+                and not any(k=="import" and forbidden(v,r) for k,v,*_ in nodes for r in other)
                 and sum(k=="import" and forbidden(v,rule) for k,v,*_ in nodes)==count,
                 "違規與正常匯入對照不符")
 
@@ -228,6 +229,9 @@ def validate_review(work, report, note, proofs, plan, ledger):
         match = [r for r in ledger["language"]["items"] if r["id"]==row["basis"] and
                  r["id"].startswith("TECH-") and r["name"]==row["value"] and
                  (pending[key]["declaration"]=="conditional" or r["role"]=="api")]
+        verb = pending[key]["declaration"].removeprefix("Map").lower()
+        if verb in VERBS:
+            require(row["value"].startswith(verb.upper()+" "),f"{key} 路由動詞不符")
         require(match and any(d.get("repo")==pending[key]["repo"] and d.get("path")==pending[key]["path"]
                 and row["basis"] in d.get("technical",[]) for _,d in items(ledger)),f"{key} 實值未核定")
 
