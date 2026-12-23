@@ -2,7 +2,7 @@
   "name": "harness-workflow",
   "displayName": "Harness｜需求探索與雙向驗證",
   "description": "逐項核定領域詞彙與技術名稱，探索需求缺口、回填業務決議，串接可重現的驗收案例、產品實測與逐段審查。",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],
@@ -21,6 +21,10 @@
       "harness": [{"id":"harness.work","name":"工作與驗證","when":"workbenchState != empty"}]
     },
     "commands": [
+      {"command":"harness.guards","title":"檢視回歸規則","category":"Harness"},
+      {"command":"harness.publishGuard","title":"預覽專案回歸規則異動","category":"Harness"},
+      {"command":"harness.lint","title":"檢查產品宣告與匯入","category":"Harness"},
+      {"command":"harness.gate","title":"查驗交付關卡","category":"Harness"},
       {"command":"harness.glossary","title":"檢視領域詞彙表","category":"Harness"},
       {"command":"harness.publishGlossary","title":"預覽專案詞彙異動","category":"Harness"},
       {"command":"harness.explore","title":"探索需求缺口","category":"Harness"},

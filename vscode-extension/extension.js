@@ -6,6 +6,8 @@ const {workId,run} = require('./runner');
 
 const designs = {frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'};
 const actions = {
+  guards:['檢視回歸規則','history'], publishGuard:['預覽專案回歸規則異動','diff'],
+  lint:['檢查產品宣告與匯入','checklist'], gate:['查驗交付關卡','pass'],
   glossary:['檢視領域詞彙表','book'], publishGlossary:['預覽專案詞彙異動','diff'],
   explore:['探索需求缺口','search'], followUp:['檢視待確認事項','question'],
   decisions:['檢視決議與回歸案例','references'], retry:['建立交易重送範例','beaker'],
@@ -40,7 +42,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(data.version!==6) continue;
+        if(data.version!==6 || data.guard_version!==1) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -131,7 +133,7 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=['status','prompt','explore','glossary','followUp','publishGlossary','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
+        const ops=['status','prompt','explore','glossary','guards','publishGuard','lint','gate','followUp','publishGlossary','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
@@ -246,6 +248,37 @@ function activate(ctx) {
           void vscode.window.showInformationMessage('Harness 已就緒。請在此專案開啟新的 Codex 對話。'+
             (installed.legacy?'偵測到舊版技能，建議明確使用 $harness。':''));
           return installed;
+        }
+        if(op==='lint'||op==='gate') {
+          const target=op==='gate'?(arg?.target || await vscode.window.showQuickPick(
+            ['plan','verify','accept','complete'],{title:'選擇要查驗的交付關卡'})):null;
+          if(op==='gate'&&!target) return;
+          const report=await invoke('workflow',op,id,...(target?['--target',target]:[]));
+          const verdict=report.verdict || report.state;
+          const summary=id+'　'+(target || 'lint')+'　'+verdict;
+          if(verdict==='PASS') void vscode.window.showInformationMessage(summary);
+          else void vscode.window.showWarningMessage(summary+'　詳見 Harness 輸出。');
+          return report;
+        }
+        if(op==='guards'||op==='publishGuard') {
+          const report=await invoke('workflow','guard',id);
+          const entries=Object.keys(report.prevention?.entries || {});
+          if(op==='guards'||!entries.length) {
+            const msg=op==='guards'?'命中 '+report.matches.length+' 項，缺漏 '+report.gaps.length+' 項':
+              '目前沒有可發布的自動處置。';
+            void vscode.window.showInformationMessage(id+'　'+msg+'　詳見 Harness 輸出。');
+            return report;
+          }
+          const key=entries.length===1?entries[0]:await vscode.window.showQuickPick(entries,{title:'選擇要預覽的回歸規則'});
+          if(!key) return;
+          const preview=await invoke('workflow','guard',id,'--publish',key);
+          if(preview.state!=='PREVIEW'||!preview.proposal||preview.changes.length!==1 ||
+             preview.changes[0].after.id!==key) throw Error('回歸提案不完整。');
+          const consent='同意更新專案回歸規則';
+          const choice=await vscode.window.showWarningMessage(id+'　共用 '+key+' 至此專案後續工作',
+            {modal:true,detail:JSON.stringify(preview.changes,null,2)},consent);
+          if(choice!==consent) return preview;
+          return invoke('workflow','guard',id,'--publish',key,'--apply',preview.proposal,'--quote',choice);
         }
         if(op==='glossary'||op==='publishGlossary') {
           const report=await invoke('workflow','glossary',id);

@@ -12,7 +12,7 @@ CACHE = f"{HARNESS}/cache"
 LEGACY_SPECS = "docs/specs"
 LEGACY_MESSAGE = (f"{LEGACY_SPECS} 的舊工作已保留。請用原版續作，"
                   f"或在 {SPECS} 另建新代號並重新驗證 v6 工作。")
-IGNORE = ("/backups/", "/cache/", "/ubiquitous-language.lock")
+IGNORE = ("/backups/", "/cache/", "/ubiquitous-language.lock", "/guards.lock")
 
 
 def project_root(work: Path) -> Path | None:

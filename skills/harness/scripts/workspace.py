@@ -342,6 +342,8 @@ def require_v6(work):
         obj = read_json(child(work, path))
         require(type(obj.get("version")) is int and obj["version"] == 6,
                 f"{path} 僅支援 v6，請以原版續作或另建工作重新驗收")
+    import guards
+    guards.base(work, read_json(child(work,"plan.json")))
 
 
 def load(work, *, started=False):

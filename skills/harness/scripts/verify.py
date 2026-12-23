@@ -36,7 +36,8 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py"):
+                 "product_results.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py",
+                 "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -48,6 +49,7 @@ def fingerprint(work, ledger):
     # Workers can import any local helper, including modules inside packages.
     if ledger.get("version") == 6:
         inputs["plan.json"] = work / "plan.json"
+        inputs["verification/guards-base.json"] = directory / "guards-base.json"
         inputs["verification/language-base.json"] = directory / "language-base.json"
         if (directory/"answers.json").exists():
             inputs["verification/answers.json"] = directory/"answers.json"

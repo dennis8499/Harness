@@ -19,12 +19,15 @@ import design_docs
 import intake
 import inquiry
 import glossary
+import gate
+import guards
+import static_checks
 import layout
 import insights
 import preflight
 import replan
 import traceability
-from delivery import (append, archive, archived, check_task_changes, review_proofs, human, journal, last,
+from delivery import (final_proofs, append, archive, archived, check_task_changes, review_proofs, human, journal, last,
                       receipts, review, run_product, start_authorization, test_runs)
 from planning import initialize, readiness, render
 from reconcile import read_json, require, text
@@ -117,6 +120,12 @@ def publish_plan(work, events, plan, ledger, report, revision, verdict, link=Non
 
 
 def make_plan(work, events, plan, ledger, roots, *, proposal=None):
+    previous_plan = last(events,"plan")
+    if previous_plan:
+        require(archived(work,previous_plan["frozen"])["plan"]["guard_base"]==plan["guard_base"],
+                "原工作回歸快照不可更換，請以新代號重新核定")
+    guard_info = guards.bindings(work, plan)
+    require(not guard_info["gaps"], "、".join(guard_info["gaps"]))
     base = snapshot(roots, plan)
     origin, scope, original = base, None, None
     if last(events, "begin"):
@@ -136,7 +145,7 @@ def make_plan(work, events, plan, ledger, roots, *, proposal=None):
     inputs = input_hashes(work, ledger)
     stamp = hash_object(inputs)
     record = dict(inputs=stamp, input_hashes=inputs, base=base, snapshot_version=SNAPSHOT_VERSION,
-                  origin=origin,
+                  origin=origin, guards=guard_info,
                   plan=plan, ledger=ledger, report=report,
                   context=(work/"context.md").read_text("utf-8-sig"))
     if scope:
@@ -177,6 +186,10 @@ def workflow(root, args):
     if op not in ("init", "preview", "example", "member-example", "retry-example"):
         require(work.is_dir(),"找不到工作目錄")
         require_v6(work)
+        if op == "gate":
+            return gate.check(work,args,_workflow)
+        if op == "guard":
+            return guards.project(work,args,lambda: _workflow(work,argparse.Namespace(command="status",work=work.name)))
         if op == "glossary":
             return glossary.project(work, getattr(args, "apply", None), getattr(args, "quote", None))
         if op in ("plan", "begin", "authorize") or op == "replan" and getattr(args, "apply", None):
@@ -224,6 +237,8 @@ def workflow(root, args):
         if mode in ("explain","summary"):
             live = tracing.matrix(work,status)
             data["trace"] = dict(metrics=live["metrics"],gaps=live["gaps"])
+            if "guards" in live:
+                data["guards"] = live["guards"]
             if mode=="explain":
                 data["trace"]["changes"] = live["changes"]
         require(before == journal(work), "讀取中工作歷程已變更，請重新查詢")
@@ -305,6 +320,9 @@ def _workflow(work, args):
             return result("implementation" if active else "planning",
                           "BLOCKED" if scope["outside"] else "READY", **scope)
         env = preflight.inspect(root, plan, ledger)
+        env["guards"] = guards.bindings(work,plan)
+        if env["guards"]["gaps"] and not diagnostic:
+            env["blocked"]["planning"].append("guards")
         view=inquiry.current(work)
         language = view["language"]
         env.update(work=work.name, language=glossary.summary(language))
@@ -345,7 +363,9 @@ def _workflow(work, args):
         roots = {k: child(root, r["path"], dot=True) for k, r in rows(plan, "repos").items()}
         _, scope = replan.compare(work, events, plan, roots, snapshot(roots, plan))
         problems = replan.blockers(scope)
-        return result("replan", "BLOCKED" if problems else "PREVIEW", blockers=problems, **scope)
+        rules = guards.bindings(work,plan)
+        problems.extend(rules["gaps"])
+        return result("replan", "BLOCKED" if problems else "PREVIEW", blockers=problems, guards=rules, **scope)
     plan, ledger, roots = load(work, started=active and op not in ("plan", "replan"))
     if op in ("plan", "replan"):
         make_plan(work, events, plan, ledger, roots, proposal=getattr(args, "apply", None))
@@ -433,6 +453,25 @@ def _workflow(work, args):
     hunks = code_changes.inventory(work, plan, roots, replan.product_origin(frozen), after, changes, start["records"])
     details = dict(subject=subject, revision=rev, changes=changes, change_inventory=hunks,
                    authorization=dict(source=grant["source"], digest=grant["digest"]))
+    rule_set = frozen["guards"]
+    details["guards"] = rule_set
+    current = events[events.index(first):]
+    if op in ("lint","test","observe"):
+        scope = getattr(args,"task",None) if op=="lint" else None
+        lint = static_checks.scan(work,plan,ledger,roots,hunks,start["records"],subject,rule_set["rules"],scope)
+        lint["revision"] = rev
+        require(snapshot(roots,plan)==after and signature(work,ledger)==frozen["inputs"],
+                "掃描期間輸入變動")
+        if op=="lint":
+            return lint
+        if op=="test":
+            require(any(c["kind"]=="auto" and (not args.only or c["id"]==args.only)
+                        for c in checks.values()),"沒有符合的自動檢查")
+        if lint["state"]=="UNVERIFIED" or (lint["state"]=="FAIL" and getattr(args,"stage","final")!="red"):
+            link = archive(work,"evidence",lint)
+            append(work,events,"static-check",subject=subject,proof=link,result=lint["state"])
+            return result("verification","FAILED" if lint["state"]=="FAIL" else "UNVERIFIED",lint=lint,**details)
+        details["lint"] = lint
     if op == "test":
         stage = getattr(args, "stage", "final")
         require(stage in ("red", "green", "final"), "未知的產品測試階段")
@@ -451,7 +490,7 @@ def _workflow(work, args):
                 outcomes = [v for row in info.get("case_results", {}).values() for v in row.values()]
                 if not (info["result"] == "FAILED" and "Failed" in outcomes and info.get("exit")):
                     info.update(result="UNVERIFIED", reason=info.get("reason", "未觀測到對應 CASE 測試失敗"))
-            proof = archive(work, "evidence", dict(subject=subject, id=c["id"], stage=stage, **info))
+            proof = archive(work, "evidence", dict(subject=subject, id=c["id"], stage=stage, lint=lint, **info))
             append(work, events, "check", check=c["id"], subject=subject, proof=proof,
                    stage=stage, result=info["result"], reason=info.get("reason"))
             observed.append(info["result"])
@@ -465,35 +504,52 @@ def _workflow(work, args):
         op = "status"
     if op == "observe":
         data = human(work, args.file, checks, subject)
+        require(snapshot(roots,plan)==after and signature(work,ledger)==frozen["inputs"],"人工觀測期間輸入變動")
+        data["lint"] = lint
         proof = archive(work, "evidence", data)
         append(work, events, "check", check=data["id"], subject=subject, proof=proof)
         op = "status"
     current = events[events.index(first):]
     missing, failed, evidence = receipts(work, current, subject, checks, roots)
+    latest_scan = next((e for e in reversed(current) if e["event"] in ("check","static-check")
+                        and e.get("subject")==subject),None)
+    if latest_scan and latest_scan["event"]=="static-check":
+        blocked = archived(work,latest_scan["proof"])
+        require(op=="status","請先重跑靜態檢查和產品驗證")
+        return result("verification","FAILED" if blocked["state"]=="FAIL" else "UNVERIFIED",
+                      lint=blocked,failed=["lint"] if blocked["state"]=="FAIL" else [],
+                      missing=list(checks),**details)
     undone = check_task_changes(plan, changes)
     details.update(missing=missing, failed=failed, no_changes=undone, runs=test_runs(current))
     if missing or failed or undone:
         require(op == "status", "任務或驗收證據未完成")
         return result("implementation" if undone else "verification",
                       "FAILED" if failed else "UNVERIFIED", **details)
-    name_gaps = glossary.product_gaps(ledger, roots, work, hunks, start["records"])
-    if name_gaps:
-        require(op == "status", "、".join(name_gaps))
-        return result("implementation", "BLOCKED", blockers=name_gaps, **details)
-    # Each execution produces a new evidence set, even on the same worktree.
-    review_id = hash_object([subject, evidence, hunks])
+    proofs = final_proofs(current,subject,checks)
+    scans = [archived(work,proofs[key])["lint"] for key in checks]
+    lint = scans[0]
+    require(all(s==lint for s in scans) and lint["state"] in ("PASS","NEEDS_REVIEW")
+            and lint["subject"]==subject and lint["revision"]==rev and lint["task"] is None
+            and lint["guard_base"]==plan["guard_base"] and lint["rules"]==hash_object(rule_set["rules"]),
+            "靜態檢查收據缺少或版本不符，請完整重跑")
+    details["lint"] = lint
+    def audit(record):
+        code_changes.validate_review(plan,ledger,hunks,record)
+        static_checks.validate_review(work,lint,record,proofs,plan,ledger)
+    review_id = hash_object([subject,evidence,hunks,lint])
     details.update(review_subject=review_id)
     if op == "review-implementation":
         verdict, link = review(work, events, args.file, "implementation-review", review_id, all_ids,
                                proofs=review_proofs(current, subject, checks),
-                               audit=lambda rec: code_changes.validate_review(plan,ledger,hunks,rec))
+                               audit=audit)
         append(work, events, "implementation-review", subject=review_id, proof=link, verdict=verdict)
         op = "status"
     reviewed = last(events[events.index(first):], "implementation-review", subject=review_id)
     if reviewed:
         accepted_review = archived(work, reviewed["proof"])
         if reviewed["verdict"] == "PASS":
-            code_changes.validate_review(plan,ledger,hunks,accepted_review)
+            audit(accepted_review)
+            details["static_reviewed"] = True
             details["reviewed_changes"] = accepted_review["changes"]
     if not reviewed or reviewed["verdict"] != "PASS":
         require(op == "status", "需要實作審查通過")
@@ -510,18 +566,40 @@ def _workflow(work, args):
     if op == "retro":
         path = child(work, "retrospective.md")
         require(text(path.read_text("utf-8-sig")), "請完成回顧紀錄")
+        acts = guards.prevention(work,events,details,plan,ledger,evaluate=True)
+        require(not acts["missing"],f"回顧缺少處置 {acts['missing']}")
+        details["prevention"] = acts
         tracing.publish(work,tracing.matrix(work,result("retrospective","COMPLETE",**details)))
-        append(work, events, "retrospective", accepted=accepted["digest"], report=file_hash(path))
+        append(work, events, "retrospective", accepted=accepted["digest"], report=file_hash(path),
+               prevention=archive(work,"evidence",acts))
     retro = last(events, "retrospective", accepted=accepted["digest"])
-    if retro and file_hash(child(work, "retrospective.md")) == retro["report"]:
-        return result("retrospective", "COMPLETE", **details)
+    if retro:
+        try:
+            acts = guards.prevention(work,events,details,plan,ledger)
+            if (file_hash(child(work,"retrospective.md"))==retro["report"]
+                    and archived(work,retro["prevention"])==acts and not acts["missing"]):
+                details["prevention"] = acts
+                return result("retrospective","COMPLETE",**details)
+        except insights.ERRORS:
+            pass
     return result("retrospective", "ACCEPTED", **details)
 
 
+class WorkflowParser(argparse.ArgumentParser):
+    def error(self,message):
+        if sys.argv[1:2]==["gate"]:
+            argv = sys.argv[2:]
+            target = argv.index("--target")+1 if "--target" in argv else len(argv)
+            sys.stdout.buffer.write(encode(gate.response(argv[0] if argv else None,
+                    argv[target] if target<len(argv) else None,2,reason="ARGUMENT_ERROR")))
+            self.exit(2)
+        super().error(message)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = WorkflowParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("glossary", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
+    for name in ("guard","lint","gate","glossary", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
                  "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
@@ -533,6 +611,16 @@ def main():
                 p.add_argument("--request-stdin", action="store_true", help="自 stdin 讀取 UTF-8 需求")
                 p.add_argument("--request-file", action="append", default=[], help="本機需求，可重複指定")
                 p.add_argument("--preview-hash", help="檢查 preview 的內容指紋")
+        elif name == "gate":
+            p.add_argument("--target",choices=gate.TARGETS,required=True)
+        elif name == "lint":
+            p.add_argument("--task")
+        elif name == "guard":
+            action = p.add_mutually_exclusive_group()
+            action.add_argument("--publish")
+            action.add_argument("--retire")
+            for key in ("reason","quote","apply"):
+                p.add_argument("--"+key)
         elif name == "glossary":
             p.add_argument("--apply", metavar="PROPOSAL", help="核對預覽後更新專案詞彙表")
             p.add_argument("--quote", help="另行核准共用更新的原話")
@@ -569,14 +657,23 @@ def main():
     try:
         data = workflow(Path.cwd().resolve(), args)
     except insights.ERRORS as ex:
-        data = result("recheck", "BLOCKED", reason=str(ex))
+        if args.command=="gate":
+            data = gate.invalid(args.work,args.target,ex)
+        else:
+            data = result("recheck","BLOCKED",work=args.work,reason=str(ex))
+    if args.command=="gate":
+        sys.stdout.buffer.write(encode(data))
+        return data["exit_code"]
+    if args.command=="lint" and data["state"] in static_checks.LEVELS:
+        sys.stdout.buffer.write(encode(data))
+        return static_checks.LEVELS[data["state"]]
     if args.command == "trace" and args.format == "markdown" and "metrics" in data:
         sys.stdout.buffer.write(tracing.markdown(data).encode())
     else:
         sys.stdout.buffer.write(encode(data))
     if data["state"] in ("FAILED", "FAIL"):
         return 1
-    if data["state"] == "BLOCKED" or (args.command in ("test", "baseline") and data["state"] == "UNVERIFIED"):
+    if data["state"] == "BLOCKED" or (args.command in ("test", "observe", "baseline") and data["state"] == "UNVERIFIED"):
         return 2
     return 0
 

@@ -59,7 +59,8 @@ def review_template(work, status):
     import tracing
     report = tracing.matrix(work,status)
     return dict(work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
-                changes=status.get("change_inventory", {}),
+                changes=status.get("change_inventory", {}), guards=report.get("guards",{}),
+                static_review=status.get("lint",{}).get("diagnostics",[]),
                 checklist=traceability.checklist(frozen["plan"], frozen["ledger"], implementation, proofs),
                 open_findings=open_findings(work, events, stage))
 
@@ -172,7 +173,7 @@ def describe(work, status, mode, inputs):
     data = {key: status[key] for key in (
         "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
         "authorization", "specification", "pending", "questions", "blockers", "reason",
-        "failed", "missing", "no_changes") if key in status}
+        "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention") if key in status}
     data.update(work=work.name, next=next_step(status))
     events = journal(work)
     latest = last(events, "plan")
@@ -230,6 +231,7 @@ def describe(work, status, mode, inputs):
     frozen = archived(work, latest["frozen"])
     require(hash_object(frozen) == latest["revision"], "已發布計畫版本不符")
     plan = frozen["plan"]
+    data["guards"] = frozen.get("guards",{})
     if data["phase"] == "recheck" and last(current, "begin"):
         data["missing"] = [c["id"] for c in plan["checks"]]
     if mode == "summary" and status["phase"] != "recheck":

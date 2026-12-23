@@ -20,9 +20,21 @@ def matrix(work, status):
     frozen = archived(work,latest["frozen"])
     require(status["revision"] == latest["revision"],"計畫版本已改變")
     plan,ledger = frozen["plan"],frozen["ledger"]
+    report.update(guards=frozen.get("guards",{}),lint=status.get("lint"),
+                  static_reviewed=status.get("static_reviewed",False),prevention=status.get("prevention"))
     reviewed = status.get("reviewed_changes",{})
     paths = final_proofs(active,status["subject"],rows(plan,"checks")) if status.get("subject") else {}
     proofs = {k:archived(work,v) for k,v in paths.items() if k not in status.get("missing",[])}
+    observations = {}
+    for rule in report["guards"].get("matches",[]):
+        if rule["kind"]=="test":
+            check = rule["check"]
+            record = proofs.get(check,{}).get("fault_results",{}).get(rule["fault"],{})
+            observations[rule["id"]] = dict(receipt=paths.get(check),result=record.get("result","UNVERIFIED"))
+        else:
+            scan = status.get("lint",{})
+            observations[rule["id"]] = dict(result=scan.get("state","UNVERIFIED"),rules=scan.get("rules"))
+    report["guards"] = dict(report["guards"],observations=observations)
     for key,change in status.get("change_inventory",{}).items():
         report["changes"][key] = dict(change,review=reviewed.get(key))
         if key not in reviewed:
@@ -116,6 +128,19 @@ def markdown(report):
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
     lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    if report.get("lint"):
+        scan = report["lint"]
+        lines += ["","## 靜態檢查","",f"掃描 {scan['scope']} 個檔案，結果 {scan['state']}。"]
+        for item in scan["diagnostics"]:
+            lines.append(f"- {item['id']}　{cell(item['path'])} L{item['line']}　{cell(item['reason'])}")
+        if report.get("static_reviewed") and scan["diagnostics"]:
+            lines.append("待查項目已逐項審查，請參考實作審查證據。")
+    if report.get("guards",{}).get("matches"):
+        lines += ["","## 專案回歸規則",""]
+        for rule in report["guards"]["matches"]:
+            proof = report["guards"]["observations"][rule["id"]]
+            lines.append(f"- {rule['id']} v{rule['version']}　來源 {rule['origin']}　{cell(rule['source'])}"
+                         f"　{rule.get('check',rule['kind'])} {rule.get('fault','')}　{proof['result']}")
     if report.get("language"):
         lines += ["", "## 統一領域語言", "", "[工作詞彙表](GLOSSARY.md)", ""]
         for entry in report["language"]["rows"]:

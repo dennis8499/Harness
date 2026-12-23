@@ -95,6 +95,15 @@ def inspect(root, plan, ledger):
         if level == "BLOCKED" and key not in blocked[phase]:
             blocked[phase].append(key)
 
+    if (any(p.lower().endswith((".cs",".csproj")) for t in plan.get("tasks",[]) for p in t.get("paths",[]))
+            or any(r.get("language")=="csharp" for r in plan.get("import_rules",[]))):
+        import bootstrap
+        try:
+            ready = existing_python(root, bootstrap.CS_LOCK)
+            note("implementation","csharp","parser","OK" if ready else "WARNING",
+                 "C# 語法環境已準備" if ready else "如需分析 C#，先執行 bootstrap.py --setup-csharp")
+        except (SetupError, OSError) as error:
+            note("implementation","csharp","parser","WARNING",str(error))
     version = sys.version_info[:2]
     note("planning", "python", "python", "OK" if (3, 11) <= version <= (3, 14) else "BLOCKED",
          f"{sys.executable} ({version[0]}.{version[1]})，支援 Python 3.11 至 3.14")

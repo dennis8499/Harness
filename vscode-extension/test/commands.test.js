@@ -54,7 +54,7 @@ test('specification command: cancel, run, retain historical work and fail closed
   const legacy=path.join(root,'docs','specs','legacy');
   await fs.mkdir(path.join(legacy,'verification'),{recursive:true});
   await fs.writeFile(path.join(legacy,'development-spec.md'),'old');
-  await fs.writeFile(path.join(legacy,'plan.json'),'{"version":6}');
+  await fs.writeFile(path.join(legacy,'plan.json'),'{"version":6,"guard_version":1}');
   await fs.writeFile(path.join(legacy,'context.md'),'old');
   await fs.writeFile(path.join(legacy,'verification','ledger.json'),'{}');
   assert.equal((await cmd('install'))?.action,'install',errors.join(' '));
@@ -199,7 +199,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const work=path.join(root,'.harness','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
-    await fs.writeFile(path.join(work,name),'{"version":6}');
+    await fs.writeFile(path.join(work,name),'{"version":6,"guard_version":1}');
   const handlers=new Map(),calls=[];
   let quote,choice;
   const run=async(_python,_root,_scripts,_file,args)=>{
@@ -207,6 +207,9 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
     if(args[0]==='status') return {phase:'plan-review',state:'READY',revision:'abcd',can_begin:false};
     if(args[0]==='replan') return {impact:{app:{expanded:['Enums.cs']}},blockers:[]};
     if(args[0]==='authorize') return {can_begin:true};
+    if(args[0]==='guard') return args.includes('--apply')?{state:'UPDATED'}:
+      args.includes('--publish')?{state:'PREVIEW',proposal:'preview',changes:[{after:{id:'REG-1'}}]}:
+      {prevention:{entries:{'REG-1':{}}}};
     if(args[0]==='glossary') return args.includes('--apply')?{state:'UPDATED'}:
       {proposal:'abc',language:{confirmed:1,total:1},changes:[{id:'TERM-1',before:null,after:{name:'庫存'}}]};
   };
@@ -234,6 +237,11 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   choice='同意更新專案詞彙表';
   assert.equal((await cmd('publishGlossary')).state,'UPDATED');
   assert.deepEqual(calls.at(-1),['glossary','demo','--apply','abc','--quote',choice]);
+  assert.equal((await cmd('publishGuard')).state,'PREVIEW');
+  assert.deepEqual(calls.at(-1),['guard','demo','--publish','REG-1']);
+  choice='同意更新專案回歸規則';
+  assert.equal((await cmd('publishGuard')).state,'UPDATED');
+  assert.deepEqual(calls.at(-1),['guard','demo','--publish','REG-1','--apply','preview','--quote',choice]);
   for(const [selection,stage] of [['記錄紅燈','red'],['記錄綠燈','green'],['執行','final']]) {
     choice=selection;
     await cmd('test');

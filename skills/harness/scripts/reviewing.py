@@ -68,6 +68,7 @@ def validate(work, data, required, prior, proofs):
     seen = set()
     for f in findings:
         fields(f, "id", "severity", "evidence", "impact", "trigger", "resolution")
+        require(type(f.get("recurring", False)) is bool, "recurring 應為布林值")
         key = identifier(f["id"])
         require(key not in seen and key not in resolutions
                 and f["severity"] in ("P0", "P1", "P2", "P3", "Suggestion")

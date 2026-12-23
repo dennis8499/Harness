@@ -4,11 +4,12 @@ import shutil
 import handoff
 import glossary
 import layout
+import guards
 
 from report import cell, encode, write
 from reconcile import require, read_json, required_checks
 from verify import valid_mutations
-from workspace import SKILL, child
+from workspace import SKILL, child, hash_object
 
 
 def member_example(work):
@@ -18,10 +19,10 @@ def member_example(work):
     root = work.parents[2]
     plan = read_json(assets / "plan.json")
     request = collect(root, plan["request"], [])
-    initialize(work, "會員資料維護", "feature", request=request)
+    initialize(work, "會員資料維護", "feature", request=request, sample=True)
     shutil.copytree(assets / "sample", work / "sample", ignore=shutil.ignore_patterns("__pycache__"))
     plan["repos"][0]["path"] = (work / "sample").relative_to(root).as_posix()
-    write(work / "plan.json", encode(plan))
+    save_plan(work,plan)
     for name in ("model.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json", "language-base.json"):
         shutil.copyfile(assets / name, work / "verification" / name)
     write(work / "context.md", (
@@ -34,25 +35,32 @@ def retry_example(work):
     from intake import collect
     assets = SKILL / "assets" / "retry"
     plan = read_json(assets/"plan.json")
-    initialize(work, "交易重送", "feature", request=collect(work.parents[2],plan["request"],[]))
-    write(work/"plan.json",encode(plan))
+    initialize(work, "交易重送", "feature", sample=True, request=collect(work.parents[2],plan["request"],[]))
+    save_plan(work,plan)
     for name in ("model.py","test_properties.py","constraints.py","mutants.py","ledger.json","language-base.json"):
         shutil.copyfile(assets/name,work/"verification"/name)
     write(work/"context.md","兩筆入庫的候選模型以選項 A 試算。尚待確認 Q-01。\n".encode())
 
 
-def initialize(work, title, kind, example=False, request=None):
+def save_plan(work, plan):
+    plan.update(guard_version=1,guard_base=hash_object(read_json(work/guards.BASE)))
+    write(work / "plan.json",encode(plan))
+
+
+def initialize(work, title, kind, example=False, request=None, sample=False):
     require(not work.exists(), "工作已存在，請使用 status 續接")
+    frozen = guards.seed(work, example or sample)
     base = glossary.seed(work) if not example else None
     layout.ensure_project(work.parents[2])
     work.mkdir(parents=True)
     v = work / "verification"
     v.mkdir()
+    write(work / guards.BASE, encode(frozen))
     assets = SKILL / "assets"
     if example:
         for name in ("model-template.py", "constraints.py", "test_properties.py", "mutants.py", "ledger.json", "language-base.json"):
             shutil.copyfile(assets / name, v / name.replace("-template", ""))
-        shutil.copyfile(assets / "example-plan.json", work / "plan.json")
+        save_plan(work,read_json(assets / "example-plan.json"))
         import intake
         write(work/"request.json", encode(intake.collect(work.parents[2], read_json(work/"plan.json")["request"], [])))
         context = ("這是獨立練習。來源為需求帳內的示例決議 D1，沒有既有倉儲程式。\n"
@@ -68,7 +76,7 @@ def initialize(work, title, kind, example=False, request=None):
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
-        write(work / "plan.json", encode(plan))
+        save_plan(work,plan)
         context = ""
     write(work / "context.md", (context + "\n").encode())
 

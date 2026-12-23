@@ -17,6 +17,7 @@ import layout
 
 VERIFY = HERE / "verify.py"
 LOCK = HERE / "verify.py.lock"
+CS_LOCK = HERE / "csharp.py.lock"
 UV_VERSION = "0.13.1"
 OWNER = ".harness-environment-v2"
 PY_FLAGS = ("-I", "-B", "-X", "utf8")
@@ -79,7 +80,7 @@ def trusted_python(project):
     return sys.executable
 
 
-def environment_directory(project):
+def environment_directory(project, lock=None):
     project = project.resolve()
     root = user_cache_root()
     if (root.resolve() != root or root.is_relative_to(project)
@@ -88,7 +89,7 @@ def environment_directory(project):
     # A changed lock or Python installation gets a separate environment.
     base_python = Path(getattr(sys, "_base_executable", None) or sys.executable).resolve()
     identity = "\0".join((os.path.normcase(str(project)), str(base_python),
-                          str(sys.version_info[:2]), hashlib.sha256(LOCK.read_bytes()).hexdigest()))
+                          str(sys.version_info[:2]), hashlib.sha256((lock or LOCK).read_bytes()).hexdigest()))
     return root / hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
@@ -101,8 +102,8 @@ def check_private_directory(path):
             raise SetupError(f"環境目錄須由目前使用者擁有且不可供其他使用者寫入 {path}")
 
 
-def checked_directory(project, *, create=False):
-    directory = environment_directory(project)
+def checked_directory(project, *, create=False, lock=None):
+    directory = environment_directory(project, lock)
     root = directory.parent
     if create:
         root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -116,10 +117,10 @@ def checked_directory(project, *, create=False):
     return directory
 
 
-def existing_python(project):
+def existing_python(project, lock=None):
     """Locate a previously prepared environment without creating or executing it."""
     trusted_python(project)
-    directory = checked_directory(project)
+    directory = checked_directory(project, lock=lock)
     if not directory.exists():
         return None
     binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -131,14 +132,14 @@ def existing_python(project):
     return binary
 
 
-def ensure_venv(project):
+def ensure_venv(project, lock=None):
     project = project.resolve()
     trusted_python(project)
-    directory = checked_directory(project, create=True)
+    directory = checked_directory(project, create=True, lock=lock)
     binary = directory / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if directory.exists():
         try:
-            existing_python(project)
+            existing_python(project, lock)
             return binary, inspect_env(directory, binary)
         except (SetupError, ValueError) as error:
             # Preserve the previous environment before rebuilding in the private cache.
@@ -179,21 +180,27 @@ def ensure_uv(python, packages):
     return uv
 
 
-def prepare(project):
+def prepare(project, *, csharp=False):
     import tomllib
 
-    with LOCK.open("rb") as stream:
+    lock = CS_LOCK if csharp else LOCK
+    script = HERE / "csharp.py" if csharp else VERIFY
+    with lock.open("rb") as stream:
         locked = tomllib.load(stream)
     expected = {pkg["name"]: pkg["version"] for pkg in locked["package"]}
-    python, packages = ensure_venv(project)
+    python, packages = ensure_venv(project, lock)
     uv = ensure_uv(python, packages)
     options = ("--python", python, "--no-python-downloads", "--no-config")
     requirements = run("核對 verify.py.lock，請確認技能檔案版本一致",
-                       uv, "export", "--script", VERIFY, "--locked", "--format", "requirements.txt",
+                       uv, "export", "--script", script, "--locked", "--format", "requirements.txt",
                        "--no-annotate", "--no-header", "--offline", "--no-cache", *options)
 
     def check():
         run("檢查套件相依性", uv, "pip", "check", "--offline", "--no-cache", *options)
+        if csharp:
+            if json.loads(run("載入 C# 語法解析器", python, *PY_FLAGS, script, data=b'["class C {}"]')) != [[["symbol","C",1,1]]]:
+                raise SetupError("C# 解析器輸出錯誤")
+            return
         run("載入 Z3、Hypothesis 和 CrossHair", python, *PY_FLAGS, "-c",
             "import z3, hypothesis, crosshair, pypdf; z3.Solver().check()", timeout=45)
 
@@ -220,20 +227,26 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--setup-only", action="store_true", help="Prepare the current project only")
+    mode.add_argument("--setup-csharp", action="store_true", help="Prepare optional C# syntax parser")
     mode.add_argument("--status", action="store_true", help="Read previous results without installation")
     parser.add_argument("--timeout", type=int, default=90, help="Wall-clock seconds per engine")
     parser.add_argument("work", nargs="?", type=Path, help=f"{layout.SPECS}/<work-id>")
     args = parser.parse_args(argv)
-    if args.setup_only == bool(args.work) or args.timeout <= 0:
+    if (args.setup_only or args.setup_csharp) == bool(args.work) or args.timeout <= 0:
         parser.error("provide a work directory or --setup-only, with a positive timeout")
     try:
         if not (3, 11) <= sys.version_info[:2] < (3, 15):
             raise SetupError("請使用 Python 3.11 至 3.14 啟動")
+        if args.setup_csharp:
+            print(f"READY {prepare(Path.cwd(), csharp=True)}")
+            return 0
         work = layout.checked_work(args.work) if args.work else None
         if work and (work/"plan.json").exists():
             for path in ("plan.json","verification/ledger.json"):
                 if json.loads((work/path).read_text("utf-8-sig")).get("version") != 6:
                     raise SetupError("僅支援 v6，舊工作請使用原版或另建 v6 工作")
+            from workspace import require_v6
+            require_v6(work)
         if work and (work/"plan.json").is_file() and not args.status:
             import inquiry
             inquiry.require_language(work)

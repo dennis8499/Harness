@@ -1,0 +1,110 @@
+{
+  "subject": "be804a4ba75ac885a26749beba4ae001e9b57d218cfe540b44458402a145fd2a",
+  "id": "TEST-1",
+  "stage": "green",
+  "lint": {
+    "work": "member-demo",
+    "subject": "be804a4ba75ac885a26749beba4ae001e9b57d218cfe540b44458402a145fd2a",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "limits": [],
+    "scope": 4,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
+    "revision": "660d6c5767624fe557e675b1722720d3587ddb7a3b4007c50a0b6da591304083"
+  },
+  "exit": 0,
+  "output_sha256": "3b13c4e99b004e757af9e380a177083860106170fe50b292265f3b1426706e0a",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_current",
+    "accept_profile",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 36,
+  "passed": 36,
+  "success_match": true,
+  "report_sha256": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+  "case_results": {
+    "CASE-01": {
+      "accept_profile.Product.test_api_CASE-01": "Passed",
+      "accept_profile.Product.test_sql_CASE-01": "Passed"
+    },
+    "CASE-02": {
+      "accept_profile.Product.test_api_CASE-02": "Passed",
+      "accept_profile.Product.test_sql_CASE-02": "Passed"
+    },
+    "CASE-03": {
+      "accept_profile.Product.test_api_CASE-03": "Passed",
+      "accept_profile.Product.test_sql_CASE-03": "Passed"
+    },
+    "CASE-04": {
+      "accept_profile.Product.test_api_CASE-04": "Passed",
+      "accept_profile.Product.test_sql_CASE-04": "Passed",
+      "accept_profile.Product.test_form": "Passed",
+      "test_current.Profile.test_form": "Passed",
+      "test_current.Profile.test_api": "Passed"
+    },
+    "CASE-05": {
+      "accept_profile.Product.test_api_CASE-05": "Passed",
+      "accept_profile.Product.test_sql_CASE-05": "Passed",
+      "test_current.Profile.test_constraint": "Passed"
+    },
+    "CASE-06": {
+      "accept_profile.Product.test_api_CASE-06": "Passed",
+      "accept_profile.Product.test_sql_CASE-06": "Passed"
+    },
+    "CASE-07": {
+      "accept_profile.Product.test_api_CASE-07": "Passed"
+    },
+    "CASE-08": {
+      "accept_profile.Product.test_api_CASE-08": "Passed"
+    },
+    "CASE-09": {
+      "accept_profile.Product.test_api_CASE-09": "Passed",
+      "accept_profile.Product.test_sql_CASE-09": "Passed"
+    },
+    "CASE-10": {
+      "accept_profile.Product.test_api_CASE-10": "Passed"
+    },
+    "CASE-11": {
+      "accept_profile.Product.test_api_CASE-11": "Passed"
+    },
+    "CASE-12": {
+      "accept_profile.Product.test_api_CASE-12": "Passed"
+    },
+    "CASE-13": {
+      "accept_profile.Product.test_rollback": "Passed"
+    },
+    "CASE-14": {
+      "accept_profile.Product.test_api_CASE-14": "Passed",
+      "accept_profile.Product.test_sql_CASE-14": "Passed"
+    },
+    "CASE-15": {
+      "accept_profile.Product.test_api_CASE-15": "Passed",
+      "accept_profile.Product.test_sql_CASE-15": "Passed"
+    },
+    "CASE-16": {
+      "accept_profile.Product.test_api_CASE-16": "Passed",
+      "accept_profile.Product.test_sql_CASE-16": "Passed"
+    },
+    "CASE-17": {
+      "accept_profile.Product.test_api_CASE-17": "Passed",
+      "accept_profile.Product.test_sql_CASE-17": "Passed"
+    },
+    "CASE-18": {
+      "accept_profile.Product.test_api_CASE-18": "Passed",
+      "accept_profile.Product.test_sql_CASE-18": "Passed"
+    },
+    "CASE-19": {
+      "accept_profile.Product.test_api_CASE-19": "Passed",
+      "accept_profile.Product.test_sql_CASE-19": "Passed"
+    }
+  }
+}

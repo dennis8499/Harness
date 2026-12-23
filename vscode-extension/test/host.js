@@ -71,6 +71,38 @@ exports.run=async()=>{
     assert.equal(state.scenarios,5);
     assert.match(await fs.readFile(path.join(root,work,'scenarios.feature'),'utf8'),/@CASE-04/);
     await call('plan');
+    const gate=await vs.commands.executeCommand('harness.gate',{root,id:'transfer-demo',target:'complete'});
+    assert.equal(gate.exit_code,2);
+    assert.equal((await call('guards')).matches.length,0);
+    assert.equal((await call('publishGuard')).proposal,null);
+    await assert.rejects(fs.access(path.join(root,'.harness','guards.json')));
+    await promisify(execFile)(process.env.HARNESS_PYTHON,['-I','-B','-X','utf8','-c',[
+      'import sys,pathlib',
+      'sys.path.insert(0, str(pathlib.Path(sys.argv[1]).parent/"tests"))',
+      'import test_workflow as t',
+      'f=t.Case()',
+      'f.root=pathlib.Path.cwd()',
+      'f.work=f.root/".harness/specs/demo"',
+      'f.v=f.work/"verification"',
+      'f.op("example")',
+      'f.ledger=t.read_json(f.v/"ledger.json")',
+      'f.plan=t.read_json(f.work/"plan.json")',
+      'f.start()',
+      'f.code()',
+      '(f.root/"stock.py").write_bytes(t.PRODUCT.encode()+b"class NewDto: pass")'
+    ].join('\n'),scripts],{cwd:root,windowsHide:true,timeout:300000});
+    const lint=await vs.commands.executeCommand('harness.lint',{root,id:'demo'});
+    assert.equal(lint.state,'FAIL');
+    try {
+      await run('workflow.py','lint','demo');
+      assert.fail('CLI should reject NewDto');
+    } catch (error) {
+      assert.equal(error.code,1);
+      assert.deepEqual(lint,JSON.parse(error.stdout));
+    }
+    state.newCommands={guards:true,publishPreview:true,gate:gate.verdict,lint:lint.diagnostics[0].rule};
+    await fs.unlink(path.join(root,'stock.py'));
+    await fs.unlink(path.join(root,'test_stock.py'));
     assert.equal(await call('member'),'member-demo');
     const member='.harness/specs/member-demo';
     const measured=JSON.parse(await run('workflow.py','baseline','member-demo'));

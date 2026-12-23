@@ -13,6 +13,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
 VERSION = json.loads((DIST.parent/"vscode-extension/package.json").read_bytes())["version"]
+SERIES = VERSION.rsplit(".",1)[0]
 SKILL = ROOT/"skills/harness"
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 
@@ -42,13 +43,13 @@ def check_archives():
 
 def check_links():
     total = 0
-    for p in [ROOT/"README.md",ROOT/"docs/verification-v6.1.md",*(ROOT/"docs/example-v6.1").rglob("*.md"),*SKILL.rglob("*.md")]:
+    for p in [ROOT/"README.md",ROOT/f"docs/verification-v{SERIES}.md",*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
             if not name or ":" in name or "{" in name or "<" in name:
                 continue
             # Template links are relative to the work where the document is rendered.
-            base = ROOT/"docs/example-v6.1" if p == SKILL/"assets/development-spec.md" else p.parent
+            base = ROOT/f"docs/example-v{SERIES}" if p == SKILL/"assets/development-spec.md" else p.parent
             assert (base/name).exists(), (p.name,name)
             total += 1
     print(f"{total} links resolved",flush=True)
@@ -57,15 +58,15 @@ def check_links():
 def check_examples():
     """Verify the shipped receipts and the public commands, in a disposable project."""
     with ZipFile(DIST/f"harness-example-{VERSION}.zip") as examples:
-        for name in ("language", "member", "transfer", "retry"):
+        for name in ("language", "member", "transfer", "retry", "notification"):
             assert b"/backups/" in examples.read(name+"/.harness/.gitignore")
         for path in examples.namelist():
             assert not any(part in path for part in ("/docs/specs/", "/.harness/cache/",
                                                       "/.harness/backups/", "/.verify-requirements/")), path
         sheet = examples.read("language/.harness/specs/language-demo/FOLLOW-UP.md")
-        assert sheet == (ROOT/"docs/language-demo-v6.1.md").read_bytes()
+        assert sheet == (ROOT/f"docs/language-demo-v{SERIES}.md").read_bytes()
         assert sheet.count(b"### Q-UL-") == 6 and "。。" not in sheet.decode("utf-8")
-        for name, count, mutations, faults in (("member",19,11,8),("transfer",5,4,3),("retry",2,2,2)):
+        for name, count, mutations, faults in (("member",19,11,8),("transfer",5,4,3),("retry",2,2,2),("notification",19,11,9)):
             prefix=f"{name}/.harness/specs/{name}-demo/"
             def load(path):
                 return json.loads(examples.read(prefix+path))
@@ -74,6 +75,7 @@ def check_examples():
             assert report["rerun_command"].endswith(f".harness/specs/{name}-demo")
             plan=load("plan.json")
             assert ledger["version"]==plan["version"]==6
+            assert plan["guard_version"]==1 and load("verification/guards-base.json")["sample"]
             scenarios=load("scenarios.json")["scenarios"]
             assert len(scenarios)==count and all(c["terms"] for c in scenarios)
             assert b"@TERM-" in examples.read(prefix+"scenarios.feature")
@@ -220,7 +222,7 @@ def check_published_example():
         work=project/".harness/specs/member-demo"
         with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
             z.extractall(project/".agents")
-        shutil.copytree(ROOT/"docs/example-v6.1",work)
+        shutil.copytree(ROOT/f"docs/example-v{SERIES}",work)
         cache=Path(temp).resolve()/"cache"
         env=dict(os.environ, LOCALAPPDATA=str(cache))
         command=[*PY,project/".agents/skills/harness/scripts/workflow.py"]
@@ -231,6 +233,9 @@ def check_published_example():
             return json.loads(result.stdout)
 
         before=snapshot(work)
+        for target in ("plan","verify","accept","complete"):
+            gate = run("gate","--target",target,expected=2)
+            assert gate["reasons"][0]["code"]=="BASELINE_MISSING",gate
         lost=run("status","--brief",expected=2)
         assert lost["state"]=="BLOCKED" and "開工基準" in lost["reason"],lost
         # Recover only the four original synthetic files from the pending archive.
@@ -241,6 +246,7 @@ def check_published_example():
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
                 raw=z.read("member/.harness/specs/member-demo/sample/"+filename)
                 (location/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
+        assert run("gate","--target","complete")["verdict"]=="PASS"
         status=run("status","--brief")
         trace=run("trace")
         assert status["state"]==trace["state"]=="COMPLETE" and not trace["gaps"],status
@@ -248,6 +254,91 @@ def check_published_example():
         assert all(received==expected for received,expected in trace["metrics"].values())
         assert snapshot(work)==before
         print("Completed member example: missing baseline blocked, original files restored, COMPLETE",flush=True)
+
+
+def check_upgrade_61():
+    """X01 / X06. Exercise two real packages and interrupt only the staging rename."""
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory(prefix="h62-upgrade-") as tmp:
+        base = Path(tmp).resolve()
+        old = base/"old/skills/harness/scripts"
+        new = base/"new/skills/harness/scripts"
+        for version,dest in (("6.1.0","old"),(VERSION,"new")):
+            with ZipFile(DIST/f"harness-skill-{version}.zip") as z:
+                z.extractall(base/dest)
+        project = base/"project"
+        restored = base/"restored"
+        with ZipFile(DIST/"harness-example-6.1.0.zip") as z:
+            z.extractall(base/"samples")
+        shutil.copytree(base/"samples/member",project)
+        installed = project/".agents/skills/harness"
+        work = project/".harness/specs/member-demo"
+        env = dict(os.environ,LOCALAPPDATA=str(base/"cache"))
+
+        def invoke(root,script,*args,code=0):
+            p = subprocess.run([*PY,script,*args],env=env,cwd=root,capture_output=True,timeout=60)
+            assert p.returncode==code,(script,args,p.returncode,p.stderr[-500:],p.stdout[:300])
+            return json.loads(p.stdout)
+
+        invoke(project,old/"install.py","--target",project)
+        original = snapshot(installed)
+        def assert_legacy(root,state):
+            path = root/".harness/specs/member-demo"
+            before = snapshot(root)
+            def status():
+                return invoke(root,root/".agents/skills/harness/scripts/workflow.py","status",path.name,"--brief")
+            assert status()["state"]==state,status()
+            for op,args in (("status",[]),("plan",[]),("test",[]),("trace",["--write"]),
+                            ("gate",["--target","complete"]),("guard",[]),("lint",[])):
+                invoke(root,new/"workflow.py",op,path.name,*args,code=2)
+            for script in ("verify.py","bootstrap.py"):
+                p = subprocess.run([*PY,new/script,path],env=env,cwd=root,capture_output=True,timeout=20)
+                assert p.returncode==2,(script,p.returncode)
+            assert before==snapshot(root)
+        assert_legacy(project,"PENDING")
+        before = snapshot(project)
+        assert invoke(project,new/"install.py","--target",project,"--check")["action"]=="update"
+        assert before==snapshot(project)
+        custom = installed/"user-settings.txt"
+        custom.write_bytes(b"local override")
+        refused = subprocess.run([*PY,new/"install.py","--target",project],env=env,cwd=project,capture_output=True)
+        assert refused.returncode==1 and "自訂" in refused.stderr.decode("utf8")
+        assert custom.read_bytes()==b"local override"
+        custom.unlink()
+        sys.path.insert(0,str(new))
+        import install
+        rename = Path.rename
+        def interrupt(source,target):
+            if source.parent.name.startswith(".harness-stage-"):
+                raise OSError("fixture interrupted")
+            return rename(source,target)
+        with patch.object(Path,"rename",interrupt):
+            try:
+                install.install(project)
+            except OSError as error:
+                assert "fixture interrupted" in str(error)
+            else:
+                raise AssertionError("no replacement attempted")
+        assert snapshot(installed)==original
+        backup = Path(invoke(project,new/"install.py","--target",project)["backup"])
+        assert snapshot(backup)==original
+        assert snapshot(work)==snapshot(base/"samples/member/.harness/specs/member-demo")
+        invoke(project,installed/"scripts/workflow.py","init","new")
+        assert (project/".harness/specs/new/verification/guards-base.json").is_file()
+        shutil.copytree(base/"samples/member",restored)
+        shutil.copytree(backup,restored/".agents/skills/harness")
+        assert_legacy(restored,"PENDING")
+        done = base/"done"
+        old_work = done/".harness/specs/member-demo"
+        shutil.copytree(ROOT/"docs/example-v6.1",old_work)
+        shutil.copytree(backup,done/".agents/skills/harness")
+        cache = base/"cache/Harness/v6"/hashlib.sha256(str(old_work).encode()).hexdigest()
+        cache.mkdir(parents=True)
+        for name in ("member.py","profile.html","schema.sql","test_current.py"):
+            raw = (base/"samples/member/.harness/specs/member-demo/sample"/name).read_bytes()
+            (cache/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
+        assert_legacy(done,"COMPLETE")
+        print("X01/X06: 6.1 PENDING and COMPLETE, cancellation, conflict, interrupted upgrade, backup and restore",flush=True)
 
 
 def check_legacy():
@@ -308,8 +399,9 @@ if __name__ == "__main__":
     check_archives()
     check_examples()
     replay=json.loads(subprocess.check_output([*PY,ROOT/"tests/replay_examples.py"],timeout=45))
-    assert replay==json.loads((ROOT/"docs/replay-v6.1.json").read_bytes()),"packaged behavior changed"
+    assert replay==json.loads((ROOT/f"docs/replay-v{SERIES}.json").read_bytes()),"packaged behavior changed"
     print("Original vs solution: 6 member inputs, 2 retry sequences match the saved observations",flush=True)
     check_published_example()
     check_legacy()
+    check_upgrade_61()
     check_links()

@@ -92,3 +92,25 @@ test('read-only diagnostics return blocked reports without enabling a write comm
   assert.equal(await fs.readFile(journal,'utf8'),'malformed\n');
   await assert.rejects(invoke('preflight','demo'));
 });
+
+test('X02 gate validates identity, schema, verdict and exit code',async t=>{
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'Harness gate '));
+  t.after(async()=>fs.rm(temp,{recursive:true,force:true}));
+  const file=path.join(temp,'workflow.py');
+  async function simulate(code,data) {
+    const raw=typeof data==='string'?data:JSON.stringify(data);
+    await fs.writeFile(file,'print('+JSON.stringify(raw)+')\nraise SystemExit('+code+')\n');
+    return run(python,temp,temp,'workflow',['gate','demo','--target','verify'],()=>{});
+  }
+  const ok={schema:1,work:'demo',target:'verify',verdict:'PASS',exit_code:0,phase:'acceptance',
+            revision:'b'.repeat(64),subject:'a'.repeat(64),reasons:[],next:null,state:'READY'};
+  assert.equal((await simulate(0,ok)).verdict,'PASS');
+  for(const [index,verdict] of ['FAIL','UNVERIFIED','WAITING_DECISION'].entries()) {
+    const code=index+1;
+    assert.equal((await simulate(code,{...ok,verdict,exit_code:code,reasons:[{code:'TEST'}]})).verdict,verdict);
+    await assert.rejects(simulate(code,ok));
+  }
+  for(const data of ['malformed',{...ok,work:'wrong'},{...ok,target:'plan'},{...ok,schema:2},
+                     {...ok,verdict:'FAIL'},{...ok,exit_code:1},{...ok,reasons:[{}]}])
+    await assert.rejects(simulate(0,data));
+});

@@ -92,13 +92,18 @@ def record(work, plan, roots, origin, previous):
     return records
 
 
+class BaselineMissing(ValueError):
+    pass
+
+
 def original(work, root, path, sha, record):
     if record["kind"] == "git":
         raw = blob(root,record["oid"])
     else:
         cache = cache_file(work,sha)
         raw = cache.read_bytes() if cache.is_file() else None
-    require(raw is not None and digest(raw) == sha, f"{path} 缺少開工基準或內容已變動 {sha}")
+    if raw is None or digest(raw) != sha:
+        raise BaselineMissing(f"{path} 缺少開工基準或內容已變動 {sha}")
     return raw
 
 

@@ -15,6 +15,28 @@ function run(python, root, scripts, name, args, log, input='') {
     const proc = execFile(python, cmd, {cwd:root, windowsHide:true, shell:false,
       encoding:'utf8', timeout:900000, maxBuffer:4*1024*1024}, (err, stdout, stderr) => {
       if (stdout && args[0]!=='preview') log(stdout.trim());
+      if (name==='workflow' && ['gate','lint','guard'].includes(args[0])) {
+        const code=err ? err.code : 0;
+        try {
+          const r=JSON.parse(stdout);
+          if (r.work!==args[1] || !Number.isInteger(code) || err?.killed) throw Error();
+          if (args[0]==='gate') {
+            if (r.schema!==1 || args[2]!=='--target' || r.target!==args[3] || code!==r.exit_code ||
+              !['plan','verify','accept','complete'].includes(r.target) || code<0 || code>3 ||
+              r.verdict!==['PASS','FAIL','UNVERIFIED','WAITING_DECISION'][code] ||
+              !r.phase || !r.state || !('subject' in r) || !('revision' in r) || !('next' in r) ||
+              !Array.isArray(r.reasons) || Boolean(code)!==Boolean(r.reasons.length) ||
+              (code===0 && !/^[a-f0-9]{64}$/.test(r.revision))) throw Error();
+          } else if (args[0]==='lint') {
+            if ({PASS:0,FAIL:1,UNVERIFIED:2,NEEDS_REVIEW:2}[r.state]!==code ||
+              !Array.isArray(r.diagnostics) || (code===0 && r.diagnostics.length)) throw Error();
+          } else if (code!==0 || !['READY','UNCHANGED','PREVIEW','UPDATED'].includes(r.state) ||
+                     !Array.isArray(r.matches) || !Array.isArray(r.gaps) || !Array.isArray(r.changes)) throw Error();
+          return resolve(r);
+        } catch {
+          return reject(Error('無法確認 Harness 回應或結束碼，請查看輸出並確認工作階段。'));
+        }
+      }
       const diagnostic=['glossary','explore','follow-up','resolve'].includes(args[0]) || args[0]==='trace' || args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
         (args[0]==='preflight' && args[2]==='--environment');
       if (name==='workflow' && diagnostic && [1,2].includes(err?.code)) {

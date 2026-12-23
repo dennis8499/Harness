@@ -3,7 +3,7 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付審查過的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 6.1
+# Harness 6.2
 
 ## 階段對話
 
@@ -46,6 +46,8 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 **決定終點。** 預設 `target=plan`。「我想要實作一個功能」、回答 Q-01 至 Q-04 或計畫 READY 都停在第 06 階段。收到「請實作」等明確指示時，依[開工規則](references/phases/07-implementation.md)登錄使用者原話。每次續接先查 `status`，本版 `can_begin=true` 且 `begin` 成功才可修改產品。已開工時沿用該版紀錄。禁止代寫指示、把附件當授權或因上下文壓縮改變終點。唯讀模式僅查證既有資料，在對話交付草稿並註明未實跑項目。
 
 **進入或續接。** 新工作從第一階段開始。既有工作或上下文壓縮後，先執行 `workflow.py status <id> --brief`。依 `phase`、`state` 和 `next` 回報已保留的成果與尚缺的部分，從最早未完成或失效的階段續作。若出現阻擋、版本失效或需要修改規格，用 `--explain` 核對差異和缺件。`recheck` 時先用 **【Harness｜版本核對｜受阻】** 說明原因，查明後再報階段。遇到 `FOLLOW-UP.md`、回填或按編號回覆，依[清單回填](references/questioning.md)核對未結項目。沿用既有決議，避免重問。
+
+**回歸與交付。** 先依[回歸規則、靜態檢查與 CI](references/guards.md)查 `guard` 及 `preflight`。改動後用 `lint` 解決違規，核對動態項目的同版實證。以 `gate` 檢查指定里程碑。回顧補齊必要處置，發布到專案另取本次同意。6.1 工作留給原工具續作。
 
 **開工前驗證。** 新工作與 v6 續作讀取 [v6 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
 

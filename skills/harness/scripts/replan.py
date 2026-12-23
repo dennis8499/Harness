@@ -41,6 +41,7 @@ def compare(work, events, plan, roots, base):
     require(starts, "尚未開工，請使用 plan")
     first = _started_plan(work, events, starts[0])
     previous = _started_plan(work, events, starts[-1]) if len(starts) > 1 else first
+    require(first["plan"].get("guard_base")==plan.get("guard_base"),"重新規劃無法變更回歸快照")
     require(_roots(first["plan"]) == _roots(previous["plan"]) == _roots(plan),
             "開工後不可更換 Repo、角色或排除目錄")
     roots_config = rows(plan, "repos")

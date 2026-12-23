@@ -12,13 +12,16 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/"dist"
 VERSION = json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
+SERIES = VERSION.rsplit(".",1)[0]
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
-EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-demo"}
+EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-demo","notification":"notification-demo"}
 GUIDE = f"""# Harness {VERSION} 練習專案
 
-選擇 member、transfer 或 retry 作為獨立專案根目錄。用 {VERSION} 版安裝器將 Skill 安裝到所選目錄。
+選擇 member、transfer、retry 或 notification 作為獨立專案根目錄。用 {VERSION} 版安裝器將 Skill 安裝到所選目錄。
 工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
-三個範例均採用合成詞彙核定，僅供隔離練習使用。language 是未核定的新工作，可練習逐項確認與沿用。
+四個範例均採用合成詞彙核定，僅供隔離練習使用。language 是未核定的新工作，可練習逐項確認與沿用。
+
+通知練習使用 notification-demo。使用 notification/sample 的 SQLite 測試與記憶體通知記錄器，舊處理器會多呼叫一次。請先跑 red，再用 solutions/notification 對照 sample 下同名檔案。通過 37 項測試與九個反例後可練習回顧，合成核定禁止發布至共用目錄。
 
 兩倉練習使用 transfer-demo，交易重送使用 retry-demo。會員與交易重送的決議為合成資料。要練習從頭提問，另用 retry-example 建立草稿。
 
@@ -53,6 +56,34 @@ def exercise(project, name):
         return workflow(project, Namespace(command=op, work=key, title=key, kind="feature", **args))
 
     key = EXAMPLES[name]
+    if name=="notification":
+        from notification_fixture import Notification, RULE
+        f = Notification(project,key,sample=True)
+        info = f.prepare()
+        f.op("trace",write=True)
+        out = project.parent/"out"
+        shutil.copytree(project/".harness",out/name/".harness")
+        shutil.copytree(f.repo,out/name/"sample")
+        solution = out/"solutions"/name
+        solution.mkdir(parents=True)
+        f.launch(info)
+        assert f.op("test",only=None,stage="red")["state"]=="RECORDED"
+        f.fix(solution)
+        state = f.op("test",only=None)
+        assert f.op("summary")["checks"][f.check]["count"]==37
+        f.close(state)
+        f.save(f.items)
+        assert f.op("retro")["state"]=="COMPLETE"
+        assert f.op("gate",target="complete")["exit_code"]==0
+        try:
+            f.op("guard",publish=RULE)
+        except ValueError as exc:
+            assert "練習" in str(exc),exc
+        else:
+            raise AssertionError("sample allowed to publish")
+        assert not (project/".harness/guards.json").exists()
+        print("notification: red -> 37 tests, 9 faults, COMPLETE, sample publication refused",flush=True)
+        return
     member = name == "member"
     retry = name == "retry"
     work = project/".harness/specs"/key
@@ -288,15 +319,15 @@ def build():
         if "--check" in sys.argv:
             return
         shutil.copyfile(archive,DIST/archive.name)
-        sample = ROOT/"docs/example-v6.1"
+        sample = ROOT/f"docs/example-v{SERIES}"
         if not sample.exists():
             shutil.copytree(temp/"completed",sample)
-        shutil.copyfile(work/"FOLLOW-UP.md", ROOT/"docs/language-demo-v6.1.md")
+        shutil.copyfile(work/"FOLLOW-UP.md", ROOT/f"docs/language-demo-v{SERIES}.md")
         items = sorted(p for p in DIST.glob("harness-*") if p.suffix in (".zip",".vsix") and p.is_file())
         sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in items)
         (DIST/"SHA256SUMS.txt").write_text(sums,encoding="ascii")
         replay = subprocess.check_output([*PY, ROOT/"tests/replay_examples.py"])
-        (ROOT/"docs/replay-v6.1.json").write_bytes(replay.replace(b"\r\n", b"\n"))
+        (ROOT/f"docs/replay-v{SERIES}.json").write_bytes(replay.replace(b"\r\n", b"\n"))
 
 
 if __name__ == "__main__":
