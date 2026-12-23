@@ -1,0 +1,213 @@
+{
+  "time": "2026-12-23T13:14:32+00:00",
+  "versions": {
+    "python": "3.14.7",
+    "uv": "0.13.1",
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118"
+  },
+  "timeout_seconds": 90,
+  "rerun_command": "python -I -B verify-requirements/scripts/bootstrap.py --timeout 90 docs/specs/harness-62-policy",
+  "checks": [
+    {
+      "id": "ledger",
+      "engine": "reconcile",
+      "status": "PASS",
+      "detail": "需求與驗收雙向連結完整"
+    },
+    {
+      "id": "AC-1",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "四組具有區辨力 前提可滿足，否定性質無解。記錄器失效不可通過 前提可滿足，否定性質無解。修正後再犯不可通過 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-2",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "四項證據可同時成立 前提可滿足，否定性質無解。缺任一證據拒絕 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-3",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "獨立核定可發布 前提可滿足，否定性質無解。未同意或過期不寫 前提可滿足，否定性質無解。練習與重送不寫 前提可滿足，否定性質無解。未具資格不寫 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-4",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "版本改變仍只用工作快照 前提可滿足，否定性質無解。適用但無唯一對應 前提可滿足，否定性質無解。不相交不要求重驗 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-5",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "明確通過 前提可滿足，否定性質無解。輸入不完整優先 前提可滿足，否定性質無解。已知違規優先於待查 前提可滿足，否定性質無解。動態宣告需核對 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-6",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "不完整禁止啟動 前提可滿足，否定性質無解。非 red 只允許通過或待查 前提可滿足，否定性質無解。可重現已知違規 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-7",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "人工不能覆寫違規或無法解析 前提可滿足，否定性質無解。證據不足停止 前提可滿足，否定性質無解。待查僅於核對後成立 前提可滿足，否定性質無解。明確通過可先完成產品驗證 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-8",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "無法跳過計畫 前提可滿足，否定性質無解。產品驗證以前置條件為限 前提可滿足，否定性質無解。未驗收不可完成 前提可滿足，否定性質無解。只缺回顧時保留驗收 前提可滿足，否定性質無解。完整交付可達 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-9",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "只有目標成立才放行 前提可滿足，否定性質無解。不可靠時不接受其他結果 前提可滿足，否定性質無解。失敗優先於待決 前提可滿足，否定性質無解。需要使用者決定 前提可滿足，否定性質無解。未到達及回顧邊界 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-1",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 4 組，性質測試 81 次"
+    },
+    {
+      "id": "AC-2",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 5 組，性質測試 16 次"
+    },
+    {
+      "id": "AC-3",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 6 組，性質測試 32 次"
+    },
+    {
+      "id": "AC-4",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 5 組，性質測試 72 次"
+    },
+    {
+      "id": "AC-5",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 4 組，性質測試 8 次"
+    },
+    {
+      "id": "AC-6",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 5 組，性質測試 8 次"
+    },
+    {
+      "id": "AC-7",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 6 組，性質測試 16 次"
+    },
+    {
+      "id": "AC-8",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 5 組，性質測試 16 次"
+    },
+    {
+      "id": "AC-9",
+      "engine": "hypothesis",
+      "status": "PASS",
+      "detail": "target 固定算例 6 組，性質測試 100 次"
+    },
+    {
+      "id": "AC-1",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "notification L7 Confirmed over all paths."
+    },
+    {
+      "id": "AC-2",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "proof L14 Confirmed over all paths."
+    },
+    {
+      "id": "AC-3",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "publish L21 Confirmed over all paths."
+    },
+    {
+      "id": "AC-4",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "binding L31 Confirmed over all paths."
+    },
+    {
+      "id": "AC-5",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "scan L40 Confirmed over all paths. / scan L41 Confirmed over all paths. / scan L42 Confirmed over all paths. / scan L43 Confirmed over all paths."
+    },
+    {
+      "id": "AC-6",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "launch L55 Confirmed over all paths."
+    },
+    {
+      "id": "AC-7",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "verified L65 Confirmed over all paths."
+    },
+    {
+      "id": "AC-8",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "milestone L74 Confirmed over all paths. / milestone L75 Confirmed over all paths. / milestone L76 Confirmed over all paths. / milestone L77 Confirmed over all paths. / milestone L78 Confirmed over all paths."
+    },
+    {
+      "id": "AC-9",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "gate L92 Confirmed over all paths. / gate L93 Confirmed over all paths. / gate L94 Confirmed over all paths. / gate L95 Confirmed over all paths."
+    }
+  ],
+  "subject": "e892ca7c2fafee48a6c43a6f11b3a331e71bef6a33ba85c949f518543bac4858",
+  "inputs": {
+    "ledger.json": "ee359eb50239014bd9b5679694228f9b279d04142196ec88724898ff638f66bf",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/bootstrap.py": "1ee8bc9bdd6662c91f8c539d1ca593ae77492ccb9afbfcc346b8b908fe87e9ae",
+    "skill/verify.py": "fc8517efa742248a26786efb617bd26c5cfdc40e67545b47e839ba13105413ba",
+    "skill/verify.py.lock": "28fa6de300ae8f2f8031f6c34052fa5455189d002a9b77a2b85e36fe58e91911",
+    "skill/reconcile.py": "6ccf25ce3f5cd1cbb747527cc7199f5eeb40841757e7497d6f77ca930133429f",
+    "skill/engines.py": "de0717e407fa5119ccc507d0f375a13010280d2d6ec96ff8fda402542e995af6",
+    "skill/check_model.py": "0cfd3edee9c0bc24a96c88052f7258603c2af3ad1c005d8f15589da7f9700c3b",
+    "skill/report.py": "5931c3d446ef7d7109416370a0cba21fbbe1537a0bd2f43ecb0cfe3e9fe7f886",
+    "constraints.py": "ef19df497523e455fff7450854453e1ac622a14273e0d683b45f6b3b0b874c54",
+    "model.py": "9ecfaba4ac62096c9cd730e1104647375eb9f8ec039ebc388eff9f2766417f95",
+    "test_properties.py": "a61622e9ed748e83e841b774b5ef9bad158ac6c2be1a3d12cb9a30ba43c2b6ca",
+    "source/../../plan-v6.2.md": "c8ab47eb4f7cd2b2cb7deac1167025ce22fa78258934a0c0b55e90ca93b2bc13",
+    "source/../../acceptance-v6.2.md": "bd289d2fc2babda7fb3c0f5685a864b8659aec516f1b1122732437b015cc1eb3",
+    "source/../../../skills/harness/scripts/workflow.py": "c3c35561967c1ae9488e94bf3bd0a72b327576fd5854e0d33ea90d532eadecf2",
+    "source/../../../skills/harness/scripts/glossary.py": "e756dba0d73572eda4e6585ee5bc9f58b2317190bdf1d67bc3cd9aaa899394c0",
+    "source/../../../skills/harness/scripts/delivery.py": "06e8c1fb2d1d173b340ca755eece1e5e3e94871b5b2d2bcef8f0c46b0789cc6c",
+    "source/../../../skills/harness/scripts/insights.py": "4841ddcfd49f2698b684bf729da881931ba26567be0d1a9970498ec9ac6c87c2",
+    "source/../../../skills/harness/scripts/tracing.py": "cbfe1f906f59a2a6b72198420a338ad4b6262cc7bd93160658da2eef9109e6dc",
+    "source/../../../skills/harness/scripts/challenges.py": "356ddbf9aa21d139ba4596d3b4163ab8c6fb2b55335c44808dbb6bc5d1cb7f6e",
+    "source/../../../skills/harness/scripts/changes.py": "434777fd1f8c58b3a8a2a1c9405624546007d7243b241c65fce40a2e57c5c4a8",
+    "source/../../../skills/harness/scripts/workspace.py": "190565841f5b5ce233e145611e49779dd711b9f5c4aa6b1f665c262f8ac9931d",
+    "source/../../../skills/harness/scripts/reviewing.py": "21492d191daa010276ffe018542f4279b4bfa4c9bc1ec3f4d1d76b288359ce03"
+  },
+  "evidence": {},
+  "questions": [],
+  "status": "VERIFIED",
+  "document_sha256": "1de39e6cae9551c8fd38d8649bfbfa4a814f5988aa80b26ce9c97976c1dc6c20",
+  "counterexamples_sha256": "a8b624eee9ea1fd3d959e7c629203f691be751c4fb99de1e9d762a0ae29d7536"
+}

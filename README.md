@@ -1,12 +1,24 @@
-# Harness 6.1
+# Harness 6.2
 
-規格寫「顯示名稱」，畫面叫「暱稱」，資料表存成 `display_name`。Harness 6.1 先核對三者在會員管理中的意義，分別確認業務定義、別名與技術對應。核定後，從需求到驗收都能追查同一項概念。
+Harness 6.2 把已修正的缺陷帶進下一件工作。以會員改名為例，除了確認資料已儲存，還要證明沒有誤發通知。經同意共用後，下次修改同一個處理器，就得用新版本的具名測試與反例重新證明這項要求。
 
-**下載 6.1.0**　[VSIX](dist/harness-workflow-6.1.0.vsix) · [獨立 Skill](dist/harness-skill-6.1.0.zip) · [詞彙、會員、調撥與重送範例](dist/harness-example-6.1.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.1.md)
+**下載 6.2.0**　[VSIX](dist/harness-workflow-6.2.0.vsix) · [獨立 Skill](dist/harness-skill-6.2.0.zip) · [五組練習與參考實作](dist/harness-example-6.2.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.2.md)
 
-## 6.1 的工作目錄
+## 怎麼使用 6.2
 
-安裝後，在專案根目錄執行下列命令，開啟 `.harness/specs/order-retry/` 即可查看這件工作。VS Code 側欄使用同一個目錄。工作代號、CLI 操作與 v6 資料格式維持原樣。
+| 要判斷的事 | 在專案根目錄使用 workflow.py | 如何讀結果 |
+|---|---|---|
+| 這次修改會碰到哪些舊缺陷 | `guard <id>` | 列出凍結的規則、來源、綁定與缺漏。共用採獨立預覽和同意 |
+| 產品宣告或直接相依有沒有違規 | `lint <id>` | 未核定 API、DTO 或禁止匯入會阻擋成功路徑。動態項目需逐項佐證 |
+| CI 能否放行 | `gate <id> --target verify` | 可選 plan、verify、accept、complete。只在結束碼 0、JSON 身分及 PASS 一致時放行 |
+
+[操作與資料格式](skills/harness/references/guards.md) · [GitHub Actions 範例](docs/ci-gate-v6.2.yml) · [實作計畫](docs/plan-v6.2.md) · [46 筆驗收](docs/acceptance-v6.2.md)
+
+下載練習包後，可先在 `notification` 查看 `notification-demo` 工作。`sample/` 裡的舊程式會多通知一次，`solutions/notification` 提供修正。通知記錄器與 SQLite 都只在記憶體內運作。若工作用到 C#，先於專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。查驗舊收據不需要安裝解析器。
+
+## 6.2 的工作目錄
+
+安裝後，在專案根目錄執行下列命令，開啟 `.harness/specs/order-retry/` 即可查看這件工作。VS Code 側欄使用同一個目錄。新工作沿用 v6 格式，另保存 6.2 的回歸規則快照。
 
 ~~~sh
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry --kind bugfix --title "重送後訂單重複"
@@ -16,11 +28,12 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 |---|---|---|
 | `.harness/specs/<工作代號>/` | 原話、確認單、計畫、三層設計、情境、驗證證據及審查歷程 | 可追蹤 |
 | `.harness/ubiquitous-language.json` | 取得獨立同意後發布的共用詞彙表 | 可追蹤 |
+| `.harness/guards.json` | 另行同意後共用的回歸規則及發布歷程 | 可追蹤 |
 | `.harness/backups/`、`.harness/cache/` | 更新 Skill 前保存的舊安裝及驗證暫存資料 | 忽略 |
 
-首次建立工作或備份時，Harness 會在 `.harness/.gitignore` 加入備份、快取與詞彙鎖檔的規則，保留專案根目錄的 Git 設定。產品快照排除 `.harness/`。Skill 仍安裝在 `.agents/skills/harness/`，Python 環境和開工原始碼快取留在專案外。
+首次建立工作或備份時，Harness 會在 `.harness/.gitignore` 排除備份、快取、回歸規則鎖檔與詞彙鎖檔，保留專案根目錄的 Git 設定。產品快照排除 `.harness/`。Skill 仍安裝在 `.agents/skills/harness/`，Python 環境和開工原始碼快取留在專案外。
 
-**從 6.0 或更早版本升級**　`docs/specs/` 的舊工作、收據及共用詞彙表會保留原狀。請用[原版工具](#歷史版本)續作。若兩版並用，請分開工作區，以免舊版將新目錄列為產品變更。改用 6.1 時請另建代號，重新核定詞彙、驗證、審查及驗收。
+**從 6.1 或更早版本升級**　6.1 的 `.harness/specs/` 工作缺少 6.2 的快照，請另存原件。`docs/specs/` 的舊工作、收據及共用詞彙表會保留原狀。請用[原版工具](#歷史版本)續作。若兩版並用，請分開工作區，以免舊版將新目錄列為產品變更。改用 6.2 時請另建代號，重新核定詞彙、驗證、審查及驗收。
 
 ## 統一領域語言（Ubiquitous Language）
 
@@ -28,9 +41,9 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 
 `workflow.py glossary <id>` 顯示詞彙表和待共用的異動。完成盤點且 `language.state=READY` 後才能驗證規格。共用更新需要另行同意，既有工作保存當時的快照。後續設計引入新路徑、DTO 或欄位時，先確認再重驗。程式能核對登錄關係及部分靜態宣告，語意和漏列項目由 Agent 和審查者逐項查證。
 
-解壓縮範例後，開啟 `language` 資料夾即可練習逐項核定。先看[六題確認單](docs/language-demo-v6.1.md)，比較會員管理與帳務中「顯示名稱」的意義。
+解壓縮範例後，開啟 `language` 資料夾即可練習逐項核定。先看[六題確認單](docs/language-demo-v6.2.md)，比較會員管理與帳務中「顯示名稱」的意義。
 
-[操作與資料格式](skills/harness/references/ubiquitous-language.md) · [會員詞彙表](docs/example-v6.1/GLOSSARY.md) · [完整核定與沿用演練](docs/verification-v6.1.md)
+[操作與資料格式](skills/harness/references/ubiquitous-language.md) · [會員詞彙表](docs/example-v6.2/GLOSSARY.md) · [完整核定與沿用演練](docs/verification-v6.2.md)
 
 ## 從原話到可重現的驗收
 
@@ -44,7 +57,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 
 [探索方法與限制](skills/harness/references/exploration.md) · [填答格式與版本](skills/harness/references/questioning.md) · [會員驗收帳](skills/harness/assets/member/ledger.json) · [交易重送範例題](skills/harness/assets/retry/ledger.json)
 
-要直接比較空格在原始處理器和參考實作的差異，可先看[逐筆實測](docs/replay-v6.1.json)，或在本專案執行 `python -I -B -X utf8 tests/replay_examples.py`。只需 Python 標準函式庫與範例 ZIP。
+要直接比較空格在原始處理器和參考實作的差異，可先看[逐筆實測](docs/replay-v6.2.json)，或在本專案執行 `python -I -B -X utf8 tests/replay_examples.py`。只需 Python 標準函式庫與範例 ZIP。
 
 在空白專案安裝後可先練習重送。以下命令建立待決草稿並產生確認單。期初 5 件，入庫 3 件後重送同一交易，可能得到 8 件或 11 件。清單中的建議不會自動成為答案。
 
@@ -84,7 +97,7 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 ## 如何判斷規格與實作吻合
 
-[兩個全綠仍被擋下的演練](docs/verification-v6.1.md)涵蓋跳過回滾斷言，以及在已核准檔案內多出未審查的通知。兩者的一般測試都通過 36 項。
+[兩個全綠仍被擋下的演練](docs/verification-v6.2.md)涵蓋跳過回滾斷言，以及在已核准檔案內多出未審查的通知。兩者的一般測試都通過 36 項。
 
 | 方向 | 工具檢查 | 審查者判斷 |
 |---|---|---|
@@ -94,20 +107,20 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 [雙向一致性規則](skills/harness/references/consistency.md)說明資料格式與實作限制。工具無法自行判定所有程式語意。測試與反例會真的執行專案命令。暫存副本不隔離系統或網路，請先確認命令可信且不連到正式服務。開工時優先使用內容相符的 Git 物件，必要的非 Git 或未提交文字只在本機快取核准範圍，請先排除機敏資料。
 
-**[會員範例追溯報告](docs/example-v6.1/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
+**[會員範例追溯報告](docs/example-v6.2/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
 
 | 會員資料維護範例 | 開發者可以查到的資訊 |
 |---|---|
-| [領域詞彙](docs/example-v6.1/GLOSSARY.md) | 三個業務概念、一項別名與六項技術名稱的合成核定 |
-| [開發計畫](docs/example-v6.1/PLAN.md) | 原文出處、範圍、任務順序、測試證據及審查 |
-| [前端](docs/example-v6.1/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
-| [後端](docs/example-v6.1/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
-| [資料表](docs/example-v6.1/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
-| [情境 JSON](docs/example-v6.1/scenarios.json) · [Gherkin](docs/example-v6.1/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
+| [領域詞彙](docs/example-v6.2/GLOSSARY.md) | 三個業務概念、一項別名與六項技術名稱的合成核定 |
+| [開發計畫](docs/example-v6.2/PLAN.md) | 原文出處、範圍、任務順序、測試證據及審查 |
+| [前端](docs/example-v6.2/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
+| [後端](docs/example-v6.2/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
+| [資料表](docs/example-v6.2/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
+| [情境 JSON](docs/example-v6.2/scenarios.json) · [Gherkin](docs/example-v6.2/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
 
 ## 開始使用
 
-### 6.1 審查、預檢、續接與交付
+### 6.2 審查、預檢、續接與交付
 
 | 需要做的事 | 使用方式 |
 |---|---|
@@ -144,25 +157,39 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
-在此專案根目錄準備驗證環境，再使用 `READY` 顯示的使用者環境直譯器執行測試。以下為 PowerShell 範例，其他平台可直接使用 `READY` 顯示的路徑。
+在獨立的發行工作區根目錄準備驗證環境，再使用 `READY` 顯示的使用者環境直譯器執行測試。以下為 PowerShell 範例，其他平台可直接使用 `READY` 顯示的路徑。
 
 ~~~powershell
 $ready = python -I -B skills/harness/scripts/bootstrap.py --setup-only
 if ($LASTEXITCODE -ne 0) { throw '環境準備失敗' }
 $python = $ready.Substring(6)
+python -I -B -X utf8 skills/harness/scripts/bootstrap.py --setup-csharp
+if ($LASTEXITCODE -ne 0) { throw 'C# 解析器準備失敗' }
 & $python -I -B -X utf8 -m unittest discover -s skills/harness/tests -v
+if ($LASTEXITCODE -ne 0) { throw '核心測試失敗' }
+python -I -B -X utf8 tests/test_skill_dialogue.py -v
+if ($LASTEXITCODE -ne 0) { throw '對話測試失敗' }
 node --test vscode-extension/test/runner.test.js vscode-extension/test/commands.test.js
+if ($LASTEXITCODE -ne 0) { throw '命令整合測試失敗' }
 python -B -X utf8 vscode-extension/build.py
+if ($LASTEXITCODE -ne 0) { throw '打包失敗' }
 & $python -I -B -X utf8 vscode-extension/test/smoke.py
+if ($LASTEXITCODE -ne 0) { throw 'VSIX 測試失敗' }
 & $python -I -B -X utf8 tests/release_examples.py
+if ($LASTEXITCODE -ne 0) { throw '練習打包失敗' }
+& $python -I -B -X utf8 tests/check_gate_example.py
+if ($LASTEXITCODE -ne 0) { throw 'CI 範例測試失敗' }
 python -I -B -X utf8 tests/verify_release.py
+if ($LASTEXITCODE -ne 0) { throw '發行核對失敗' }
 ~~~
 
-打包需 Node.js、npm 及 @vscode/vsce 3.6.2。可用 VSCE_JS 指定本機已安裝的 vsce 入口。打包程式重新建立暫存目錄，逐檔比對封裝內容，再輸出 VSIX、獨立 Skill ZIP 及 SHA-256。測試樣本和版本紀錄僅供對照，不能當成其他專案的驗收證據。
+打包需 Node.js、npm 及 @vscode/vsce 3.6.2。可用 VSCE_JS 指定本機已安裝的 vsce 入口。CI 範例固定核對已發布的 Skill ZIP 摘要。自行打包時，請在測試副本改用新 ZIP 的 SHA-256。打包程式重新建立暫存目錄，逐檔比對封裝內容，再輸出 VSIX、獨立 Skill ZIP 及 SHA-256。測試樣本和版本紀錄僅供對照，不能當成其他專案的驗收證據。
 
 命令整合測試會在空白專案安裝驗證套件。實機測試使用獨立 VS Code 設定檔和合成工作區。需要評估自然語言觸發時，可在已登入的 Codex CLI 環境執行 `python -B -X utf8 tests/activation.py`，這會送出合成測試提示並使用模型額度。
 
 ## 歷史版本
+
+**6.1.0 歷史版本**　[VSIX](dist/harness-workflow-6.1.0.vsix) · [獨立 Skill](dist/harness-skill-6.1.0.zip) · [四組練習](dist/harness-example-6.1.0.zip) · [驗證紀錄](docs/verification-v6.1.md)
 
 **6.0.0 歷史版本**　[VSIX](dist/harness-workflow-6.0.0.vsix) · [獨立 Skill](dist/harness-skill-6.0.0.zip) · [詞彙、會員、調撥與重送範例](dist/harness-example-6.0.0.zip) · [驗證紀錄](docs/verification-v6.md)
 

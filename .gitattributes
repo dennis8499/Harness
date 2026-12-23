@@ -14,3 +14,10 @@ docs/language-demo-v6.2.md text eol=lf
 docs/replay-v6.2.json text eol=lf
 docs/specs/harness-62-policy/** text=auto eol=lf
 .github/workflows/** text eol=lf
+
+# The policy verifier reads the plan and acceptance inputs as bytes.
+docs/plan-v6.2.md text eol=lf
+docs/acceptance-v6.2.md text eol=lf
+docs/ci-gate-v6.2.yml text eol=lf
+docs/evidence-v6.2.json text eol=lf
+dist/SHA256SUMS.txt text eol=lf

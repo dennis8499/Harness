@@ -1,0 +1,2490 @@
+{
+  "version": "6.2.0",
+  "synthetic": true,
+  "commit": "6cc26910b35deed4078ce9e46f90e3f81e8f8c6d",
+  "python": "3.14.7",
+  "baseline_6_1": [
+    {
+      "project": "member",
+      "state": "COMPLETE",
+      "tests": 36,
+      "metrics": {
+        "sources": [
+          2,
+          2
+        ],
+        "implementation": [
+          8,
+          8
+        ],
+        "changes": [
+          6,
+          6
+        ],
+        "evidence": [
+          8,
+          8
+        ],
+        "faults": [
+          8,
+          8
+        ],
+        "language": [
+          10,
+          10
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "12cf7d6468be291aa10193b10dfb30e9068b1dd9e190ef164ffd52dbc41387d3",
+      "subject": "720d5437f0bc2c7ab4a6b5aac3689780c12dc9250f4d968bd067726d4efc0ae4"
+    },
+    {
+      "project": "transfer",
+      "state": "COMPLETE",
+      "tests": 5,
+      "metrics": {
+        "sources": [
+          3,
+          3
+        ],
+        "implementation": [
+          3,
+          3
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          3,
+          3
+        ],
+        "faults": [
+          3,
+          3
+        ],
+        "language": [
+          4,
+          4
+        ],
+        "decisions": [
+          0,
+          0
+        ]
+      },
+      "revision": "d741cc2ad0bb599af822b161e51bd5aefd1897b5fa69a9b304ffa7a98461fc1b",
+      "subject": "1625eb4124e02803b17dfcc5701d5ec81b4654ff6568955f5461caff120d9c9c"
+    },
+    {
+      "project": "retry",
+      "state": "COMPLETE",
+      "tests": 2,
+      "metrics": {
+        "sources": [
+          1,
+          1
+        ],
+        "implementation": [
+          2,
+          2
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          2,
+          2
+        ],
+        "faults": [
+          2,
+          2
+        ],
+        "language": [
+          4,
+          4
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "01c8a292841e0e1de768dbe9de014979e5fafd269e1c076b8a5fb1d40e889382",
+      "subject": "d2828581f363c716a76e2231fe44dd4bb066674858ed3020e2b913da97f9ee84"
+    }
+  ],
+  "replay_6_2": [
+    {
+      "project": "member",
+      "state": "COMPLETE",
+      "tests": 36,
+      "metrics": {
+        "sources": [
+          2,
+          2
+        ],
+        "implementation": [
+          8,
+          8
+        ],
+        "changes": [
+          6,
+          6
+        ],
+        "evidence": [
+          8,
+          8
+        ],
+        "faults": [
+          8,
+          8
+        ],
+        "language": [
+          10,
+          10
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "174b259fb1b68001c3671f727e22b108daf55c9a6d54155d5f7b42dc625d4c12",
+      "subject": "33acc9dc070121a88817f680966955b9bdc8fec0732dba3ed1fa17bea2bb996d"
+    },
+    {
+      "project": "transfer",
+      "state": "COMPLETE",
+      "tests": 5,
+      "metrics": {
+        "sources": [
+          3,
+          3
+        ],
+        "implementation": [
+          3,
+          3
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          3,
+          3
+        ],
+        "faults": [
+          3,
+          3
+        ],
+        "language": [
+          4,
+          4
+        ],
+        "decisions": [
+          0,
+          0
+        ]
+      },
+      "revision": "37f6b4acc7440d7f4a7cdfceb5bab77fd3ed52b8566bc7c463d8d7739cf9aaae",
+      "subject": "3081d00064c389aacb39928d1e0f75c881543c9d29b7b81455af44fb25c66481"
+    },
+    {
+      "project": "retry",
+      "state": "COMPLETE",
+      "tests": 2,
+      "metrics": {
+        "sources": [
+          1,
+          1
+        ],
+        "implementation": [
+          2,
+          2
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          2,
+          2
+        ],
+        "faults": [
+          2,
+          2
+        ],
+        "language": [
+          4,
+          4
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "1fdd17637ad81975e1475750f0578479682d5dc020904bc4590df9b4cb13e76b",
+      "subject": "d22d6000d79224f4f129189505fa6b8098e50f1cd590c3b173dcce1e295203ca"
+    }
+  ],
+  "notification": {
+    "A": {
+      "revision": "d6164be45d7fdcca6eee1e7b1dc7ddd3b619f952895f1aa33c132fc527c79774",
+      "runs": [
+        {
+          "event": "43d90e03a405d8d4cb7c671af7ff7b9d7b2a792c4dcd0fd49a7adab120eb4b32",
+          "receipt": "evidence/f8ed15d4747fb70aeaa858c1bc257e28d33ddafc430e6e1d82c16864057e4367.json",
+          "subject": "37583c2e812bf01a2238795d0adfab5bbddeeb48153b2fed10bd238d1c06bd04",
+          "stage": "red",
+          "result": "FAILED",
+          "count": 37,
+          "case": "CASE-01",
+          "test": "Failed",
+          "control": null,
+          "fault": null
+        },
+        {
+          "event": "b06e0e2feb719f99718449b5db64696c75f03abd703eac85d7a8d064585bc243",
+          "receipt": "evidence/3888d41da28587fe35badc4707540f72421e9c9123d7e9399862b15c04ae0e56.json",
+          "subject": "0828672fb0172c767029b3a984a8264eb8f3994ee5d76683726bb847ee96ac28",
+          "stage": "final",
+          "result": "PASS",
+          "count": 37,
+          "case": "CASE-01",
+          "test": "Passed",
+          "control": "e674ee8840987f1603aa4875545ecc551c63e6b15b3bb9fc1d0959c01be0f25e",
+          "fault": {
+            "claim": "CLAIM-9",
+            "test": "accept_profile.Product.test_no_notification",
+            "fault": "918d5fc92e09caeabc7631c48c723162265379187c9e783e433287d004baed81",
+            "result": "PASS",
+            "report_sha256": "cf5fd4ea77960d63a8c02200e0396c68efa2a2ca1b8cf0744a1731a73e2cf2d8",
+            "output_sha256": "eaf649775ae1e00e7ef615f2be02377ea0c78fdb33ac4037f451140042855964",
+            "exit": 1
+          }
+        }
+      ],
+      "publication": {
+        "path": "accept_profile.py",
+        "test": "accept_profile.Product.test_no_notification",
+        "failure": "unexpected profile notification",
+        "id": "REG-NOTIFY",
+        "kind": "test",
+        "repo": "sample",
+        "paths": [
+          "accept_profile.py",
+          "member.py"
+        ],
+        "work": "A",
+        "source": "plan-review/930e454f42277bcbc0c7e4d6b8610a607b5f9007065e5d52f0e583981edbddcb/PC-1",
+        "proof": "32772ed6397c3103d730362cc2b24d4a7d9d83c271303a9c25ad7400ef93fd61",
+        "version": 1,
+        "active": true
+      }
+    },
+    "B": {
+      "revision": "a9aa4e4941d4973a6b71774253786d1bc0dd23cb60ad8c517aa76477095fbed9",
+      "binding": {
+        "id": "REG-NOTIFY",
+        "kind": "test",
+        "version": 1,
+        "origin": "A",
+        "source": "plan-review/930e454f42277bcbc0c7e4d6b8610a607b5f9007065e5d52f0e583981edbddcb/PC-1",
+        "repo": "member",
+        "check": "TEST-2",
+        "case": "CASE-02",
+        "claim": "CLAIM-10",
+        "test": "accept_profile.Product.test_no_notification",
+        "fault": "FAULT-10"
+      },
+      "runs": [
+        {
+          "event": "b803f8e9a8e2b914ec488977ebcb0cbfca372903bf82ca8044773875d71caf6d",
+          "receipt": "evidence/e4202f413661d632ee0d6a495aedeea6749c34c149387b64abd09cc790770858.json",
+          "subject": "27f4b209f418f5d1e618a0bc15004f4537c89d7c0beaa95249b90793b1f33471",
+          "stage": "final",
+          "result": "FAILED",
+          "count": 37,
+          "case": "CASE-02",
+          "test": "Failed",
+          "control": null,
+          "fault": null
+        },
+        {
+          "event": "0996413d488bf2b4fbeb3610cac7488db7b9074204751a07408e35285c7151cb",
+          "receipt": "evidence/62ea8ffced2895807591af5d59c16aafc7a6c1ab07472291691a635134c4ce46.json",
+          "subject": "6e191286452f6f1a245b77bff3367b7e7511ec49b51b2835fa4a6acb847e1689",
+          "stage": "final",
+          "result": "PASS",
+          "count": 37,
+          "case": "CASE-02",
+          "test": "Passed",
+          "control": "e674ee8840987f1603aa4875545ecc551c63e6b15b3bb9fc1d0959c01be0f25e",
+          "fault": {
+            "claim": "CLAIM-10",
+            "test": "accept_profile.Product.test_no_notification",
+            "fault": "bb5c1f73a58b25389fa4fc06f76694525f8ebb038fe05a5f5ad13e333a634409",
+            "result": "PASS",
+            "report_sha256": "cf5fd4ea77960d63a8c02200e0396c68efa2a2ca1b8cf0744a1731a73e2cf2d8",
+            "output_sha256": "ca66095b1a6ee0ab56d13a073526e39a1cda123c8b509aad203a605b224a09c9",
+            "exit": 1
+          }
+        }
+      ]
+    }
+  },
+  "extension": {
+    "vscode": "1.151.1",
+    "extension": "6.2.0",
+    "trusted": true,
+    "commands": 34,
+    "install": "install",
+    "engines": [
+      "reconcile PASS",
+      "contract PASS",
+      "contract PASS",
+      "contract PASS",
+      "z3 PASS",
+      "hypothesis PASS",
+      "crosshair PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "semantics PASS"
+    ],
+    "plan": "PENDING",
+    "delivery": "DRAFT",
+    "checklist": 34,
+    "language": 4,
+    "scenarios": 5,
+    "newCommands": {
+      "guards": true,
+      "publishPreview": true,
+      "gate": "UNVERIFIED",
+      "lint": "TECH"
+    },
+    "contracts": {
+      "FE-1": "PASS",
+      "BE-1": "PASS",
+      "DB-1": "PASS"
+    },
+    "memberCases": 19,
+    "ok": true,
+    "vsix_sha256": "b9a10bf0b0ded6b0878510bb48bc0d9d15619702fcb189dbf4d6a44d435ca440",
+    "exit": 0
+  },
+  "example": [
+    "B03 6.1.0 language WAITING_DECISION DRAFT",
+    "B03 6.1.0 member PENDING DRAFT",
+    "B03 6.2.0 language WAITING_DECISION DRAFT",
+    "B03 6.2.0 member PENDING DRAFT",
+    "X04 example: 0/1/2/3 and stale product, malformed JSON, inconsistent identity/verdict/exit refused"
+  ],
+  "matrix": {
+    "G01": {
+      "plan": {
+        "case": 1,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "open",
+          "target": "plan",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "discovery",
+          "state": "DRAFT",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "DECISION_REQUIRED",
+              "ids": [
+                "Q-01"
+              ]
+            }
+          ],
+          "next": "workflow.py status open --explain"
+        }
+      },
+      "verify": {
+        "case": 1,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "open",
+          "target": "verify",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "discovery",
+          "state": "DRAFT",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "DECISION_REQUIRED",
+              "ids": [
+                "Q-01"
+              ]
+            }
+          ],
+          "next": "workflow.py status open --explain"
+        }
+      },
+      "accept": {
+        "case": 1,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "open",
+          "target": "accept",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "discovery",
+          "state": "DRAFT",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "DECISION_REQUIRED",
+              "ids": [
+                "Q-01"
+              ]
+            }
+          ],
+          "next": "workflow.py status open --explain"
+        }
+      },
+      "complete": {
+        "case": 1,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "open",
+          "target": "complete",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "discovery",
+          "state": "DRAFT",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "DECISION_REQUIRED",
+              "ids": [
+                "Q-01"
+              ]
+            }
+          ],
+          "next": "workflow.py status open --explain"
+        }
+      }
+    },
+    "G02": {
+      "plan": {
+        "case": 2,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_PENDING",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "verify": {
+        "case": 2,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_PENDING",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 2,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_PENDING",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 2,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_PENDING",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G03": {
+      "plan": {
+        "case": 3,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "plan-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_FAILED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "verify": {
+        "case": 3,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "plan-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_FAILED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 3,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "plan-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_FAILED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 3,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "plan-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "PLAN_FAILED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G04": {
+      "plan": {
+        "case": 4,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 4,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "AUTHORIZATION_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 4,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "AUTHORIZATION_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 4,
+        "exit": 3,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "WAITING_DECISION",
+          "exit_code": 3,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "AUTHORIZATION_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G05": {
+      "plan": {
+        "case": 5,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 5,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "BEGIN_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 5,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "BEGIN_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 5,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "plan-review",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": null,
+          "reasons": [
+            {
+              "code": "BEGIN_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G06": {
+      "plan": {
+        "case": 6,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "verification",
+          "state": "FAILED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 6,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "verification",
+          "state": "FAILED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+          "reasons": [
+            {
+              "code": "CHECK_FAILED",
+              "ids": [
+                "TEST-1"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 6,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "verification",
+          "state": "FAILED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+          "reasons": [
+            {
+              "code": "CHECK_FAILED",
+              "ids": [
+                "TEST-1"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 6,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "verification",
+          "state": "FAILED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+          "reasons": [
+            {
+              "code": "CHECK_FAILED",
+              "ids": [
+                "TEST-1"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G07": {
+      "plan": {
+        "case": 7,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "d4b4a33376e1f36ce76079c44f32707daa7e7f87f5d5238f28d4ad7381955c3f",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 7,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "d4b4a33376e1f36ce76079c44f32707daa7e7f87f5d5238f28d4ad7381955c3f",
+          "reasons": [
+            {
+              "code": "STATIC_PENDING",
+              "ids": [
+                "STATIC-e041352ddf865b7a7a54"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 7,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "d4b4a33376e1f36ce76079c44f32707daa7e7f87f5d5238f28d4ad7381955c3f",
+          "reasons": [
+            {
+              "code": "STATIC_PENDING",
+              "ids": [
+                "STATIC-e041352ddf865b7a7a54"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 7,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "d4b4a33376e1f36ce76079c44f32707daa7e7f87f5d5238f28d4ad7381955c3f",
+          "reasons": [
+            {
+              "code": "STATIC_PENDING",
+              "ids": [
+                "STATIC-e041352ddf865b7a7a54"
+              ]
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G08": {
+      "plan": {
+        "case": 8,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 8,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "accept": {
+        "case": 8,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "ACCEPT_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 8,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "implementation-review",
+          "state": "PENDING",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "ACCEPT_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G09": {
+      "plan": {
+        "case": 9,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "implementation-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 9,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "implementation-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "accept": {
+        "case": 9,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "implementation-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "REVIEW_REJECTED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 9,
+        "exit": 1,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "FAIL",
+          "exit_code": 1,
+          "phase": "implementation-review",
+          "state": "FAIL",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "REVIEW_REJECTED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G10": {
+      "plan": {
+        "case": 10,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "acceptance",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 10,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "acceptance",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "accept": {
+        "case": 10,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "acceptance",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "ACCEPT_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 10,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "acceptance",
+          "state": "READY",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "ACCEPT_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G11": {
+      "plan": {
+        "case": 11,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "ACCEPTED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 11,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "ACCEPTED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "accept": {
+        "case": 11,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "ACCEPTED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "complete": {
+        "case": 11,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "retrospective",
+          "state": "ACCEPTED",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [
+            {
+              "code": "RETRO_REQUIRED",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    },
+    "G12": {
+      "plan": {
+        "case": 12,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "COMPLETE",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "verify": {
+        "case": 12,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "COMPLETE",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "accept": {
+        "case": 12,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "COMPLETE",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      },
+      "complete": {
+        "case": 12,
+        "exit": 0,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "PASS",
+          "exit_code": 0,
+          "phase": "retrospective",
+          "state": "COMPLETE",
+          "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+          "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+          "reasons": [],
+          "next": null
+        }
+      }
+    },
+    "G13": {
+      "plan": {
+        "case": 13,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "plan",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "recheck",
+          "state": "BLOCKED",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "INVALID_INPUT",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "verify": {
+        "case": 13,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "verify",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "recheck",
+          "state": "BLOCKED",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "INVALID_INPUT",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "accept": {
+        "case": 13,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "accept",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "recheck",
+          "state": "BLOCKED",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "INVALID_INPUT",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      },
+      "complete": {
+        "case": 13,
+        "exit": 2,
+        "response": {
+          "schema": 1,
+          "work": "demo",
+          "target": "complete",
+          "verdict": "UNVERIFIED",
+          "exit_code": 2,
+          "phase": "recheck",
+          "state": "BLOCKED",
+          "revision": null,
+          "subject": null,
+          "reasons": [
+            {
+              "code": "INVALID_INPUT",
+              "ids": []
+            }
+          ],
+          "next": "workflow.py status demo --explain"
+        }
+      }
+    }
+  },
+  "additional_queries": [
+    {
+      "case": 5,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "f6b5fc19cd8da3b551a21faf151e6bc2aa854e025f5b90f229c1e83c9a2844e4",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 11,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "ACCEPTED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 11,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "ACCEPTED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 11,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "ACCEPTED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 11,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "retrospective",
+        "state": "ACCEPTED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "RETRO_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "ec4f3d15f404f220d1370f6eea75427cc6c8cbae69367b289226fae0ad123435",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "ec4f3d15f404f220d1370f6eea75427cc6c8cbae69367b289226fae0ad123435",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "ec4f3d15f404f220d1370f6eea75427cc6c8cbae69367b289226fae0ad123435",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "ec4f3d15f404f220d1370f6eea75427cc6c8cbae69367b289226fae0ad123435",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-1"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 12,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "COMPLETE",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 12,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "COMPLETE",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 12,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "COMPLETE",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 12,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "retrospective",
+        "state": "COMPLETE",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "37738521a24c1550a087c942f26737d15e6f373f6d9b86cf65a50b5f7123593c",
+        "subject": "6aa5f9a79f3ffe177df740a105fa9a51418164e5a0254e91a5ad90298e08c210",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-2"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-2"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 5,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "verification",
+        "state": "UNVERIFIED",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "FINAL_MISSING",
+            "ids": [
+              "TEST-2"
+            ]
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 0,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "PASS",
+        "exit_code": 0,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [],
+        "next": null
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 8,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "implementation-review",
+        "state": "PENDING",
+        "revision": "134afd1d41cbf1bfd878636be206318312a636ee2a9075c302b88b3cb98178e8",
+        "subject": "f0898a1754738b43b00afc7e2b6ba4dcdd58ae6f90072818b63f5e1718e7d77b",
+        "reasons": [
+          {
+            "code": "ACCEPT_REQUIRED",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "plan",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "verify",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "accept",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    },
+    {
+      "case": 13,
+      "exit": 2,
+      "response": {
+        "schema": 1,
+        "work": "demo",
+        "target": "complete",
+        "verdict": "UNVERIFIED",
+        "exit_code": 2,
+        "phase": "recheck",
+        "state": "BLOCKED",
+        "revision": null,
+        "subject": null,
+        "reasons": [
+          {
+            "code": "INVALID_INPUT",
+            "ids": []
+          }
+        ],
+        "next": "workflow.py status demo --explain"
+      }
+    }
+  ]
+}
