@@ -1,8 +1,8 @@
 # Harness 6.2.1 發行驗收紀錄
 
-2026-12-24（Asia/Taipei） · [功能地圖與配對評估](p2/README.md) · [6.2.0 驗收紀錄](verification-v6.2.md) · [SHA-256 清單](../dist/SHA256SUMS.txt)
+2026-12-24（Asia/Taipei） · [功能地圖與配對評估](p2/README.md) · [6.2.0 驗收紀錄](verification-v6.2.md) · [GitHub Actions 八組矩陣](https://github.com/dennis8499/Harness/actions/runs/51474507036) · [SHA-256 清單](../dist/SHA256SUMS.txt)
 
-**本機驗收通過。** 6.2.1 套件封裝、歷史相容性、工作流程範例、VSIX 主機和發行內容核對均通過。GitHub Actions 的八組平台與 Python 版本矩陣會在推送發行分支後執行。
+**本機與遠端驗收通過。** 6.2.1 套件封裝、歷史相容性、工作流程範例、VSIX 主機和發行內容核對均通過。GitHub Actions 的八組平台與 Python 版本矩陣全數成功，執行於提交 `64ea278f418762a714de69277b32d28bc8d48a9c`。
 
 **驗收重點**　開工指示辨識接受 `@skills/harness/` 技能路徑，並保留完整指示文字。16 個回歸案例涵蓋直接實作請求、提問與延後用語、僅規劃內容、引號中的描述，以及相似技能路徑。計畫文字、附件內文字及無關技能路徑不會觸發實作流程。
 
@@ -28,4 +28,4 @@
 | `harness-skill-6.2.1.zip` | `df3c3d0c4458858c753332f787e1f2eb88a4830f9024f985faf232f909271c5c` |
 | `harness-example-6.2.1.zip` | `bf4d17521c787858010187c5150276e784678d037be116f82edf6a59a46871c1` |
 
-雲端 CI 結果會在發行分支推送完成後補上。
+八組 CI 涵蓋 Windows 與 Ubuntu 的 Python 3.11、3.12、3.13、3.14；每組均由發行 ZIP 重建環境並執行完整關卡。
