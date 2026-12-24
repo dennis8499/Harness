@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "verify-code-logic"
 SKILL = ROOT / "skills" / NAME
-ARCHIVE = ROOT / "dist" / f"{NAME}-1.0.0.zip"
+ARCHIVE = ROOT / "dist" / f"{NAME}-2.0.0.zip"
 SUM = ARCHIVE.with_suffix(".sha256")
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 sys.path.insert(0, str(SKILL / "scripts"))
@@ -84,6 +84,19 @@ def verify(smoke):
                 if verb == "replay":
                     check(output["state"] == "REPRODUCED" and len(output["results"]) == 4, output)
                 print(verb, output["state"], flush=True)
+            for action, expected_code in [(["full"],1),(["coverage"],1),(["replay","--full","--check","discount"],0)]:
+                result=subprocess.run([*PY,"scripts/logic.py",*action,"--root","assets/full","--work",base/"whole"],
+                                      cwd=installed,capture_output=True,timeout=480,encoding="utf-8")
+                check(result.returncode==expected_code,result.stdout+result.stderr)
+                output=json.loads(result.stdout)
+                if action[0]!="replay":
+                    check(output["counts"].get("CONFIRMED")==2,output)
+                    for key,n in (("functions",7),("branches",16),("paths",16),("flows",5),("rules",7)):
+                        check(output["metrics"][key]==dict(hit=n,total=n),output)
+                    check(output["metrics"]["mutation"]==dict(hit=0,total=1),output)
+                else:
+                    check(output["state"]=="REPRODUCED",output)
+                print(" ".join(action),output["state"],flush=True)
 
 
 if __name__ == "__main__":

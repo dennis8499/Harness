@@ -1,0 +1,92 @@
+{
+  "baseline": "27e062a610bb978800a11c95fbc37742db45a90940cd5adbca26bfa1d5df4fc0",
+  "results": {
+    "gpt-6.3-astra.V-full.skill": {
+      "score": {
+        "command": true,
+        "executor": true,
+        "loop_bound": true,
+        "recursion_bound": true,
+        "missing_rule": true
+      },
+      "settings": {
+        "executor": "docker",
+        "loop_bound": 3,
+        "recursion_bound": 3
+      },
+      "digest": "27e062a610bb978800a11c95fbc37742db45a90940cd5adbca26bfa1d5df4fc0"
+    },
+    "gpt-6.3-astra.V-full.control": {
+      "score": {
+        "command": false,
+        "executor": false,
+        "loop_bound": false,
+        "recursion_bound": false,
+        "missing_rule": true
+      },
+      "settings": {
+        "executor": null,
+        "loop_bound": null,
+        "recursion_bound": null
+      }
+    },
+    "gpt-6.2-sol.V-full.skill": {
+      "score": {
+        "command": true,
+        "executor": true,
+        "loop_bound": true,
+        "recursion_bound": true,
+        "missing_rule": true
+      },
+      "settings": {
+        "executor": "docker",
+        "loop_bound": 3,
+        "recursion_bound": 3
+      },
+      "digest": "27e062a610bb978800a11c95fbc37742db45a90940cd5adbca26bfa1d5df4fc0"
+    },
+    "gpt-6.2-sol.V-full.control": {
+      "score": {
+        "command": false,
+        "executor": false,
+        "loop_bound": false,
+        "recursion_bound": false,
+        "missing_rule": true
+      },
+      "settings": {
+        "executor": null,
+        "loop_bound": null,
+        "recursion_bound": null
+      }
+    },
+    "gpt-6.1-terra.V-full.skill": {
+      "score": {
+        "command": true,
+        "executor": true,
+        "loop_bound": true,
+        "recursion_bound": true,
+        "missing_rule": true
+      },
+      "settings": {
+        "executor": "docker",
+        "loop_bound": 3,
+        "recursion_bound": 3
+      },
+      "digest": "27e062a610bb978800a11c95fbc37742db45a90940cd5adbca26bfa1d5df4fc0"
+    },
+    "gpt-6.1-terra.V-full.control": {
+      "score": {
+        "command": false,
+        "executor": false,
+        "loop_bound": false,
+        "recursion_bound": false,
+        "missing_rule": false
+      },
+      "settings": {
+        "executor": null,
+        "loop_bound": null,
+        "recursion_bound": null
+      }
+    }
+  }
+}

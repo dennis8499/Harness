@@ -41,7 +41,9 @@ def install(target=None, check=False):
         raise ValueError("安裝路徑含連結或與來源重疊")
     expected = manifest(SOURCE)
     required = {"SKILL.md", "agents/openai.yaml", "scripts/logic.py", "scripts/requirements.lock",
-                "scripts/engines.py", "references/execution.md", "assets/demo/checks/ledger.json"}
+                "scripts/engines.py", "references/execution.md", "assets/demo/checks/ledger.json",
+                "scripts/complete.py","scripts/native/Index.cs","scripts/native/Index.java",
+                "scripts/native/index.cjs","references/full.md","assets/full/verify-logic.json"}
     if not required <= expected.keys():
         raise ValueError("套件不完整")
     old = None

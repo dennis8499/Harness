@@ -92,12 +92,25 @@ def paths(root):
         listing = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "ls-files", "-z",
                                   "--cached", "--others", "--exclude-standard", "--", "."],
                                  check=True, timeout=60, capture_output=True)
-        yield from sorted(set(listing.stdout.decode().split("\0")) - {""})
+        for name in sorted(set(listing.stdout.decode().split("\0")) - {""}):
+            candidate=root/name
+            # A nested Git worktree can appear as a single gitlink or a directory.
+            if candidate.is_dir() and candidate.resolve()==candidate and (candidate/".git").exists():
+                if not excluded(Path(name).parts):
+                    for subpath in paths(candidate):
+                        yield (Path(name)/subpath).as_posix()
+            else:
+                yield name
     else:
         def fail(error):
             raise error
         for folder, dirs, files in os.walk(root, onerror=fail):
             here = Path(folder)
+            if here!=root and (here/".git").exists():
+                dirs.clear()
+                for subpath in paths(here):
+                    yield (here.relative_to(root)/subpath).as_posix()
+                continue
             dirs[:] = sorted(d for d in dirs if d.lower() not in IGNORE and (here/d).resolve() == here/d)
             for name in sorted(files):
                 yield (here/name).relative_to(root).as_posix()

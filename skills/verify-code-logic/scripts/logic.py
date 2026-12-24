@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 
@@ -116,6 +117,11 @@ def execute(args):
         if args.checks is None and not (folder/"ledger.json").exists():
             save(folder/"ledger.json", dict(version=1, rules=[], checks=[], adapters={}))
         return dict(state="SCANNED", **view), 0
+    if args.command in ("full", "coverage", "resolve") or (
+            args.command in ("status", "replay") and (getattr(args,"full",False) or
+              (args.checks is None and (work/"latest-full.json").exists() and not (work/"latest.json").exists()))):
+        from complete import full_command
+        return full_command(args, root, work, folder, index)
     subject = inputs(root, index, folder)
     if args.command == "status":
         target, report = previous(work, subject)
@@ -144,23 +150,40 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (("scan", "盤點程式與測試"), ("run", "依雙帳實測"),
-                            ("replay", "重放同版案例"), ("status", "唯讀核對報告版本")):
+                            ("replay", "重放同版案例"), ("status", "唯讀核對報告版本"),
+                            ("full", "有界全案驗證"), ("coverage", "唯讀查詢全案覆蓋"),
+                            ("resolve", "核定商業規則並重驗")):
         p = sub.add_parser(name, help=help_text)
         p.add_argument("--root", type=Path, default=Path.cwd(), help="受測專案")
         p.add_argument("--work", type=Path, help="專案外的診斷工作目錄")
         p.add_argument("--checks", type=Path, help="輸入目錄，預設為工作目錄下的 checks")
-        if name in ("run", "replay"):
+        if name in ("status","replay"):
+            p.add_argument("--full", action="store_true", help="指定全案驗證的結果")
+        if name in ("run", "replay", "full","resolve"):
             p.add_argument("--timeout", type=int, default=90, help="每個引擎及命令的秒數上限")
         if name == "run":
             p.add_argument("--examples", type=int, default=100)
         if name == "replay":
             p.add_argument("--check", help="只重放指定檢查")
+        if name in ("full","resolve","replay"):
+            p.add_argument("--executor",choices=("docker","local"),default="docker")
+        if name=="resolve":
+            p.add_argument("--file",type=Path,required=True)
+        if name=="full":
+            mode=p.add_mutually_exclusive_group()
+            mode.add_argument("--resume",action="store_true")
+            mode.add_argument("--incremental",action="store_true")
+            p.add_argument("--loop-bound",type=int,default=3)
+            p.add_argument("--recursion-bound",type=int,default=3)
+            p.add_argument("--batch-size",type=int,default=128)
+            p.add_argument("--max-batches",type=int)
+            p.add_argument("--examples",type=int,default=100)
     args = parser.parse_args()
     try:
         require(1 <= getattr(args, "timeout", 1) <= 3600 and 1 <= getattr(args, "examples", 1) <= 10000,
                 "timeout 或 examples 超出範圍")
         data, code = execute(args)
-    except (*ERRORS, RuntimeError) as error:
+    except (*ERRORS, RuntimeError, sqlite3.Error, SyntaxError, RecursionError) as error:
         data, code = dict(state="UNVERIFIED", reason=f"{type(error).__name__} {error}"), 2
     sys.stdout.buffer.write((json.dumps(data, ensure_ascii=False, indent=2)+"\n").encode("utf-8"))
     return code
