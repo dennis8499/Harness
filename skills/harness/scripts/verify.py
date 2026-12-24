@@ -27,6 +27,7 @@ import development
 import architecture
 import inquiry
 import layout
+import source_units
 from engines import run_engine
 from reconcile import read_json, reconcile, require, text, mutations, required_checks, equal
 from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, write
@@ -37,7 +38,7 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py",
+                 "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "source_units.py", "inquiry.py", "glossary.py",
                  "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
@@ -196,7 +197,7 @@ def generate(work, timeout):
     checks.extend(development.checks(work, ledger))
     checks.extend(architecture.checks(read_json(work/"plan.json"), ledger))
     cases = [ac for ac in ledger["acceptance"] if "check" in ac]
-    if cases:
+    if cases and not any(source_units.conflicts(ledger)):
         for engine in ("z3", "hypothesis", "crosshair"):
             checks.extend(run_engine(engine, directory, cases, timeout))
         faults = [item for _, item in mutations(ledger)]

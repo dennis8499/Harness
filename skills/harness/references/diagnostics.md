@@ -2,6 +2,8 @@
 
 搭配 [v6 逐項承諾、證據與變更對照](consistency.md) 使用。
 
+長需求先查 [規劃續作](planning-recovery.md)。`status <id> --compact` 顯示當前階段與決議，`doctor <id> --compact` 彙整各類缺件，`doctor <id> --item UAT-050` 顯示指定明細。計畫審查狀態以同版 `summary` 為準。
+
 在工作區根目錄執行 [workflow.py](../scripts/workflow.py)。下列操作只讀取檔案和本機狀態，不安裝套件、不啟動服務、不執行計畫命令或驗證模型，也不會授權開工。
 
 ## 領域詞彙

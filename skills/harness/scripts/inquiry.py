@@ -40,6 +40,21 @@ def _question(item, key):
                 options=options,recommend="A",reason=reason,kind=item["kind"],target=item["target"])
 
 
+ISSUED = "verification/issued-questions.json"
+
+
+def _issued(work):
+    path = child(work, ISSUED)
+    rows = read_json(path) if path.exists() else {}
+    require(isinstance(rows, dict) and all(isinstance(v, str) for v in rows.values()),
+            "題號紀錄格式錯誤")
+    return rows
+
+
+def _identity(q):
+    return hash_object([q.get("kind"), q.get("target"), q["prompt"]])
+
+
 def scan(work, plan, ledger, checks=None):
     result=semantics.inspect(plan,ledger,checks)
     gaps=result["gaps"]
@@ -47,6 +62,7 @@ def scan(work, plan, ledger, checks=None):
     questions={q["id"]:q for q in ledger["questions"]}
     history=_history(work)
     recorded={a["id"]:a for h in history for a in h["answers"]}
+    issued = _issued(work)
     language = glossary.inspect(work, plan, ledger, history)
     gaps.extend(language["gaps"])
     for key,a in recorded.items():
@@ -72,9 +88,11 @@ def scan(work, plan, ledger, checks=None):
                        for d in ledger["decisions"])
             if not backed and not any(matches(q,item) or q["id"]==bound.get("question") for q in questions.values()):
                 num=1
-                while f"Q-{num:02}" in questions:
+                while f"Q-{num:02}" in questions or f"Q-{num:02}" in issued:
                     num+=1
-                key=f"Q-{num:02}"
+                identity = _identity(_question(item, ""))
+                key = next((k for k,v in issued.items() if v == identity and k not in questions),
+                           f"Q-{num:02}")
                 questions[key]=_question(item,key)
             if not bound and any(matches(q,item) and q["id"] in recorded for q in questions.values()):
                 gaps.append(f"{item['target']} 回覆尚未連結固定探索案例")
@@ -104,11 +122,11 @@ def scan(work, plan, ledger, checks=None):
             if d["kind"]!="evidence" or d.get("file") not in ledger["sources"]:
                 gaps.append(f"{qid} 須引用實際補件檔案")
         else:
-            if d["kind"]=="evidence" or (q.get("kind") in ("space","retry") and d["kind"]!="behavior"):
+            if d["kind"]=="evidence" or (q.get("kind") in ("space","retry","behavior") and d["kind"]!="behavior"):
                 gaps.append(f"{qid} 行為問題須建立回歸決議")
             if d["kind"]=="behavior":
                 if q.get("kind") and not any(p.get("rule")==d["rule"] and p.get("case")==d["case"]
-                        and matches(q,p) for p in ledger["probes"]):
+                        and (q["kind"]=="behavior" or matches(q,p)) for p in ledger["probes"]):
                     gaps.append(f"{qid} 未將原探索輸入固定為回歸案例")
                 if choice in q.get("expectations",{}) and not equal(q["expectations"][choice],d["expect"]):
                     gaps.append(f"{qid} 案例與所選結果不符")
@@ -133,7 +151,7 @@ def scan(work, plan, ledger, checks=None):
                 unanswered.append(q)
     unanswered.extend(language["questions"])
     active.extend(language["questions"])
-    revision=hash_object([work.name,read_json(child(work,"request.json")),plan,ledger,
+    revision=hash_object([work.name,read_json(child(work,"request.json")),plan,ledger,unanswered,
                           {p:file_hash(child(work,p)) for p in ("context.md","verification/answers.json")
                            if child(work,p).is_file()}])
     state="BLOCKED" if gaps else "WAITING_DECISION" if active else "DRAFT" if not ledger["rules"] else "CHECKED"
@@ -177,7 +195,8 @@ def render(info):
     lines=[f"# {info['work']} 需求確認單","",f"工作版本 \x60{info['revision']}\x60","",
            "可分次回答。請保留題號及原文，提供選項或補件位置。填答後仍須重驗和審查。",""]
     view = info["language"]
-    lines += [f"詞彙核定 {view['confirmed']} / {view['total']}。每一項獨立回覆，選 B 後須修訂再確認。",""]
+    lines += [f"詞彙核定 {view['confirmed']} / {view['total']}。可一次回覆多項，每題保留題號與選擇。"
+              "A 核定，B 退回修正後再確認。只需回答尚未核定或已變更的項目。",""]
     lines += ["- " + cell(g) for g in glossary.blockers(view) if not g.startswith("Q-UL-")]
     lines.append("")
     for prefix,title in (("Q-UL-TERM-","業務詞彙"), ("Q-UL-ALIAS-","業務別名"), ("Q-UL-TECH-","技術名稱"),
@@ -207,6 +226,10 @@ def render(info):
 
 def follow_up(work, info):
     """Never overwrite human edits, including a partially filled answer sheet."""
+    issued = _issued(work)
+    for q in info["questions"]:
+        if not q["id"].startswith("Q-UL-"):
+            issued[q["id"]] = _identity(q)
     path=child(work,"FOLLOW-UP.md")
     body=render(info)
     data=f"<!-- harness-v6 {digest(body)} -->\n".encode()+body
@@ -221,6 +244,8 @@ def follow_up(work, info):
                 require(first==f"<!-- harness-v6 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
     if not path.exists() or path.read_bytes()!=data:
         write(path,data)
+    if issued and issued != _issued(work):
+        write(child(work, ISSUED), encode(issued))
     info["file"]=path.name
     return info
 
@@ -228,7 +253,7 @@ def follow_up(work, info):
 def resolve(work, filename):
     packet=read_json(child(work,filename))
     info=current(work)
-    require(packet.get("work")==work.name and packet.get("revision")==info["revision"],
+    require(isinstance(packet,dict) and packet.get("work")==work.name and packet.get("revision")==info["revision"],
             "工作或問題版本不符，請核對原答覆後重讀 follow-up")
     requested=packet.get("answers")
     require(isinstance(requested,list) and requested,"缺少回答")
@@ -239,7 +264,9 @@ def resolve(work, filename):
         key=answer["id"]
         q=open_items.pop(key,None)
         require(q and answer["source"] in ("reply","FOLLOW-UP.md","FOLLOW-UP.pending.md"),f"{key} 重複、相依題未解決或來源不符")
-        quote=answer["quote"].strip()
+        original=answer["quote"]
+        quote=original.strip()
+        require("\ufffd" not in quote and not re.fullmatch(r"[?？\s]+",quote), "回答編碼異常，請以 UTF-8 重讀原文")
         require(quote.strip("_＿☑[] ") and quote.lower() not in ("x","[x]","同上","建議","待確認"),"缺少明確回覆")
         if answer["source"]!="reply":
             sheet=child(work,answer["source"]).read_text("utf-8-sig")
@@ -248,11 +275,23 @@ def resolve(work, filename):
             require(info["revision"] in sheet and quote==reply,"找不到同版該題的完整填答原文")
         if key.startswith("Q-"):
             choice=answer.get("choice")
-            require(choice in q["options"],f"{key} 選項不符")
-            exact=rf"(?:{re.escape(key)}\s*[：:]?\s*)?(?:選擇|選|決定|採用|確認)?\s*{re.escape(choice)}[。.]?"
-            require(re.fullmatch(exact,quote) or quote==q["options"][choice],
-                    f"{key} 引文須明確指出唯一選項或逐字填寫選項內容")
-        entry = dict(id=key,source=answer["source"],choice=answer.get("choice"),quote=quote,question=q)
+            prefix=rf"(?:-\s*)?(?:{re.escape(key)}\s*[：:]?\s*)?"
+            if choice == "custom" and choice not in q["options"]:
+                codes = "|".join(re.escape(k) for k in q["options"])
+                require(not key.startswith("Q-UL-") and q.get("kind") not in ("space","retry")
+                        and quote not in q["options"].values() and len(quote) > 1
+                        and not re.match(prefix+rf"(?:選擇|選|決定|採用|確認)?\s*(?:{codes})(?:\b|[、或和與])",quote)
+                        and not re.search(r"^(?:不確定|待定|都可以|再看看|略過|不知道)$|[?？]$",quote),
+                        f"{key} 須逐項選定原選項或修訂題意")
+            else:
+                require(choice in q["options"],f"{key} 選項不符")
+                code=rf"(?:選擇|選|決定|採用|確認)?\s*{re.escape(choice)}"
+                label=re.escape(q["options"][choice])
+                if key.startswith("Q-UL-"):
+                    label = rf"(?:{label}|{'核定' if choice=='A' else '退回'})"
+                require(re.fullmatch(prefix+rf"(?:{code}[。.]?|(?:{code}(?:\s+|[：:、.]\s*))?{label})",quote),
+                        f"{key} 引文須明確指出唯一選項或逐字填寫選項內容")
+        entry = dict(id=key,source=answer["source"],choice=answer.get("choice"),quote=original,question=q)
         if key.startswith("Q-UL-"):
             entry["decision"] = dict(item=q["target"], fingerprint=q["fingerprint"],
                                      result="approved" if choice == "A" else "rejected")
@@ -263,4 +302,10 @@ def resolve(work, filename):
     record["digest"]=hash_object(record)
     require(current(work)["revision"]==info["revision"],"回覆期間工作有變動")
     write(child(work,"verification/answers.json"),encode(history+[record]))
-    return current(work)
+    updated = current(work)
+    try:
+        return follow_up(work, updated)
+    except (OSError, ValueError) as exc:
+        # The append succeeded. Keep both human edits and never encourage a duplicate submission.
+        updated["sheet_warning"] = f"回答已保存，確認單未更新。{exc}"
+        return updated

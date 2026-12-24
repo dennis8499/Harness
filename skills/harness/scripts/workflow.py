@@ -20,6 +20,8 @@ import development
 import design_docs
 import intake
 import inquiry
+import diagnostics
+import scaffold
 import glossary
 import gate
 import guards
@@ -181,6 +183,11 @@ def result(phase, state, *, can_begin=False, **details):
 
 
 def workflow(root, args):
+    data = _dispatch(root, args)
+    return diagnostics.compact(data) if getattr(args, "compact", False) else data
+
+
+def _dispatch(root, args):
     op = args.command
     work = child(root, f"{layout.SPECS}/{identifier(args.work)}")
     if not work.exists():
@@ -188,6 +195,10 @@ def workflow(root, args):
     if op not in ("init", "preview", "example", "member-example", "retry-example"):
         require(work.is_dir(),"找不到工作目錄")
         require_v6(work)
+        if op == "doctor":
+            return diagnostics.diagnose(work, getattr(args, "item", None))
+        if op == "scaffold":
+            return scaffold.proposal(work, getattr(args, "write", False))
         if op == "gate":
             return gate.check(work,args,_workflow)
         if op == "guard":
@@ -203,7 +214,7 @@ def workflow(root, args):
             if op=="follow-up" and getattr(args,"write",False):
                 return inquiry.follow_up(work,view)
             return view
-    if op == "status" and (getattr(args, "brief", False) or getattr(args, "explain", False)):
+    if op == "status" and any(getattr(args, k, False) for k in ("brief", "explain", "compact")):
         mode = "explain" if getattr(args, "explain", False) else "brief"
     elif op in ("summary", "review-template", "revision-template", "trace"):
         mode = op
@@ -278,13 +289,14 @@ def _workflow(work, args):
             message = sys.stdin.buffer.read().decode("utf-8-sig") if use_stdin else ""
             if not paths and not use_stdin:
                 message = args.title or args.work
-            request = intake.collect(root, message, paths)
+            request = intake.collect(root, message, paths, getattr(args, "context_file", ()))
             if not paths and not use_stdin:
                 request["sources"][0]["kind"] = "title"
             checksum = hash_object(request)
             if op == "preview":
                 return result("discovery", "DRAFT", request=request["request"], sha256=checksum,
-                              sources=[s["name"] for s in request["sources"]])
+                              sources=[s["name"] for s in request["sources"]],
+                              references=request.get("references", []))
             require(getattr(args, "preview_hash", None) in (None, checksum), "需求已變動，請重新預覽")
         initialize(work, intake.clean(args.title or args.work), args.kind, op == "example", request)
         return result("specification" if op == "example" else "discovery", "DRAFT", work=str(work))
@@ -326,6 +338,10 @@ def _workflow(work, args):
         env["architecture"] = architecture.checks(plan, ledger)
         if not diagnostic and any(r["status"] != "PASS" for r in env["architecture"]):
             env["blocked"]["planning"].append("architecture")
+        if not diagnostic and not plan.get("checks"):
+            env["blocked"]["planning"].append("checks")
+            env["probes"].append(dict(phase="planning", check="checks", tool="doctor",
+                                      level="BLOCKED", detail="缺少驗收測試，請核對 doctor 的 CHECKS_MISSING"))
         if env["guards"]["gaps"] and not diagnostic:
             env["blocked"]["planning"].append("guards")
         view=inquiry.current(work)
@@ -336,22 +352,31 @@ def _workflow(work, args):
             env["probes"].append(dict(phase="planning", check="language", tool="glossary",
                                       level="BLOCKED", detail="、".join(glossary.blockers(language))))
         env["exploration"]=dict(gaps=view["gaps"],pending=view["pending"],candidates=len(view["candidates"]))
+        if not diagnostic and (view["gaps"] or view["pending"]) and language["state"]=="READY":
+            env["blocked"]["planning"].append("exploration")
         return result("specification", "BLOCKED" if env["blocked"]["planning"] else "READY", **env)
     if op == "status" and not first:
         draft = read_json(child(work, "verification/ledger.json"))
         language = inquiry.language_status(work, draft)
         if language["state"] != "READY":
+            view = inquiry.current(work)
             return result("context-engineering" if draft.get("requirements") else "discovery",
                           language["state"], language=glossary.summary(language),
-                          questions=inquiry.current(work)["questions"], blockers=glossary.blockers(language))
-        if not draft.get("requirements"):
-            return result("discovery","DRAFT",questions=inquiry.current(work)["questions"])
-        if draft.get("questions") and not (work/"verification/results.json").exists():
-            return result("discovery","DRAFT",questions=draft["questions"])
-        if not text(child(work, "context.md").read_text("utf-8-sig")):
-            return result("context-engineering", "DRAFT")
-        if not (work / "verification/results.json").is_file():
-            return result("specification", "UNVERIFIED")
+                          questions=view["questions"], blockers=glossary.blockers(language),
+                          owner="user" if language["questions"] else "agent", gap_count=len(view["gaps"]))
+        if not (work / "verification/results.json").is_file() or not draft.get("requirements"):
+            view = inquiry.current(work)
+            questions = view["questions"]
+            owner = "user" if any(q["id"].startswith("Q-") for q in questions) else "external" if questions else "agent"
+            details = dict(questions=questions, pending_decisions=view["pending"],
+                           owner=owner, gap_count=len(view["gaps"]))
+            if questions:
+                return result("discovery", "WAITING_DECISION", **details)
+            if not draft.get("requirements"):
+                return result("discovery", "DRAFT", **details)
+            if not text(child(work, "context.md").read_text("utf-8-sig")):
+                return result("context-engineering", "DRAFT", **details)
+            return result("specification", "BLOCKED" if view["gaps"] else "UNVERIFIED", **details)
         report = existing(work)
         if report["status"] == "FAILED":
             return result("specification", "FAILED", verification=report["status"])
@@ -612,17 +637,20 @@ class WorkflowParser(argparse.ArgumentParser):
 def main():
     parser = WorkflowParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("guard","lint","gate","glossary", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
+    for name in ("guard","lint","gate","glossary", "doctor", "scaffold", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
                  "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
         p.add_argument("work", help=f"工作代號，工作區根目錄下的 {layout.SPECS}/<id>")
+        if name in ("status","explore","follow-up","resolve","preflight","doctor","scaffold"):
+            p.add_argument("--compact", action="store_true", help="僅顯示續作需要的資訊")
         if name in ("init", "preview", "example"):
             p.add_argument("--kind", choices=("feature", "refactor", "bugfix"), default="feature")
             p.add_argument("--title")
             if name != "example":
                 p.add_argument("--request-stdin", action="store_true", help="自 stdin 讀取 UTF-8 需求")
                 p.add_argument("--request-file", action="append", default=[], help="本機需求，可重複指定")
+                p.add_argument("--context-file", action="append", default=[], help="工作區 SQL 或 XLSX 參考檔，只核對版本")
                 p.add_argument("--preview-hash", help="檢查 preview 的內容指紋")
         elif name == "gate":
             p.add_argument("--target",choices=gate.TARGETS,required=True)
@@ -637,7 +665,9 @@ def main():
         elif name == "glossary":
             p.add_argument("--apply", metavar="PROPOSAL", help="核對預覽後更新專案詞彙表")
             p.add_argument("--quote", help="另行核准共用更新的原話")
-        elif name == "follow-up":
+        elif name == "doctor":
+            p.add_argument("--item", help="按錯誤代碼、路徑或項目編號篩選明細")
+        elif name in ("follow-up", "scaffold"):
             p.add_argument("--write", action="store_true")
         elif name == "trace":
             p.add_argument("--format",choices=("json","markdown"),default="json")

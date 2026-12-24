@@ -117,6 +117,8 @@ def tables(plan, data, baselines, request=None):
     labels = locate(request, plan["source_map"]) if request else None
     for row in plan["source_map"]:
         target = ", ".join(row["req"]) if "req" in row else row.get("excluded", row.get("question",row.get("context")))
+        if row.get("cases"):
+            target += " → " + ", ".join(row["cases"])
         position = " · " + cell(next(labels)) if labels else ""
         lines.append(f"| {row['id']}{position} | {cell(row['quote'])} | {cell(target)} |")
     lines += ["","### 規則、探索與決議",""]

@@ -1,0 +1,146 @@
+{
+  "archive": "harness-example-6.4.0.zip",
+  "member": [
+    {
+      "case": "CASE-01",
+      "value": "林",
+      "codepoints": [
+        "U+6797"
+      ],
+      "original": {
+        "status": 200,
+        "body": "林",
+        "writes": 1,
+        "stored": "林"
+      },
+      "solution": {
+        "status": 200,
+        "body": "林",
+        "writes": 1,
+        "stored": "林"
+      }
+    },
+    {
+      "case": "CASE-06",
+      "value": "",
+      "codepoints": [],
+      "original": {
+        "status": 422,
+        "body": "INVALID_NAME",
+        "writes": 0,
+        "stored": "小明"
+      },
+      "solution": {
+        "status": 422,
+        "body": "INVALID_NAME",
+        "writes": 0,
+        "stored": "小明"
+      }
+    },
+    {
+      "case": "CASE-14",
+      "value": " ",
+      "codepoints": [
+        "U+0020"
+      ],
+      "original": {
+        "status": 200,
+        "body": " ",
+        "writes": 1,
+        "stored": " "
+      },
+      "solution": {
+        "status": 422,
+        "body": "INVALID_NAME",
+        "writes": 0,
+        "stored": "小明"
+      }
+    },
+    {
+      "case": "CASE-15",
+      "value": "　",
+      "codepoints": [
+        "U+3000"
+      ],
+      "original": {
+        "status": 200,
+        "body": "　",
+        "writes": 1,
+        "stored": "　"
+      },
+      "solution": {
+        "status": 422,
+        "body": "INVALID_NAME",
+        "writes": 0,
+        "stored": "小明"
+      }
+    },
+    {
+      "case": "CASE-16",
+      "value": " 林 ",
+      "codepoints": [
+        "U+0020",
+        "U+6797",
+        "U+0020"
+      ],
+      "original": {
+        "status": 200,
+        "body": " 林 ",
+        "writes": 1,
+        "stored": " 林 "
+      },
+      "solution": {
+        "status": 200,
+        "body": " 林 ",
+        "writes": 1,
+        "stored": " 林 "
+      }
+    },
+    {
+      "case": "CASE-19",
+      "value": " 　",
+      "codepoints": [
+        "U+0020",
+        "U+3000"
+      ],
+      "original": {
+        "status": 200,
+        "body": " 　",
+        "writes": 1,
+        "stored": " 　"
+      },
+      "solution": {
+        "status": 422,
+        "body": "INVALID_NAME",
+        "writes": 0,
+        "stored": "小明"
+      }
+    }
+  ],
+  "retry": [
+    {
+      "input": [
+        5,
+        3,
+        1,
+        1
+      ],
+      "actual": [
+        8,
+        1
+      ]
+    },
+    {
+      "input": [
+        5,
+        3,
+        1,
+        2
+      ],
+      "actual": [
+        11,
+        2
+      ]
+    }
+  ]
+}

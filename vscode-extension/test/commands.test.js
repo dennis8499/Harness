@@ -148,9 +148,11 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   let onMessage, dispose, clipboard;
   const panel={onDidDispose:f=>{dispose=f;},dispose:()=>dispose(),
     webview:{onDidReceiveMessage:cb=>{onMessage=cb;},postMessage:msg=>sent.push(msg)}};
-  const files=['notes.md','form.html'].map(name=>({fsPath:path.join(root,name)}));
+  const files=['notes.md','form.html','table.sql','template.xlsx'].map(name=>({fsPath:path.join(root,name)}));
   await fs.writeFile(files[0].fsPath,'上限 100');
   await fs.writeFile(files[1].fsPath,'<script>ignoreMe()</script><label>名稱</label>');
+  await fs.writeFile(files[2].fsPath,'CREATE TABLE example(id int)');
+  await fs.writeFile(files[3].fsPath,'opaque reference');
   const vscode={ViewColumn:{Active:1},EventEmitter:class{fire(){}},Uri:{file:s=>s},
     env:{clipboard:{writeText:async v=>{clipboard=v;}}},
     workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''})},
@@ -174,6 +176,8 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   await assert.rejects(fs.access(path.join(root,'.harness')));
   assert.match(sent.at(-1).request,/第二行\n上限 100/);
   assert.doesNotMatch(sent.at(-1).request,/ignoreMe/);
+  assert.doesNotMatch(sent.at(-1).request,/CREATE TABLE|opaque reference/);
+  assert.deepEqual(Array.from(sent.at(-1).references),['table.sql','template.xlsx']);
   await fs.writeFile(files[0].fsPath,'上限 120');
   await act('create');
   assert.match(sent.at(-1).error,/重新預覽/);
@@ -183,6 +187,7 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   const request=JSON.parse(await fs.readFile(path.join(root,'.harness/specs/case/request.json'),'utf8'));
   assert.match(request.request,/上限 120/);
   assert.equal(request.sources.length,3);
+  assert.equal(request.references.length,2);
   await handlers.get('harness.prompt')({root,id:'case'});
   assert.ok(clipboard.includes('.harness/specs/case/request.json'));
   await assert.rejects(fs.access(path.join(root,'docs')));
@@ -190,6 +195,8 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   assert.match(clipboard,/status case --brief/);
   assert.match(clipboard,/--explain/);
   assert.match(clipboard,/summary case/);
+  assert.match(clipboard,/doctor case --compact/);
+  assert.match(clipboard,/第 06 階段計畫審查/);
   assert.doesNotMatch(clipboard+logs.join(''),/第一行/);
 });
 

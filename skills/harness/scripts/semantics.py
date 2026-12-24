@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+import source_units
 
 from reconcile import equal, read_json, require, scenarios, text
 from report import digest, encode
@@ -71,10 +72,10 @@ def fragments(request):
     start = 0
     for match in SPLIT.finditer(request):
         end = match.start()
-        if request[start:end].strip():
+        if request[start:end].strip(" \r\n\t|"):
             yield start,end,request[start:end]
         start = end if match.group() in ("也不得","同時不得") else match.end()
-    if request[start:].strip():
+    if request[start:].strip(" \r\n\t|"):
         yield start,len(request),request[start:]
 
 
@@ -261,6 +262,7 @@ def inspect(plan,ledger,checks=None):
     cases={c["id"]:c for ac in ledger["acceptance"] for c in scenarios(ac)}
     acs={c["id"]:ac for ac in ledger["acceptance"] for c in scenarios(ac)}
     gaps=[]
+    gaps.extend(f"{key} {detail}" for _,key,detail in source_units.issues(plan,ledger))
     sources=_coverage(plan,ledger,rules,claims,gaps)
     _decision_gaps(plan,ledger,rules,claims,cases,acs,gaps,checks)
     decisions={d["id"]:d for d in ledger["decisions"]}
@@ -287,7 +289,7 @@ def inspect(plan,ledger,checks=None):
             if not case or p["case"] not in links:
                 gaps.append(f"{key} 缺少規則及固定案例")
                 continue
-            control=cases.get(p.get("control"))
+            control=cases.get(p["control"]) if isinstance(p.get("control"),str) else None
             if "control" in p and (not control or equal(case.get("args"),control.get("args"))):
                 gaps.append(f"{key} 無法區分探索輸入及控制組")
             if kind in ("space","wide","trim","retry","concurrency") and "args" in case and not control:
@@ -340,7 +342,7 @@ def inspect(plan,ledger,checks=None):
                 probe["model"]=fixed[name]
                 if not equal(probe["expect"],fixed[name]["actual"]):
                     gaps.append(f"{name} 模型觀測與預期不符")
-                if isinstance(fixed.get(other),dict) and equal(fixed[name]["args"], fixed[other].get("args")) and (
+                if isinstance(other,str) and isinstance(fixed.get(other),dict) and equal(fixed[name]["args"], fixed[other].get("args")) and (
                         not equal(probe["expect"],cases[other]["expect"]) or probe["kind"] in ("space","wide","retry")):
                     gaps.append(f"{name} 與 {other} 模型參數無法區分")
     needed=candidates(plan["request"],ledger)

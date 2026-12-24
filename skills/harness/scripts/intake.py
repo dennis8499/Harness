@@ -56,12 +56,31 @@ class StaticHTML(HTMLParser):
         super().__init__()
         self.lines, self.parts, self.skip = [], [], []
         self.line = 1
+        self.table = self.row = 0
+        self.cells = None
+        self.heading = ""
+        self.in_heading = False
 
     def flush(self):
         value = " ".join("".join(self.parts).split())
         if value:
-            self.lines.append((f"L{self.line}", value))
+            if self.cells is not None and self.cells:
+                self.cells[-1].append(value)
+            else:
+                if self.in_heading:
+                    self.heading = clean(value)[:80]
+                self.lines.append((f"L{self.line}", value))
         self.parts.clear()
+
+    def finish_row(self):
+        if self.cells is None:
+            return
+        self.flush()
+        values = [" ".join(cell) for cell in self.cells]
+        if any(values):
+            where = f"L{self.row_line} 表{self.table}列{self.row}欄1–{len(values)}"
+            self.lines.append((where + (" " + self.heading if self.heading else ""), " | ".join(values)))
+        self.cells = None
 
     def handle_starttag(self, tag, attrs):
         if tag in self.ignored:
@@ -70,8 +89,20 @@ class StaticHTML(HTMLParser):
             return
         if tag in self.blocks:
             self.flush()
-        if tag in ("td", "th") and self.parts:
-            self.parts.append(" | ")
+        if tag in ("table", "tr"):
+            self.finish_row()
+            if tag == "table":
+                self.table += 1
+                self.row = 0
+            else:
+                self.row += 1
+                self.row_line = self.getpos()[0]
+                self.cells = []
+        elif tag in ("td", "th") and self.cells is not None:
+            self.flush()
+            self.cells.append([])
+        elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.in_heading = True
         if tag in FORM or tag == "label":
             a = dict(attrs)
             if tag == "input" and (a.get("type") or "").lower() == "hidden":
@@ -88,6 +119,10 @@ class StaticHTML(HTMLParser):
                 self.skip.pop()
         elif tag in self.blocks:
             self.flush()
+            if tag in ("tr", "table"):
+                self.finish_row()
+            elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                self.in_heading = False
 
     def handle_data(self, value):
         if not self.skip:
@@ -153,11 +188,12 @@ def extract(raw, kind, root):
         parser.feed(value)
         parser.close()
         parser.flush()
+        parser.finish_row()
         return parser.lines
     return [(f"L{n}", line) for n, line in enumerate(value.split("\n"), 1)]
 
 
-def collect(root, message, paths):
+def collect(root, message, paths, context_files=()):
     sources, chunks = [], []
     cursor = raw_cursor = 0
     def add(raw, kind, name, local=None):
@@ -187,17 +223,34 @@ def collect(root, message, paths):
 
     if text(message):
         add(message.encode(), "text", "輸入文字")
-    for filename in paths:
+    references = []
+    for filename, context in [(p, False) for p in paths] + [(p, True) for p in context_files]:
         path = (root / filename).resolve(strict=True)
         require(path.is_file() and path.stat().st_size <= LIMIT, f"{path.name} 須為 32 MiB 以內的檔案")
         relative = path.relative_to(root).as_posix() if path.is_relative_to(root) else None
-        add(path.read_bytes(), path.suffix.lower()[1:], path.name, relative)
+        kind = path.suffix.lower()[1:]
+        if context or kind in ("sql", "xlsx"):
+            require(relative and kind in ("sql", "xlsx"), "參考資料須為工作區內的 SQL 或 XLSX")
+            require(path.stat().st_size, f"{path.name} 參考資料不可空白")
+            ref = dict(kind=kind, path=relative, name=clean(path.name), sha256=file_hash(path))
+            if ref not in references:
+                references.append(ref)
+        else:
+            add(path.read_bytes(), kind, path.name, relative)
     require(sources, "請輸入需求文字或選取檔案")
-    return dict(request="\n".join(chunks), sources=sources)
+    result = dict(request="\n".join(chunks), sources=sources)
+    if references:
+        result["references"] = references
+    return result
 
 
 def validate(request, plan, root):
     require(plan["request"] == request["request"], "需求與匯入快照不符")
+    for ref in request.get("references", []):
+        from workspace import child
+        path = child(root, ref["path"])
+        require(path.is_file() and file_hash(path) == ref["sha256"],
+                f"參考資料 {ref['name']} 已變動，請重新匯入")
     previous = 0
     for source in request["sources"]:
         require(text(source["name"]) and re.fullmatch("[0-9a-f]{64}", source["sha256"])

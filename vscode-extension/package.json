@@ -2,7 +2,7 @@
   "name": "harness-workflow",
   "displayName": "Harness｜需求探索與雙向驗證",
   "description": "從需求情境驗證 C1～C3 架構計畫，追溯 C4 程式碼、直接相依、產品實測與逐段審查。",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "publisher": "local-harness",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Testing", "Other"],

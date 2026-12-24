@@ -22,7 +22,7 @@ p,small{color:var(--vscode-descriptionForeground)}#message{color:var(--vscode-er
 <textarea id="text" rows="8" placeholder="例如，會員顯示名稱必填，最多 100 字。未授權時不得修改。"></textarea>
 <h2>需求檔案</h2>
 <button class="alt" id="pick">選取一或多個檔案</button><button class="alt" id="clear" hidden>清除檔案</button>
-<p>TXT、Markdown、DOCX、文字型 PDF、靜態 HTML。選取 PDF 時會準備專案的隔離 Python 環境。</p>
+<p>可選 TXT、Markdown、DOCX、文字型 PDF 和靜態 HTML。工作區內的 SQL 與 XLSX 僅列為參考附件，另行核對版本。選取 PDF 時會準備專案的隔離 Python 環境。</p>
 <ul id="files"></ul>
 <button id="preview">預覽合併內容</button>
 <div id="message" aria-live="polite"></div>
@@ -59,7 +59,11 @@ window.addEventListener('message',event=>{
   }
   el('clear').hidden=!msg.files.length;
   if(msg.error){hide();el('message').textContent=msg.error}
-  if(msg.request){el('content').textContent=msg.request;el('result').hidden=false}
+  if(msg.request){
+    const refs=msg.references||[];
+    el('content').textContent=msg.request+(refs.length?'\n\n參考附件（未併入需求）\n'+refs.join('\n'):'');
+    el('result').hidden=false;
+  }
   text.focus();
 });
 text.focus();

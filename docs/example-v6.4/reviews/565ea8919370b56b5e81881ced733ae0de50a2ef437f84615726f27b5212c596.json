@@ -1,0 +1,672 @@
+{
+  "subject": "da618bbbfb2b7a604d0f08381b451f2679bf9aee1c2543335de1c89cfc4ebc6d",
+  "by": "QA fixture",
+  "mode": "self",
+  "reason": "隔離環境的合成流程測試，沒有真人核准",
+  "summary": "合成審查，僅供測試",
+  "verdict": "PASS",
+  "findings": [],
+  "derivation": "必填和最多 100 字構成閉區間。另從舊版處理器追出身分優先與交易回滾義務。",
+  "challenges": "分開核對 50、51、100、101 字及無權限伴隨錯誤輸入。另測寫入後例外。",
+  "limits": "合成練習只涵蓋靜態 HTML、記憶體 SQLite 與常用 BMP 字元，未操作正式系統。",
+  "coverage": {
+    "ARCH-CASES": {
+      "judgment": "51、100 字應完整儲存，101 字、無權限、空白與寫入例外均應保留原值。",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "小明送出 51 字"
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "本人修改顯示名稱，未另建身分服務，亦不開放代改。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "修改本人顯示名稱"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "表單與處理器屬會員應用程式，持久化責任落在 SQLite。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "會員資料庫"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "核對表單提交、身分判斷及依會員編號更新，拒絕路徑不得進入寫入交易。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "名稱更新處理器"
+      }
+    },
+    "TERM-001": {
+      "judgment": "會員頁公開用名，登入帳號仍是另一概念。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"顯示名稱\""
+      }
+    },
+    "TERM-002": {
+      "judgment": "會員身分決定可修改的資料列。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"會員\""
+      }
+    },
+    "TERM-003": {
+      "judgment": "更新動作涵蓋權限、有效輸入及交易。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"更新會員資料\""
+      }
+    },
+    "ALIAS-001": {
+      "judgment": "暱稱在會員管理中只指向顯示名稱。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"暱稱\""
+      }
+    },
+    "TECH-001": {
+      "judgment": "表單使用小駝峰鍵名送出欄位。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"displayName\""
+      }
+    },
+    "TECH-002": {
+      "judgment": "請求沿用同一個小駝峰鍵接收名稱。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"displayName\""
+      }
+    },
+    "TECH-003": {
+      "judgment": "持久層以底線欄位保存原值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"display_name\""
+      }
+    },
+    "TECH-004": {
+      "judgment": "資料表存放會員資料，主鍵區分會員。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"members\""
+      }
+    },
+    "TECH-005": {
+      "judgment": "會員服務採 POST 送至個人資料端點。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"POST /me/profile\""
+      }
+    },
+    "TECH-006": {
+      "judgment": "處理器驗證登入者後更新個人資料。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"name\": \"update_profile\""
+      }
+    },
+    "SRC-1": {
+      "judgment": "必填和上界需同時反映在三層。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "會員顯示名稱必填，最多 100 字。"
+      }
+    },
+    "SRC-2": {
+      "judgment": "拒絕結果和沒有寫入都要觀測。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "未授權、空值或超長時拒絕且不能改變資料。"
+      }
+    },
+    "REQ-1": {
+      "judgment": "上下界都包含在內，長度 51 是越過舊上限的首例。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "顯示名稱須有可見字元，含首尾空格的原文 1 到 100 字均可儲存。"
+      }
+    },
+    "REQ-2": {
+      "judgment": "拒絕仍要辨認權限和輸入錯誤的不同回應。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "未授權、缺鍵、非字串、空值、純半形或全形空格、過長均拒絕且零寫入。"
+      }
+    },
+    "REQ-3": {
+      "judgment": "既有交易提供保留依據，須在已完成 UPDATE 後製造例外。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留既有交易語意，例外時還原原值。"
+      }
+    },
+    "AC-1": {
+      "judgment": "核對會員代碼、長度、回應和異動筆數的組合。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "長度以原文計。依範例決議，純半形或全形空格等同空值，有其他字元則完整保留。先檢查身分。"
+      }
+    },
+    "CASE-01": {
+      "judgment": "輸入 [1, '林'] 應得 [200, 1, 1, 1]，用以排除「最短合法值被拒」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "最短合法值被拒"
+      }
+    },
+    "CASE-02": {
+      "judgment": "輸入 [1, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z'] 應得 [200, 1, 1, 50]，用以排除「舊上界回歸」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "舊上界回歸"
+      }
+    },
+    "CASE-03": {
+      "judgment": "輸入 [1, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ'] 應得 [200, 1, 1, 51]，用以排除「仍受舊欄寬限制」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "仍受舊欄寬限制"
+      }
+    },
+    "CASE-04": {
+      "judgment": "輸入 [2, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7Z'] 應得 [200, 1, 2, 100]，用以排除「上界誤判」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "上界誤判"
+      }
+    },
+    "CASE-05": {
+      "judgment": "輸入 [1, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z'] 應得 [422, 0, 0, 0]，用以排除「超長被截斷」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "超長被截斷"
+      }
+    },
+    "CASE-06": {
+      "judgment": "輸入 [1, ''] 應得 [422, 0, 0, 0]，用以排除「空字串被接受」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "空字串被接受"
+      }
+    },
+    "CASE-07": {
+      "judgment": "輸入 [0, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ'] 應得 [403, 0, 0, 0]，用以排除「拒絕仍寫入」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕仍寫入"
+      }
+    },
+    "CASE-08": {
+      "judgment": "輸入 [1, -1] 應得 [422, 0, 0, 0]，用以排除「缺鍵被轉為字串」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "缺鍵被轉為字串"
+      }
+    },
+    "CASE-09": {
+      "judgment": "輸入 [1, None] 應得 [422, 0, 0, 0]，用以排除「null 被接受」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "null 被接受"
+      }
+    },
+    "CASE-10": {
+      "judgment": "輸入 [1, 42] 應得 [422, 0, 0, 0]，用以排除「整數被轉為字串」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "整數被轉為字串"
+      }
+    },
+    "CASE-11": {
+      "judgment": "輸入 [0, ''] 應得 [403, 0, 0, 0]，用以排除「先檢查空值」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "先檢查空值"
+      }
+    },
+    "CASE-12": {
+      "judgment": "輸入 [0, '李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z'] 應得 [403, 0, 0, 0]，用以排除「權限檢查被長度錯誤蓋過」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "權限檢查被長度錯誤蓋過"
+      }
+    },
+    "CASE-14": {
+      "judgment": "輸入 [1, ' '] 應得 [422, 0, 0, 0]，用以排除「半形空格被視為可見名稱」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "半形空格被視為可見名稱"
+      }
+    },
+    "CASE-15": {
+      "judgment": "輸入 [1, '\\u3000'] 應得 [422, 0, 0, 0]，用以排除「全形空格未拒絕」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "全形空格未拒絕"
+      }
+    },
+    "CASE-16": {
+      "judgment": "輸入 [1, ' 林 '] 應得 [200, 1, 1, 3]，用以排除「意外裁掉合法名稱兩側空格」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "意外裁掉合法名稱兩側空格"
+      }
+    },
+    "CASE-17": {
+      "judgment": "輸入 [1, '李林'] 應得 [200, 1, 1, 2]，用以排除「兩字名稱被誤判」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "兩字名稱被誤判"
+      }
+    },
+    "CASE-18": {
+      "judgment": "輸入 [1, '李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李'] 應得 [200, 1, 1, 99]，用以排除「上界前一字遭拒絕」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "上界前一字遭拒絕"
+      }
+    },
+    "CASE-19": {
+      "judgment": "輸入 [1, ' \\u3000'] 應得 [422, 0, 0, 0]，用以排除「混用半形與全形空格被接受」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "混用半形與全形空格被接受"
+      }
+    },
+    "MUT-1": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「仍保留 50 字上限」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "仍保留 50 字上限"
+      }
+    },
+    "MUT-2": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「拒絕剛好 100 字」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕剛好 100 字"
+      }
+    },
+    "MUT-3": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「未授權仍寫入」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "未授權仍寫入"
+      }
+    },
+    "MUT-4": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「接受空字串」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "接受空字串"
+      }
+    },
+    "MUT-5": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「超長仍寫入」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "超長仍寫入"
+      }
+    },
+    "MUT-6": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「把缺鍵、空值或數字轉成字串」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "把缺鍵、空值或數字轉成字串"
+      }
+    },
+    "MUT-7": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「固定寫入會員 1」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "固定寫入會員 1"
+      }
+    },
+    "MUT-8": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「權限檢查晚於長度拒絕」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "權限檢查晚於長度拒絕"
+      }
+    },
+    "MUT-9": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「只儲存合法名稱的前 50 字」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只儲存合法名稱的前 50 字"
+      }
+    },
+    "MUT-11": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「將純空格當成有效名稱」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將純空格當成有效名稱"
+      }
+    },
+    "AC-2": {
+      "judgment": "交易回滾有獨立情境，前置拒絕不能代替此例。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "現行 with db 交易及拒絕保留原值的規則。模型以不同代碼代表新舊名稱。"
+      }
+    },
+    "CASE-13": {
+      "judgment": "輸入 [1, 2, True] 應得 1，用以排除「寫入例外仍保留部分異動」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "寫入例外仍保留部分異動"
+      }
+    },
+    "MUT-10": {
+      "judgment": "錯誤模型應由固定案例辨認，特別核對「錯誤時提交新值」。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "錯誤時提交新值"
+      }
+    },
+    "RULE-01": {
+      "judgment": "從「會員顯示名稱必填」核對輸入名稱的結果，排除空值入庫。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "會員顯示名稱必填"
+      }
+    },
+    "RULE-02": {
+      "judgment": "從「最多 100 字」核對名稱長度合法的結果，排除截斷。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "最多 100 字"
+      }
+    },
+    "RULE-03": {
+      "judgment": "從「空值或超長時拒絕」核對空值或超長的結果，排除寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "空值或超長時拒絕"
+      }
+    },
+    "RULE-04": {
+      "judgment": "從「未授權」核對身分未確認的結果，排除寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "未授權"
+      }
+    },
+    "RULE-05": {
+      "judgment": "從「不能改變資料」核對任何拒絕的結果，排除任何寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "不能改變資料"
+      }
+    },
+    "RULE-06": {
+      "judgment": "從「with db:」核對更新後例外的結果，排除殘留更新。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "with db:"
+      }
+    },
+    "PROBE-01": {
+      "judgment": "固定missing情境使用 CASE-08，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"missing\""
+      }
+    },
+    "PROBE-02": {
+      "judgment": "固定null情境使用 CASE-09，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"null\""
+      }
+    },
+    "PROBE-03": {
+      "judgment": "固定empty情境使用 CASE-06，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"empty\""
+      }
+    },
+    "PROBE-04": {
+      "judgment": "固定space情境使用 CASE-14，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"space\""
+      }
+    },
+    "PROBE-05": {
+      "judgment": "固定wide情境使用 CASE-15，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"wide\""
+      }
+    },
+    "PROBE-06": {
+      "judgment": "固定trim情境使用 CASE-16，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"trim\""
+      }
+    },
+    "PROBE-07": {
+      "judgment": "固定min_length情境使用 CASE-01，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"min_length\""
+      }
+    },
+    "PROBE-08": {
+      "judgment": "固定max_length情境使用 CASE-04，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"max_length\""
+      }
+    },
+    "PROBE-09": {
+      "judgment": "固定access情境使用 CASE-11，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"access\""
+      }
+    },
+    "PROBE-10": {
+      "judgment": "固定transaction情境使用 CASE-13，核對輸入和控制組。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"transaction\""
+      }
+    },
+    "DEC-01": {
+      "judgment": "純空格拒絕需要對應同長度可見名稱，核對寫入次數和原值。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕純空格，保留合法名稱原文。"
+      }
+    },
+    "FE-1": {
+      "judgment": "解除現有表單 50 字限制，與會員需求一致。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "解除現有表單 50 字限制，與會員需求一致。"
+      }
+    },
+    "BE-1": {
+      "judgment": "保留既有身分檢查，放寬名稱長度。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留既有身分檢查，放寬名稱長度。"
+      }
+    },
+    "DB-1": {
+      "judgment": "同步擴充 SQLite 的欄寬宣告與 CHECK，避免合法名稱寫入失敗。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "同步擴充 SQLite 的欄寬宣告與 CHECK，避免合法名稱寫入失敗。"
+      }
+    },
+    "TASK-1": {
+      "judgment": "可容納完整名稱的 SQLite 結構與測試，核對路徑 schema.sql、test_current.py",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "以兩名會員固定拒絕和本人更新案例，先確認新案例失敗，再擴充 VARCHAR 與 CHECK，更新 test_current 邊界。"
+      }
+    },
+    "TASK-2": {
+      "judgment": "支援新上限的會員處理器，核對路徑 member.py",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "更新名稱驗證"
+      }
+    },
+    "TASK-3": {
+      "judgment": "可儲存長名稱的表單，核對路徑 profile.html",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "設定靜態表單 maxlength 為 100，保留必填、欄位名稱與送出介面。"
+      }
+    },
+    "CLAIM-1": {
+      "judgment": "完整字串必須逐字相等，相同長度仍可能寫錯。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "比對完整回應及寫入值"
+      },
+      "assertions": "比較成功回應與輸入全文，再重讀資料表，51 和 100 字都涵蓋舊上限以外的情況。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-2": {
+      "judgment": "缺鍵、空值、非字串和超長都應先拒絕，不能為了驗長度先強制轉字串。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "比對回應、異動數及兩筆資料"
+      },
+      "assertions": "422 與 INVALID_NAME 分別核對。以 total_changes 的增量捕捉寫入原值的情況，另比對兩筆原名。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-3": {
+      "judgment": "身分檢查在長度檢查前，無權限且資料不合規時仍要回覆 403。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "比對身分優先、回應與異動數"
+      },
+      "assertions": "未授權搭配 51、0、101 字，核對 FORBIDDEN、零異動及兩筆會員原值。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-4": {
+      "judgment": "合法名稱只可作用在傳入的會員，不能將主鍵固定為第一筆。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核對兩位會員名稱與累計寫入差"
+      },
+      "assertions": "核對寫入數和兩位會員的完整資料，特別以會員 2 提交 100 字。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-5": {
+      "judgment": "成功路徑必須提交，不能在同一連線看見值就當作成功。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "檢查交易狀態及資料"
+      },
+      "assertions": "檢查資料回讀相符，另以 in_transaction 為假確認交易結束。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-6": {
+      "judgment": "寫入後的例外和輸入拒絕是兩條路徑，前者需觸發真正的回滾。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "AFTER UPDATE 觸發 RAISE(FAIL)，驗證資料與交易狀態"
+      },
+      "assertions": "AFTER UPDATE 觸發 RAISE(FAIL)，捕捉指定錯誤後比對兩筆原值及交易狀態。",
+      "implementation": "預定核對 BE-1"
+    },
+    "CLAIM-7": {
+      "judgment": "靜態表單必須能輸入 100 字並送到原處理器。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "解析表單控制項及屬性"
+      },
+      "assertions": "解析欄名、必填、可編輯狀態、上限、按鈕與 POST 目的地。未涵蓋瀏覽器互動。",
+      "implementation": "預定核對 FE-1"
+    },
+    "CLAIM-8": {
+      "judgment": "SQLite 的欄位宣告還須配合 CHECK 和 NOT NULL 才能限制寫入。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核對宣告、合法值回讀及錯誤時原值"
+      },
+      "assertions": "對照 PRAGMA 中的宣告與非空旗標，直接寫入邊界值，拒絕後再讀原值。",
+      "implementation": "預定核對 DB-1"
+    },
+    "TEST-1": {
+      "judgment": "逐名比對表單、處理器、SQL、回滾及既有回歸共 36 項。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "核對表單、18 項 API、13 項 SQL、回滾及三項基準。"
+      }
+    },
+    "FAULT-1": {
+      "judgment": "合法的 100 字在提交前被截為 50 字，回應會先失去後半段。須讓 accept_profile.Product.test_api_CASE-04 命中「name truncated」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+      }
+    },
+    "FAULT-2": {
+      "judgment": "超長拒絕路徑仍執行同值更新，僅比較最終姓名會漏掉寫入。須讓 accept_profile.Product.test_api_CASE-05 命中「wrong status or writes」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-05\""
+      }
+    },
+    "FAULT-3": {
+      "judgment": "匿名請求被指定為第一位會員，原本應拒絕的合法長度會進入更新路徑。須讓 accept_profile.Product.test_api_CASE-07 命中「wrong status or writes」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-07\""
+      }
+    },
+    "FAULT-4": {
+      "judgment": "把會員 2 導向第一筆資料，即使回應正確也必須抓到錯誤歸屬。須讓 accept_profile.Product.test_api_CASE-04 命中「wrong member」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+      }
+    },
+    "FAULT-5": {
+      "judgment": "略過交易管理會留下未提交的成功更新，需比對交易狀態。須讓 accept_profile.Product.test_api_CASE-04 命中「commit missing」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-04\""
+      }
+    },
+    "FAULT-6": {
+      "judgment": "拿掉回滾機制後，觸發例外仍能讀到新值或尚未結束的交易。須讓 accept_profile.Product.test_rollback 命中「rollback failed」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_rollback\""
+      }
+    },
+    "FAULT-8": {
+      "judgment": "欄寬宣告退回 50 時 CHECK 仍可接受 100 字，因此必須獨立檢查欄位定義。須讓 accept_profile.Product.test_sql_CASE-04 命中「wrong column」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_sql_CASE-04\""
+      }
+    },
+    "FAULT-7": {
+      "judgment": "讓處理器將純空格回報成功，應被狀態和寫入斷言攔下。須讓 accept_profile.Product.test_api_CASE-14 命中「wrong status or writes」。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "\"test\": \"accept_profile.Product.test_api_CASE-14\""
+      }
+    }
+  },
+  "reference_hashes": {
+    "scenarios.json": "ac576e9a4547ee97d3a3d0c3e32c69f10d2ebb6b560d2fde5149b610be803e04",
+    "plan.json": "5e178dadee199e60116ff992b7324c3565315369062603d9a9da02c54eaa4074",
+    "verification/ledger.json": "4311a3a243176a1a25494361625be201e1e3bd5903dc88708ca38e6884b05b29"
+  }
+}

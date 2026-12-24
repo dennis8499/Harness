@@ -84,7 +84,7 @@ async function requestPanel(root,python,scripts,id,kind,busy,out) {
           if(msg.op==='clear') files=[];
           else {
             const chosen=await vscode.window.showOpenDialog({canSelectMany:true,canSelectFolders:false,
-              filters:{'需求文件':['txt','md','markdown','docx','pdf','html','htm']}});
+              filters:{'需求與工作區參考文件':['txt','md','markdown','docx','pdf','html','htm','sql','xlsx']}});
             if(chosen) files=chosen.map(f=>f.fsPath);
           }
           return await send({});
@@ -99,7 +99,7 @@ async function requestPanel(root,python,scripts,id,kind,busy,out) {
         const result=await run(python,root,scripts,'workflow',args,line=>out.appendLine(line),msg.text);
         if(msg.op==='preview'){
           hash=result.sha256;
-          return await send({request:result.request});
+          return await send({request:result.request,references:(result.references||[]).map(r=>r.name)});
         }
         resolve(id);
         panel.dispose();
@@ -219,7 +219,7 @@ function activate(ctx) {
       const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，共用更新需另行同意。完成盤點後，驗證逐項承諾與三層契約，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
+        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，可一次回覆多題，共用更新需另行同意。用 doctor '+id+' --compact 定位並自行補齊缺口，驗證承諾與三層契約。完成第 06 階段計畫審查，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }

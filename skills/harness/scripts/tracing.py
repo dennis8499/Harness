@@ -3,6 +3,7 @@ from urllib.parse import quote
 
 import architecture
 import code_map
+import source_units
 
 from claims import by_case, describe, evidence_links, names
 from delivery import archived, final_proofs, journal, last
@@ -124,6 +125,7 @@ def matrix(work, status):
     faults = [f for c in rules.values() for f in c["faults"]]
     source_ok = (last(active,"plan-review") or {}).get("verdict")=="PASS"
     report["claims"] = rules
+    report["uat"] = source_units.uat_matrix(plan, ledger)
     report["metrics"] = dict(
         sources=[len(plan["source_map"]) if source_ok else 0,len(plan["source_map"])],
         implementation=[sum(c["implementation_reviewed"] for c in rules.values()),len(rules)],
@@ -220,6 +222,13 @@ def markdown(report):
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
     lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    if report.get("uat"):
+        lines += ["","## UAT 原文對照","", "此表顯示規格涵蓋範圍。產品實證另見逐例紀錄。","",
+                  "| 編號 | 原文 | 需求 | 案例或決議 |","|---|---|---|---|"]
+        for row in report["uat"]:
+            link = "、".join(row.get("cases", [])) or row.get("decision") or row.get("question") or row.get("detail")
+            lines.append("| " + " | ".join(map(cell, (row["id"], row.get("source",""),
+                         "、".join(row.get("req", [])), link))) + " |")
     if "code_map" in report["metrics"]:
         lines += code_map.markdown(report)
     if report.get("feature_map"):

@@ -14,10 +14,12 @@ def index(plan, ledger):
     entries = {}
 
     def add(kind, path, row, *links):
-        entries[row["id"]] = dict(kind=kind, source=path, value=row, links=sorted(set(links)))
+        entries[row["id"]] = dict(kind=kind, source=path, value=row,
+                                  links=sorted({k for k in links if isinstance(k, str) and k}))
 
     for i, source in enumerate(plan.get("source_map", [])):
-        add("SRC", f"plan.json#/source_map/{i}", source, *source.get("req", []))
+        add("SRC", f"plan.json#/source_map/{i}", source, *source.get("req", []),
+            *source.get("cases", []), source.get("question"), source.get("excluded"))
     for section,kind in (("rules","RULE"),("probes","PROBE"),("questions","Q"),("decisions","DEC")):
         for i,row in enumerate(ledger[section]):
             refs=[row[k] for k in ("source","rule","case","control","question","excluded","mutation","fault") if row.get(k)]

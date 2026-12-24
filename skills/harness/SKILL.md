@@ -3,7 +3,13 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 6.3.0
+# Harness 6.4.0
+
+**「幫我產生計畫書」預設做到 06 計畫審查通過。** 除非明說只看草稿或唯讀，收到答覆或上下文壓縮後立即查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)繼續。`BLOCKED` 時先修能自行補的來源、案例、決議、模型、設計與測試。`questions=[]` 時不要重問歷史題或請示是否繼續。只有確需決策或無法自行取得的外部證據才暫停，清楚列出影響與已嘗試的處理。
+
+**先定位缺口。** `doctor <id> --compact` 彙整來源、決議、三層契約和測試缺件，用 `doctor <id> --item DESIGN_MISSING` 等查欄位、現值、預期與修法。`scaffold <id> --write` 可另存比對草案，核對後由 Agent 補入正式資料。`preflight --environment` 只檢查環境。
+
+**一份清單、逐題留證。** 同版新詞、別名與技術名稱可一次回覆多項，只再問未答、新增或變更項。逐字保存回答，依回答區分 scope 排除和 behavior 行為。逐列對照 UAT、規則與案例，禁止整份列作背景。補齊後重驗、產生計畫、審查、修訂再審，直到同版 `review-plan` 通過且 `summary` 為 `PLAN READY`。確認 `trace --write` 與全部交付文件，計畫通過不授權實作。
 
 ## 階段對話
 

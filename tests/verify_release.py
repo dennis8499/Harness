@@ -27,6 +27,10 @@ def check_archives():
     files = {p.name:p for p in DIST.glob("harness-*") if p.suffix in (".vsix",".zip")}
     sums = (DIST/"SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
     assert sums == [f"{hashlib.sha256(files[n].read_bytes()).hexdigest()}  {n}" for n in sorted(files)]
+    gate = ROOT/f"docs/ci-gate-v{SERIES}.yml"
+    if gate.is_file():
+        match = re.search(r"expected = '([0-9a-f]{64})'", gate.read_text("utf-8"))
+        assert match and match.group(1) == hashlib.sha256(files[f"harness-skill-{VERSION}.zip"].read_bytes()).hexdigest()
     for file in files.values():
         with ZipFile(file) as z:
             assert not z.testzip() and len(set(z.namelist())) == len(z.namelist()),file

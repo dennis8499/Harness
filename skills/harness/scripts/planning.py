@@ -71,7 +71,9 @@ def initialize(work, title, kind, example=False, request=None, sample=False):
         request = request or intake.collect(work.parents[2], title, [])
         write(work / "request.json", encode(request))
         data = dict(version=6, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
-                    language=glossary.initial(work, base), sources=["request.json"], decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
+                    language=glossary.initial(work, base),
+                    sources=["request.json", *["../../../"+r["path"] for r in request.get("references", [])]],
+                    decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
                     development=dict(frontend=[], backend=[], database=[]))
         plan = dict(version=6, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],

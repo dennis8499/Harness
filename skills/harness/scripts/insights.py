@@ -34,6 +34,15 @@ NEXT = {
 
 
 def next_step(status):
+    if status.get("owner") == "external":
+        return "確認工作區沒有可用的資料後，列出缺少的外部證據及影響，繼續其他可完成的工作"
+    if status.get("owner") == "user":
+        return "以 follow-up --write 交付當版待答清單，已回覆項目不重問"
+    if status.get("owner") == "agent":
+        if status["phase"] == "discovery":
+            return "依來源整理需求與驗收，使用 scaffold 建立草案"
+        if status["phase"] == "specification":
+            return "執行 doctor，補齊決議、案例及設計，重驗後繼續至計畫審查"
     if status["phase"] == "plan-review":
         if status["can_begin"]:
             return "核對本版 revision 後執行 begin"
@@ -181,7 +190,8 @@ def describe(work, status, mode, inputs):
     data = {key: status[key] for key in (
         "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
         "architecture", "c4", "authorization", "specification", "pending", "questions", "blockers", "reason",
-        "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention") if key in status}
+        "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention", "owner",
+        "gap_count", "pending_decisions") if key in status}
     data.update(work=work.name, next=next_step(status))
     events = journal(work)
     latest = last(events, "plan")
