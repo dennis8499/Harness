@@ -56,7 +56,8 @@ exports.run=async()=>{
     assert.equal(template.subject,draft.revision);
     assert.equal(template.verdict,undefined);
     state.checklist=Object.keys(template.checklist).length;
-    assert.equal(state.checklist,34);
+    assert.equal(state.checklist,38);
+    for (const key of ['ARCH-CASES','ARCH-C1','ARCH-C2','ARCH-C3']) assert.ok(template.checklist[key]);
     assert.ok(template.checklist['TERM-001']);
     state.language=(await call('glossary')).language.confirmed;
     assert.equal(state.language,4);

@@ -23,6 +23,110 @@
   "interfaces": "POST /me/profile 接受表單 displayName，回應 200、403 或 422。",
   "risks": "若先放寬 API，舊資料表的 CHECK 仍會拒絕長名稱。",
   "rollback": "先限制入口，對超過 50 字的既有資料逐筆決定處置，禁止自動截斷。",
+  "summary_cases": [
+    "CASE-03",
+    "CASE-04",
+    "CASE-05",
+    "CASE-07",
+    "CASE-15",
+    "CASE-13"
+  ],
+  "architecture": {
+    "system": {
+      "name": "會員資料維護",
+      "responsibility": "讓會員修改本人的顯示名稱，拒絕無權限或無效的請求並保留原值。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "會員",
+        "responsibility": "編輯本人的顯示名稱並送出。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "會員應用程式",
+        "technology": "HTML、Python",
+        "responsibility": "提供靜態表單與名稱更新介面，沿用框架核對的身分。"
+      },
+      {
+        "id": "CTR-2",
+        "name": "會員資料庫",
+        "technology": "SQLite",
+        "responsibility": "保管會員資料與欄位限制，支援交易回滾。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "名稱表單",
+        "responsibility": "要求必填，允許輸入最多 100 字。",
+        "designs": [
+          "FE-1"
+        ]
+      },
+      {
+        "id": "CMP-2",
+        "container": "CTR-1",
+        "name": "名稱更新處理器",
+        "responsibility": "先核對身分，再驗證原文。成功只更新本人，拒絕時不寫入，例外時回滾。",
+        "designs": [
+          "BE-1"
+        ]
+      },
+      {
+        "id": "CMP-3",
+        "container": "CTR-2",
+        "name": "會員名稱儲存規則",
+        "responsibility": "限制名稱的長度、非空值與有效內容。",
+        "designs": [
+          "DB-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入顯示名稱",
+        "protocol": "瀏覽器表單",
+        "claims": [
+          "CLAIM-7"
+        ],
+        "purpose": "修改本人顯示名稱"
+      },
+      {
+        "id": "LINK-2",
+        "from": "CMP-1",
+        "to": "CMP-2",
+        "label": "送出 displayName",
+        "protocol": "POST /me/profile",
+        "claims": [
+          "CLAIM-7",
+          "CLAIM-1",
+          "CLAIM-2",
+          "CLAIM-3"
+        ]
+      },
+      {
+        "id": "LINK-3",
+        "from": "CMP-2",
+        "to": "CMP-3",
+        "label": "依會員編號寫入名稱並提交或回滾",
+        "protocol": "SQLite 交易",
+        "claims": [
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-6",
+          "CLAIM-8"
+        ]
+      }
+    ]
+  },
   "repos": [
     {
       "id": "member",

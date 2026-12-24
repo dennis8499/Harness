@@ -10,7 +10,9 @@ sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 
 import baseline
+import architecture
 import changes as code_changes
+import code_map
 import challenges
 import tracing
 import handoff
@@ -321,6 +323,9 @@ def _workflow(work, args):
                           "BLOCKED" if scope["outside"] else "READY", **scope)
         env = preflight.inspect(root, plan, ledger)
         env["guards"] = guards.bindings(work,plan)
+        env["architecture"] = architecture.checks(plan, ledger)
+        if not diagnostic and any(r["status"] != "PASS" for r in env["architecture"]):
+            env["blocked"]["planning"].append("architecture")
         if env["guards"]["gaps"] and not diagnostic:
             env["blocked"]["planning"].append("guards")
         view=inquiry.current(work)
@@ -351,6 +356,8 @@ def _workflow(work, args):
         if report["status"] == "FAILED":
             return result("specification", "FAILED", verification=report["status"])
         _, blockers = readiness(draft, report)
+        if "UNVERIFIED" in architecture.overview(report).values():
+            return result("architecture", "BLOCKED", blockers=blockers, architecture=architecture.overview(report))
         if blockers:
             return result("specification", "BLOCKED", verification=report["status"], blockers=blockers)
         draft_plan = read_json(child(work, "plan.json"))
@@ -400,6 +407,7 @@ def _workflow(work, args):
         report = existing(work)
         pending, blockers = readiness(ledger, report)
         summary = {"replan": frozen["replan"]} if "replan" in frozen else {}
+        summary["architecture"] = architecture.overview(report)
         summary["language"] = glossary.summary(next(r["language"] for r in report["checks"] if r["engine"] == "semantics"))
         if first.get("changeset"):
             summary["changeset"] = first["changeset"]
@@ -407,7 +415,8 @@ def _workflow(work, args):
             summary["contracts"] = {r["id"]: r["status"] for r in report["checks"] if r["engine"] == "contract"}
         if blockers:
             require(op == "status", "規格有阻擋問題")
-            return result("discovery" if report.get("questions") else "specification",
+            return result("discovery" if report.get("questions") else
+                          "architecture" if "UNVERIFIED" in summary["architecture"].values() else "specification",
                           "BLOCKED", blockers=blockers, questions=report.get("questions",[]), revision=rev, **summary)
         if op == "review-plan":
             verdict, link = review(work, events, args.file, "plan-review", rev, coverage_ids(plan, ledger))
@@ -452,6 +461,7 @@ def _workflow(work, args):
     subject = hash_object([rev, after])
     hunks = code_changes.inventory(work, plan, roots, replan.product_origin(frozen), after, changes, start["records"])
     details = dict(subject=subject, revision=rev, changes=changes, change_inventory=hunks,
+                   architecture=architecture.overview(frozen["report"]),
                    authorization=dict(source=grant["source"], digest=grant["digest"]))
     rule_set = frozen["guards"]
     details["guards"] = rule_set
@@ -533,9 +543,12 @@ def _workflow(work, args):
             and lint["guard_base"]==plan["guard_base"] and lint["rules"]==hash_object(rule_set["rules"]),
             "靜態檢查收據缺少或版本不符，請完整重跑")
     details["lint"] = lint
+    details["c4"] = "PENDING"
     def audit(record):
         code_changes.validate_review(plan,ledger,hunks,record)
         static_checks.validate_review(work,lint,record,proofs,plan,ledger)
+        details["code_map"] = code_map.validate(work,plan,ledger,roots,after,lint,proofs,record)
+        details["c4"] = "PASS"
     review_id = hash_object([subject,evidence,hunks,lint])
     details.update(review_subject=review_id)
     if op == "review-implementation":

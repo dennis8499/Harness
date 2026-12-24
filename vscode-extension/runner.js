@@ -55,8 +55,18 @@ function run(python, root, scripts, name, args, log, input='') {
       if (stderr) log(stderr.trim());
       if (err && (name !== 'bootstrap' || ![1,2,3].includes(err.code) ||
           !/^(FAILED|UNVERIFIED|WAITING_DECISION) [0-9a-f]{64}\r?$/m.test(stdout))) {
-        const msg = err.code === 'ENOENT' ? '找不到 Python，請設定 harness.pythonPath。' :
-          (stderr || stdout || err.message).trim().slice(-800);
+        let failure = (stderr || stdout || err.message).trim().slice(-800);
+        if (name === 'workflow' && args[0] === 'preflight' && !stderr) {
+          try {
+            const report = JSON.parse(stdout);
+            const reasons = [
+              ...(report.probes || []).filter(p => p.level === 'BLOCKED').map(p => p.check + '　' + p.detail),
+              ...(report.architecture || []).filter(p => p.status !== 'PASS').map(p => p.id + '　' + p.detail),
+            ];
+            if (reasons.length) failure = reasons.join('\n').slice(0,800);
+          } catch { /* Keep the original message for non-JSON failures. */ }
+        }
+        const msg = err.code === 'ENOENT' ? '找不到 Python，請設定 harness.pythonPath。' : failure;
         return reject(new Error(msg));
       }
       if (name === 'bootstrap') return resolve(stdout);

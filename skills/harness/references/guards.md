@@ -48,4 +48,4 @@ workflow.py guard work-b --retire REG-NOTIFY --reason "已停用此入口"
 
 ## 交付查驗
 
-`workflow.py gate work-a --target verify` 只讀既有證據。`plan` 需要有效計畫和審查，`verify` 另需授權、同版最終驗證及待查結清，`accept` 另需實作審查和實際驗收，`complete` 再核對回顧。只有 PASS 與 0 放行。FAIL 為 1、UNVERIFIED 為 2、WAITING_DECISION 為 3。CI 還要核對 JSON 的 schema=1、工作代號、目標及 exit_code。保留原工作目錄、相同產品位元組與 Git 物件。非 Git 本機基準無法重建時回 BASELINE_MISSING，回原環境查驗，不可用現況補造基準。
+`workflow.py gate work-a --target verify` 只讀既有證據。`plan` 需要代表情境、C1～C3 檢查及計畫審查通過，`verify` 另需授權、同版最終驗證及待查結清，`accept` 另需 C4 對照、實作審查和實際驗收，`complete` 再核對回顧。只有 PASS 與 0 放行。FAIL 為 1、UNVERIFIED 為 2、WAITING_DECISION 為 3。CI 還要核對 JSON 的 schema=1、工作代號、目標及 exit_code。保留原工作目錄、相同產品位元組與 Git 物件。非 Git 本機基準無法重建時回 BASELINE_MISSING，回原環境查驗，不可用現況補造基準。

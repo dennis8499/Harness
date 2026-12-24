@@ -30,6 +30,8 @@ begin 只為核准路徑保存可重建的首次開工內容。優先使用逐�
 
 ## 09–11　逐段反查與交付
 
+依[C4 實作核對](architecture.md)逐一核對元件的實際程式位置和直接呼叫。用同版 CASE 與收據反查結果，審查 JSON 一併填 code_map。
+
 先獨立閱讀實際差異、測試和受影響的呼叫端。追查間接變更、額外通知、被刪除的檢查與需保留的舊行為。用 review-template <id> 取得 claims、changes、checklist 與 subject。old、new 各為 [一開始算的行號, 行數]，零行表示插入點。可用 `workflow.py trace <id> --change CHANGE-…` 在本機查看單段原文，不會寫入報告。機敏或二進位內容請在原處查閱。改名需核對刪除及新增兩側。每一段可以連結多項承諾。核對逐段內容與原始證據，再填入審查紀錄，不能按路徑自動批准。
 
 - 延用[逐項判斷與引文](workflow.md#審查輸入)。每個 CLAIM 的 coverage 另填 assertions 與 implementation 兩段具體判斷，說明實際斷言、實作位置、沿用依據、呼叫端影響及未涵蓋風險。核對每個關鍵 FAULT 的失敗原因。獨立審查優先，無法取得時揭露自審理由，證據要求一致。

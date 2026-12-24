@@ -30,6 +30,59 @@
   "interfaces": "在 stock.py 公開 transfer(a, b, n)，輸入非負整數庫存及正整數件數，輸出 [A 餘額, B 餘額]。兩筆變化一起回傳。",
   "risks": "不足時誤扣會使帳目錯誤。資料庫版本另需驗證交易原子性。",
   "rollback": "此練習不持久化資料。若行為不符，停用本次新增的調撥入口並重跑原測試。",
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02",
+    "CASE-03"
+  ],
+  "architecture": {
+    "system": {
+      "name": "兩倉調撥",
+      "responsibility": "足額時一次移轉申請的全部件數，否則保留兩倉餘額。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "庫管員",
+        "responsibility": "指定調撥數量並核對兩倉餘額。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "庫存運算",
+        "technology": "Python",
+        "responsibility": "單次記憶體運算，回傳結果，不持久化。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "調撥規則",
+        "responsibility": "足額時一次移轉申請的全部件數，否則保留兩倉餘額。",
+        "designs": [
+          "BE-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入庫存與件數並取得餘額",
+        "protocol": "函式呼叫",
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-2",
+          "CLAIM-3"
+        ],
+        "purpose": "辦理兩倉調撥"
+      }
+    ]
+  },
   "repos": [
     {
       "id": "app",

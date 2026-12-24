@@ -47,7 +47,7 @@ def check_links():
     reports = [ROOT/f"docs/verification-v{SERIES}.md"]
     if current_report.is_file() and current_report not in reports:
         reports.append(current_report)
-    for p in [ROOT/"README.md",*reports,*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
+    for p in [ROOT/"README.md",ROOT/"docs/architecture-example.md",*reports,*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
             if not name or ":" in name or "{" in name or "<" in name:
@@ -89,6 +89,9 @@ def check_examples():
             assert language["state"]=="READY" and language["confirmed"]==language["total"]>0
             assert report["status"]=="VERIFIED" and not report["questions"]
             engines=report["checks"]
+            assert {r["id"] for r in engines if r["engine"]=="architecture"} == {
+                "ARCH-CASES", "ARCH-C1", "ARCH-C2", "ARCH-C3"}
+            assert all(set(plan["summary_cases"]).intersection(c["cases"]) for c in ledger["claims"])
             assert all(row["status"]=="PASS" for row in engines)
             killed={r["id"]:r["killed_by"] for r in engines if r["engine"]=="mutation"}
             assert len(killed)==mutations and all(killed.values()),(name,killed)
@@ -221,16 +224,19 @@ def check_examples():
 
 def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
-    # docs/example-v6.2 is the 6.2.0 release fixture. Its local baseline is
-    # bound to that package's tool fingerprint, so validate it with its paired
-    # historical Skill and example archives.
-    sample_version = "6.2.0"
+    # Each series keeps the snapshot made by its first release, even after patch updates.
+    for series in dict.fromkeys(("6.2", SERIES)):
+        _check_completed_member(series)
+
+
+def _check_completed_member(series):
+    sample_version = series + ".0"
     with tempfile.TemporaryDirectory(prefix="harness6-completed-") as temp:
         project=Path(temp).resolve()/"project"
         work=project/".harness/specs/member-demo"
         with ZipFile(DIST/f"harness-skill-{sample_version}.zip") as z:
             z.extractall(project/".agents")
-        shutil.copytree(ROOT/f"docs/example-v{SERIES}",work)
+        shutil.copytree(ROOT/f"docs/example-v{series}",work)
         cache=Path(temp).resolve()/"cache"
         env=dict(os.environ, LOCALAPPDATA=str(cache))
         command=[*PY,project/".agents/skills/harness/scripts/workflow.py"]
@@ -254,14 +260,20 @@ def check_published_example():
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
                 raw=z.read("member/.harness/specs/member-demo/sample/"+filename)
                 (location/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
-        assert run("gate","--target","complete")["verdict"]=="PASS"
+        for target in ("plan","verify","accept","complete"):
+            assert run("gate","--target",target)["verdict"]=="PASS", (series,target)
         status=run("status","--brief")
         trace=run("trace")
         assert status["state"]==trace["state"]=="COMPLETE" and not trace["gaps"],status
         assert trace["regressions"]["DEC-01"]["verified"]
         assert all(received==expected for received,expected in trace["metrics"].values())
         assert snapshot(work)==before
-        print("Completed member example: missing baseline blocked, original files restored, COMPLETE",flush=True)
+        if series != "6.2":
+            assert trace["metrics"]["architecture"] == [4,4]
+            assert trace["metrics"]["code_map"] == [6,6]
+            assert set(trace["code_map"]["elements"]) == {"FE-1","BE-1","DB-1"}
+            assert set(trace["code_map"]["links"]) == {"LINK-1","LINK-2","LINK-3"}
+        print(f"Completed member {sample_version}: missing baseline blocked, original files restored, COMPLETE",flush=True)
 
 
 def check_upgrade_61():

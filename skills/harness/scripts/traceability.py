@@ -6,6 +6,7 @@ from collections import defaultdict
 from reconcile import equal
 from workspace import coverage_ids
 from claims import bound
+import architecture
 
 
 def index(plan, ledger):
@@ -51,6 +52,7 @@ def index(plan, ledger):
                 *(k for a in row.get("assertions", []) for k in a["claims"]))
             for j, f in enumerate(row.get("faults", [])):
                 add("FAULT", f"plan.json#/checks/{i}/faults/{j}", f, row["id"], f["claim"])
+    entries.update(architecture.review_entries(plan))
     return entries
 
 
@@ -121,7 +123,7 @@ def difference(frozen, plan, ledger):
     direct = added | removed | edited
     global_fields = []
     for name, before, after, sections in (
-            ("plan.json", frozen["plan"], plan, {"source_map", "tasks", "checks"}),
+            ("plan.json", frozen["plan"], plan, {"source_map", "tasks", "checks", "architecture", "summary_cases"}),
             ("verification/ledger.json", frozen["ledger"], ledger, {"requirements", "acceptance", "development", "claims","rules","probes","questions","decisions","language"})):
         for field in sorted((before.keys() | after.keys()) - sections):
             if not equal(before.get(field), after.get(field)):

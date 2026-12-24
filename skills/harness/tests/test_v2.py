@@ -90,6 +90,7 @@ class V2(unittest.TestCase):
         self.assertFalse((self.root / "stock.py").exists())
 
     def manual(self):
+        self.plan["summary_cases"] = ["CASE-11"]
         self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-11")]
         for field in ("check", "examples", "mutations"):
             self.ac.pop(field)
@@ -162,6 +163,8 @@ class V2(unittest.TestCase):
         initial.extend(dict(id="AC-1",engine=e,detail="ok",status="PASS")
                        for e in ("crosshair","hypothesis","z3"))
         initial.extend(dict(id=k,engine="contract",status="PASS",detail="ok") for k in ("FE-1","BE-1","DB-1"))
+        import architecture
+        initial.extend(architecture.checks(self.plan, self.ledger))
         self.assertEqual(outcome(initial+rows, self.ledger), "VERIFIED")
         for change in ({"killed_by":[]},{"observations":[]},{"ac":"AC-8"},
                        {"killed_by":["CASE-03"],"observations":[dict(case="CASE-03",actual=[2,1])]}):
@@ -272,6 +275,7 @@ class V2(unittest.TestCase):
         d["ac"].append("AC-2")
         d["bindings"]["response"].append("CLAIM-UI")
         self.plan["tasks"][0]["ac"].append("AC-2")
+        self.plan["summary_cases"].append("UI-1")
         self.plan["checks"].append(dict(id="TEST-UI",repo="app",ac=["AC-2"],cases=["UI-1"],
             kind="human",method="看畫面",assertions=[dict(claims=["CLAIM-UI"],tests=["UI-1"],observe="兩倉可見")],threshold="兩倉可見",evidence="截圖"))
         report = self.verify()

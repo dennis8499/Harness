@@ -1,9 +1,9 @@
 ---
 name: harness
-description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付審查過的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
+description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 6.2
+# Harness 6.3.0
 
 ## 階段對話
 
@@ -49,6 +49,8 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 **回歸與交付。** 先依[回歸規則、靜態檢查與 CI](references/guards.md)查 `guard` 及 `preflight`。改動後用 `lint` 解決違規，核對動態項目的同版實證。以 `gate` 檢查指定里程碑。回顧補齊必要處置，發布到專案另取本次同意。6.1 工作留給原工具續作。
 
+**規劃到 C3，實作追到 C4。** 依[情境與架構驗證](references/architecture.md)讓需求方先看懂完成後的行為。PLAN.md 由代表案例展開系統、容器及元件。開工後從實際程式與同版證據核對每個元件和直接相依，C4 隨 TRACEABILITY.md 交付。不得用預定設計冒充實測。
+
 **開工前驗證。** 新工作與 v6 續作讀取 [v6 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
 
 | 階段 | 讀取時機與交接 |
@@ -56,12 +58,12 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 | [01 需求探索](references/phases/01-discovery.md) | 新工作或決策不清，固定原話、範圍與成功條件 |
 | [02 上下文工程](references/phases/02-context.md) | 核對舊版行為與上下游，完成業務及技術詞彙核定 |
 | [03 規格定義](references/phases/03-specification.md) | 建立需求帳和獨立驗收帳，實跑模型並保存反例 |
-| [04 架構設計](references/phases/04-architecture.md) | 沿資料流設計三層契約，重驗欄位、狀態及副作用 |
+| [04 架構設計](references/phases/04-architecture.md) | 完成 C1～C3，沿資料流設計三層契約，重驗欄位、狀態及副作用 |
 | [05 執行規劃](references/phases/05-planning.md) | 拆解任務與實測，先做 `preflight` 再產生 PLAN.md |
 | [06 計畫審查](references/phases/06-plan-review.md) | 用 `review-template` 分派查核，審查者獨立提出判斷、反例與證據。READY 後交付，預設停在此處 |
 | [07 程式實作](references/phases/07-implementation.md) | 核對本版實作授權，逐項修改及測試。範圍變動先用 `replan` |
 | [08 自動化驗證](references/phases/08-verification.md) | 取得實際產品版本上的證據 |
-| [09 實作審查](references/phases/09-implementation-review.md) | 交叉檢查需求履行、差異、相容性與測試 |
+| [09 實作審查](references/phases/09-implementation-review.md) | 核對 C4 實作、逐段差異、相容性及同版測試 |
 | [10 驗收](references/phases/10-acceptance.md) | 核對同一版產品及指定人工結果 |
 | [11 回顧改善](references/phases/11-retrospective.md) | 對照結果提出後續改善，完成交接 |
 

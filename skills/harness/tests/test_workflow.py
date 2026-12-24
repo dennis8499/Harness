@@ -25,7 +25,7 @@ from reconcile import reconcile, read_json
 from report import file_hash, write, encode
 from verify import generate, publish
 from workflow import workflow
-from review_fixtures import synthetic_notes
+from review_fixtures import synthetic_notes, example_map
 from workspace import child, validate, snapshot
 
 TEST_SOURCE = """
@@ -81,6 +81,7 @@ class Case(unittest.TestCase):
         return self.op("plan")
 
     def manual(self, human=False):
+        self.plan["summary_cases"] = ["CASE-UI"]
         self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-UI")]
         ac = self.ledger["acceptance"][0]
         for key in ("check","examples","mutations"):
@@ -108,6 +109,7 @@ class Case(unittest.TestCase):
                       coverage=synthetic_notes(self.work, ids, info.get("subject") if impl else None),
                       summary="測試用紀錄")
         if impl:
+            record["code_map"] = example_map(self.work, info)
             record["changes"]={}
             for key,h in info["change_inventory"].items():
                 note = dict(reason="測試合成 "+key,impact="調撥",tasks=["TASK-1"],claims=self.plan["tasks"][0]["claims"])
@@ -188,7 +190,7 @@ class Case(unittest.TestCase):
         self.assertEqual(template["subject"], state["revision"])
         self.assertNotIn("verdict",template)
         required = template["checklist"]
-        self.assertEqual(set(required), {"REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI","RULE-01","RULE-02","RULE-03","PROBE-01","TERM-001","TERM-002","ALIAS-001","TECH-001"})
+        self.assertEqual(set(required), {"ARCH-CASES","ARCH-C1","ARCH-C2","ARCH-C3","REQ-1","REQ-2","AC-1","TASK-1","TEST-1","SRC-1","SRC-2","SRC-3","BE-1","FE-1","DB-1","CLAIM-1","CLAIM-2","CLAIM-3","CASE-UI","RULE-01","RULE-02","RULE-03","PROBE-01","TERM-001","TERM-002","ALIAS-001","TECH-001"})
         self.assertNotIn("judgment", required["TASK-1"])
         self.assertEqual(required["AC-1"]["links"], ["REQ-1","REQ-2"])
         notes = synthetic_notes(self.work,required)
@@ -400,6 +402,7 @@ class Case(unittest.TestCase):
         d=self.ledger["development"]["backend"][0]
         d["ac"].append("AC-2")
         d["bindings"]["response"].append("CLAIM-P")
+        self.plan["summary_cases"].append("CASE-P")
         self.plan["checks"][0]["cases"].append("CASE-P")
         self.plan["checks"][0]["assertions"].append(dict(claims=["CLAIM-P"],tests=["CASE-P"],observe="正常"))
         self.plan["tasks"][0]["ac"].append("AC-2")

@@ -1,6 +1,7 @@
 """Validate reviewer-authored judgments, references and issue dispositions."""
 from __future__ import annotations
 
+import json
 import re
 
 from reconcile import require, text
@@ -44,6 +45,12 @@ def validate(work, data, required, prior, proofs):
         require(len(quote) >= 3 and (not bare_id or bare_id[1] not in required) and quote in cache[path],
                 f"{key} 審查引文須取自指定檔案，不能只列編號")
 
+    architecture_sources = {}
+    if "ARCH-CASES" in required:
+        from architecture import review_sources
+        from reconcile import read_json
+        architecture_sources = review_sources(read_json(work/"plan.json"), read_json(work/"scenarios.json"))
+
     seen = set()
     ids = re.compile("|".join(re.escape(k) for k in sorted(required, key=len, reverse=True)))
     for key, note in coverage.items():
@@ -54,6 +61,13 @@ def validate(work, data, required, prior, proofs):
         require(normalized not in seen, f"{key} 缺少獨立判斷或重複使用樣板")
         seen.add(normalized)
         reference(note, key, proofs.get(key))
+        if key in architecture_sources:
+            path, values = architecture_sources[key]
+            proof = note["evidence"]
+            quote = proof["quote"].strip()
+            require(proof["file"] == path and any(quote in json.dumps(v, ensure_ascii=False)
+                                                  or json.dumps(v, ensure_ascii=False) in quote for v in values),
+                    f"{key} 須引用 {path} 的對應情境或架構內容")
 
     resolutions = data.get("resolutions", {})
     require(isinstance(resolutions, dict) and resolutions.keys() <= prior.keys(), "只能結案既有缺陷編號")

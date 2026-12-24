@@ -1,6 +1,6 @@
 interface:
-  display_name: "Harness 6.2｜回歸規則、靜態檢查與交付關卡"
-  short_description: "核定業務詞與技術名稱，從原話找反例並核對實作"
-  default_prompt: "使用 $harness 分析需求文字或檔案及現有程式碼，先核定統一領域語言，再探索反例、彙整待決事項、驗證決議與跨層契約，交付審查過的繁中計畫、詞彙表、前端、後端、資料表文件、JSON 和 Gherkin。"
+  display_name: "Harness 6.3.0｜需求情境、架構與程式碼追溯"
+  short_description: "從需求與反例驗證 C1～C3 計畫，依實作和測試追溯 C4"
+  default_prompt: "使用 $harness 分析需求文字或檔案及現有程式碼，先核定統一領域語言，再探索反例、彙整待決事項、驗證決議與跨層契約，交付含代表情境和 C1～C3 架構的繁中計畫、詞彙表、前端、後端、資料表文件、JSON 和 Gherkin。收到開工指示後，將 C4 程式位置與同版實測收據列入追溯報告。"
 policy:
   allow_implicit_invocation: true

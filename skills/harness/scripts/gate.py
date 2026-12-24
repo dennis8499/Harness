@@ -6,6 +6,7 @@ import os
 from changes import BaselineMissing
 from delivery import journal, last
 import tracing
+import architecture
 from reconcile import read_json, require
 from report import file_hash
 from workspace import child, snapshot, hash_object
@@ -36,6 +37,8 @@ def decide(target, status, events, trace):
             return 1,"PLAN_FAILED",[]
         return 2,"PLAN_PENDING",[]
     require(approved["revision"] == first["revision"] == status["revision"],"計畫版本無效")
+    if trace["metrics"].get("architecture") != [len(architecture.SECTIONS)] * 2:
+        return 2,"ARCHITECTURE_PENDING",[]
     if level==1:
         return 0,None,[]
     if phase=="plan-review":
@@ -58,6 +61,8 @@ def decide(target, status, events, trace):
         return 0,None,[]
     if phase=="implementation-review" and state=="FAIL":
         return 1,"REVIEW_REJECTED",[]
+    if not trace.get("code_map"):
+        return 2,"CODE_MAP_PENDING",[]
     if phase!="retrospective" or state not in ("ACCEPTED","COMPLETE") or trace["gaps"]:
         return 2,"ACCEPT_REQUIRED",[]
     if level==4 and state!="COMPLETE":

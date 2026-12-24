@@ -222,7 +222,7 @@ class V3(unittest.TestCase):
         result = self.verify()
         self.assertEqual(result["status"],"VERIFIED",result["checks"])
         self.assertEqual({r["engine"] for r in result["checks"]},
-                         {"reconcile","contract","z3","hypothesis","crosshair","mutation","semantics"})
+                         {"reconcile","contract","z3","hypothesis","crosshair","mutation","semantics","architecture"})
         self.assertEqual(len([r for r in result["checks"] if r.get("killed_by")]),11)
         state = self.op("plan")
         self.assertEqual(state["state"],"PENDING")
@@ -366,6 +366,9 @@ class V3(unittest.TestCase):
         self.ledger["sources"].append("../../../api/member.py")
         self.plan["repos"].append(dict(id="api",path="api",mode="verify",impact="現況",ac=["AC-1"]))
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
+        arch = self.plan["architecture"]
+        for section in ("containers","components","relationships"):
+            arch[section].pop()
         self.plan["tasks"][0].update(ac=["AC-1","AC-2"],claims=[c["id"] for c in self.ledger["claims"]])
         check = self.plan["checks"][0]
         check["assertions"]=[a for a in check["assertions"] if "CLAIM-8" not in a["claims"]]
@@ -428,6 +431,10 @@ class V3(unittest.TestCase):
                                for p in candidates(self.plan["request"],self.ledger)]
         self.dev["frontend"][0]["fields"]=[]
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
+        self.plan["summary_cases"] = ["CASE-UI"]
+        arch = self.plan["architecture"]
+        for section in ("containers","components","relationships"):
+            arch[section] = arch[section][:1]
         check = self.plan["checks"][0]
         check.pop("case_tests")
         check.pop("runtime")
@@ -523,6 +530,8 @@ class V3(unittest.TestCase):
         write(self.work/"tested.json",encode(record))
         with self.assertRaisesRegex(ValueError,"CHANGE"):
             self.op("review-implementation",file="tested.json")
+        from review_fixtures import example_map
+        record["code_map"] = example_map(self.work,done)
         record["changes"] = member_changes(done)
         write(self.work/"tested.json",encode(record))
         self.op("review-implementation",file="tested.json")

@@ -109,6 +109,8 @@ def coverage_ids(plan, ledger, implementation=False):
         ids.extend(item["id"] for _, item in mutations(ledger))
     if plan["version"] == 6:
         from development import items
+        from architecture import SECTIONS
+        ids.extend(SECTIONS)
         ids.extend(i["id"] for _, i in items(ledger))
         ids.extend(c["id"] for c in ledger["claims"])
         ids.extend(i["id"] for i in ledger["language"]["items"])

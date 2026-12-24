@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import development
+import architecture
 import inquiry
 import layout
 from engines import run_engine
@@ -37,7 +38,7 @@ def verifier_fingerprint(work):
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
                  "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py",
-                 "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py"):
+                 "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -193,6 +194,7 @@ def generate(work, timeout):
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
                            detail=f"缺少來源 {missing}"))
     checks.extend(development.checks(work, ledger))
+    checks.extend(architecture.checks(read_json(work/"plan.json"), ledger))
     cases = [ac for ac in ledger["acceptance"] if "check" in ac]
     if cases:
         for engine in ("z3", "hypothesis", "crosshair"):
@@ -300,6 +302,8 @@ def existing(work):
         require(manual == [r for r in checks if r["engine"] == "manual"], stale)
         require(development.checks(work, ledger) == [r for r in checks if r["engine"] == "contract"],
                 "開發契約或程式證據已變動，請重新驗證")
+        require(architecture.checks(read_json(work/"plan.json"), ledger)
+                == [r for r in checks if r["engine"] == "architecture"], "架構或代表情境驗證結果不符")
         require(valid_mutations(checks, ledger), "變異測試觀測不一致，請重新驗證")
         require(report.get("status") == outcome(checks, ledger), stale)
 

@@ -63,6 +63,9 @@ class WorkFixture(unittest.TestCase):
 
     def manual(self):
         self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-UI")]
+        plan = read_json(self.work / "plan.json")
+        plan["summary_cases"] = ["CASE-UI"]
+        write(self.work / "plan.json", encode(plan))
         self.ac.pop("examples")
         self.ac.pop("mutations")
         self.ac.update(case_id="CASE-UI",risk="未顯示")
@@ -84,7 +87,7 @@ class Work(WorkFixture):
     def test_real_engines_and_document(self):
         report = self.verify("VERIFIED")
         rows = {r["engine"]: r for r in report["checks"]}
-        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair","contract","mutation","semantics"})
+        self.assertEqual(set(rows), {"reconcile", "z3", "hypothesis", "crosshair","contract","mutation","semantics","architecture"})
         self.assertTrue(all(r["status"] == "PASS" for r in rows.values()))
         self.assertEqual(rows["crosshair"]["detail"].count("Confirmed over all paths."), 2)
         doc = (self.work / "development-spec.md").read_text("utf-8")
@@ -164,6 +167,10 @@ class Work(WorkFixture):
         self.ledger["acceptance"].append(other)
         self.ledger["rules"][2]["claims"]=["CLAIM-1","CLAIM-2"]
         self.ledger["probes"]=[dict(id="PROBE-01",kind="transfer",rule="RULE-02",case="CASE-2")]
+        plan = read_json(self.work / "plan.json")
+        plan["summary_cases"] = ["CASE-1","CASE-2"]
+        plan["architecture"]["relationships"][0]["claims"] = ["CLAIM-1","CLAIM-2"]
+        write(self.work / "plan.json", encode(plan))
         self.ledger["claims"].clear()
         design = self.ledger["development"]["backend"][0]
         design["ac"].append("AC-2")
@@ -496,6 +503,8 @@ def old_transfer(a: int, b: int, n: int) -> list[int]:
                     rest.append(dict(id="semantics",engine="semantics",detail="checked",status="PASS"))
                     rest.extend(dict(id=k,engine="contract",status="PASS",detail="verified")
                                 for k in ("FE-1","BE-1","DB-1"))
+                    import architecture
+                    rest.extend(architecture.checks(read_json(self.work / "plan.json"), self.ledger))
                     rest.extend(run_engine("mutation",self.v,self.ac["mutations"],30))
                     self.assertEqual(outcome(rest + rows, self.ledger), "VERIFIED")
 

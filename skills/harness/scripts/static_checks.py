@@ -153,7 +153,7 @@ def scan(work, plan, ledger, roots, hunks, records, subject, rules, task=None):
             allowed[key].update(names[k] for k in d["technical"])
     tests = {(c["repo"],a.get("path")) for c in plan["checks"] for a in c["assertions"]}
     touched = {(h["repo"],h["path"]):h for h in hunks.values() if not task or task in h["tasks"]}
-    problems, limits = [], []
+    problems, limits, locations = [], [], {}
     for (repo,path), h in sorted(touched.items()):
         ext = Path(path).suffix.lower()
         key = repo,path
@@ -176,6 +176,10 @@ def scan(work, plan, ledger, roots, hunks, records, subject, rules, task=None):
             detail = str(exc) if isinstance(exc,ValueError) and not isinstance(exc,UnicodeError) else type(exc).__name__
             issue("UNVERIFIED","PARSE",f"{detail}，請確認語法、編碼及解析環境",getattr(exc,"lineno",1) or 1)
             continue
+        for _, design in items(ledger):
+            if (design.get("repo"), design.get("path")) == key:
+                locations[design["id"]] = sorted({line for k,v,line,_ in after
+                                                  if k == "symbol" and v == design["symbol"]})
         present = {v for k,v,*_ in after if k == "symbol"}
         for name in sorted(designs[key] - present):
             issue("FAIL","SYMBOL",f"缺少核定符號 {name}，請恢復或重新送審")
@@ -202,7 +206,7 @@ def scan(work, plan, ledger, roots, hunks, records, subject, rules, task=None):
     levels = {p["level"] for p in problems}
     state = next((k for k in ("UNVERIFIED","FAIL","NEEDS_REVIEW") if k in levels),"PASS")
     return dict(work=work.name,subject=subject,state=state,task=task,diagnostics=problems,
-                limits=limits,scope=len(touched),parser=file_hash(bootstrap.CS_LOCK),
+                locations=locations,limits=limits,scope=len(touched),parser=file_hash(bootstrap.CS_LOCK),
                 rules=hash_object(rules),guard_base=plan["guard_base"])
 
 

@@ -1,0 +1,37 @@
+name: Harness 6.3.0 acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/6.3.0]
+    paths:
+      - 'skills/harness/**'
+      - 'dist/harness-*-6.3.0.*'
+      - 'tests/ci_62.py'
+      - 'tests/verify_release.py'
+      - 'docs/example-v6.3/**'
+      - 'vscode-extension/package.json'
+      - 'tests/check_gate_example.py'
+      - 'docs/ci-gate-v6.3.yml'
+      - '.github/workflows/harness-63.yml'
+permissions:
+  contents: read
+jobs:
+  packaged:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Check locked environments, syntax and packaged workflow
+        run: python -I -B -X utf8 tests/ci_62.py

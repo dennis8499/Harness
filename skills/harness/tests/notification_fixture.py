@@ -68,6 +68,7 @@ class Notification(tw.Case):
         self.plan = p = tw.read_json(ASSETS/"plan.json")
         self.ledger = l = tw.read_json(ASSETS/"ledger.json")
         p["request"] += SENTENCE
+        p["summary_cases"].append(self.case)
         p["source_map"].append(dict(id="SRC-3",quote=SENTENCE,req=["REQ-1"]))
         p["tasks"][1]["claims"].append(self.claim)
         p["tasks"][1]["action"] += "，保留成功寫入並檢查不發通知"

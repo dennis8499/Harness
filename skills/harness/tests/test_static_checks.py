@@ -28,7 +28,7 @@ class Syntax(unittest.TestCase):
         (self.root/path).write_bytes(data)
         plan = dict(checks=[],guard_base="base")
         tech = [dict(id=str(i),role="api",name=s) for i,s in enumerate(allow)]
-        be = [dict(repo="app",path=path,mode="change",technical=[r["id"] for r in tech],
+        be = [dict(id="BE-1",repo="app",path=path,mode="change",technical=[r["id"] for r in tech],
                    symbol=symbol)] if symbol else []
         ledger = dict(language=dict(items=tech),development=dict(backend=be,frontend=[],database=[]))
         h = dict(repo="app",path=path,binary=False,tasks=["TASK-1"],before=bool(old),after=sc.digest(data))

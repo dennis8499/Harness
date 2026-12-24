@@ -52,6 +52,10 @@ def annotate(note, work, template, implemented):
     def add(key, judgment, quote, source="verification/ledger.json", **more):
         notes[key] = dict(judgment=judgment,evidence=dict(file=source,quote=quote),**more)
 
+    add("ARCH-CASES","51、100 字應完整儲存，101 字、無權限、空白與寫入例外均應保留原值。","小明送出 51 字","scenarios.json")
+    add("ARCH-C1","本人修改顯示名稱，未另建身分服務，亦不開放代改。","修改本人顯示名稱","plan.json")
+    add("ARCH-C2","表單與處理器屬會員應用程式，持久化責任落在 SQLite。","會員資料庫","plan.json")
+    add("ARCH-C3","核對表單提交、身分判斷及依會員編號更新，拒絕路徑不得進入寫入交易。","名稱更新處理器","plan.json")
     for row,reason in zip(ledger["language"]["items"], [
             "會員頁公開用名，登入帳號仍是另一概念。","會員身分決定可修改的資料列。",
             "更新動作涵蓋權限、有效輸入及交易。","暱稱在會員管理中只指向顯示名稱。",

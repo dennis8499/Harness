@@ -12,6 +12,10 @@ docs/replay-v6.1.json text eol=lf
 docs/example-v6.2/** text=auto eol=lf
 docs/language-demo-v6.2.md text eol=lf
 docs/replay-v6.2.json text eol=lf
+docs/example-v6.3/** text=auto eol=lf
+docs/language-demo-v6.3.md text eol=lf
+docs/replay-v6.3.json text eol=lf
+docs/ci-gate-v6.3.yml text eol=lf
 docs/specs/harness-62-policy/** text=auto eol=lf
 .github/workflows/** text eol=lf
 

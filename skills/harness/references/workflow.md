@@ -2,7 +2,7 @@
 
 工作區是單一專案根目錄，或涵蓋相關 Repo 的本機共同目錄。工作代號沿用工單編號或取短英文主題，同名時先核對原話。所有命令在該根目錄執行。以下用專案安裝位置示範，若技能位於其他位置則改用實際絕對路徑。Python 3.11 至 3.14，優先 3.14。詳見[安裝與排錯](installation.md)。
 
-6.2 從 `.harness/specs/<id>/` 讀寫工作。6.1 工作沿用原版工具。每件新工作沿用自己的詞彙及[回歸規則快照](guards.md)，只有取得同意才更新 `.harness/ubiquitous-language.json`。安裝備份、驗證快取和詞彙鎖檔由 `.harness/.gitignore` 排除。產品快照會略過 `.harness/`，專案原始碼仍放在計畫核准的產品路徑。
+6.3 從 `.harness/specs/<id>/` 讀寫工作。6.2 及更早的工作沿用原版工具。升級後另建工作，補齊[代表情境與架構](architecture.md)再驗證。每件新工作沿用自己的詞彙及[回歸規則快照](guards.md)，只有取得同意才更新 `.harness/ubiquitous-language.json`。安裝備份、驗證快取和詞彙鎖檔由 `.harness/.gitignore` 排除。產品快照會略過 `.harness/`，專案原始碼仍放在計畫核准的產品路徑。
 
 遇到舊版 `docs/specs/<id>/` 時保留全部原件和舊版共用表。續作用原工具。若要使用 6.1，另建工作代號並重新核定、驗證與審查。並用兩版時請分開工作區，避免舊版把 `.harness/` 納入快照。
 
@@ -43,6 +43,8 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 - 開工後規格的舊版來源可能已由本次實作變更。用 `workflow.py status` 查交付進度，避免重新覆寫規劃時的驗證結果。若有契約或範圍改動，先保存舊版證據，更新輸入、重驗並重新審查。回顧寫在 `retrospective.md`。
 
 ## 執行契約
+
+依[情境與架構驗證](architecture.md)填 plan.summary_cases 和 plan.architecture。實作審查以 review-template 的 code_map 為起點，逐項核對實際符號、直接相依和同版證據。
 
 先讀[雙向核對](consistency.md)。完成計畫及實作審查前逐一對照 CLAIM、斷言、差異與關鍵反例。交付時用 `workflow.py trace <id> --write` 匯出報告。
 

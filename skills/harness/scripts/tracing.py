@@ -1,6 +1,9 @@
 """Live projections only. A published trace is a versioned snapshot."""
 from urllib.parse import quote
 
+import architecture
+import code_map
+
 from claims import by_case, describe, evidence_links, names
 from delivery import archived, final_proofs, journal, last
 from handoff import route
@@ -60,7 +63,8 @@ def matrix(work, status):
     frozen = archived(work,latest["frozen"])
     require(status["revision"] == latest["revision"],"計畫版本已改變")
     plan,ledger = frozen["plan"],frozen["ledger"]
-    report.update(guards=frozen.get("guards",{}),lint=status.get("lint"),
+    report.update(architecture=plan.get("architecture"), code_map=status.get("code_map"),
+                  guards=frozen.get("guards",{}),lint=status.get("lint"),
                   static_reviewed=status.get("static_reviewed",False),prevention=status.get("prevention"))
     reviewed = status.get("reviewed_changes",{})
     paths = final_proofs(active,status["subject"],rows(plan,"checks")) if status.get("subject") else {}
@@ -126,6 +130,15 @@ def matrix(work, status):
         changes=[len(reviewed),len(report["changes"])],
         evidence=[sum(c["verified"] for c in rules.values()),len(rules)],
         faults=[sum(f["result"]=="PASS" for f in faults),len(faults)])
+    arch_results = architecture.overview(frozen["report"])
+    report["metrics"]["architecture"] = [sum(v == "PASS" and source_ok for v in arch_results.values()),
+                                         len(architecture.SECTIONS)]
+    if last(active,"begin"):
+        counts = [len(report["architecture"][k]) for k in ("components","relationships")]
+        total = sum(counts)
+        report["metrics"]["code_map"] = [total if report.get("code_map") else 0, total]
+        if not report.get("code_map"):
+            gaps.append("C4 尚待核對程式符號、直接相依與同版實測")
     view = report["language"]
     runtime = [o for case in report["feature_map"].values() for row in case["evidence"]
                for o in row["observations"]]
@@ -202,11 +215,13 @@ def markdown(report):
         if stage in report:
             rev = report[stage]
             lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
-    labels = dict(language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
+    labels = dict(architecture="代表情境與 C1～C3",code_map="C4 元件與直接相依",language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
     lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    if "code_map" in report["metrics"]:
+        lines += code_map.markdown(report)
     if report.get("feature_map"):
         lines += feature_table(report["feature_map"])
     if report.get("lint"):

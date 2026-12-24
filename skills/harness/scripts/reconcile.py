@@ -132,6 +132,8 @@ def required_checks(ledger):
     keys.update((item["id"], "mutation") for ac, item in mutations(ledger))
     if ledger.get("version") == 6:
         from development import items
+        from architecture import SECTIONS
+        keys.update((k, "architecture") for k in SECTIONS)
         keys.update((i["id"], "contract") for _, i in items(ledger))
     return keys
 

@@ -16,6 +16,57 @@
   "interfaces": "stock.receive(start,units,first,second) 回傳餘額與入庫次數。",
   "risks": "重複入庫或吞掉第二筆合法交易。",
   "rollback": "停用新函式，按原始單據對帳。",
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02"
+  ],
+  "architecture": {
+    "system": {
+      "name": "交易入庫",
+      "responsibility": "在一次處理內區分兩筆交易與同一筆重送，回傳餘額及寫入次數。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "庫管員",
+        "responsibility": "提出入庫請求並核對寫入次數。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "庫存運算",
+        "technology": "Python",
+        "responsibility": "單次記憶體運算，回傳結果，不持久化。"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "交易去重",
+        "responsibility": "在一次處理內區分兩筆交易與同一筆重送，回傳餘額及寫入次數。",
+        "designs": [
+          "BE-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入兩次交易並取得入庫結果",
+        "protocol": "函式呼叫",
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-2"
+        ],
+        "purpose": "核對重送後庫存"
+      }
+    ]
+  },
   "repos": [
     {
       "id": "app",

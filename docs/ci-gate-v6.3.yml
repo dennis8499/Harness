@@ -1,0 +1,63 @@
+# Copy to .github/workflows/ in a project that includes its reviewed work and Git history.
+name: Harness delivery gate
+on:
+  workflow_dispatch:
+    inputs:
+      work:
+        description: Harness work ID
+        required: true
+        type: string
+      target:
+        description: Required milestone
+        required: true
+        type: choice
+        options: [plan, verify, accept, complete]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify release and check the requested milestone
+        env:
+          WORK_ID: ${{ inputs.work }}
+          MILESTONE: ${{ inputs.target }}
+        shell: python -I -B -X utf8 {0}
+        run: |
+          import hashlib, json, os, pathlib, subprocess, sys, tempfile, urllib.request, zipfile
+          work, target = os.environ['WORK_ID'], os.environ['MILESTONE']
+          runner = pathlib.Path(os.environ['RUNNER_TEMP'])
+          url = 'https://github.com/dennis8499/Harness/releases/download/v6.3.0/harness-skill-6.3.0.zip'
+          expected = '5c5f2d2533cae88397128659b696f402171a9f1ac7e0e08946c50f09d1bf8335'
+          with tempfile.TemporaryDirectory(dir=runner) as folder:
+              archive = pathlib.Path(folder) / 'skill.zip'
+              urllib.request.urlretrieve(url, archive)
+              if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+                  raise SystemExit('Unexpected Harness archive')
+              with zipfile.ZipFile(archive) as bundle:
+                  bundle.extractall(folder)
+              script = pathlib.Path(folder) / 'skills/harness/scripts/workflow.py'
+              result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', script, 'gate',
+                                       work, '--target', target], capture_output=True, timeout=300)
+          (runner/'harness-gate.json').write_bytes(result.stdout)
+          (runner/'harness-gate.stderr').write_bytes(result.stderr)
+          (runner/'harness-gate.exit').write_text(str(result.returncode), encoding='ascii')
+          data = json.loads(result.stdout)
+          if (type(data.get('schema')) is not int or data['schema'] != 1 or data.get('work') != work
+              or data.get('target') != target or type(data.get('exit_code')) is not int
+              or data['exit_code'] != result.returncode or result.returncode not in range(4)
+              or data.get('verdict') != ['PASS','FAIL','UNVERIFIED','WAITING_DECISION'][result.returncode]
+              or not {'phase','state','subject','revision','reasons','next'} <= data.keys()
+              or not isinstance(data['reasons'], list) or bool(data['reasons']) != bool(result.returncode)
+              or (result.returncode == 0 and not data['revision'])):
+              raise SystemExit('Inconsistent gate result')
+          print(json.dumps(data, ensure_ascii=False))
+          raise SystemExit(result.returncode)

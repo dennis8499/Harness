@@ -80,10 +80,14 @@ test('read-only diagnostics return blocked reports without enabling a write comm
   await invoke('example','demo');
   const work=path.join(root,'.harness/specs/demo');
   const plan=JSON.parse(await fs.readFile(path.join(work,'plan.json'),'utf8'));
+  const completePlan = structuredClone(plan);
   delete plan.checks[0].case_tests;
   await fs.writeFile(path.join(work,'plan.json'),JSON.stringify(plan));
   assert.equal((await invoke('preflight','demo','--environment')).state,'BLOCKED');
   await assert.rejects(invoke('preflight','demo'),/case_tests/);
+  completePlan.summary_cases=['CASE-01'];
+  await fs.writeFile(path.join(work,'plan.json'),JSON.stringify(completePlan));
+  await assert.rejects(invoke('preflight','demo'),/ARCH-CASES.*CLAIM-2/);
   const journal=path.join(work,'progress.jsonl');
   await fs.writeFile(journal,'malformed\n');
   for(const args of [['status','demo','--brief'],['status','demo','--explain'],['summary','demo']]) {

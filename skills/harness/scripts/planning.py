@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import handoff
+import architecture
 import glossary
 import layout
 import guards
@@ -74,6 +75,8 @@ def initialize(work, title, kind, example=False, request=None, sample=False):
                     development=dict(frontend=[], backend=[], database=[]))
         plan = dict(version=6, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
+                    summary_cases=[], architecture=dict(system=dict(name="",responsibility=""),actors=[],
+                                                       containers=[],components=[],relationships=[]),
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
         save_plan(work,plan)
@@ -117,8 +120,12 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
              f"- 使用者　{plan['audience']}", f"- 成功條件　{plan['outcome']}",
              "", "## 2. 需求與範圍", "", plan["request"], "",
              f"- 納入　{ledger['scope']}", f"- 排除　{plan['non_goals']}",
-             "", "## 3. 現況與影響", "", ledger["current"], "",
+             "", "### 現況與影響", "", ledger["current"], "",
              (work / "context.md").read_text("utf-8-sig").strip(), ""]
+    if data is not None:
+        lines += architecture.render(plan, ledger, data, report)
+    lines += ["## 7. 介面與資料契約", "", ledger["design"], "", plan["interfaces"], "",
+              "### 現況依據與影響範圍", ""]
     lines += [f"- 原始依據　[{s}](<{s}>)" for s in ledger["sources"]]
     for repo in plan["repos"]:
         mode = "修改及驗證" if repo["mode"] == "change" else "只驗證"
@@ -131,9 +138,9 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
                       f"- 本版納入的既有差異　{', '.join(info['expanded']) or '無'}",
                       f"- 舊快照排除的建置產物共 {len(info['artifacts'])} 件",
                       f"- 影響項目　{', '.join(info['tasks'] + info['ac'] + info['checks']) or '無'}"]
-    lines += ["", "## 4. 規則與不變條件", ""]
+    lines += ["", "### 規則與不變條件", ""]
     lines += [f"- **{r['id']}**　{r['text']}（{r['source']}）　{', '.join(r.get('terms', []))}" for r in ledger["requirements"]]
-    lines += ["", "## 5. 雙向對帳", "", "| 需求 | 驗收 | 角色 | 開發任務 | 產品檢查 | 規格證據 |",
+    appendix = ["", "## 12. 雙向對帳與規格證據", "", "| 需求 | 驗收 | 角色 | 開發任務 | 產品檢查 | 規格證據 |",
               "|---|---|---|---|---|---|"]
     for ac in ledger["acceptance"]:
         name = ac["id"]
@@ -141,32 +148,32 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         checks = "待實作後實測" if name in pending else " / ".join(
             r["engine"] + " " + r["status"] for r in report["checks"] if r["id"] == name)
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
-        lines.append("| " + " | ".join(map(cell, row)) + " |")
+        appendix.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
         request = read_json(child(work, "request.json")) if plan["version"] == 6 else None
-        lines.extend(handoff.claim_table(data["claims"]))
-        lines.extend(handoff.tables(plan, data, baselines, request))
+        appendix.extend(handoff.claim_table(data["claims"]))
+        appendix.extend(handoff.tables(plan, data, baselines, request))
         if request:
             lines += ["", "### 三層開發文件", "",
                       "[前端](FRONTEND.md) · [後端](BACKEND.md) · [資料表](DB-TABLES.md) · [需求快照](request.json)", ""]
             for row in report["checks"]:
                 if row["engine"] == "contract":
                     lines.append(f"- {row['id']}　{row['status']}　{row['detail']}")
-    lines += ["", "## 6. 架構與介面", "", ledger["design"], "", plan["interfaces"],
-              "", "## 7. 開發順序與交付", ""]
+    lines += ["", "## 8. 開發順序與交付", ""]
     for t in plan["tasks"]:
         lines += [f"### {t['id']}　{t['action']}", "",
                   f"- 修改　{t['repo']}　{', '.join(t['paths'])}",
                   f"- 前置任務　{', '.join(t['depends']) or '無'}",
                   f"- 交付　{t['deliverable']}（{', '.join(t['ac'])}）", ""]
-    lines += ["## 8. 模型驗證與限制", "",
+    appendix += ["### 模型驗證與限制", "",
               f"規格工具回報 **{report['status']}**。產品驗收另依實際版本判定。", "",
               ledger["limits"], ""]
-    lines.extend(f"- {r['id']} · {r['engine']} · {r['status']}　{r['detail']}" for r in report["checks"])
-    lines += ["", "[完整紀錄](verification/results.json) · [反例](verification/counterexamples.json)"
+    appendix.extend(f"- {r['id']} · {r['engine']} · {r['status']}　{r['detail']}" for r in report["checks"])
+    appendix += ["", "[完整紀錄](verification/results.json) · [反例](verification/counterexamples.json)"
               " · [需求與驗收帳](verification/ledger.json)", "", "重跑規格驗證時，在專案根目錄執行下列指令。",
               "", "~~~sh", report["rerun_command"], "~~~", "",
-              "## 9. 產品驗收", ""]
+              ""]
+    lines += ["## 9. 產品驗收", ""]
     for ac in ledger["acceptance"]:
         lines += [f"### {ac['id']}　{ac['then']}", "",
                   f"- 前提　{ac['given']}", f"- 操作　{ac['when']}", f"- 獨立依據　{ac['basis']}"]
@@ -191,7 +198,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
               "", "## 11. 決策及未決事項", ""]
     lines += [f"- {s['id']}　{s['text']}　{s.get('case','')}" for s in ledger["decisions"]] or ["沒有額外決議。"]
     lines += [f"- 待實測　{n}" for n in pending] + [f"- 阻擋　{n}" for n in blockers]
-    lines += ["", "## 12. 計畫審查與交接", "", f"本版審查　{verdict}"]
+    lines += appendix + ["### 計畫審查與交接", "", f"本版審查　{verdict}"]
     if review_link:
         review = read_json(child(work, review_link))
         lines += ["", f"[{review['by']} 的審查紀錄]({review_link})　{review['mode']}　{review['summary']}"]

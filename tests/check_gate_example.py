@@ -27,14 +27,15 @@ def compare(base, version):
             return json.loads(proc.stdout)
         assert invoke("status","--brief")["state"]==state
         assert invoke("summary")["state"]=="DRAFT"
-        if version in ("6.2.0",VERSION):
+        if version != "6.1.0":
             assert invoke("gate","--target","plan",expected=code)["exit_code"]==code
         print("B03",version,name,state,"DRAFT",flush=True)
 
 
 def exercise(base):
     bundle = ROOT/f"dist/harness-skill-{VERSION}.zip"
-    yaml = (ROOT/"docs/ci-gate-v6.2.yml").read_text("utf8")
+    series = VERSION.rsplit(".",1)[0]
+    yaml = (ROOT/f"docs/ci-gate-v{series}.yml").read_text("utf8")
     template = textwrap.dedent(yaml.split("        run: |\n",1)[1])
     script = template.replace(f"https://github.com/dennis8499/Harness/releases/download/v{VERSION}/"+bundle.name,
                               bundle.as_uri())
@@ -87,8 +88,6 @@ def exercise(base):
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="h62-dispatch-") as folder:
         root = Path(folder).resolve()
-        compare(root,"6.1.0")
-        compare(root,"6.2.0")
-        if VERSION != "6.2.0":
-            compare(root,VERSION)
+        for version in dict.fromkeys(("6.1.0","6.2.0","6.2.1",VERSION)):
+            compare(root,version)
         exercise(root)

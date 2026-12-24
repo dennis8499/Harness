@@ -8,6 +8,7 @@ import replan
 import glossary
 import reviewing
 import traceability
+import code_map
 from delivery import archived, final_proofs, review_proofs, journal, last, open_findings, start_authorization
 from reconcile import read_json, require
 from report import file_hash
@@ -21,7 +22,7 @@ NEXT = {
     "discovery": "核對未決問題與已回填決議",
     "context-engineering": "補齊上下文及基準",
     "specification": "核對驗證環境、需求帳與反例後重驗",
-    "architecture": "補齊設計與介面",
+    "architecture": "補齊代表情境與 C1～C3 的設計、關係及介面後重驗",
     "planning": "先執行 preflight，再以 plan 發布草稿",
     "implementation": "核對授權範圍和未修改任務",
     "verification": "補齊本版 final 產品測試與人工實證",
@@ -59,7 +60,10 @@ def review_template(work, status):
     import tracing
     report = tracing.matrix(work,status)
     return dict(work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
-                feature_map=report["feature_map"],
+                feature_map=report["feature_map"], architecture=frozen["plan"]["architecture"],
+                summary_cases=frozen["plan"]["summary_cases"],
+                **({"code_map": code_map.template(frozen["plan"], frozen["ledger"], status["lint"])}
+                   if implementation else {}),
                 changes=status.get("change_inventory", {}), guards=report.get("guards",{}),
                 static_review=status.get("lint",{}).get("diagnostics",[]),
                 checklist=traceability.checklist(frozen["plan"], frozen["ledger"], implementation, proofs),
@@ -176,7 +180,7 @@ def describe(work, status, mode, inputs):
     """Status validation is authoritative. Diagnostics cannot revive an invalid revision."""
     data = {key: status[key] for key in (
         "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
-        "authorization", "specification", "pending", "questions", "blockers", "reason",
+        "architecture", "c4", "authorization", "specification", "pending", "questions", "blockers", "reason",
         "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention") if key in status}
     data.update(work=work.name, next=next_step(status))
     events = journal(work)

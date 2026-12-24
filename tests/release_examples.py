@@ -18,7 +18,7 @@ EXAMPLES = {"member":"member-demo", "transfer":"transfer-demo", "retry":"retry-d
 GUIDE = f"""# Harness {VERSION} 練習專案
 
 選擇 member、transfer、retry 或 notification 作為獨立專案根目錄。用 {VERSION} 版安裝器將 Skill 安裝到所選目錄。
-工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。請從各自的目錄執行下列命令。
+工作已完成規格驗證，仍是待審草稿，沒有授權、審查或驗收紀錄。先從 PLAN.md 核對代表情境與 C1～C3，再用 review-template 檢視審查項目。實作後依同版測試與程式碼審查填寫 code_map，在 TRACEABILITY.md 核對 C4。請從各自的目錄執行下列命令。
 四個範例均採用合成詞彙核定，僅供隔離練習使用。language 是未核定的新工作，可練習逐項確認與沿用。
 
 通知練習使用 notification-demo。使用 notification/sample 的 SQLite 測試與記憶體通知記錄器，舊處理器會多呼叫一次。請先跑 red，再用 solutions/notification 對照 sample 下同名檔案。通過 37 項測試與九個反例後可練習回顧，合成核定禁止發布至共用目錄。
@@ -47,7 +47,7 @@ def exercise(project, name):
     from argparse import Namespace
     from reconcile import read_json
     from report import write, encode
-    from review_fixtures import synthetic_notes, member_changes, member_solution
+    from review_fixtures import synthetic_notes, member_changes, member_solution, example_map
     from test_workflow import PRODUCT, TEST_SOURCE
     from verify import generate, publish
     from workflow import workflow
@@ -132,6 +132,7 @@ def exercise(project, name):
                     limits="只驗證流程，不作專案審查依據",
                     coverage=synthetic_notes(work,template["checklist"],state.get("subject")))
         if implemented:
+            note["code_map"] = example_map(work,state)
             if member:
                 note["changes"] = member_changes(state)
                 if omitted:
@@ -183,6 +184,10 @@ def exercise(project, name):
     trace = run("trace")
     proof = read_json(work/tested["runs"]["TEST-1"]["final"]["proof"])
     assert not trace["gaps"] and all(got == total for got,total in trace["metrics"].values())
+    assert trace["metrics"]["architecture"] == [4,4]
+    assert trace["metrics"]["code_map"] == ([6,6] if member else [2,2])
+    assert "## 6. C3" in (work/"PLAN.md").read_text("utf8")
+    assert "## C4" in (work/"TRACEABILITY.md").read_text("utf8")
     assert proof["passed"] == (36 if member else 2 if retry else 5)
     assert len(proof["fault_results"]) == (8 if member else 2 if retry else 3)
     print(json.dumps(dict(project=name, state=trace["state"], tests=proof["passed"],
