@@ -51,7 +51,7 @@ def decide(target, status, events, trace):
         return 2,"STATIC_PENDING",[d["id"] for d in proof["diagnostics"]]
     if not status.get("review_subject") or proof.get("state") not in ("PASS","NEEDS_REVIEW"):
         return 2,"EVIDENCE_MISSING",[]
-    required = ("sources","evidence","faults","language","decisions")
+    required = ("sources","evidence","faults","language","decisions","runtime")
     if any(trace["metrics"][k][0]!=trace["metrics"][k][1] for k in required):
         return 2,"TRACE_GAP",[]
     if level == 2:

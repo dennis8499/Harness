@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 import product_results
+import runtime_evidence
 import reviewing
 from reconcile import require, text, read_json
 from report import file_hash, encode, write, digest
@@ -166,6 +167,9 @@ def run_product(check, root, *, baseline=False, fault=None):
             directory.mkdir()
             argv = [str(directory) if s == "{results}" else s for s in argv]
             env = dict(os.environ, PYTHONPYCACHEPREFIX=cache, PYTHONDONTWRITEBYTECODE="1")
+            env.pop(runtime_evidence.ENV, None)
+            if "runtime" in check:
+                env[runtime_evidence.ENV] = str(directory / runtime_evidence.FILE)
             if check["argv"][0] == "{python}":
                 argv[1:1] = ["-B", "-X", f"pycache_prefix={cache}"]
             proc = subprocess.run(argv, cwd=root, capture_output=True, stdin=subprocess.DEVNULL,

@@ -148,6 +148,12 @@ def validate_scenarios(ledger):
         register(req["id"])
     for ac in ledger["acceptance"]:
         register(ac["id"])
+        if ledger["version"] == 6:
+            for item in [ac, *ac.get("examples", [])]:
+                require("feature" not in item or text(item["feature"]), f"{item['id']} 功能名稱不可空白")
+                if "steps" in item:
+                    require(isinstance(item["steps"], list) and item["steps"] and all(map(text, item["steps"])),
+                            f"{item['id']} 操作路徑須為非空文字清單")
         require(len(set(ac["req"])) == len(ac["req"]), f"{ac['id']} 需求連結重複")
         if "manual" in ac:
             require("mutations" not in ac and "examples" not in ac and text(ac.get("risk")),

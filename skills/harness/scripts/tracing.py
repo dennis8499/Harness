@@ -1,9 +1,49 @@
 """Live projections only. A published trace is a versioned snapshot."""
-from claims import describe, names
+from urllib.parse import quote
+
+from claims import by_case, describe, evidence_links, names
 from delivery import archived, final_proofs, journal, last
-from reconcile import require
+from handoff import route
+from reconcile import require, scenarios
+from runtime_evidence import measurements
 from report import cell, digest, write
 from workspace import child, rows
+
+
+def feature_map(ledger, plan, proofs, paths):
+    """One row per CASE, never join siblings just because they share an AC."""
+    claims = by_case(ledger)
+    features = {}
+    for ac in ledger["acceptance"]:
+        for case in scenarios(ac):
+            name = case["id"]
+            features[name] = dict(**route(ledger, ac, case), ac=ac["id"],
+                                  req=sorted({r for c in claims[name] for r in c["req"]}),
+                                  claims=[c["id"] for c in claims[name]], evidence=[])
+    for check in plan["checks"]:
+        key = check["id"]
+        proof = proofs.get(key, {})
+        tests = {}
+        for claim, case, test, _ in evidence_links(check):
+            tests.setdefault((case, test), set()).add(claim)
+        readings = measurements(check, proof) if check["kind"] == "auto" else {}
+        for (case, test), linked in tests.items():
+            row = dict(check=key, repo=check["repo"], kind=check["kind"], test=test,
+                       claims=sorted(linked), receipt=paths[key] if proof else None,
+                       result=proof.get("result", "UNVERIFIED"), observations=[])
+            features[case]["evidence"].append(row)
+            if check["kind"] == "human":
+                if proof:
+                    row["artifact"] = dict(file=proof["file"], sha256=proof["sha256"])
+                observed = {o["claim"]: o for o in proof.get("observations", []) if o["case"] == case}
+                for claim in sorted(linked):
+                    value = observed.get(claim, {})
+                    row["observations"].append(dict(channel=claim, observed=value.get("observed"),
+                                                    result=value.get("result", "UNVERIFIED")))
+                continue
+            row["outcome"] = proof.get("case_results", {}).get(case, {}).get(test, "UNVERIFIED")
+            row["observations"] = readings.get(test, [])
+    return features
 
 
 def matrix(work, status):
@@ -12,7 +52,7 @@ def matrix(work, status):
     active = events[events.index(latest):] if latest else []
     report = {k:status[k] for k in ("state","phase","revision","subject","review_subject","reason","blockers",
                                      "missing","failed","no_changes","next") if k in status}
-    report.update(work=work.name,changes={},claims={},metrics={},gaps=[])
+    report.update(work=work.name,changes={},claims={},metrics={},gaps=[],feature_map={})
     gaps = report["gaps"]
     if status["phase"]=="recheck" or not latest:
         gaps.append(status.get("reason","尚未發布計畫，請先驗證規格與承諾對照"))
@@ -25,6 +65,7 @@ def matrix(work, status):
     reviewed = status.get("reviewed_changes",{})
     paths = final_proofs(active,status["subject"],rows(plan,"checks")) if status.get("subject") else {}
     proofs = {k:archived(work,v) for k,v in paths.items() if k not in status.get("missing",[])}
+    report["feature_map"] = feature_map(ledger, plan, proofs, paths)
     observations = {}
     for rule in report["guards"].get("matches",[]):
         if rule["kind"]=="test":
@@ -86,6 +127,9 @@ def matrix(work, status):
         evidence=[sum(c["verified"] for c in rules.values()),len(rules)],
         faults=[sum(f["result"]=="PASS" for f in faults),len(faults)])
     view = report["language"]
+    runtime = [o for case in report["feature_map"].values() for row in case["evidence"]
+               for o in row["observations"]]
+    report["metrics"]["runtime"] = [sum(o["result"] == "PASS" for o in runtime), len(runtime)]
     report["metrics"]["language"] = [view["confirmed"], view["total"]]
     report["regressions"]={}
     case_results={a["case"]:[] for c in rules.values() for a in c["assertions"]}
@@ -114,6 +158,41 @@ def matrix(work, status):
     return report
 
 
+def feature_table(features):
+    lines = ["", "## 使用者功能地圖", "",
+             "| 功能與 CASE | 前提與使用者操作 | 預期結果 | 本版觀測 | 檢查收據 | 需求與承諾 |",
+             "|---|---|---|---|---|---|"]
+    for case, item in features.items():
+        receipts, observations = {}, []
+        for row in item["evidence"]:
+            key = row["check"]
+            label = key + " " + row["result"]
+            receipts[key] = f"[{label}]({row['receipt']})" if row["receipt"] else label
+            if "artifact" in row:
+                receipts[key] += f" [原件]({quote(row['artifact']['file'])})"
+            for o in row["observations"]:
+                value = o["observed"]
+                if o["result"] == "UNVERIFIED":
+                    value = "待測"
+                elif value is None:
+                    value = "未核定的字串"
+                expected = f"（預期 {o['expected']}）" if "expected" in o and o["result"] != "PASS" else ""
+                observations.append(f"{key} {o['channel']} {value}{expected} {o['result']}")
+        outcomes = [r["outcome"] for r in item["evidence"] if r["kind"] == "auto"]
+        if outcomes:
+            summary = f"具名測試通過 {outcomes.count('Passed')}/{len(outcomes)}"
+            if "UNVERIFIED" in outcomes:
+                summary += f"（待測 {outcomes.count('UNVERIFIED')}）"
+            if not observations:
+                summary += "，未指定讀值"
+            observations.insert(0, summary)
+        fields = [item["feature"] + " · " + case, " → ".join([item["given"], *item["steps"]]),
+                  item["then"], "、".join(observations), "、".join(receipts.values()),
+                  "、".join([*item["req"], item["ac"], *item["claims"]])]
+        lines.append("| " + " | ".join(map(cell, fields)) + " |")
+    return lines
+
+
 def markdown(report):
     lines = [f"# {report['work']}｜雙向一致性報告", "",
              f"**{report['state']}** · {report['phase']}　此份快照只適用於下列版本。即時結果請執行 trace。",
@@ -123,11 +202,13 @@ def markdown(report):
         if stage in report:
             rev = report[stage]
             lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
-    labels = dict(language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例")
+    labels = dict(language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
     lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    if report.get("feature_map"):
+        lines += feature_table(report["feature_map"])
     if report.get("lint"):
         scan = report["lint"]
         lines += ["","## 靜態檢查","",f"掃描 {scan['scope']} 個檔案，結果 {scan['state']}。"]

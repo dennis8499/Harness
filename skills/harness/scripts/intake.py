@@ -228,10 +228,29 @@ def implementation_instruction(work, source, quote):
         require(source == "reply" and text(quote), "請引用使用者明確的實作指示及來源")
     quote = clean(quote.strip())
     # Conservative language guard. The CLI cannot authenticate the speaker.
-    direct = re.search(
-        r"^(?:\$harness\s+)?(?:請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
-        r"(?:(?:依|按|照|根據)[^，。！？\n]{1,80})?(?:實作|實現|修正|修好|修復|重構|開工|修改程式)|"
+    polite = r"請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
+    action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
+    direct = re.match(
+        rf"(?:\$harness\s+)?(?:{polite}(?:(?:依|按|照|根據)[^，。！？\n]{{1,80}})?{action}|"
         r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", quote, re.I)
+    # Match a complete skill token before the command. Keep the original
+    # quote for the veto below and for the authorization journal.
+    if not direct:
+        path = r"@skills[\\/]harness[\\/]?(?:[ \t]*[，,][ \t]*|[ \t]+)"
+        topic = r"(?:(?:依|按|照|根據|針對)[\w \t-]{0,76}(?:計畫書?|規格|建議|需求|問題)(?:進行)?)?"
+        direct = re.match(
+            rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){topic}{action}",
+            quote, re.I)
+        if direct:
+            # Distinguish 「實作前的評估」 from objects such as 「前端」 and 「前四項」.
+            tail = quote[direct.end():].lstrip()
+            purpose = re.match(r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
+                               r"的?(?:計[畫劃]|規劃|評估|可行性|分析)|"
+                               r"[^，,。！？\n]{0,80}前(?:置|的)?(?:進行|做)?(?:風險|可行性)?(?:評估|分析|規劃)", tail)
+            hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
+                             r"前[，, \t]*(?:請)?(?:先|評估|分析|檢查|確認|規劃)|"
+                             rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
+            direct = not (purpose or hold)
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
                          r"(?:修正|修好|修改|重構)(?:本版|這份)?(?:計畫|規格|草稿)|"
                          r"先不要|不要實作|請勿|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)

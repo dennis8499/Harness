@@ -1,0 +1,1155 @@
+{
+  "member": {
+    "work": "member-demo",
+    "revision": "18fd1c02e0828f02c731044970fb79acee01b3d5872f2923e7774582ff847bba",
+    "subject": "06714d9f54f0c90a3d67cb16de516eefd321869c9394775d3afae025a1f8f4fa",
+    "state": "COMPLETE",
+    "metrics": {
+      "sources": [
+        2,
+        2
+      ],
+      "implementation": [
+        8,
+        8
+      ],
+      "changes": [
+        6,
+        6
+      ],
+      "evidence": [
+        8,
+        8
+      ],
+      "faults": [
+        8,
+        8
+      ],
+      "runtime": [
+        8,
+        8
+      ],
+      "language": [
+        10,
+        10
+      ],
+      "decisions": [
+        1,
+        1
+      ]
+    },
+    "feature_map": {
+      "CASE-01": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 1 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 1 字",
+        "then": "成功，寫入一次",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-01",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-01",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-02": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 50 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 50 字",
+        "then": "成功，寫入一次",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-02",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-02",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-03": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 51 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 51 字",
+        "then": "成功，完整保留 51 字",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-03",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-03",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-04": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小美開啟會員資料",
+          "輸入 100 字",
+          "按下儲存"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小美送出 100 字",
+        "then": "成功，只有小美變為完整的 100 字名稱",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-7",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-04",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [
+              {
+                "channel": "API 狀態",
+                "expected": 200,
+                "observed": 200,
+                "result": "PASS"
+              },
+              {
+                "channel": "API 回傳字數",
+                "expected": 100,
+                "observed": 100,
+                "result": "PASS"
+              },
+              {
+                "channel": "SQLite 回讀與輸入完全相同",
+                "expected": true,
+                "observed": true,
+                "result": "PASS"
+              }
+            ],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_form",
+            "claims": [
+              "CLAIM-7"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [
+              {
+                "channel": "表單 HTML 字數上限",
+                "expected": 100,
+                "observed": 100,
+                "result": "PASS"
+              }
+            ],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-04",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "test_current.Profile.test_form",
+            "claims": [
+              "CLAIM-7"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "test_current.Profile.test_api",
+            "claims": [
+              "CLAIM-1"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-05": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 101 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 101 字",
+        "then": "回傳 422，兩人名稱不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-05",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-05",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "test_current.Profile.test_constraint",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-06": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出空字串"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出空字串",
+        "then": "回傳 422，兩人名稱不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-06",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-06",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-07": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "未授權者送出 51 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "未授權者送出 51 字",
+        "then": "回傳 403，兩人名稱不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-3"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-07",
+            "claims": [
+              "CLAIM-3"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-08": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出空表單"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出空表單",
+        "then": "回傳 422，兩人名稱均不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-08",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-09": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 null"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 null",
+        "then": "回傳 422，兩人名稱均不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-09",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-09",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-10": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出整數 42"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出整數 42",
+        "then": "回傳 422，兩人名稱均不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-10",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-11": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "無權限且送出空字串"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "無權限且送出空字串",
+        "then": "回傳 403，兩人名稱均不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-3"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-11",
+            "claims": [
+              "CLAIM-3"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-12": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "無權限且送出 101 字"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "無權限且送出 101 字",
+        "then": "回傳 403，兩人名稱均不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-3"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-12",
+            "claims": [
+              "CLAIM-3"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-14": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 ' '"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 ' '",
+        "then": "拒絕，零寫入",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-14",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-14",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-15": {
+        "feature": "拒絕空白名稱",
+        "steps": [
+          "小明開啟會員資料",
+          "輸入全形空格",
+          "按下儲存"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 '\\u3000'",
+        "then": "顯示 INVALID_NAME，零寫入且原值不變",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-15",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [
+              {
+                "channel": "API 狀態",
+                "expected": 422,
+                "observed": 422,
+                "result": "PASS"
+              },
+              {
+                "channel": "錯誤訊息",
+                "expected": "INVALID_NAME",
+                "observed": "INVALID_NAME",
+                "result": "PASS"
+              },
+              {
+                "channel": "SQLite 寫入次數",
+                "expected": 0,
+                "observed": 0,
+                "result": "PASS"
+              },
+              {
+                "channel": "兩筆原值均未變更",
+                "expected": true,
+                "observed": true,
+                "result": "PASS"
+              }
+            ],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-15",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-16": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 ' 林 '"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 ' 林 '",
+        "then": "原文完整寫入",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-16",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-16",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-17": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 '李林'"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 '李林'",
+        "then": "原文完整寫入",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-17",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-17",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-18": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 '李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李'"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 '李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李'",
+        "then": "原文完整寫入",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-18",
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-4",
+              "CLAIM-5"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-18",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-19": {
+        "feature": "修改會員名稱",
+        "steps": [
+          "小明送出 ' \\u3000'"
+        ],
+        "given": "會員 1 為小明，會員 2 為小美",
+        "when": "小明送出 ' \\u3000'",
+        "then": "拒絕，零寫入",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1",
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2",
+          "CLAIM-8"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_api_CASE-19",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          },
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_sql_CASE-19",
+            "claims": [
+              "CLAIM-8"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-13": {
+        "feature": "會員資料維護",
+        "steps": [
+          "寫入小林後 SQLite 觸發例外"
+        ],
+        "given": "會員 1 原名小明，已授權",
+        "when": "寫入小林後 SQLite 觸發例外",
+        "then": "交易結束且兩人原名不變",
+        "ac": "AC-2",
+        "req": [
+          "REQ-3"
+        ],
+        "claims": [
+          "CLAIM-6"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "member",
+            "kind": "auto",
+            "test": "accept_profile.Product.test_rollback",
+            "claims": [
+              "CLAIM-6"
+            ],
+            "receipt": "evidence/b44abc6a1193922ef428e0d4683a03f9c9a05a2dad2df5404f99b91b445867d1.json",
+            "result": "PASS",
+            "observations": [],
+            "outcome": "Passed"
+          }
+        ]
+      }
+    },
+    "browser": {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "subject": "06714d9f54f0c90a3d67cb16de516eefd321869c9394775d3afae025a1f8f4fa",
+      "cases": {
+        "CASE-04": {
+          "path": "/me/profile",
+          "status": 200,
+          "writes": 1,
+          "length": 100,
+          "response_length": 100,
+          "unchanged": false,
+          "matches_input": true,
+          "error": null,
+          "images": {
+            "CASE-04-form.png": "77ed421975b482e49f5bb85bfc90846c3e31f26eb6b93b8d58bc74f3caad6d75",
+            "CASE-04-response.png": "04d1ef3087fe8903970d24f5af27b9350d26a21790d9f5dcc8d30bcbf2f2a08c"
+          }
+        },
+        "CASE-15": {
+          "path": "/me/profile",
+          "status": 422,
+          "writes": 0,
+          "length": 1,
+          "response_length": 12,
+          "unchanged": true,
+          "matches_input": false,
+          "error": "INVALID_NAME",
+          "images": {
+            "CASE-15-form.png": "ed9341b635acb52074a303b6207b9f0188a94fffcc5337f418d45a7c1a0fe6a3",
+            "CASE-15-response.png": "7dcd1bd0e7fec6a1169ffbf6b5eb55fb66dd91a0c3f97fcec743c79416b40489"
+          }
+        }
+      }
+    }
+  },
+  "retry": {
+    "work": "retry-demo",
+    "revision": "bdac3be5bc01ab87d3d74086a57bd4cc1033ed5287ccaef1410acbdc52175e56",
+    "subject": "7084ef928c6fd0865e8a77217b70bba336bf3cdf885312cbea19eae58ea6af52",
+    "state": "COMPLETE",
+    "metrics": {
+      "sources": [
+        1,
+        1
+      ],
+      "implementation": [
+        2,
+        2
+      ],
+      "changes": [
+        2,
+        2
+      ],
+      "evidence": [
+        2,
+        2
+      ],
+      "faults": [
+        2,
+        2
+      ],
+      "runtime": [
+        8,
+        8
+      ],
+      "language": [
+        4,
+        4
+      ],
+      "decisions": [
+        1,
+        1
+      ]
+    },
+    "feature_map": {
+      "CASE-01": {
+        "feature": "交易重送",
+        "steps": [
+          "提交交易 1 入庫 3 件",
+          "重送交易 1 入庫 3 件"
+        ],
+        "given": "同品項期初 5 件",
+        "when": "送出兩次各 3 件的交易",
+        "then": "結餘八件，寫入一次",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1"
+        ],
+        "claims": [
+          "CLAIM-1"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "app",
+            "kind": "auto",
+            "test": "test_stock.Receiving.test_duplicate",
+            "claims": [
+              "CLAIM-1"
+            ],
+            "receipt": "evidence/db922d139d78b33f5ad6431db83ca52e16039463f957b482a1f140ea0be8f7c6.json",
+            "result": "PASS",
+            "observations": [
+              {
+                "channel": "首次交易編號",
+                "expected": 1,
+                "observed": 1,
+                "result": "PASS"
+              },
+              {
+                "channel": "第二次交易編號",
+                "expected": 1,
+                "observed": 1,
+                "result": "PASS"
+              },
+              {
+                "channel": "入庫次數",
+                "expected": 1,
+                "observed": 1,
+                "result": "PASS"
+              },
+              {
+                "channel": "庫存結餘",
+                "expected": 8,
+                "observed": 8,
+                "result": "PASS"
+              }
+            ],
+            "outcome": "Passed"
+          }
+        ]
+      },
+      "CASE-02": {
+        "feature": "不同交易分別入庫",
+        "steps": [
+          "提交交易 1 入庫 3 件",
+          "提交交易 2 入庫 3 件"
+        ],
+        "given": "同品項期初 5 件",
+        "when": "送出兩次各 3 件的交易",
+        "then": "結餘十一件，寫入兩次",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1"
+        ],
+        "claims": [
+          "CLAIM-2"
+        ],
+        "evidence": [
+          {
+            "check": "TEST-1",
+            "repo": "app",
+            "kind": "auto",
+            "test": "test_stock.Receiving.test_distinct",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "receipt": "evidence/db922d139d78b33f5ad6431db83ca52e16039463f957b482a1f140ea0be8f7c6.json",
+            "result": "PASS",
+            "observations": [
+              {
+                "channel": "首次交易編號",
+                "expected": 1,
+                "observed": 1,
+                "result": "PASS"
+              },
+              {
+                "channel": "第二次交易編號",
+                "expected": 2,
+                "observed": 2,
+                "result": "PASS"
+              },
+              {
+                "channel": "入庫次數",
+                "expected": 2,
+                "observed": 2,
+                "result": "PASS"
+              },
+              {
+                "channel": "庫存結餘",
+                "expected": 11,
+                "observed": 11,
+                "result": "PASS"
+              }
+            ],
+            "outcome": "Passed"
+          }
+        ]
+      }
+    }
+  }
+}

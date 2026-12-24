@@ -83,6 +83,16 @@
       "count": "Ran (\\d+) tests?",
       "minimum": 2,
       "success": "(?m)^OK\\s*$",
+      "runtime": [
+        {"test":"test_stock.Receiving.test_duplicate","channel":"首次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"第二次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"入庫次數","expected":1},
+        {"test":"test_stock.Receiving.test_duplicate","channel":"庫存結餘","expected":8},
+        {"test":"test_stock.Receiving.test_distinct","channel":"首次交易編號","expected":1},
+        {"test":"test_stock.Receiving.test_distinct","channel":"第二次交易編號","expected":2},
+        {"test":"test_stock.Receiving.test_distinct","channel":"入庫次數","expected":2},
+        {"test":"test_stock.Receiving.test_distinct","channel":"庫存結餘","expected":11}
+      ],
       "assertions": [
         {
           "claims": [

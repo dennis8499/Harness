@@ -430,6 +430,7 @@ class V3(unittest.TestCase):
         self.plan["tasks"]=[dict(self.plan["tasks"][2],depends=[])]
         check = self.plan["checks"][0]
         check.pop("case_tests")
+        check.pop("runtime")
         check.update(ac=["AC-1"],cases=["CASE-UI"],kind="human",faults=[],
                      assertions=[dict(claims=["CLAIM-7"],tests=["CASE-UI"],observe="觀測按鈕")])
         self.assertEqual(self.verify()["status"],"UNVERIFIED")
@@ -504,6 +505,15 @@ class V3(unittest.TestCase):
         record["coverage"] = synthetic_notes(self.work,record["coverage"],done["subject"])
         self.assertEqual(len(receipt["fault_results"]),8)
         self.assertEqual(self.op("trace")["metrics"]["evidence"],[8,8])
+        trace = self.op("trace")
+        self.assertEqual(trace["metrics"]["runtime"], [8, 8])
+        features = trace["feature_map"]
+        self.assertEqual(set(features), set(receipt["case_results"]))
+        self.assertIn("輸入 100 字", features["CASE-04"]["steps"])
+        self.assertEqual(features["CASE-15"]["feature"], "拒絕空白名稱")
+        self.assertEqual({o["channel"]:o["observed"] for e in features["CASE-15"]["evidence"]
+                          for o in e["observations"]},
+                         {"錯誤訊息":"INVALID_NAME", "API 狀態":422, "SQLite 寫入次數":0, "兩筆原值均未變更":True})
         template = self.op("review-template")
         self.assertEqual(template["changes"],done["change_inventory"])
         key = next(k for k,h in template["changes"].items() if h["path"]=="member.py")

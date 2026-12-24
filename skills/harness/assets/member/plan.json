@@ -231,6 +231,16 @@
       "count": "Ran (\\d+) tests?",
       "minimum": 36,
       "success": "(?m)^OK\\s*$",
+      "runtime": [
+        {"test":"accept_profile.Product.test_form","channel":"表單 HTML 字數上限","expected":100},
+        {"test":"accept_profile.Product.test_api_CASE-04","channel":"API 狀態","expected":200},
+        {"test":"accept_profile.Product.test_api_CASE-04","channel":"API 回傳字數","expected":100},
+        {"test":"accept_profile.Product.test_api_CASE-04","channel":"SQLite 回讀與輸入完全相同","expected":true},
+        {"test":"accept_profile.Product.test_api_CASE-15","channel":"API 狀態","expected":422},
+        {"test":"accept_profile.Product.test_api_CASE-15","channel":"錯誤訊息","expected":"INVALID_NAME"},
+        {"test":"accept_profile.Product.test_api_CASE-15","channel":"SQLite 寫入次數","expected":0},
+        {"test":"accept_profile.Product.test_api_CASE-15","channel":"兩筆原值均未變更","expected":true}
+      ],
       "assertions": [
         {
           "claims": [

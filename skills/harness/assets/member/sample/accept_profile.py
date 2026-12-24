@@ -1,6 +1,7 @@
 """Replay reviewed CASEs through the real handler and probe the SQLite constraints directly."""
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import sqlite3
 import unittest
@@ -8,6 +9,16 @@ import unittest
 from member import update_profile
 
 CASES = json.loads(Path("../scenarios.json").read_text("utf8"))["scenarios"]
+READINGS = []
+
+
+def record(test, channel, value):
+    READINGS.append(dict(test=test.id(), channel=channel, observed=value))
+
+
+def tearDownModule():
+    if path := os.getenv("HARNESS_RUNTIME"):
+        Path(path).write_text(json.dumps(READINGS), encoding="utf8")
 
 
 class Form(HTMLParser):
@@ -41,6 +52,7 @@ class Product(unittest.TestCase):
         page = Form()
         page.feed(Path("profile.html").read_text("utf8"))
         controls = dict(page.controls)
+        record(self, "表單 HTML 字數上限", int(controls["input"]["maxlength"]))
         self.assertEqual(controls["form"]["method"].lower(), "post")
         self.assertEqual(controls["form"]["action"], "/me/profile")
         self.assertEqual(controls["input"]["name"], "displayName")
@@ -62,6 +74,15 @@ def handler_case(case):
         self.assertEqual(expected, {1:"小明", 2:"小美"})
         before = self.db.total_changes
         code, body = update_profile(self.db, member or None, form)
+        if case["id"] == "CASE-04":
+            record(self, "API 狀態", code)
+            record(self, "API 回傳字數", len(body))
+            record(self, "SQLite 回讀與輸入完全相同", self.names()[member] == value)
+        if case["id"] == "CASE-15":
+            record(self, "API 狀態", code)
+            record(self, "錯誤訊息", body)
+            record(self, "SQLite 寫入次數", self.db.total_changes - before)
+            record(self, "兩筆原值均未變更", self.names() == expected)
         self.assertFalse(self.db.in_transaction, "commit missing")
         status, count, target, length = case["expect"]
         self.assertEqual((code, self.db.total_changes - before), (status, count), "wrong status or writes")

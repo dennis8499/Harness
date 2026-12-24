@@ -35,8 +35,8 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys, tempfile, urllib.request, zipfile
           work, target = os.environ['WORK_ID'], os.environ['MILESTONE']
           runner = pathlib.Path(os.environ['RUNNER_TEMP'])
-          url = 'https://github.com/dennis8499/Harness/releases/download/v6.2.0/harness-skill-6.2.0.zip'
-          expected = 'db0c38209825beb74a1fcc31d8d68c9ec74bcea8d0b29805f274b1bee0bde5fc'
+          url = 'https://github.com/dennis8499/Harness/releases/download/v6.2.1/harness-skill-6.2.1.zip'
+          expected = 'df3c3d0c4458858c753332f787e1f2eb88a4830f9024f985faf232f909271c5c'
           with tempfile.TemporaryDirectory(dir=runner) as folder:
               archive = pathlib.Path(folder) / 'skill.zip'
               urllib.request.urlretrieve(url, archive)

@@ -376,10 +376,14 @@ class Case(unittest.TestCase):
                               for k in self.plan["tasks"][0]["claims"]]
         write(self.work/"manual.json",encode(data))
         info = self.op("observe",file="manual.json")
+        entry, = self.op("trace")["feature_map"]["CASE-UI"]["evidence"]
+        self.assertEqual(entry["artifact"], dict(file=record.name, sha256=file_hash(record)))
+        self.assertEqual({v["observed"] for v in entry["observations"]}, {v["observed"] for v in data["observations"]})
         self.review(info,True)
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
         record.write_text("changed",encoding="utf8")
         self.assertIn("TEST-1",self.op("status")["missing"])
+        self.assertNotIn("artifact", self.op("trace")["feature_map"]["CASE-UI"]["evidence"][0])
         self.assertEqual(self.op("summary")["checks"]["TEST-1"]["result"],"UNVERIFIED")
 
     def test_bugfix_ui_needs_baseline_and_control(self):

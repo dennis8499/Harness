@@ -118,7 +118,8 @@ def validate_plan(ledger, plan, roots):
         if auto:
             require(len(tests) >= check.get("minimum", 1), f"{key} 每項必要測試須具名，不能只依賴最低筆數")
         else:
-            require(not check.get("case_tests") and not check.get("faults"), f"{key} 人工項不可冒充自動檢查")
+            require(not check.get("case_tests") and not check.get("faults") and "runtime" not in check,
+                    f"{key} 人工項不可冒充自動檢查")
         anchors = check.get("assertions")
         require(isinstance(anchors, list) and anchors, f"{key} 缺少斷言對照 assertions")
         assigned = set()

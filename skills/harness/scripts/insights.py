@@ -59,6 +59,7 @@ def review_template(work, status):
     import tracing
     report = tracing.matrix(work,status)
     return dict(work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
+                feature_map=report["feature_map"],
                 changes=status.get("change_inventory", {}), guards=report.get("guards",{}),
                 static_review=status.get("lint",{}).get("diagnostics",[]),
                 checklist=traceability.checklist(frozen["plan"], frozen["ledger"], implementation, proofs),
@@ -86,6 +87,7 @@ def _summary(state, current):
 
 
 def _checks(work, status, current, plan):
+    from runtime_evidence import measurements, case_result
     valid = status.get("subject")
     proofs = final_proofs(current, valid, rows(plan, "checks")) if valid else {}
     result = {}
@@ -103,7 +105,9 @@ def _checks(work, status, current, plan):
                 if k in proof:
                     item[k] = proof[k]
             if proof.get("case_results"):
-                item["cases"] = {case: ("PASS" if set(tests.values()) == {"Passed"} else "FAILED")
+                if check.get("runtime"):
+                    item["runtime"] = measurements(check, proof)
+                item["cases"] = {case: case_result(tests, item.get("runtime", {}))
                                  for case, tests in proof["case_results"].items()}
         elif valid and last(current, "check", check=key):
             item["reason"] = "僅有舊版或非 final 的紀錄"

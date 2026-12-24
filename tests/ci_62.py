@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-I","-B","-X","utf8"]
+VERSION = json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
         raise RuntimeError("requires 64-bit Python with assertions")
     print(platform.platform(),platform.python_version(),platform.machine(),flush=True)
     dist = ROOT/"dist"
-    bundle = dist/"harness-skill-6.2.0.zip"
+    bundle = dist/f"harness-skill-{VERSION}.zip"
     digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
     assert f"{digest}  {bundle.name}" in (dist/"SHA256SUMS.txt").read_text("ascii").splitlines()
     print("skill",digest,flush=True)

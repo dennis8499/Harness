@@ -1,11 +1,11 @@
-name: Harness 6.2 acceptance
+name: Harness 6.2.1 acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [release/6.2.0]
+    branches: [release/6.2.1]
     paths:
       - 'skills/harness/**'
-      - 'dist/harness-*-6.2.0.*'
+      - 'dist/harness-*-6.2.1.*'
       - 'tests/ci_62.py'
       - 'tests/check_gate_example.py'
       - 'docs/ci-gate-v6.2.yml'

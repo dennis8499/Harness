@@ -2,7 +2,9 @@
 
 Harness 6.2 把已修正的缺陷帶進下一件工作。以會員改名為例，除了確認資料已儲存，還要證明沒有誤發通知。經同意共用後，下次修改同一個處理器，就得用新版本的具名測試與反例重新證明這項要求。
 
-**下載 6.2.0**　[VSIX](dist/harness-workflow-6.2.0.vsix) · [獨立 Skill](dist/harness-skill-6.2.0.zip) · [五組練習與參考實作](dist/harness-example-6.2.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.2.md)
+**下載 6.2.1**　[VSIX](dist/harness-workflow-6.2.1.vsix) · [獨立 Skill](dist/harness-skill-6.2.1.zip) · [五組練習與參考實作](dist/harness-example-6.2.1.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.2.1.md)
+
+**P2 開發版**　[功能地圖與瀏覽器畫面](docs/p2/examples/map.md) · [兩組實測比較](docs/p2/evaluation/results.md) · [重跑與計分方式](docs/p2/README.md)。評估工具與試驗資料留在原始碼和文件中。
 
 ## 怎麼使用 6.2
 

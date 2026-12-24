@@ -20,6 +20,7 @@ docs/plan-v6.2.md text eol=lf
 docs/acceptance-v6.2.md text eol=lf
 docs/ci-gate-v6.2.yml text eol=lf
 docs/evidence-v6.2.json text eol=lf
+docs/p2/** text=auto eol=lf
 dist/SHA256SUMS.txt text eol=lf
 verify-requirements/scripts/** text=auto eol=lf
 verify-requirements/assets/development-spec.md text eol=lf

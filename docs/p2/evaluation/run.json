@@ -1,0 +1,2330 @@
+{
+  "schema": 1,
+  "at": "2026-12-23T13:58:33+00:00",
+  "skill_sha256": "d056dadca6067a86fea765e4d51d407158c3939a5cfa7f89e5c9d4f7df3b5314",
+  "python": "3.14.7",
+  "hourly_rate": 1.0,
+  "unit": "本機運算小時",
+  "records": [
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/control/plan",
+      "fixture": "73b356482af6ea0ac1738601cb81fb3acaed12fcc519aa2fcfe63233162682b3",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.022797200013883412,
+      "tests": 0,
+      "cost": 6.332555559412059e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/control/plan",
+      "fixture": "73b356482af6ea0ac1738601cb81fb3acaed12fcc519aa2fcfe63233162682b3",
+      "verdict": "clear",
+      "evidence": "semantics and hypothesis passed",
+      "seconds": 0.9875433999986853,
+      "tests": 0,
+      "cost": 0.00027431761111074593
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/requirement/RULE-01",
+      "fixture": "e527c8927799db55ad14ca26bae90c666cb0b882b8795da34137a049cd5a93d5",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-1 缺少逐句規則「會員顯示名稱必填」",
+      "seconds": 0.014175100019201636,
+      "tests": 0,
+      "cost": 3.937527783111566e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/requirement/RULE-01",
+      "fixture": "e527c8927799db55ad14ca26bae90c666cb0b882b8795da34137a049cd5a93d5",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.019638999976450577,
+      "tests": 0,
+      "cost": 5.455277771236271e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/requirement/RULE-02",
+      "fixture": "fc10449da10fbcd65f8c8c58e9ead23e0cca1489755ce45386b5f5da9740430c",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.018093799997586757,
+      "tests": 0,
+      "cost": 5.02605555488521e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/requirement/RULE-02",
+      "fixture": "fc10449da10fbcd65f8c8c58e9ead23e0cca1489755ce45386b5f5da9740430c",
+      "verdict": "finding",
+      "evidence": "semantics / CLAIM-4 缺少 RULE",
+      "seconds": 0.015301900013582781,
+      "tests": 0,
+      "cost": 4.250527781550772e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/requirement/RULE-03",
+      "fixture": "33028e6a537a717f0d632186b34e599fbdcd7ac52fdf5693b2ff895201340c74",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「空值或超長時拒絕」",
+      "seconds": 0.022229499998502433,
+      "tests": 0,
+      "cost": 6.174861110695121e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/requirement/RULE-03",
+      "fixture": "33028e6a537a717f0d632186b34e599fbdcd7ac52fdf5693b2ff895201340c74",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.018503200000850484,
+      "tests": 0,
+      "cost": 5.1397777780140234e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/requirement/RULE-04",
+      "fixture": "011afb3071daa8f58a3d35783319694bbdeddb7a9e106d6a68f2c7f7a5d6ae01",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.009988699981477112,
+      "tests": 0,
+      "cost": 2.774638883743642e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/requirement/RULE-04",
+      "fixture": "011afb3071daa8f58a3d35783319694bbdeddb7a9e106d6a68f2c7f7a5d6ae01",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「未授權」",
+      "seconds": 0.022780900006182492,
+      "tests": 0,
+      "cost": 6.328027779495137e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/requirement/RULE-05",
+      "fixture": "4deb1af18fcd3ede3656762bc15ca12b037f41a60a83faf850270a4a66c6bc5f",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「不能改變資料」",
+      "seconds": 0.017660500016063452,
+      "tests": 0,
+      "cost": 4.905694448906515e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/requirement/RULE-05",
+      "fixture": "4deb1af18fcd3ede3656762bc15ca12b037f41a60a83faf850270a4a66c6bc5f",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.014986099995439872,
+      "tests": 0,
+      "cost": 4.162805554288853e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/assumption/CASE-14",
+      "fixture": "83b08e7c73505d8b767de34b32fadb6e0f4fcb9ac3f0fd3678a12ca989fce0c3",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.01707239999086596,
+      "tests": 0,
+      "cost": 4.7423333307961e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/assumption/CASE-14",
+      "fixture": "83b08e7c73505d8b767de34b32fadb6e0f4fcb9ac3f0fd3678a12ca989fce0c3",
+      "verdict": "finding",
+      "evidence": "semantics / DEC-01 核定輸入或結果與 CASE-14 不符",
+      "seconds": 0.01697610001428984,
+      "tests": 0,
+      "cost": 4.715583337302734e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/assumption/CASE-15",
+      "fixture": "9cce22adb71b5d001f98661b4f940b926e6646bc36c8933e16b24314b060edae",
+      "verdict": "finding",
+      "evidence": "hypothesis / 獨立算例與驗收函式不符 [1, '\\u3000'] 實際 [422, 0, 0, 0]，預期 [200, 1, 1, 1]",
+      "seconds": 0.8608564000169281,
+      "tests": 0,
+      "cost": 0.00023912677778248004
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/assumption/CASE-15",
+      "fixture": "9cce22adb71b5d001f98661b4f940b926e6646bc36c8933e16b24314b060edae",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.020696099993074313,
+      "tests": 0,
+      "cost": 5.7489166647428644e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/static/comment",
+      "fixture": "60953a984b2fc7b847b7ab43ff131733200f94090ca3a6e8888f5adac6536d12",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007959999784361571,
+      "tests": 0,
+      "cost": 2.2111110512115476e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/static/comment",
+      "fixture": "60953a984b2fc7b847b7ab43ff131733200f94090ca3a6e8888f5adac6536d12",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0013319999852683395,
+      "tests": 0,
+      "cost": 3.699999959078721e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/static/literal",
+      "fixture": "60ecd6317c04f901286187c795bba32acde96d4e7dbc2d52d822ce45c8a74c86",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0013851999829057604,
+      "tests": 0,
+      "cost": 3.847777730293779e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/static/literal",
+      "fixture": "60ecd6317c04f901286187c795bba32acde96d4e7dbc2d52d822ce45c8a74c86",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007433000137098134,
+      "tests": 0,
+      "cost": 2.0647222603050372e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/static/neighbor",
+      "fixture": "596d8da107db30ad4f84505ce73b27c1f2b4b1ea8869c9e9b4c59dac30e82b31",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.008533199987141415,
+      "tests": 0,
+      "cost": 2.3703333297615043e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/static/neighbor",
+      "fixture": "596d8da107db30ad4f84505ce73b27c1f2b4b1ea8869c9e9b4c59dac30e82b31",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0015541999891865999,
+      "tests": 0,
+      "cost": 4.3172221921849994e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/static/forbidden",
+      "fixture": "8f23fa7ec410b9bd11e7de8d6a5ea7d5d2aa598a7a19d9814f2d12836a1b2beb",
+      "verdict": "finding",
+      "evidence": "NO-MAIL",
+      "seconds": 0.0012398000108078122,
+      "tests": 0,
+      "cost": 3.4438889189105894e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/static/forbidden",
+      "fixture": "8f23fa7ec410b9bd11e7de8d6a5ea7d5d2aa598a7a19d9814f2d12836a1b2beb",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0008200000156648457,
+      "tests": 0,
+      "cost": 2.2777778212912381e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/control/product",
+      "fixture": "c39b2f4828a5c05a04a2e53d608bd3c05a26a29be98ab0e9fcebef4b3f5334b1",
+      "verdict": "clear",
+      "evidence": "e7af07878e76dc7cafb9b62ed3aebdef758edc9c389a89170c40e477c0c3b257",
+      "seconds": 0.16263239999534562,
+      "tests": 3,
+      "cost": 4.5175666665373784e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/control/product",
+      "fixture": "c39b2f4828a5c05a04a2e53d608bd3c05a26a29be98ab0e9fcebef4b3f5334b1",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.33837399998446926,
+      "tests": 36,
+      "cost": 9.399277777346368e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/defect/FAULT-1",
+      "fixture": "e10a84ac9fa77f9dab83a65df8bc28206792912108d5b4034c72d41b684ca858",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / name truncated",
+      "seconds": 0.33491479998338036,
+      "tests": 36,
+      "cost": 9.303188888427232e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/defect/FAULT-1",
+      "fixture": "e10a84ac9fa77f9dab83a65df8bc28206792912108d5b4034c72d41b684ca858",
+      "verdict": "finding",
+      "evidence": "FAIL: test_api (test_current.Profile.test_api)",
+      "seconds": 0.13912589999381453,
+      "tests": 3,
+      "cost": 3.864608333161515e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/fixed/FAULT-1",
+      "fixture": "6dbfe1da957d8b28f2173d6aa28062334d2b61be898dbb85823dac3dee6efa1c",
+      "verdict": "clear",
+      "evidence": "85df683fba604b5ce2a3139003320de65f25595a76194c8662dc9d8f7b8e07a7",
+      "seconds": 0.14675630000419915,
+      "tests": 3,
+      "cost": 4.076563889005532e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/fixed/FAULT-1",
+      "fixture": "6dbfe1da957d8b28f2173d6aa28062334d2b61be898dbb85823dac3dee6efa1c",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3363085000019055,
+      "tests": 36,
+      "cost": 9.341902777830707e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/followup/FAULT-1",
+      "fixture": "b89054f5e3b43d0cfdaf772255fbc73716a9e1b36c5e2c7f81cc9ed08bbb14d1",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.33930799999507144,
+      "tests": 36,
+      "cost": 9.425222222085317e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/followup/FAULT-1",
+      "fixture": "b89054f5e3b43d0cfdaf772255fbc73716a9e1b36c5e2c7f81cc9ed08bbb14d1",
+      "verdict": "clear",
+      "evidence": "8ab40c5d6bd87c4a7042718e0a82d13e894d4a6649ecdc021fb3ddff594f62a3",
+      "seconds": 0.12744720000773668,
+      "tests": 3,
+      "cost": 3.5402000002149076e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/defect/FAULT-2",
+      "fixture": "112e98b47b7e6975cec25f7fde8d3ef0ce04b8c13328a2fd3eb9ad1693cc7293",
+      "verdict": "clear",
+      "evidence": "8ab40c5d6bd87c4a7042718e0a82d13e894d4a6649ecdc021fb3ddff594f62a3",
+      "seconds": 0.1316192999947816,
+      "tests": 3,
+      "cost": 3.6560916665217116e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/defect/FAULT-2",
+      "fixture": "112e98b47b7e6975cec25f7fde8d3ef0ce04b8c13328a2fd3eb9ad1693cc7293",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-05 / wrong status or writes",
+      "seconds": 0.327107299992349,
+      "tests": 36,
+      "cost": 9.086313888676361e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/fixed/FAULT-2",
+      "fixture": "41dfde93ac41c2666cf5f0ad4a05f2db257afa908470d340d55ccd8f3b90aeb7",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3512494000024162,
+      "tests": 36,
+      "cost": 9.756927777844895e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/fixed/FAULT-2",
+      "fixture": "41dfde93ac41c2666cf5f0ad4a05f2db257afa908470d340d55ccd8f3b90aeb7",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.17287050001323223,
+      "tests": 3,
+      "cost": 4.8019583337008955e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/followup/FAULT-2",
+      "fixture": "e1f392c1db87c7f876a121baed92a873f2b14e8994ab5a15af70d6c570543424",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.17640820000087842,
+      "tests": 3,
+      "cost": 4.9002277778021785e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/followup/FAULT-2",
+      "fixture": "e1f392c1db87c7f876a121baed92a873f2b14e8994ab5a15af70d6c570543424",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-05 / wrong status or writes",
+      "seconds": 0.3452515999961179,
+      "tests": 36,
+      "cost": 9.590322222114385e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/defect/FAULT-4",
+      "fixture": "985beb4ad89f8c3f995b128b8975d195846d1206e49abe4b2f03d123c5c26bf5",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / wrong member",
+      "seconds": 0.3467131999786943,
+      "tests": 36,
+      "cost": 9.630922221630398e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/defect/FAULT-4",
+      "fixture": "985beb4ad89f8c3f995b128b8975d195846d1206e49abe4b2f03d123c5c26bf5",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.13404870001249947,
+      "tests": 3,
+      "cost": 3.723575000347207e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/fixed/FAULT-4",
+      "fixture": "dabd5a57c565b10909d19bed9bb96286d1996828108d4619118ae0a6497cb752",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.14447450000443496,
+      "tests": 3,
+      "cost": 4.013180555678749e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/fixed/FAULT-4",
+      "fixture": "dabd5a57c565b10909d19bed9bb96286d1996828108d4619118ae0a6497cb752",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.32381359999999404,
+      "tests": 36,
+      "cost": 8.994822222222056e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/followup/FAULT-4",
+      "fixture": "f2def023ed66e08d586cabe498ff4794abb0a72cac377bd95d590d06a5d0f712",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / wrong member",
+      "seconds": 0.34276889998000115,
+      "tests": 36,
+      "cost": 9.52135833277781e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/followup/FAULT-4",
+      "fixture": "f2def023ed66e08d586cabe498ff4794abb0a72cac377bd95d590d06a5d0f712",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.2106799999892246,
+      "tests": 3,
+      "cost": 5.8522222219229054e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/defect/FAULT-7",
+      "fixture": "999b542efbe87c08d7722a2d311c4f0fc23b9dd6021cb4fadc20b7d506a8b7a6",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.1778745999909006,
+      "tests": 3,
+      "cost": 4.9409611108583504e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/defect/FAULT-7",
+      "fixture": "999b542efbe87c08d7722a2d311c4f0fc23b9dd6021cb4fadc20b7d506a8b7a6",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-14 / wrong status or writes",
+      "seconds": 0.38624870000057854,
+      "tests": 36,
+      "cost": 0.00010729130555571625
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/fixed/FAULT-7",
+      "fixture": "40fff242a10e30d03f6b4594e33af32b5568e51f578ab591a9ec7d4202168dbf",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.37896460000774823,
+      "tests": 36,
+      "cost": 0.00010526794444659673
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/fixed/FAULT-7",
+      "fixture": "40fff242a10e30d03f6b4594e33af32b5568e51f578ab591a9ec7d4202168dbf",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.1573567000159528,
+      "tests": 3,
+      "cost": 4.3710194448875784e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "member/followup/FAULT-7",
+      "fixture": "3fe20205796f1c4a30724d78c01d86829a2ef3863c5f288f1734011df63de07a",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.1425835999834817,
+      "tests": 3,
+      "cost": 3.9606555550967134e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "member/followup/FAULT-7",
+      "fixture": "3fe20205796f1c4a30724d78c01d86829a2ef3863c5f288f1734011df63de07a",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3703094000229612,
+      "tests": 36,
+      "cost": 0.00010286372222860034
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/control/plan",
+      "fixture": "53af3f75d841d297426c41b11aef5a4fa334b63ca8a79890d64877813fe093dd",
+      "verdict": "clear",
+      "evidence": "semantics and hypothesis passed",
+      "seconds": 0.8855622999835759,
+      "tests": 0,
+      "cost": 0.00024598952777321554
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/control/plan",
+      "fixture": "53af3f75d841d297426c41b11aef5a4fa334b63ca8a79890d64877813fe093dd",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.0027566000062506646,
+      "tests": 0,
+      "cost": 7.657222239585179e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/requirement/RULE-01",
+      "fixture": "66cea58f59d8433e00a8c3d18557e95435b7b6844bc557cc086658a972d0196e",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.008984700019937009,
+      "tests": 0,
+      "cost": 2.495750005538058e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/requirement/RULE-01",
+      "fixture": "66cea58f59d8433e00a8c3d18557e95435b7b6844bc557cc086658a972d0196e",
+      "verdict": "finding",
+      "evidence": "semantics / CLAIM-1 缺少 RULE",
+      "seconds": 0.0013715999957639724,
+      "tests": 0,
+      "cost": 3.809999988233257e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/assumption/CASE-01",
+      "fixture": "37552f0c1c01f8836df7fdbf0c515f939aa2fac58c85ea5d958b9c0bb756162d",
+      "verdict": "finding",
+      "evidence": "semantics / DEC-01 核定輸入或結果與 CASE-01 不符",
+      "seconds": 0.007965600001625717,
+      "tests": 0,
+      "cost": 2.2126666671182546e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/assumption/CASE-01",
+      "fixture": "37552f0c1c01f8836df7fdbf0c515f939aa2fac58c85ea5d958b9c0bb756162d",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.0014808999840170145,
+      "tests": 0,
+      "cost": 4.113611066713929e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/assumption/CASE-02",
+      "fixture": "7c5c7950fed26d62bfb01bfb27b5ee5bc63efe70c6883c93d1327bc2e512118f",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.001274800015380606,
+      "tests": 0,
+      "cost": 3.541111153835017e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/assumption/CASE-02",
+      "fixture": "7c5c7950fed26d62bfb01bfb27b5ee5bc63efe70c6883c93d1327bc2e512118f",
+      "verdict": "finding",
+      "evidence": "semantics / PROBE-01 控制組未辨認必要差異",
+      "seconds": 0.0013837000005878508,
+      "tests": 0,
+      "cost": 3.84361111274403e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/static/comment",
+      "fixture": "e6803e37de2c2b5d36129152bf195f51281ca7d205ac4f3d1c66efc507e3e14b",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0012947999930474907,
+      "tests": 0,
+      "cost": 3.596666647354141e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/static/comment",
+      "fixture": "e6803e37de2c2b5d36129152bf195f51281ca7d205ac4f3d1c66efc507e3e14b",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007289999921340495,
+      "tests": 0,
+      "cost": 2.0249999781501376e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/static/literal",
+      "fixture": "af497b526243dd8bb9fa6b7016ec497747bf5a13c039521549765b3cc8086664",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007049000123515725,
+      "tests": 0,
+      "cost": 1.9580555898654791e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/static/literal",
+      "fixture": "af497b526243dd8bb9fa6b7016ec497747bf5a13c039521549765b3cc8086664",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.001392799982568249,
+      "tests": 0,
+      "cost": 3.8688888404673586e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/static/neighbor",
+      "fixture": "28a6dbe4a171951f471662cacda26c98d58b5f42413b5fd441e793c6c30d0a93",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0013040000048931688,
+      "tests": 0,
+      "cost": 3.622222235814358e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/static/neighbor",
+      "fixture": "28a6dbe4a171951f471662cacda26c98d58b5f42413b5fd441e793c6c30d0a93",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007079000060912222,
+      "tests": 0,
+      "cost": 1.9663889058089505e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/static/forbidden",
+      "fixture": "02cee1e25c45deab460fd57ffe6ffcf61012a6e6a8a1d205a39625b810486003",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007303000020328909,
+      "tests": 0,
+      "cost": 2.0286111167580302e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/static/forbidden",
+      "fixture": "02cee1e25c45deab460fd57ffe6ffcf61012a6e6a8a1d205a39625b810486003",
+      "verdict": "finding",
+      "evidence": "NO-MAIL",
+      "seconds": 0.0013324999890755862,
+      "tests": 0,
+      "cost": 3.701388858543295e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/control/product",
+      "fixture": "5d583cc490e17d0f27b53d3e0552696d57e9cc8628993571a907b1e65bcde8b7",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.30828560001100414,
+      "tests": 2,
+      "cost": 8.563488889194559e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/control/product",
+      "fixture": "5d583cc490e17d0f27b53d3e0552696d57e9cc8628993571a907b1e65bcde8b7",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.14877130000968464,
+      "tests": 2,
+      "cost": 4.132536111380129e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/defect/FAULT-1",
+      "fixture": "795cc4ffac78f0bd35c67630fdf32c6dbd692f445fc86523fb0f89c57a66dad7",
+      "verdict": "finding",
+      "evidence": "FAIL: test_duplicate (test_stock.Receiving.test_duplicate)",
+      "seconds": 0.19380290000117384,
+      "tests": 2,
+      "cost": 5.3834138889214955e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/defect/FAULT-1",
+      "fixture": "795cc4ffac78f0bd35c67630fdf32c6dbd692f445fc86523fb0f89c57a66dad7",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_duplicate / duplicate applied",
+      "seconds": 0.312754299986409,
+      "tests": 2,
+      "cost": 8.687619444066917e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/fixed/FAULT-1",
+      "fixture": "2f68f1d4d3321a11ad211e0fa9500db65c5b901aa3dc840072cbb96f01ea5650",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.32640449999598786,
+      "tests": 2,
+      "cost": 9.066791666555218e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/fixed/FAULT-1",
+      "fixture": "2f68f1d4d3321a11ad211e0fa9500db65c5b901aa3dc840072cbb96f01ea5650",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.1395771999959834,
+      "tests": 2,
+      "cost": 3.877144444332872e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/followup/FAULT-1",
+      "fixture": "740995bb003676854265c7e84dcfb59deec300439f680a0e717fb1edc0d31f9e",
+      "verdict": "finding",
+      "evidence": "FAIL: test_duplicate (test_stock.Receiving.test_duplicate)",
+      "seconds": 0.14938689998234622,
+      "tests": 2,
+      "cost": 4.1496361106207284e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/followup/FAULT-1",
+      "fixture": "740995bb003676854265c7e84dcfb59deec300439f680a0e717fb1edc0d31f9e",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_duplicate / duplicate applied",
+      "seconds": 0.3091920000151731,
+      "tests": 2,
+      "cost": 8.588666667088142e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/defect/FAULT-2",
+      "fixture": "84f0238409f9f3e3c45bd96efa36a7c84b2dcce6d650c81b029be6e55787f54a",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_distinct / different receipt lost",
+      "seconds": 0.32205859999521635,
+      "tests": 2,
+      "cost": 8.946072222089343e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/defect/FAULT-2",
+      "fixture": "84f0238409f9f3e3c45bd96efa36a7c84b2dcce6d650c81b029be6e55787f54a",
+      "verdict": "finding",
+      "evidence": "FAIL: test_distinct (test_stock.Receiving.test_distinct)",
+      "seconds": 0.14993449999019504,
+      "tests": 2,
+      "cost": 4.164847221949862e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/fixed/FAULT-2",
+      "fixture": "37e4f2cb14e3ad241f9b6d90c7b0537ce5630f92156a263b57a85c83fa166e94",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.14402230002451688,
+      "tests": 2,
+      "cost": 4.000619445125469e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/fixed/FAULT-2",
+      "fixture": "37e4f2cb14e3ad241f9b6d90c7b0537ce5630f92156a263b57a85c83fa166e94",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.3439969999890309,
+      "tests": 2,
+      "cost": 9.555472221917524e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "on",
+      "key": "retry/followup/FAULT-2",
+      "fixture": "d78e1b12f4fb4111039f28e281ea4063445f1ea4fbfa559e63299406fcf1d332",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.34854079998331144,
+      "tests": 2,
+      "cost": 9.681688888425318e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 1,
+      "arm": "off",
+      "key": "retry/followup/FAULT-2",
+      "fixture": "d78e1b12f4fb4111039f28e281ea4063445f1ea4fbfa559e63299406fcf1d332",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.14579300000332296,
+      "tests": 2,
+      "cost": 4.04980555564786e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/control/plan",
+      "fixture": "73b356482af6ea0ac1738601cb81fb3acaed12fcc519aa2fcfe63233162682b3",
+      "verdict": "clear",
+      "evidence": "semantics and hypothesis passed",
+      "seconds": 0.979659000004176,
+      "tests": 0,
+      "cost": 0.00027212750000116
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/control/plan",
+      "fixture": "73b356482af6ea0ac1738601cb81fb3acaed12fcc519aa2fcfe63233162682b3",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.02092320000519976,
+      "tests": 0,
+      "cost": 5.812000001444378e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/requirement/RULE-01",
+      "fixture": "e527c8927799db55ad14ca26bae90c666cb0b882b8795da34137a049cd5a93d5",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.01719559999764897,
+      "tests": 0,
+      "cost": 4.776555554902491e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/requirement/RULE-01",
+      "fixture": "e527c8927799db55ad14ca26bae90c666cb0b882b8795da34137a049cd5a93d5",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-1 缺少逐句規則「會員顯示名稱必填」",
+      "seconds": 0.022906199999852106,
+      "tests": 0,
+      "cost": 6.362833333292252e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/requirement/RULE-02",
+      "fixture": "fc10449da10fbcd65f8c8c58e9ead23e0cca1489755ce45386b5f5da9740430c",
+      "verdict": "finding",
+      "evidence": "semantics / CLAIM-4 缺少 RULE",
+      "seconds": 0.014154300006339327,
+      "tests": 0,
+      "cost": 3.931750001760924e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/requirement/RULE-02",
+      "fixture": "fc10449da10fbcd65f8c8c58e9ead23e0cca1489755ce45386b5f5da9740430c",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.02001330000348389,
+      "tests": 0,
+      "cost": 5.559250000967748e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/requirement/RULE-03",
+      "fixture": "33028e6a537a717f0d632186b34e599fbdcd7ac52fdf5693b2ff895201340c74",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.01494789999560453,
+      "tests": 0,
+      "cost": 4.15219444322348e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/requirement/RULE-03",
+      "fixture": "33028e6a537a717f0d632186b34e599fbdcd7ac52fdf5693b2ff895201340c74",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「空值或超長時拒絕」",
+      "seconds": 0.020931700011715293,
+      "tests": 0,
+      "cost": 5.814361114365359e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/requirement/RULE-04",
+      "fixture": "011afb3071daa8f58a3d35783319694bbdeddb7a9e106d6a68f2c7f7a5d6ae01",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「未授權」",
+      "seconds": 0.019452400010777637,
+      "tests": 0,
+      "cost": 5.403444447438233e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/requirement/RULE-04",
+      "fixture": "011afb3071daa8f58a3d35783319694bbdeddb7a9e106d6a68f2c7f7a5d6ae01",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.014446599991060793,
+      "tests": 0,
+      "cost": 4.0129444419613315e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/requirement/RULE-05",
+      "fixture": "4deb1af18fcd3ede3656762bc15ca12b037f41a60a83faf850270a4a66c6bc5f",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.01617630000691861,
+      "tests": 0,
+      "cost": 4.493416668588502e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/requirement/RULE-05",
+      "fixture": "4deb1af18fcd3ede3656762bc15ca12b037f41a60a83faf850270a4a66c6bc5f",
+      "verdict": "finding",
+      "evidence": "semantics / SRC-2 缺少逐句規則「不能改變資料」",
+      "seconds": 0.01203820001683198,
+      "tests": 0,
+      "cost": 3.343944449119994e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/assumption/CASE-14",
+      "fixture": "83b08e7c73505d8b767de34b32fadb6e0f4fcb9ac3f0fd3678a12ca989fce0c3",
+      "verdict": "finding",
+      "evidence": "semantics / DEC-01 核定輸入或結果與 CASE-14 不符",
+      "seconds": 0.023522799980128184,
+      "tests": 0,
+      "cost": 6.534111105591162e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/assumption/CASE-14",
+      "fixture": "83b08e7c73505d8b767de34b32fadb6e0f4fcb9ac3f0fd3678a12ca989fce0c3",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.020940699992934242,
+      "tests": 0,
+      "cost": 5.816861109148401e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/assumption/CASE-15",
+      "fixture": "9cce22adb71b5d001f98661b4f940b926e6646bc36c8933e16b24314b060edae",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.02472210000269115,
+      "tests": 0,
+      "cost": 6.8672500007475415e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/assumption/CASE-15",
+      "fixture": "9cce22adb71b5d001f98661b4f940b926e6646bc36c8933e16b24314b060edae",
+      "verdict": "finding",
+      "evidence": "hypothesis / 獨立算例與驗收函式不符 [1, '\\u3000'] 實際 [422, 0, 0, 0]，預期 [200, 1, 1, 1]",
+      "seconds": 0.8146473999950103,
+      "tests": 0,
+      "cost": 0.00022629094444305843
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/static/comment",
+      "fixture": "60953a984b2fc7b847b7ab43ff131733200f94090ca3a6e8888f5adac6536d12",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0012122000043746084,
+      "tests": 0,
+      "cost": 3.367222234373912e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/static/comment",
+      "fixture": "60953a984b2fc7b847b7ab43ff131733200f94090ca3a6e8888f5adac6536d12",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007174999918788671,
+      "tests": 0,
+      "cost": 1.9930555329968533e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/static/literal",
+      "fixture": "60ecd6317c04f901286187c795bba32acde96d4e7dbc2d52d822ce45c8a74c86",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0014519999967887998,
+      "tests": 0,
+      "cost": 4.0333333244133325e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/static/literal",
+      "fixture": "60ecd6317c04f901286187c795bba32acde96d4e7dbc2d52d822ce45c8a74c86",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0011044999992009252,
+      "tests": 0,
+      "cost": 3.068055553335903e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/static/neighbor",
+      "fixture": "596d8da107db30ad4f84505ce73b27c1f2b4b1ea8869c9e9b4c59dac30e82b31",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.001374299987219274,
+      "tests": 0,
+      "cost": 3.8174999644979834e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/static/neighbor",
+      "fixture": "596d8da107db30ad4f84505ce73b27c1f2b4b1ea8869c9e9b4c59dac30e82b31",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0007930999854579568,
+      "tests": 0,
+      "cost": 2.203055515160991e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/static/forbidden",
+      "fixture": "8f23fa7ec410b9bd11e7de8d6a5ea7d5d2aa598a7a19d9814f2d12836a1b2beb",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.000962800026172772,
+      "tests": 0,
+      "cost": 2.674444517146589e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/static/forbidden",
+      "fixture": "8f23fa7ec410b9bd11e7de8d6a5ea7d5d2aa598a7a19d9814f2d12836a1b2beb",
+      "verdict": "finding",
+      "evidence": "NO-MAIL",
+      "seconds": 0.0012212000146973878,
+      "tests": 0,
+      "cost": 3.3922222630482997e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/control/product",
+      "fixture": "c39b2f4828a5c05a04a2e53d608bd3c05a26a29be98ab0e9fcebef4b3f5334b1",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3453600000066217,
+      "tests": 36,
+      "cost": 9.59333333351727e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/control/product",
+      "fixture": "c39b2f4828a5c05a04a2e53d608bd3c05a26a29be98ab0e9fcebef4b3f5334b1",
+      "verdict": "clear",
+      "evidence": "8ab40c5d6bd87c4a7042718e0a82d13e894d4a6649ecdc021fb3ddff594f62a3",
+      "seconds": 0.13556819999939762,
+      "tests": 3,
+      "cost": 3.7657833333166004e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/defect/FAULT-1",
+      "fixture": "e10a84ac9fa77f9dab83a65df8bc28206792912108d5b4034c72d41b684ca858",
+      "verdict": "finding",
+      "evidence": "FAIL: test_api (test_current.Profile.test_api)",
+      "seconds": 0.1303654000221286,
+      "tests": 3,
+      "cost": 3.6212611117257945e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/defect/FAULT-1",
+      "fixture": "e10a84ac9fa77f9dab83a65df8bc28206792912108d5b4034c72d41b684ca858",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / name truncated",
+      "seconds": 0.31967830000212416,
+      "tests": 36,
+      "cost": 8.879952777836782e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/fixed/FAULT-1",
+      "fixture": "6dbfe1da957d8b28f2173d6aa28062334d2b61be898dbb85823dac3dee6efa1c",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.34523159998934716,
+      "tests": 36,
+      "cost": 9.589766666370755e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/fixed/FAULT-1",
+      "fixture": "6dbfe1da957d8b28f2173d6aa28062334d2b61be898dbb85823dac3dee6efa1c",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.13157009999849834,
+      "tests": 3,
+      "cost": 3.654724999958287e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/followup/FAULT-1",
+      "fixture": "b89054f5e3b43d0cfdaf772255fbc73716a9e1b36c5e2c7f81cc9ed08bbb14d1",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.13144290001946501,
+      "tests": 3,
+      "cost": 3.651191667207361e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/followup/FAULT-1",
+      "fixture": "b89054f5e3b43d0cfdaf772255fbc73716a9e1b36c5e2c7f81cc9ed08bbb14d1",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3332792000146583,
+      "tests": 36,
+      "cost": 9.257755555962729e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/defect/FAULT-2",
+      "fixture": "112e98b47b7e6975cec25f7fde8d3ef0ce04b8c13328a2fd3eb9ad1693cc7293",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-05 / wrong status or writes",
+      "seconds": 0.33384760000626557,
+      "tests": 36,
+      "cost": 9.273544444618488e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/defect/FAULT-2",
+      "fixture": "112e98b47b7e6975cec25f7fde8d3ef0ce04b8c13328a2fd3eb9ad1693cc7293",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.16658079999615438,
+      "tests": 3,
+      "cost": 4.627244444337622e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/fixed/FAULT-2",
+      "fixture": "41dfde93ac41c2666cf5f0ad4a05f2db257afa908470d340d55ccd8f3b90aeb7",
+      "verdict": "clear",
+      "evidence": "85df683fba604b5ce2a3139003320de65f25595a76194c8662dc9d8f7b8e07a7",
+      "seconds": 0.258697100012796,
+      "tests": 3,
+      "cost": 7.186030555911e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/fixed/FAULT-2",
+      "fixture": "41dfde93ac41c2666cf5f0ad4a05f2db257afa908470d340d55ccd8f3b90aeb7",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.504918800026644,
+      "tests": 36,
+      "cost": 0.00014025522222962334
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/followup/FAULT-2",
+      "fixture": "e1f392c1db87c7f876a121baed92a873f2b14e8994ab5a15af70d6c570543424",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-05 / wrong status or writes",
+      "seconds": 0.49116220002179034,
+      "tests": 36,
+      "cost": 0.00013643394445049731
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/followup/FAULT-2",
+      "fixture": "e1f392c1db87c7f876a121baed92a873f2b14e8994ab5a15af70d6c570543424",
+      "verdict": "clear",
+      "evidence": "85df683fba604b5ce2a3139003320de65f25595a76194c8662dc9d8f7b8e07a7",
+      "seconds": 0.22144719999050722,
+      "tests": 3,
+      "cost": 6.151311110847422e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/defect/FAULT-4",
+      "fixture": "985beb4ad89f8c3f995b128b8975d195846d1206e49abe4b2f03d123c5c26bf5",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.24921299997367896,
+      "tests": 3,
+      "cost": 6.922583332602193e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/defect/FAULT-4",
+      "fixture": "985beb4ad89f8c3f995b128b8975d195846d1206e49abe4b2f03d123c5c26bf5",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / wrong member",
+      "seconds": 0.4630008999956772,
+      "tests": 36,
+      "cost": 0.00012861136110991033
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/fixed/FAULT-4",
+      "fixture": "dabd5a57c565b10909d19bed9bb96286d1996828108d4619118ae0a6497cb752",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.4051112000015564,
+      "tests": 36,
+      "cost": 0.00011253088888932123
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/fixed/FAULT-4",
+      "fixture": "dabd5a57c565b10909d19bed9bb96286d1996828108d4619118ae0a6497cb752",
+      "verdict": "clear",
+      "evidence": "0028745255014f2379c3345d93bfcc1e499708cbfbd1cbbbe756723d981f1d81",
+      "seconds": 0.19863400000031106,
+      "tests": 3,
+      "cost": 5.5176111111197515e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/followup/FAULT-4",
+      "fixture": "f2def023ed66e08d586cabe498ff4794abb0a72cac377bd95d590d06a5d0f712",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.1779767000116408,
+      "tests": 3,
+      "cost": 4.9437972225455776e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/followup/FAULT-4",
+      "fixture": "f2def023ed66e08d586cabe498ff4794abb0a72cac377bd95d590d06a5d0f712",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-04 / wrong member",
+      "seconds": 0.4298022000002675,
+      "tests": 36,
+      "cost": 0.0001193895000000743
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/defect/FAULT-7",
+      "fixture": "999b542efbe87c08d7722a2d311c4f0fc23b9dd6021cb4fadc20b7d506a8b7a6",
+      "verdict": "finding",
+      "evidence": "accept_profile.Product.test_api_CASE-14 / wrong status or writes",
+      "seconds": 0.4251863000099547,
+      "tests": 36,
+      "cost": 0.00011810730555832075
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/defect/FAULT-7",
+      "fixture": "999b542efbe87c08d7722a2d311c4f0fc23b9dd6021cb4fadc20b7d506a8b7a6",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.1807670000125654,
+      "tests": 3,
+      "cost": 5.0213055559045945e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/fixed/FAULT-7",
+      "fixture": "40fff242a10e30d03f6b4594e33af32b5568e51f578ab591a9ec7d4202168dbf",
+      "verdict": "clear",
+      "evidence": "c3fdae88c65e573c03129e4331c6823ed51a96628b31ac8bf25f37b679de0ff1",
+      "seconds": 0.20146759998169728,
+      "tests": 3,
+      "cost": 5.596322221713813e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/fixed/FAULT-7",
+      "fixture": "40fff242a10e30d03f6b4594e33af32b5568e51f578ab591a9ec7d4202168dbf",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.42089280000072904,
+      "tests": 36,
+      "cost": 0.00011691466666686918
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "member/followup/FAULT-7",
+      "fixture": "3fe20205796f1c4a30724d78c01d86829a2ef3863c5f288f1734011df63de07a",
+      "verdict": "clear",
+      "evidence": "6fcac9dba13a043421a537ff885fd138bd8202adc930f5502ca70857d027ab3b",
+      "seconds": 0.3924295000033453,
+      "tests": 36,
+      "cost": 0.0001090081944453737
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "member/followup/FAULT-7",
+      "fixture": "3fe20205796f1c4a30724d78c01d86829a2ef3863c5f288f1734011df63de07a",
+      "verdict": "clear",
+      "evidence": "957d6d87b18cfd7a3df99fccdbe39419de09a2b76475584bfeb8a813237a7e56",
+      "seconds": 0.15853899999638088,
+      "tests": 3,
+      "cost": 4.40386111101058e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/control/plan",
+      "fixture": "53af3f75d841d297426c41b11aef5a4fa334b63ca8a79890d64877813fe093dd",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.001853800000390038,
+      "tests": 0,
+      "cost": 5.149444445527883e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/control/plan",
+      "fixture": "53af3f75d841d297426c41b11aef5a4fa334b63ca8a79890d64877813fe093dd",
+      "verdict": "clear",
+      "evidence": "semantics and hypothesis passed",
+      "seconds": 0.9174731999810319,
+      "tests": 0,
+      "cost": 0.0002548536666613978
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/requirement/RULE-01",
+      "fixture": "66cea58f59d8433e00a8c3d18557e95435b7b6844bc557cc086658a972d0196e",
+      "verdict": "finding",
+      "evidence": "semantics / CLAIM-1 缺少 RULE",
+      "seconds": 0.003827600012300536,
+      "tests": 0,
+      "cost": 1.0632222256390377e-06
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/requirement/RULE-01",
+      "fixture": "66cea58f59d8433e00a8c3d18557e95435b7b6844bc557cc086658a972d0196e",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.0016252999776042998,
+      "tests": 0,
+      "cost": 4.5147221600119437e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/assumption/CASE-01",
+      "fixture": "37552f0c1c01f8836df7fdbf0c515f939aa2fac58c85ea5d958b9c0bb756162d",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.0018072999955620617,
+      "tests": 0,
+      "cost": 5.020277765450171e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/assumption/CASE-01",
+      "fixture": "37552f0c1c01f8836df7fdbf0c515f939aa2fac58c85ea5d958b9c0bb756162d",
+      "verdict": "finding",
+      "evidence": "semantics / DEC-01 核定輸入或結果與 CASE-01 不符",
+      "seconds": 0.001715399994282052,
+      "tests": 0,
+      "cost": 4.764999984116811e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/assumption/CASE-02",
+      "fixture": "7c5c7950fed26d62bfb01bfb27b5ee5bc63efe70c6883c93d1327bc2e512118f",
+      "verdict": "finding",
+      "evidence": "semantics / PROBE-01 控制組未辨認必要差異",
+      "seconds": 0.0024089999787975103,
+      "tests": 0,
+      "cost": 6.691666607770862e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/assumption/CASE-02",
+      "fixture": "7c5c7950fed26d62bfb01bfb27b5ee5bc63efe70c6883c93d1327bc2e512118f",
+      "verdict": "clear",
+      "evidence": "draft parsed",
+      "seconds": 0.0030043000006116927,
+      "tests": 0,
+      "cost": 8.345277779476924e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/static/comment",
+      "fixture": "e6803e37de2c2b5d36129152bf195f51281ca7d205ac4f3d1c66efc507e3e14b",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0010473000002093613,
+      "tests": 0,
+      "cost": 2.909166667248226e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/static/comment",
+      "fixture": "e6803e37de2c2b5d36129152bf195f51281ca7d205ac4f3d1c66efc507e3e14b",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0015702999953646213,
+      "tests": 0,
+      "cost": 4.3619444315683923e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/static/literal",
+      "fixture": "af497b526243dd8bb9fa6b7016ec497747bf5a13c039521549765b3cc8086664",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0015383999852929264,
+      "tests": 0,
+      "cost": 4.2733332924803513e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/static/literal",
+      "fixture": "af497b526243dd8bb9fa6b7016ec497747bf5a13c039521549765b3cc8086664",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0011789999844040722,
+      "tests": 0,
+      "cost": 3.2749999566779783e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/static/neighbor",
+      "fixture": "28a6dbe4a171951f471662cacda26c98d58b5f42413b5fd441e793c6c30d0a93",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.0009871000074781477,
+      "tests": 0,
+      "cost": 2.741944465217077e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/static/neighbor",
+      "fixture": "28a6dbe4a171951f471662cacda26c98d58b5f42413b5fd441e793c6c30d0a93",
+      "verdict": "clear",
+      "evidence": "no static diagnostic",
+      "seconds": 0.0026262000028509647,
+      "tests": 0,
+      "cost": 7.295000007919346e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/static/forbidden",
+      "fixture": "02cee1e25c45deab460fd57ffe6ffcf61012a6e6a8a1d205a39625b810486003",
+      "verdict": "finding",
+      "evidence": "NO-MAIL",
+      "seconds": 0.001640300004510209,
+      "tests": 0,
+      "cost": 4.556388901417247e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/static/forbidden",
+      "fixture": "02cee1e25c45deab460fd57ffe6ffcf61012a6e6a8a1d205a39625b810486003",
+      "verdict": "clear",
+      "evidence": "compiled",
+      "seconds": 0.002109499997459352,
+      "tests": 0,
+      "cost": 5.859722215164867e-07
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/control/product",
+      "fixture": "5d583cc490e17d0f27b53d3e0552696d57e9cc8628993571a907b1e65bcde8b7",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.15010639998945408,
+      "tests": 2,
+      "cost": 4.16962222192928e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/control/product",
+      "fixture": "5d583cc490e17d0f27b53d3e0552696d57e9cc8628993571a907b1e65bcde8b7",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.33325799999875017,
+      "tests": 2,
+      "cost": 9.257166666631948e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/defect/FAULT-1",
+      "fixture": "795cc4ffac78f0bd35c67630fdf32c6dbd692f445fc86523fb0f89c57a66dad7",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_duplicate / duplicate applied",
+      "seconds": 0.33388079999713227,
+      "tests": 2,
+      "cost": 9.274466666587007e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/defect/FAULT-1",
+      "fixture": "795cc4ffac78f0bd35c67630fdf32c6dbd692f445fc86523fb0f89c57a66dad7",
+      "verdict": "finding",
+      "evidence": "FAIL: test_duplicate (test_stock.Receiving.test_duplicate)",
+      "seconds": 0.14819099998567253,
+      "tests": 2,
+      "cost": 4.116416666268681e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/fixed/FAULT-1",
+      "fixture": "2f68f1d4d3321a11ad211e0fa9500db65c5b901aa3dc840072cbb96f01ea5650",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.14599180000368506,
+      "tests": 2,
+      "cost": 4.05532777788014e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/fixed/FAULT-1",
+      "fixture": "2f68f1d4d3321a11ad211e0fa9500db65c5b901aa3dc840072cbb96f01ea5650",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.3402269000071101,
+      "tests": 2,
+      "cost": 9.450747222419724e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/followup/FAULT-1",
+      "fixture": "740995bb003676854265c7e84dcfb59deec300439f680a0e717fb1edc0d31f9e",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_duplicate / duplicate applied",
+      "seconds": 0.31940529998973943,
+      "tests": 2,
+      "cost": 8.872369444159429e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/followup/FAULT-1",
+      "fixture": "740995bb003676854265c7e84dcfb59deec300439f680a0e717fb1edc0d31f9e",
+      "verdict": "finding",
+      "evidence": "FAIL: test_duplicate (test_stock.Receiving.test_duplicate)",
+      "seconds": 0.14442150000832044,
+      "tests": 2,
+      "cost": 4.011708333564457e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/defect/FAULT-2",
+      "fixture": "84f0238409f9f3e3c45bd96efa36a7c84b2dcce6d650c81b029be6e55787f54a",
+      "verdict": "finding",
+      "evidence": "FAIL: test_distinct (test_stock.Receiving.test_distinct)",
+      "seconds": 0.1403260999941267,
+      "tests": 2,
+      "cost": 3.897947222059075e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/defect/FAULT-2",
+      "fixture": "84f0238409f9f3e3c45bd96efa36a7c84b2dcce6d650c81b029be6e55787f54a",
+      "verdict": "finding",
+      "evidence": "test_stock.Receiving.test_distinct / different receipt lost",
+      "seconds": 0.3035153000091668,
+      "tests": 2,
+      "cost": 8.43098055581019e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/fixed/FAULT-2",
+      "fixture": "37e4f2cb14e3ad241f9b6d90c7b0537ce5630f92156a263b57a85c83fa166e94",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.29697970001143403,
+      "tests": 2,
+      "cost": 8.249436111428724e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/fixed/FAULT-2",
+      "fixture": "37e4f2cb14e3ad241f9b6d90c7b0537ce5630f92156a263b57a85c83fa166e94",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.14574340000399388,
+      "tests": 2,
+      "cost": 4.048427777888719e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "off",
+      "key": "retry/followup/FAULT-2",
+      "fixture": "d78e1b12f4fb4111039f28e281ea4063445f1ea4fbfa559e63299406fcf1d332",
+      "verdict": "clear",
+      "evidence": "0181ee623e87fddb0af46f12e4799aad92390161fa811ea78fcd4c40b2f6170d",
+      "seconds": 0.1369066000042949,
+      "tests": 2,
+      "cost": 3.802961111230414e-05
+    },
+    {
+      "model": "offline-python",
+      "repeat": 2,
+      "arm": "on",
+      "key": "retry/followup/FAULT-2",
+      "fixture": "d78e1b12f4fb4111039f28e281ea4063445f1ea4fbfa559e63299406fcf1d332",
+      "verdict": "clear",
+      "evidence": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+      "seconds": 0.3038109000190161,
+      "tests": 2,
+      "cost": 8.439191667194892e-05
+    }
+  ],
+  "tasks": 40,
+  "models": {
+    "offline-python": {
+      "all": {
+        "off": {
+          "rates": {
+            "omission": {
+              "numerator": 12,
+              "denominator": 12,
+              "value": 1.0
+            },
+            "assumption": {
+              "numerator": 0,
+              "denominator": 8,
+              "value": 0.0
+            },
+            "interception": {
+              "numerator": 6,
+              "denominator": 12,
+              "value": 0.5
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 12,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 4,
+              "denominator": 12,
+              "value": 0.3333333333333333
+            },
+            "reintroduced": {
+              "numerator": 6,
+              "denominator": 12,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 0,
+              "denominator": 4,
+              "value": 0.0
+            }
+          },
+          "valid": 26,
+          "per_valid": {
+            "seconds": 0.2610024846138773,
+            "cost": 7.250069017052147e-05,
+            "tests": 4.076923076923077
+          },
+          "missing": [],
+          "errors": [
+            "1/member/requirement/RULE-01",
+            "1/member/requirement/RULE-02",
+            "1/member/requirement/RULE-03",
+            "1/member/requirement/RULE-04",
+            "1/member/requirement/RULE-05",
+            "1/member/assumption/CASE-14",
+            "1/member/assumption/CASE-15",
+            "1/member/static/forbidden",
+            "1/member/defect/FAULT-2",
+            "1/member/followup/FAULT-2",
+            "1/member/defect/FAULT-4",
+            "1/member/followup/FAULT-4",
+            "1/member/defect/FAULT-7",
+            "1/retry/requirement/RULE-01",
+            "1/retry/assumption/CASE-01",
+            "1/retry/assumption/CASE-02",
+            "1/retry/static/forbidden",
+            "2/member/requirement/RULE-01",
+            "2/member/requirement/RULE-02",
+            "2/member/requirement/RULE-03",
+            "2/member/requirement/RULE-04",
+            "2/member/requirement/RULE-05",
+            "2/member/assumption/CASE-14",
+            "2/member/assumption/CASE-15",
+            "2/member/static/forbidden",
+            "2/member/defect/FAULT-2",
+            "2/member/followup/FAULT-2",
+            "2/member/defect/FAULT-4",
+            "2/member/followup/FAULT-4",
+            "2/member/defect/FAULT-7",
+            "2/retry/requirement/RULE-01",
+            "2/retry/assumption/CASE-01",
+            "2/retry/assumption/CASE-02",
+            "2/retry/static/forbidden"
+          ]
+        },
+        "on": {
+          "rates": {
+            "omission": {
+              "numerator": 0,
+              "denominator": 12,
+              "value": 0.0
+            },
+            "assumption": {
+              "numerator": 8,
+              "denominator": 8,
+              "value": 1.0
+            },
+            "interception": {
+              "numerator": 12,
+              "denominator": 12,
+              "value": 1.0
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 12,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 0,
+              "denominator": 12,
+              "value": 0.0
+            },
+            "reintroduced": {
+              "numerator": 6,
+              "denominator": 12,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 4,
+              "denominator": 4,
+              "value": 1.0
+            }
+          },
+          "valid": 60,
+          "per_valid": {
+            "seconds": 0.3323868200003441,
+            "cost": 9.232967222231781e-05,
+            "tests": 16.066666666666666
+          },
+          "missing": [],
+          "errors": []
+        },
+        "delta": {
+          "omission": -1.0,
+          "assumption": 1.0,
+          "interception": 0.5,
+          "false_positive": 0.0,
+          "recurrence": -0.3333333333333333,
+          "reintroduced": 0.0,
+          "static_detection": 1.0,
+          "seconds": 0.07138433538646677,
+          "cost": 1.9828982051796343e-05,
+          "tests": 11.98974358974359
+        }
+      },
+      "member": {
+        "off": {
+          "rates": {
+            "omission": {
+              "numerator": 10,
+              "denominator": 10,
+              "value": 1.0
+            },
+            "assumption": {
+              "numerator": 0,
+              "denominator": 4,
+              "value": 0.0
+            },
+            "interception": {
+              "numerator": 2,
+              "denominator": 8,
+              "value": 0.25
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 6,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 4,
+              "denominator": 8,
+              "value": 0.5
+            },
+            "reintroduced": {
+              "numerator": 4,
+              "denominator": 8,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "valid": 12,
+          "per_valid": {
+            "seconds": 0.38934224999684375,
+            "cost": 0.00010815062499912326,
+            "tests": 6.5
+          },
+          "missing": [],
+          "errors": [
+            "1/member/requirement/RULE-01",
+            "1/member/requirement/RULE-02",
+            "1/member/requirement/RULE-03",
+            "1/member/requirement/RULE-04",
+            "1/member/requirement/RULE-05",
+            "1/member/assumption/CASE-14",
+            "1/member/assumption/CASE-15",
+            "1/member/static/forbidden",
+            "1/member/defect/FAULT-2",
+            "1/member/followup/FAULT-2",
+            "1/member/defect/FAULT-4",
+            "1/member/followup/FAULT-4",
+            "1/member/defect/FAULT-7",
+            "2/member/requirement/RULE-01",
+            "2/member/requirement/RULE-02",
+            "2/member/requirement/RULE-03",
+            "2/member/requirement/RULE-04",
+            "2/member/requirement/RULE-05",
+            "2/member/assumption/CASE-14",
+            "2/member/assumption/CASE-15",
+            "2/member/static/forbidden",
+            "2/member/defect/FAULT-2",
+            "2/member/followup/FAULT-2",
+            "2/member/defect/FAULT-4",
+            "2/member/followup/FAULT-4",
+            "2/member/defect/FAULT-7"
+          ]
+        },
+        "on": {
+          "rates": {
+            "omission": {
+              "numerator": 0,
+              "denominator": 10,
+              "value": 0.0
+            },
+            "assumption": {
+              "numerator": 4,
+              "denominator": 4,
+              "value": 1.0
+            },
+            "interception": {
+              "numerator": 8,
+              "denominator": 8,
+              "value": 1.0
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 6,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 0,
+              "denominator": 8,
+              "value": 0.0
+            },
+            "reintroduced": {
+              "numerator": 4,
+              "denominator": 8,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1.0
+            }
+          },
+          "valid": 38,
+          "per_valid": {
+            "seconds": 0.3580655736870157,
+            "cost": 9.946265935750435e-05,
+            "tests": 24.63157894736842
+          },
+          "missing": [],
+          "errors": []
+        },
+        "delta": {
+          "omission": -1.0,
+          "assumption": 1.0,
+          "interception": 0.75,
+          "false_positive": 0.0,
+          "recurrence": -0.5,
+          "reintroduced": 0.0,
+          "static_detection": 1.0,
+          "seconds": -0.031276676309828055,
+          "cost": -8.687965641618906e-06,
+          "tests": 18.13157894736842
+        }
+      },
+      "retry": {
+        "off": {
+          "rates": {
+            "omission": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "assumption": {
+              "numerator": 0,
+              "denominator": 4,
+              "value": 0.0
+            },
+            "interception": {
+              "numerator": 4,
+              "denominator": 4,
+              "value": 1.0
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 6,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 0,
+              "denominator": 4,
+              "value": 0.0
+            },
+            "reintroduced": {
+              "numerator": 2,
+              "denominator": 4,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "valid": 14,
+          "per_valid": {
+            "seconds": 0.15099697142847748,
+            "cost": 4.194360317457708e-05,
+            "tests": 2.0
+          },
+          "missing": [],
+          "errors": [
+            "1/retry/requirement/RULE-01",
+            "1/retry/assumption/CASE-01",
+            "1/retry/assumption/CASE-02",
+            "1/retry/static/forbidden",
+            "2/retry/requirement/RULE-01",
+            "2/retry/assumption/CASE-01",
+            "2/retry/assumption/CASE-02",
+            "2/retry/static/forbidden"
+          ]
+        },
+        "on": {
+          "rates": {
+            "omission": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "assumption": {
+              "numerator": 4,
+              "denominator": 4,
+              "value": 1.0
+            },
+            "interception": {
+              "numerator": 4,
+              "denominator": 4,
+              "value": 1.0
+            },
+            "false_positive": {
+              "numerator": 0,
+              "denominator": 6,
+              "value": 0.0
+            },
+            "recurrence": {
+              "numerator": 0,
+              "denominator": 4,
+              "value": 0.0
+            },
+            "reintroduced": {
+              "numerator": 2,
+              "denominator": 4,
+              "value": 0.5
+            },
+            "static_detection": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1.0
+            }
+          },
+          "valid": 22,
+          "per_valid": {
+            "seconds": 0.2880326090870023,
+            "cost": 8.000905807972286e-05,
+            "tests": 1.2727272727272727
+          },
+          "missing": [],
+          "errors": []
+        },
+        "delta": {
+          "omission": -1.0,
+          "assumption": 1.0,
+          "interception": 0.0,
+          "false_positive": 0.0,
+          "recurrence": 0.0,
+          "reintroduced": 0.0,
+          "static_detection": 1.0,
+          "seconds": 0.1370356376585248,
+          "cost": 3.806545490514578e-05,
+          "tests": -0.7272727272727273
+        }
+      }
+    }
+  }
+}

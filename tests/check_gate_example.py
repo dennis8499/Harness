@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-I","-B","-X","utf8"]
+VERSION = json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
 
 
 def compare(base, version):
@@ -26,21 +27,21 @@ def compare(base, version):
             return json.loads(proc.stdout)
         assert invoke("status","--brief")["state"]==state
         assert invoke("summary")["state"]=="DRAFT"
-        if version=="6.2.0":
+        if version in ("6.2.0",VERSION):
             assert invoke("gate","--target","plan",expected=code)["exit_code"]==code
         print("B03",version,name,state,"DRAFT",flush=True)
 
 
 def exercise(base):
-    bundle = ROOT/"dist/harness-skill-6.2.0.zip"
+    bundle = ROOT/f"dist/harness-skill-{VERSION}.zip"
     yaml = (ROOT/"docs/ci-gate-v6.2.yml").read_text("utf8")
     template = textwrap.dedent(yaml.split("        run: |\n",1)[1])
-    script = template.replace("https://github.com/dennis8499/Harness/releases/download/v6.2.0/"+bundle.name,
+    script = template.replace(f"https://github.com/dennis8499/Harness/releases/download/v{VERSION}/"+bundle.name,
                               bundle.as_uri())
     assert script!=template
     path = base/"dispatch.py"
     path.write_bytes(script.encode())
-    sys.path.insert(0,str(base/"6.2.0/skills/harness/tests"))
+    sys.path.insert(0,str(base/f"{VERSION}/skills/harness/tests"))
     import test_workflow as tw
     f = tw.Case()
     f.setUp()
@@ -88,4 +89,6 @@ if __name__=="__main__":
         root = Path(folder).resolve()
         compare(root,"6.1.0")
         compare(root,"6.2.0")
+        if VERSION != "6.2.0":
+            compare(root,VERSION)
         exercise(root)

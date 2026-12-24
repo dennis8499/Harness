@@ -1,0 +1,130 @@
+{
+  "subject": "7084ef928c6fd0865e8a77217b70bba336bf3cdf885312cbea19eae58ea6af52",
+  "id": "TEST-1",
+  "stage": "final",
+  "lint": {
+    "work": "retry-demo",
+    "subject": "7084ef928c6fd0865e8a77217b70bba336bf3cdf885312cbea19eae58ea6af52",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "limits": [],
+    "scope": 2,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
+    "revision": "bdac3be5bc01ab87d3d74086a57bd4cc1033ed5287ccaef1410acbdc52175e56"
+  },
+  "exit": 0,
+  "output_sha256": "388f41a73e496acada7de743ce035b163c770046e0bc84fa3d3ee855084b2feb",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_stock",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 2,
+  "passed": 2,
+  "success_match": true,
+  "report_sha256": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0",
+  "case_results": {
+    "CASE-01": {
+      "test_stock.Receiving.test_duplicate": "Passed"
+    },
+    "CASE-02": {
+      "test_stock.Receiving.test_distinct": "Passed"
+    }
+  },
+  "runtime": [
+    {
+      "test": "test_stock.Receiving.test_duplicate",
+      "channel": "首次交易編號",
+      "observed": 1
+    },
+    {
+      "test": "test_stock.Receiving.test_duplicate",
+      "channel": "第二次交易編號",
+      "observed": 1
+    },
+    {
+      "test": "test_stock.Receiving.test_duplicate",
+      "channel": "入庫次數",
+      "observed": 1
+    },
+    {
+      "test": "test_stock.Receiving.test_duplicate",
+      "channel": "庫存結餘",
+      "observed": 8
+    },
+    {
+      "test": "test_stock.Receiving.test_distinct",
+      "channel": "首次交易編號",
+      "observed": 1
+    },
+    {
+      "test": "test_stock.Receiving.test_distinct",
+      "channel": "第二次交易編號",
+      "observed": 2
+    },
+    {
+      "test": "test_stock.Receiving.test_distinct",
+      "channel": "入庫次數",
+      "observed": 2
+    },
+    {
+      "test": "test_stock.Receiving.test_distinct",
+      "channel": "庫存結餘",
+      "observed": 11
+    }
+  ],
+  "assertions": [
+    {
+      "path": "test_stock.py",
+      "line": 24,
+      "sha256": "46c17718a416b56537c0bdde5361b484fdb8fc49639d2fb55da2870a99b9ca07",
+      "quote_hash": "710ea597bc40ecdf09594732c57e1eec1fa81c7877442457ad4b2dd5cbb07631",
+      "tests": [
+        "test_stock.Receiving.test_duplicate"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "test_stock.py",
+      "line": 27,
+      "sha256": "46c17718a416b56537c0bdde5361b484fdb8fc49639d2fb55da2870a99b9ca07",
+      "quote_hash": "1584e808a35a5c441367771ada78a16af426344a256d0dd23982e9bd537037c5",
+      "tests": [
+        "test_stock.Receiving.test_distinct"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-1": {
+      "claim": "CLAIM-1",
+      "test": "test_stock.Receiving.test_duplicate",
+      "fault": "97bfd91d8ca8a78f58bea2684923df2b81512a73065ccd6d6a808668874443be",
+      "result": "PASS",
+      "report_sha256": "ddd4287626f1d6d1da95cdf5f38109073ee49fc438773e832154498c71bce35b",
+      "output_sha256": "e9d01aac0c4f082b0d3894965da4e4f228659de062866e0d29b2c9f618f0cd88",
+      "exit": 1
+    },
+    "FAULT-2": {
+      "claim": "CLAIM-2",
+      "test": "test_stock.Receiving.test_distinct",
+      "fault": "d901eb2cabae27c7e16fc2971bcb9bd83574dd3952ef20ad20a8380a20f3b18b",
+      "result": "PASS",
+      "report_sha256": "fccec82908a175477e0f5736aa35d214ef5f0e0ebdc06803403e19af7b14c7da",
+      "output_sha256": "909606049c14d67a433d26fa4d8616cd7abd007f0e43c79b96d3402598507a63",
+      "exit": 1
+    }
+  },
+  "control_sha256": "bd99729d5ddf6a535d89d912a183bd8de1e772fd70f7bd2da05555b01649b6f0"
+}

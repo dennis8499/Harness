@@ -36,7 +36,7 @@ def verifier_fingerprint(work):
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
     for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
-                 "product_results.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py",
+                 "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "inquiry.py", "glossary.py",
                  "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}

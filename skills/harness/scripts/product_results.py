@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from xml.etree import ElementTree as ET
 
+import runtime_evidence
 from reconcile import read_json, require, text
 from report import digest, encode, file_hash
 
@@ -15,6 +16,7 @@ def validate_mapping(check, key):
     if kind in ("trx", "json"):
         require("{results}" in check["argv"], f"{key} 需要獨立的 {{results}} 目錄參數")
     if "cases" not in check:
+        require("runtime" not in check, "執行期觀測需要具名 CASE")
         return
     mapping = check.get("case_tests")
     require(kind and isinstance(mapping, dict) and isinstance(check["cases"], list) and check["cases"]
@@ -26,6 +28,7 @@ def validate_mapping(check, key):
         for name in tests:
             require(name not in seen, f"{key} 測試名稱重複 {name}")
             seen.add(name)
+    runtime_evidence.specification(check)
 
 
 def _trx(path):
@@ -113,10 +116,21 @@ def summarize(check, directory, output, code, console=None):
                 report_sha256=checksum, case_results=mapping)
     if missing:
         info["reason"] = "缺少測試結果 " + ", ".join(missing)
+    if "runtime" in check and (ok or (directory is not None and not missing and
+            all(actual.get(r["test"]) in ("Passed", "Failed") for r in check["runtime"]))):
+        require(directory is not None, "執行期觀測需要本次結果目錄")
+        try:
+            runtime_evidence.collect(check, directory, info)
+        except (OSError, ValueError):
+            if ok:
+                raise
+            # An incomplete sidecar must not hide the original failing assertion.
+            info["reason"] = "產品測試失敗，執行期觀測不完整"
     return info
 
 
 def confirm(check, proof):
+    runtime_evidence.confirm(check, proof)
     expected = {case:{name:"Passed" for name in tests}
                 for case, tests in check.get("case_tests", {}).items()}
     require(re.fullmatch("[0-9a-f]{64}", proof.get("report_sha256", "")) and proof.get("case_results") == expected

@@ -19,6 +19,13 @@ def line(value):
     return " ".join(value.splitlines()).strip()
 
 
+def route(ledger, ac, case):
+    return dict(feature=case.get("feature", ac.get("feature", ledger["title"])),
+                steps=case.get("steps", ac.get("steps", [case.get("when", ac["when"])])),
+                given=case.get("given", ac["given"]), when=case.get("when", ac["when"]),
+                then=case.get("then", ac["then"]))
+
+
 def manifest(plan, ledger, report, revision, pending):
     import claims
     obligations = claims.describe(ledger, plan)
@@ -42,8 +49,7 @@ def manifest(plan, ledger, report, revision, pending):
                         detects=[r["id"] for r in report["checks"] if name in r.get("killed_by", [])])
             item["tests"] = {c["id"]: c["case_tests"][name] for c in plan["checks"]
                              if c["kind"] == "auto" and name in c["cases"]}
-            for key in ("given", "when", "then"):
-                item[key] = case.get(key, ac[key])
+            item.update(route(ledger, ac, case))
             if "manual" in ac:
                 item["manual"] = ac["manual"]
                 if "before" in ac:
@@ -139,7 +145,8 @@ def tables(plan, data, baselines, request=None):
         expected = literal(item["expect"]) if "expect" in item else item["manual"]
         if item["pending"]:
             expected += "（待實測）"
-        scenario = " ／ ".join(item[k] for k in ("risk", "given", "when", "then"))
+        scenario = " ／ ".join([item["feature"], item["risk"], item["given"],
+                               " → ".join(item["steps"]), item["then"]])
         row = [item["id"], ", ".join([*item["req"], item["ac"], *item["claims"]]), scenario, actual, expected,
                ", ".join(item["detects"]) or "—", ", ".join(item["tasks"]), ", ".join(item["checks"])]
         lines.append("| " + " | ".join(map(cell, row)) + " |")

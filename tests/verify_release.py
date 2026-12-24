@@ -43,7 +43,11 @@ def check_archives():
 
 def check_links():
     total = 0
-    for p in [ROOT/"README.md",ROOT/f"docs/verification-v{SERIES}.md",*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
+    current_report = ROOT/f"docs/verification-v{VERSION}.md"
+    reports = [ROOT/f"docs/verification-v{SERIES}.md"]
+    if current_report.is_file() and current_report not in reports:
+        reports.append(current_report)
+    for p in [ROOT/"README.md",*reports,*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
             if not name or ":" in name or "{" in name or "<" in name:
@@ -217,10 +221,14 @@ def check_examples():
 
 def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
+    # docs/example-v6.2 is the 6.2.0 release fixture. Its local baseline is
+    # bound to that package's tool fingerprint, so validate it with its paired
+    # historical Skill and example archives.
+    sample_version = "6.2.0"
     with tempfile.TemporaryDirectory(prefix="harness6-completed-") as temp:
         project=Path(temp).resolve()/"project"
         work=project/".harness/specs/member-demo"
-        with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z:
+        with ZipFile(DIST/f"harness-skill-{sample_version}.zip") as z:
             z.extractall(project/".agents")
         shutil.copytree(ROOT/f"docs/example-v{SERIES}",work)
         cache=Path(temp).resolve()/"cache"
@@ -242,7 +250,7 @@ def check_published_example():
         # The CLI independently checks their hashes against the original snapshot.
         location=cache/"Harness/v6"/hashlib.sha256(str(work).encode()).hexdigest()
         location.mkdir(parents=True,exist_ok=True)
-        with ZipFile(DIST/f"harness-example-{VERSION}.zip") as z:
+        with ZipFile(DIST/f"harness-example-{sample_version}.zip") as z:
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
                 raw=z.read("member/.harness/specs/member-demo/sample/"+filename)
                 (location/hashlib.sha256(raw).hexdigest()).write_bytes(raw)
