@@ -2,11 +2,11 @@
 
 **正式版**　計畫審查 PASS　規格驗證 VERIFIED
 
-內容版本 `2228851aeb6042bdf015fb913f3420a088a88dc25f1f139767f072d687c535cc`
+內容版本 `c6494b7831b5c1afa39edba8ca341f46d78636628216dc9892409116ec581515`
 
 [統一領域語言](GLOSSARY.md) · [開發計畫](PLAN.md) · [需求快照](request.json) · [情境](scenarios.json) · [驗證結果](verification/results.json) · [反例](verification/counterexamples.json)
 
-[本版審查紀錄](reviews/25c08cdf5562b55429b2c20fc224a88bee667c6e7dbc288f9a9530633d2c6cd7.json)
+[本版審查紀錄](reviews/eed2f416cb3a1d2d160aeec7a4ec23c66877af724b727a15be8c7dd0d1d9ba42.json)
 
 ## BE-1　會員名稱更新處理器（修改）
 

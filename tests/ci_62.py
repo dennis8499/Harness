@@ -41,7 +41,8 @@ def main():
         setup("--setup-csharp")
         if sys.version_info.minor in (12,13):
             args = ["-c","import sys,unittest;sys.path.insert(0,'skills/harness/tests');"
-                    "unittest.main(module=None,verbosity=2)","test_static_checks.Syntax"]
+                    "unittest.main(module=None,verbosity=2)","test_static_checks.Syntax",
+                    "test_recovery65.Groups.test_python_assertion_digest_is_portable"]
         else:
             args = ["-m","unittest","discover","-s",skill/"tests","-v"]
         log = base/"gates.jsonl"

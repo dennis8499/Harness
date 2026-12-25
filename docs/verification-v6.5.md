@@ -54,7 +54,7 @@
 
 | 檢查 | 結果 |
 |---|---|
-| [隔離回歸](../tests/ci_62.py) | 執行 266 項，264 項通過，失敗和錯誤均為零。Windows 略過 POSIX 目錄權限及主機不支援的符號連結測試各一項。13 種狀態乘上四個里程碑共 52 格，結論及結束碼全數符合預期。 |
+| [隔離回歸](../tests/ci_62.py) | 首輪執行 266 項，264 項通過，失敗和錯誤均為零。另新增一項跨 Python 版本的斷言比對測試。Windows 略過 POSIX 目錄權限及主機不支援的符號連結測試各一項。13 種狀態乘上四個里程碑共 52 格，結論及結束碼全數符合預期。 |
 | [發行檔核對](../tests/verify_release.py) | Skill ZIP、VSIX 及原始目錄內的 130 個 Skill 檔案逐位元組一致。另查核歷史版本、舊工作保留、安裝衝突及中斷復原。 |
 | [範例重播](../tests/release_examples.py) | 完成會員、調撥、交易重送與通知四項合成工作，各通過 36、5、2、37 個產品測試。練習包重開均停在 PENDING，沒有開工指示。另附未核定的詞彙練習。 |
 | [觀測分檔](../tests/replay_review65.py) | 五個具名測試各寫一檔，觀測齊全才通過。五個測試都綠但一項讀值不符時為 FAILED。再跑一次只寫四檔時為 UNVERIFIED。 |
@@ -62,7 +62,11 @@
 | [編輯器指令](../vscode-extension/test/commands.test.js)和[執行器](../vscode-extension/test/runner.test.js) | 9 項通過，核對選組、取消保存、提交批次、讀取缺漏及明確開工。 |
 | [VS Code 實機](../vscode-extension/test/smoke.py) | 隔離設定檔安裝最終 VSIX，載入 37 個命令。核對調撥練習的 38 個 ID、17 個待審組、3 個業務詞與別名核定項。未正式送審仍為 PENDING。 |
 
-完整回歸執行期間另修訂四份 Markdown 的換行與開工提示，已比對最終 Skill ZIP 的所有程式及測試位元組均與回歸版本相同。最終封裝另跑覆核重播、發行檔核對及 VS Code 實機測試。封裝時固定 Markdown 為 LF，並檢查工作區與發行包內容相符。Windows 環境變數 PATH 過長時只縮短打包子程序的路徑。使用者的系統設定維持原狀。各檔完整 SHA-256 見[校驗清單](../dist/SHA256SUMS.txt)。
+### 跨 Python 版本的修正
+
+首輪跨平台測試發現，Python 3.11 讀取 3.14 建立的會員範例時，將第 24 行未改動的 `assertRaises` 誤報為刪除。兩個版本的 `ast.dump` 對空的 `keywords` 欄位採用不同格式。改用語法樹的節點、欄位與值記錄斷言，保留測試語意的差異，忽略空欄位的格式差異。新增的回歸測試在本機 Python 3.11、3.12、3.13、3.14 都通過。四個版本仍能分辨例外類別、關鍵字參數與常數型別的差異。用四個版本分別重開由 3.14 產生的會員範例，移除測試基準時都會擋下驗收，還原後都回到 `COMPLETE`。
+
+封裝時固定 Markdown 為 LF，並檢查工作區與發行包內容相符。Windows 環境變數 PATH 過長時只縮短打包子程序的路徑。使用者的系統設定維持原狀。各檔完整 SHA-256 見[校驗清單](../dist/SHA256SUMS.txt)。
 
 ### 重現方式
 
@@ -80,4 +84,4 @@ python -I -B -X utf8 tests/verify_release.py
 
 ## 驗證邊界
 
-靜態掃描對不同語言的支援有差異，需由審查者核對動態行為、等價替代及漏列測試。工具能比對版本、檔案和收據，無法自行證明發言人身分或人工觀測真實性。[CI 工作流程](../.github/workflows/harness-65.yml)涵蓋 Windows 和 Ubuntu，完整回歸安排在 Python 3.11 和 3.14，3.12 和 3.13 僅執行語法檢查子集。上述數據取自 Windows 本機，跨平台結果見[6.5.0 發行分支的 GitHub Actions 紀錄](https://github.com/dennis8499/Harness/actions/workflows/harness-65.yml?query=branch%3Arelease%2F6.5.0)。[關卡範例](ci-gate-v6.5.yml)使用固定版本及 SHA-256。本機核對使用本機 ZIP。使用公開下載網址時請核對[正式發行版](https://github.com/dennis8499/Harness/releases/tag/v6.5.0)的校驗清單。
+靜態掃描對不同語言的支援有差異，需由審查者核對動態行為、等價替代及漏列測試。工具能比對版本、檔案和收據，無法自行證明發言人身分或人工觀測真實性。[CI 工作流程](../.github/workflows/harness-65.yml)涵蓋 Windows 和 Ubuntu，完整回歸安排在 Python 3.11 和 3.14，3.12 和 3.13 執行語法檢查子集及跨版本斷言比對測試。上述數據取自 Windows 本機，跨平台結果見[6.5.0 發行分支的 GitHub Actions 紀錄](https://github.com/dennis8499/Harness/actions/workflows/harness-65.yml?query=branch%3Arelease%2F6.5.0)。[關卡範例](ci-gate-v6.5.yml)使用固定版本及 SHA-256。本機核對使用本機 ZIP。使用公開下載網址時請核對[正式發行版](https://github.com/dennis8499/Harness/releases/tag/v6.5.0)的校驗清單。

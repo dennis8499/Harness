@@ -297,6 +297,26 @@ class Groups(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"混用"):
             runtime.collect(check,directory,{})
 
+    def test_python_assertion_digest_is_portable(self):
+        import test_protection as protection
+        from workspace import hash_object
+
+        def identify(statement):
+            return protection.inventory("test_member.py",statement.encode())["assertions"][0]["digest"]
+
+        # ast.dump shows keywords=[] in Python 3.11 and omits it in 3.14.
+        # Bind the actual parsed values, not the interpreter's display format.
+        def name(value):
+            return ["Name", {"id":repr(value),"ctx":["Load",{}]}]
+        call=["Call",{"func":["Attribute",{"value":name("self"),"attr":repr("assertRaises"),
+                                           "ctx":["Load",{}]}],"args":[name("ValueError")]}]
+        expected=hash_object(["assert",call])
+        self.assertEqual(identify("self.assertRaises(ValueError)"),expected)
+        self.assertEqual(identify("self.assertRaises( ValueError )  # same assertion"),expected)
+        self.assertNotEqual(identify("self.assertRaises(TypeError)"),expected)
+        self.assertNotEqual(identify("self.assertRaises(ValueError, msg='different')"),expected)
+        self.assertNotEqual(identify("assert obj == 0"),identify("assert obj == False"))
+
     def test_inspect_and_test_scope(self):
         import test_protection as protection
         source=b"""public void Inspect() {

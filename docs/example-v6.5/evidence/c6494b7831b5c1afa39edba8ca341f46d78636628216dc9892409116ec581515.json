@@ -1,5 +1,5 @@
 {
-  "inputs": "bcde3c4fe7014776fcf0f05a492d20ee11f577e7db2752679d29172016a3e3c5",
+  "inputs": "a26aef0484ccf9054a1735a9ff71425ebb47962c8f0860bb5d89f703326112fc",
   "input_hashes": {
     "ledger.json": "4311a3a243176a1a25494361625be201e1e3bd5903dc88708ca38e6884b05b29",
     "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
@@ -35,8 +35,8 @@
     "mutants.py": "131ee62d2856b918632be4d020e96b5987c0a9fbb681cd3a894289c6815dcb73",
     "test_properties.py": "205852bedc27134e1c46c1db6df3ba355fd5a818be471b3669a060852bc4bebc",
     "context.md": "268b9decd90e77d43a9aa72c2a23a57e3aeb5d9a8b22649508f8119bd6b87fdc",
-    "verification/results.json": "354545995aee309766a832f87dd68d9d65881b1b53b9e509eb90afd4a87a55d8",
-    "development-spec.md": "b910a18672e6d32c8330311aa7208f7bb228e4bc832ed47f729a7b0260b56de3",
+    "verification/results.json": "314d288ace78b72bc72397822527b11403a17a20e5e20864dca24420cb1ccaa1",
+    "development-spec.md": "d8c369dfdd823e0c88db0093fccb44fb7881b5da10b97559157450ed37481be6",
     "verification/counterexamples.json": "461d080c98fc312c4e5758763fbcc8c5d4d525f622bd02d0bae8dc438e07887e",
     "proofs": {},
     "tool/architecture.py": "ca01d137d291e109302cbab0bc1cc0973bd93cdba5cb28cc7c42b0f0b6533797",
@@ -77,7 +77,7 @@
     "tool/semantics.py": "29e3f769531234556f3c1d7ffbb1494dc7489c39d882914fd4fc3e1d2e78e563",
     "tool/source_units.py": "1a65a6c963a9473fb831b8efa81727af5f21ceaabff6286ca37283a45d9aa0b2",
     "tool/static_checks.py": "46d1876761daafbcdfb1078bb8e2904b06b88e00d7c721a513846840a1134f02",
-    "tool/test_protection.py": "30d004ada434db7178742c50ce576ea18bcf8462219407fb69be71dcfe613f35",
+    "tool/test_protection.py": "6c686f930e0e151e49ce6c4edaa411e6b98da8c218cec5b0fdeedfe75eb01135",
     "tool/traceability.py": "82f5c019f9df769b84a95127983b961cbc50042c2d1124a0fd034380e5be8630",
     "tool/tracing.py": "5335494c96a7332df723f9b3a785e4edcd9c61e28dfdc16ab99ce00e84956552",
     "tool/verify.py": "2d23e3ed0174e0c7a9e72098918c4dacb4d9284cc524f52fc594832923b806c6",
@@ -1923,7 +1923,7 @@
     }
   },
   "report": {
-    "time": "2026-12-25T10:29:05+00:00",
+    "time": "2026-12-25T10:48:41+00:00",
     "versions": {
       "python": "3.14.7",
       "uv": "0.13.1",
@@ -3092,7 +3092,7 @@
     "evidence": {},
     "questions": [],
     "status": "VERIFIED",
-    "document_sha256": "b910a18672e6d32c8330311aa7208f7bb228e4bc832ed47f729a7b0260b56de3",
+    "document_sha256": "d8c369dfdd823e0c88db0093fccb44fb7881b5da10b97559157450ed37481be6",
     "counterexamples_sha256": "461d080c98fc312c4e5758763fbcc8c5d4d525f622bd02d0bae8dc438e07887e"
   },
   "context": "本機範例沿 sample/profile.html 的 displayName 追至 sample/member.py 的 update_profile，最後寫入 sample/schema.sql 的 members.display_name。現有表單、處理器與 CHECK 上限均為 50。基準測試使用記憶體 SQLite。\n",
@@ -3100,8 +3100,8 @@
     "member": {
       "kind": "local",
       "revision": "64debff82479cc5197e561d375b994e9476ddff51c4ebac5c1429ee9b580f70d",
-      "sha256": "61d201e7956220ca12fac36af7c29b432fe3842a02380500404ad3f447f2d693",
-      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-25T10:29:04.983071+00:00"
+      "sha256": "1c24d342275ff9e5a8c3f26ad4d9421adac5d2f831b610d8b7a4ff5747cea154",
+      "summary": "確認現有表單與 API、SQLite 的 50 字限制　OK / Ran 3 tests，2026-12-25T10:48:41.821908+00:00"
     }
   }
 }

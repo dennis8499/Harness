@@ -18,6 +18,18 @@ ASSERT = re.compile(r"(?:\b(?:Assert(?:\.\w+)?\.\w+|assert(?:\.\w+)?|expect(?:\.
                     r"(?:<[^;()]+>)?\s*\(|\.Should\s*\(\s*\))[^;]{0,4096}(?:;|$)",re.I)
 
 
+def _assertion_tree(value):
+    """Use AST structure, independent of version-specific ast.dump formatting."""
+    if isinstance(value,ast.AST):
+        fields = {key:_assertion_tree(item) for key,item in ast.iter_fields(value)
+                  if item is not None and item != []}
+        return [type(value).__name__,fields]
+    if isinstance(value,list):
+        return [_assertion_tree(item) for item in value]
+    # Literal type and spelling matter, including bytes, complex numbers and bools.
+    return repr(value)
+
+
 def inventory(path, raw, declared=False):
     if not (declared or TEST_PATH.search(path)):
         return None
@@ -41,11 +53,11 @@ def inventory(path, raw, declared=False):
             if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)) and node.name.startswith("test"):
                 add(tests,"test",node.name,node.lineno)
             if isinstance(node,ast.Assert):
-                add(assertions,"assert",ast.dump(node.test),node.lineno)
+                add(assertions,"assert",_assertion_tree(node.test),node.lineno)
             if isinstance(node,ast.Call):
                 name = getattr(node.func,"attr",getattr(node.func,"id",""))
                 if name.startswith(("assert","fail")):
-                    add(assertions,"assert",ast.dump(node),node.lineno)
+                    add(assertions,"assert",_assertion_tree(node),node.lineno)
             if isinstance(node,(ast.Attribute,ast.Name)):
                 name = getattr(node,"attr",getattr(node,"id",""))
                 if SKIP.search(name):

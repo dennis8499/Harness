@@ -19,7 +19,7 @@
   "kind": "local",
   "snapshot_version": 2,
   "exit": 0,
-  "output_sha256": "e071905dfd5c19465b9a1009d46209c217eb219098a07b35857d669b509ee5ea",
+  "output_sha256": "e0337cbabd3150ba001cd9c6f4cc3f36cd423384e4d537d72c5d3de0b78317c0",
   "argv": [
     "{python}",
     "-B",
@@ -35,5 +35,5 @@
     "OK",
     "Ran 3 tests"
   ],
-  "time": "2026-12-25T10:29:04.983071+00:00"
+  "time": "2026-12-25T10:48:41.821908+00:00"
 }
