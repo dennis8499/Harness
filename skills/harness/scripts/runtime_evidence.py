@@ -4,6 +4,8 @@ import re
 from reconcile import equal, read_json, require, text
 
 ENV = "HARNESS_RUNTIME"
+DIR_ENV = "HARNESS_RUNTIME_DIR"
+PARTS = "observations"
 FILE = "runtime.json"
 
 
@@ -14,6 +16,8 @@ def _value(value):
 
 
 def specification(check):
+    require(check.get("runtime_mode","single") in ("single","fragments") and
+            ("runtime_mode" not in check or "runtime" in check),"無效的執行期觀測輸出模式")
     if "runtime" not in check:
         return {}
     rows = check["runtime"]
@@ -35,15 +39,34 @@ def specification(check):
 
 
 def collect(check, directory, info):
-    path = directory / FILE
-    require(path.is_file() and not path.is_symlink() and path.resolve().parent == directory.resolve()
-            and not directory.is_symlink() and path.stat().st_size <= 1024 * 1024,
-            "缺少本次 runtime.json，或檔案無效")
-    try:
-        rows = read_json(path)
-    except (OSError, ValueError, RecursionError) as exc:
-        raise ValueError("本次 runtime.json 無法讀取") from exc
     required = specification(check)
+    path = directory / FILE
+    folder = directory / PARTS
+    require(not directory.is_symlink(),"無效的執行期目錄")
+    if check.get("runtime_mode")=="fragments":
+        require(folder.is_dir() and not folder.is_symlink() and folder.resolve().parent==directory.resolve()
+                and not path.exists() and not path.is_symlink(), "缺少觀測目錄或混用 runtime.json")
+        paths=[]
+        for part in folder.iterdir():
+            require(part.suffix==".json" and len(paths)<len(required), "觀測分檔格式或數量不符")
+            paths.append(part)
+        parent = folder
+    else:
+        paths,parent = [path],directory
+        require(not folder.exists(), "不可混用觀測分檔")
+    rows=[]
+    size=0
+    for part in paths:
+        require(part.is_file() and not part.is_symlink() and part.resolve().parent==parent.resolve(),
+                "缺少本次 runtime.json，或檔案無效")
+        size+=part.stat().st_size
+        require(size<=1024*1024,"執行期觀測超過容量限制")
+        try:
+            batch=read_json(part)
+        except (OSError, ValueError, RecursionError) as exc:
+            raise ValueError("本次 runtime.json 無法讀取") from exc
+        require(isinstance(batch,list) and batch,"執行期觀測筆數不符")
+        rows.extend(batch)
     require(isinstance(rows, list) and len(rows) == len(required), "執行期觀測筆數不符")
     actual = {}
     for row in rows:

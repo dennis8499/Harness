@@ -8,7 +8,7 @@
 
 [情境與架構驗證](../architecture.md)　審查 ARCH-CASES 與 ARCH-C1～ARCH-C3。先用需求方的話還原操作與結果，再反查圖上的每條關係、保留行為及未列的依賴。
 
-[統一領域語言](../ubiquitous-language.md)　先從原話和程式碼獨立盤點，再逐項審查 TERM、ALIAS、TECH 的定義、上下文、核定證據和漏列項目。交付時附同版 GLOSSARY.md。
+[統一領域語言](../ubiquitous-language.md)　先從原話和程式碼獨立盤點，再逐項審查 TERM、ALIAS 的定義、上下文及核定證據，再查 TECH 的對照與漏列項目。交付時附同版 GLOSSARY.md。
 
 先讀原話與現況，獨立寫出控制組和反例。再依[反例探索](../exploration.md)核對逐句規則、探測結果、未決問題及決議的回歸證據。核對排除理由與原文，拒絕僅靠覆蓋數字結案。
 
@@ -18,6 +18,6 @@
 
 v6 逐一從原始來源追查 FE、BE、DB，核對跨層欄位對照、轉換、拒絕行為、修改位置、遷移及復原。嘗試找出三層一致卻共同違反需求的反例。將每個設計編號及不適用的理由納入 coverage。
 
-獨立推導後執行 `workflow.py review-template <id>`，核對每個 ID、來源、關聯及未結缺陷。由審查者逐項寫出 `judgment` 和可查核的 `evidence`。禁止用腳本把清單、原文或編號批次改寫成結論。將非阻擋文字修正合併至下一次必要修訂。跨版沿用缺陷編號，結案填 `resolutions`。
+獨立推導後依[分組覆核](../group-review.md)核對每個 ID、來源、關聯及未結缺陷。每個情境寫明判斷與具體證據，對每項高風險另寫判斷。禁止用腳本把清單、原文或編號批次改寫成結論。將非阻擋文字修正合併至下一次必要修訂。跨版沿用缺陷編號，結案填 `resolutions`。
 
-以 `workflow.py review-plan <id> --file plan-review.json` 記錄這一版結果。修正阻擋項後重驗並重審完整版本。仍需使用者介入時，依[清單交接](../questioning.md)列出相關發現與需補資料或決策。READY 後結清本次清單（如有），核對 `summary <id>` 並逐項列明待實測事項。只要求規劃時在此結束，已有實作指示則帶本版 revision 接續。
+以 `workflow.py review-plan <id> --file plan-review.json` 記錄這一版結果。修正阻擋項後重驗並重審有影響和高風險的情境。仍需使用者介入時，依[清單交接](../questioning.md)列出相關發現與需補資料或決策。READY 後結清本次清單（如有），核對 `summary <id>` 並逐項列明待實測事項。只要求規劃時交付並提示「如要開始實作，請回覆『請開始實作』」。已有實作指示則帶本版 revision 接續。

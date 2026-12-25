@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from report import encode
 
 import architecture
 import claims
@@ -185,12 +186,13 @@ def _inspect(work):
 def compact(data):
     """A CLI projection only. Preserve the answer revision, actionable IDs and exit status."""
     small = {k:data[k] for k in ("work","phase","state","target","can_begin","owner","next","reason",
+             "start_instruction","review_progress","subject","review_subject","failed","missing","specification",
              "file","preserved","revision","answer_revision","sheet_warning","pending","pending_decisions",
              "decision_count","gap_count","blocked","counts","owners","matches","semantic_gap_count","uat","uat_count","source_count")
              if k in data}
     if "language" in data:
         lang = data["language"]
-        small["language"] = {k:lang[k] for k in ("state","total","confirmed","pending","reviewed") if k in lang}
+        small["language"] = {k:lang[k] for k in ("state","total","confirmed","technical","pending","reviewed") if k in lang}
     if "questions" in data:
         small["questions"] = [{k:q[k] for k in ("id","prompt","options","recommend","depends") if k in q}
                               for q in data["questions"]]
@@ -225,4 +227,37 @@ def compact(data):
     if "candidates" in content:
         c = content["candidates"]
         small["candidate_count"] = len(c) if isinstance(c,list) else c
+    if data.get("test_protection"):
+        small["test_protection_count"]=len(data["test_protection"])
+    if "review_progress" in small:
+        small.setdefault("owner","agent")
+    # Keep a stable count and lookup route when long excerpts would crowd out the next step.
+    for key in ("decisions","questions","diagnostics","probes","pending","language","missing","failed",
+                "pending_decisions","answered","blockers","gaps","problems","reason","next"):
+        if len(encode(small))<=8192:
+            break
+        if key not in small:
+            continue
+        small["more"]="完整內容請用 status --brief 或相同命令移除 --compact"
+        value=small[key]
+        if isinstance(value,list):
+            small[key+"_count"]=len(value)
+            while value and len(encode(small))>8192:
+                small[key]=value=value[:len(value)//2]
+            if key=="questions" and data["questions"] and not value:
+                small["questions"]=[dict(id=data["questions"][0]["id"])]
+        elif key=="language":
+            small[key]=dict(value,pending=value.get("pending",[])[:3])
+        elif isinstance(value,str):
+            small[key]=value[:200]
+    if len(encode(small))>8192:
+        essential = {"work","state","phase","can_begin","owner","subject","revision","target",
+                     "review_subject","start_instruction","review_progress","more","answer_revision"}
+        minimal = {k:v for k,v in small.items() if k in essential}
+        for key in ("questions","failed","missing","pending","blockers","diagnostics"):
+            if isinstance(data.get(key),list):
+                minimal[key+"_count"]=len(data[key])
+        if "questions" in data:
+            minimal["questions"]=[dict(id=q["id"]) for q in data["questions"][:5]]
+        return minimal
     return small

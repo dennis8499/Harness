@@ -32,7 +32,14 @@ def run():
     subprocess.run([str(CODE),*args,"--install-extension",str(VSIX)],**flags,timeout=120,check=True)
     installed, = (tmp/"extensions").glob("local-harness.harness-workflow-*")
     receipt=tmp/"host.json"
-    env.update(HARNESS_RECEIPT=str(receipt),HARNESS_EXTENSION=str(installed),HARNESS_PYTHON=str(PY))
+    bootstrap=installed/"skills/harness/scripts/bootstrap.py"
+    def setup(flag):
+        ready=subprocess.check_output([str(PY),"-I","-B","-X","utf8",str(bootstrap),flag],**flags,timeout=180)
+        assert ready.startswith(b"READY "),ready
+        return ready.decode().strip()[6:]
+    python=setup("--setup-only")
+    setup("--setup-csharp")
+    env.update(HARNESS_RECEIPT=str(receipt),HARNESS_EXTENSION=str(installed),HARNESS_PYTHON=python)
     command=[str(APP),*args,"--disable-updates","--disable-workspace-trust","--disable-gpu",
              "--skip-welcome","--skip-release-notes","--disable-telemetry",
              "--extensionDevelopmentPath="+str(installed),"--extensionTestsPath="+str(HERE/"host.js"),str(workspace)]

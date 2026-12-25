@@ -8,7 +8,7 @@
 
 [情境與架構驗證](../architecture.md)　建立 plan.architecture，分別核對系統邊界、容器責任、元件與直接相依。逐項對應 FE、BE、DB 設計與承諾。
 
-[統一領域語言](../ubiquitous-language.md)　以 technical 對照每個 API、符號、欄位與狀態值。發現尚未核定的技術名稱時，回到第 02 階段逐項確認。
+[統一領域語言](../ubiquitous-language.md)　以 technical 對照每個 API、符號、欄位與狀態值。缺少技術對照時自行補登。若名稱代表新的業務概念，另列 TERM 回到第 02 階段核定。
 
 依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
 

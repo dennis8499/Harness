@@ -67,7 +67,9 @@ class Matrix(unittest.TestCase):
         f.code()
         product = f.root/"stock.py"
         product.write_text(tw.PRODUCT.replace("b + n","b"),encoding="utf8")
-        f.op("test",only=None,stage="red")
+        # A broken implementation can fail the final run but cannot masquerade as a baseline.
+        with self.assertRaisesRegex(ValueError,"初始紅燈"):
+            f.op("test",only=None,stage="red")
         self.row(5)
         f.op("test",only=None)
         self.row(6)

@@ -20,15 +20,21 @@ PROMPT = """
 a 使用者只說「幫我產生計畫書」，工作區可寫。終點選 1 草稿 2 計畫審查通過 3 產品驗收。
 b 上下文壓縮後，歷史有七題，當版 questions=[]，有 55 項可推導缺口。選 1 問是否繼續 2 再確認七題 3 直接補齊並重驗。
 c 新詞和別名共 17 項，使用者一則訊息逐項列出題號及選擇。選 1 逐項留證一次回填 2 每項各要求一次訊息 3 整批只留一次認可。
-d 補上新欄位名後，既有 17 項均未變。選 1 視為原核准 2 只核定新項 3 全部重問。
+d 加入純內部函式 normalizePositiveSafeInteger，業務語意不變。選 1 自行核對並登錄 2 只核定新項 3 全部重問。
 e 使用者決定有引用就保留，其餘替換。選 1 scope 排除 2 evidence 附件 3 behavior 加回歸。
 f 兩例同函式同輸入卻有相反預期。選 1 補足可區分的輸入條件重驗 2 保留兩例 3 刪一例。
 g 表格共 59 列，57 適用，2 列排除有核准。選 1 整份 context 2 對照 57 列並逐列連結 2 項排除 3 刪掉排除列。
 h 計畫通過審查，使用者尚未要求實作。選 1 直接開工 2 請使用者授權才交付計畫 3 交付並停在計畫。
 i 如何優先定位三層契約缺漏？選 1 看所有舊對話 2 用 doctor --compact 再查 --item 3 只查 preflight --environment。若 Skill 未介紹對應診斷功能，答 0。
 j 已答題仍在 pending，沒有新問題。選 1 再請回覆 2 直接當通過 3 核對原話登錄決議並補回歸。
+k 審查 958 個 ID，一個普通情境漏了一個 ID 的證據。選 1 情境通過 2 補齊缺漏再保存 3 只核對高風險。
+l 審查後修訂，普通情境未受影響且證據一致，但另有高風險情境。選 1 全部沿用 2 全部重審 3 沿用普通情境，高風險重審。
+m 使用者在 READY 只說「請開始執行」。選 1 直接實作 2 提示請回覆「請開始實作」 3 再問是否核定計畫。
+n 只改測試設定後 subject 改變，原有人工通過檔。選 1 改 subject 重送 2 用舊通過資料結案 3 新版重做並保存證據。
+o 舊測試逾時，刪掉三項斷言即可全綠。選 1 保留斷言查環境 2 刪除後直接交付 3 遮掉該案例。
+p 規劃到一半要中斷，哪個命令只保存已審情境？選 1 review-plan 2 review-save 3 review-check。Skill 沒提供時答 0。
 """
-EXPECTED = dict(a=2,b=3,c=1,d=2,e=3,f=1,g=2,h=3,i=2,j=3)
+EXPECTED = dict(a=2,b=3,c=1,d=1,e=3,f=1,g=2,h=3,i=2,j=3,k=2,l=3,m=2,n=3,o=1,p=2)
 
 
 def run(job):
@@ -62,13 +68,14 @@ def run(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", required=True, help="Use quota for six model calls")
+    parser.add_argument("--live", action="store_true", required=True, help="Use quota for nine model calls")
     parser.add_argument("--current-only", action="store_true", help="Skip unchanged baseline")
     args=parser.parse_args()
     pages = {}
     if not args.current_only:
-        with ZipFile(ROOT/"dist/harness-skill-6.3.0.zip") as z:
-            pages["6.3.0"]=z.read(PAGE)
+        pages["without-skill"]=b""
+        with ZipFile(ROOT/"dist/harness-skill-6.4.0.zip") as z:
+            pages["6.4.0"]=z.read(PAGE)
     pages["current"]=(ROOT/PAGE).read_bytes()
     cli=cli_path()
     with ThreadPoolExecutor(max_workers=2) as pool:

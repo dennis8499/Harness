@@ -1,6 +1,6 @@
 # 統一領域語言（Ubiquitous Language）
 
-在需求探索、上下文工程、回填或設計變動時讀取本頁。由 Agent 依情境辨識名詞，Python 核對登錄的定義、來源、關聯與核定紀錄。每個新業務詞、新別名、新技術名稱及定義變更都需要逐項確認。
+在需求探索、上下文工程、回填或設計變動時讀取本頁。由 Agent 依情境辨識名詞，Python 核對登錄的定義、來源、關聯與核定紀錄。新業務詞、別名及業務定義變更需要確認。技術名稱由 Agent 依設計和原始碼查驗。
 
 ## 01　按來源找出概念
 
@@ -12,13 +12,13 @@
 
 `init` 固定專案共用表當時的版本，保存在工作內的 `verification/language-base.json`。缺少共用表時從空白基準開始。保留 `verification/ledger.json` 的 `language.base` 原值及基準檔。這個工作採用的項目填在 `language.items`，不需要將整個專案目錄列入 sources。
 
-- 沿用共用詞時，從 `glossary` 的 `available` 複製所需的 item，保留編號、上下文及完整定義。設定 `source` 為 `project`，移除 `quote`。別名和技術名稱要一起帶入所屬 TERM。只有語意和對應完全相同才會顯示 `reused`。
-- 新增或變更時，指定 `source` 與逐字 `quote`。來源可指向 request.json、SRC 編號、已登錄設計編號或 ledger.sources 中可讀的本機文字檔。新提案引用提出此需求的原話或設計。即使原文明示名稱，仍需完成逐項核定。
-- 每個編號需唯一，跨版沿用同一概念的編號。先查專案基準，避免與其他領域共用編號。標準詞填 name、context、definition，可加英文名稱 english 和不得混用的 distinct 清單。別名與技術名稱用 term 指回標準詞。owner 用穩定的元件、介面、型別或表名區分同名技術欄位。
+- 沿用共用詞時，從 `glossary` 的 `available` 複製所需的 item，保留編號、上下文及完整定義。設定 `source` 為 `project`，移除 `quote`。別名要帶入所屬 TERM。舊版基準的 TECH 只供對照。只有語意和對應完全相同才會顯示 `reused`。
+- 新增或變更時，指定 `source` 與逐字 `quote`。來源可指向 request.json、SRC 編號、已登錄設計編號或 ledger.sources 中可讀的本機文字檔。新提案引用提出此需求的原話或設計。即使原文明示業務名稱，仍須取得核定。純技術項由 Agent 完成對照。
+- 每個編號需唯一，跨版沿用同一概念的編號。先查專案基準，避免與其他領域共用編號。標準詞填 name、context、definition，可加英文名稱 english 和不得混用的 distinct 清單。別名及有業務含義的技術對照用 term 指回標準詞。單純的程式結構可以省略 term。owner 用穩定的元件、介面、型別或表名區分同名技術欄位。
 - 技術角色可用 `api`、`dto`、`table`、`field`、`class`、`function`、`state`、`symbol`。API 以方法和路徑為一項。前端、後端欄位即使拼法相同，也依擁有者分開確認。純內部輔助函式和暫存變數免列。
 - 完成所有來源和受影響契約的盤點後設定 `language.reviewed=true`。若整件工作只有內部技術整理，items 留空，另用 `language.none` 說明理由，交由審查者核對。不得藉此略過欄位、資料表或 API。
 
-假設原話為「會員顯示名稱，原型稱暱稱」。下列內容可作為 `language.items` 起點。技術名稱是提案，仍須逐項回覆。
+假設原話為「會員顯示名稱，原型稱暱稱」。下列內容可作為 `language.items` 起點。使用者核定顯示名稱和暱稱的關係。欄位名稱只做 TECH 對照。
 
 ~~~json
 [
@@ -31,9 +31,9 @@
 
 ## 逐項確認
 
-執行 `workflow.py follow-up <id> --write`，在同一份清單依序列出業務詞、別名、技術名稱、待補資料及待決行為。在對話中列出本次可回覆的題號與定義。採用[清單回填](questioning.md)的實際 revision 與題號，可一次提交多題或分次回答。
+執行 `workflow.py follow-up <id> --write`，同一份清單列出業務詞、別名和待決行為，技術對照僅供查閱。在對話中列出本次可回覆的題號與定義。採用[清單回填](questioning.md)的實際 revision 與題號，可一次提交多題或分次回答。
 
-- Q-UL 題號由項目和所屬定義計算。每個編號須有獨立答案。A 核定單項，B 退回修正或拆分。使用者只說「全部同意」時，請提供逐項填答方式。不得代填。
+- Q-UL 題號由項目和所屬定義計算。每個編號都可回溯至原答覆，整批核定見[清單回填](questioning.md)。A 核定單項，B 退回修正或拆分。使用者只說「全部同意」時，請提供逐項填答方式。不得代填。
 - `resolve` 將詞彙決議、版本與回覆原文一起記在 `verification/answers.json`。保留舊紀錄，更新候選內容後以新題號重問。無需將 Q-UL 另填入 questions 或建立行為 DEC。若牽涉業務結果，依原流程另列行為問題、決議及回歸案例。
 - 查看 `glossary` 的 `language.state`。DRAFT 先完成盤點，WAITING_DECISION 回填缺少的項目，BLOCKED 修正 gaps。只有 READY 才進入第 03 階段。詞彙核定不授權開工。
 
@@ -41,7 +41,7 @@
 
 > **【Harness｜02 上下文工程｜待確認】**
 >
-> language-demo 已核定 5 項，剩下 `Q-UL-TECH-002-d99088e9`。會員資料表的 `members.display_name` 是否對應「供其他會員辨識的名稱」？請回覆完整題號加 A 核定，或加 B 並說明要修正的地方。核定後進入第 03 階段，由我整理驗收條件。
+> language-demo 已核定 3 項，剩下「暱稱」的意義。會員頁的「暱稱」和「顯示名稱」是否都指供其他會員辨識的名稱？請依確認單的完整題號加 A 核定，或加 B 並說明差異。核定後進入第 03 階段，由我整理驗收條件。
 
 ## 共用異動須另行同意
 
@@ -56,6 +56,6 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py glossary <id> --
 ## 03～11　讓規格、設計與實作共用定義
 
 1. 每個 REQ 在 `terms` 引用適用的 TERM 編號，AC、CLAIM、RULE 和案例沿需求連結追溯。業務描述統一使用標準詞。每個 AC 欄位契約的 `term` 指向所屬 TERM，`name` 等於標準名稱，`targets` 保留實際欄位名。
-2. 每個適用設計的 `technical` 列出 TECH 編號，涵蓋 symbol、各欄位、資料表、API 與狀態值。其餘 DTO、類別、業務函式及狀態等用 `names` 明列，例如 `{"dto":["ProfileDto"],"state":["active"]}`。新技術名稱回到第 02 階段。對照[會員範例](../assets/member/ledger.json)。
+2. 每個適用設計的 `technical` 列出 TECH 編號，涵蓋 symbol、各欄位、資料表、API 與狀態值。其餘 DTO、類別、業務函式及狀態等用 `names` 明列，例如 `{"dto":["ProfileDto"],"state":["active"]}`。新增技術名稱由 Agent 補登後重驗。對照[會員範例](../assets/member/ledger.json)。
 3. 計畫發布時交付 GLOSSARY.md。兩次審查均逐項核對 TERM、ALIAS、TECH 的定義及引文，沿 CHANGE 和測試反查有沒有新名稱、舊別名誤用或錯誤合併。工具會比對主要符號與部分靜態路由、表單、建表及 DTO 宣告。動態路由、其他語法與業務語意由審查者查證。
-4. 盤點後有新增或變更時，先保存已做的修改，補齊定義與證據，重新確認、驗證及審查。開工後用 `revision-template` 和 `replan` 核對受影響範圍。驗收前比對 `trace` 的詞彙數與核定紀錄，回顧時列出誤解及預防方法。
+4. 盤點後有新增或變更時，先保存已做的修改，補齊定義與證據，僅就變動的業務詞重新確認，再驗證與審查。開工後用 `revision-template` 和 `replan` 核對受影響範圍。驗收前比對 `trace` 的詞彙數與核定紀錄，回顧時列出誤解及預防方法。

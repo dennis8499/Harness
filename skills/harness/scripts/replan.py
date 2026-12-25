@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import subprocess
 
-from delivery import archived, last
+from delivery import archived, last, start_authorization
 from reconcile import require
 from report import file_hash
 from workspace import SNAPSHOT_VERSION, git_worktree, hash_object, matches, rows
@@ -95,3 +95,25 @@ def product_origin(frozen):
         excluded = set(impact.get(key, {}).get("artifacts", []))
         result[key] = {n: h for n, h in original.items() if n not in excluded}
     return result
+
+
+def renewable_grant(work,events,frozen):
+    """Only renew after an actual start, for an unchanged business and write scope."""
+    start = last(events,"begin")
+    if not start or not frozen.get("replan"):
+        return None
+    prior = _started_plan(work,events,start)
+    first = last(events[:events.index(start)],"plan",revision=start["revision"])
+    grant = start_authorization(events[events.index(first):],start)
+    if not grant:
+        return None
+    def scope(record):
+        plan, ledger = record["plan"], record["ledger"]
+        # Commands and technical bindings may change, user-facing commitments may not.
+        business = {k:v for k,v in ledger.items() if k not in ("language","development")}
+        terms = [v for v in ledger["language"]["items"] if not v["id"].startswith("TECH-")]
+        plan_scope = {k:v for k,v in plan.items() if k not in ("checks","architecture","summary_cases")}
+        return [plan_scope,business,terms,record["guards"],record["context"]]
+    if hash_object(scope(prior)) == hash_object(scope(frozen)):
+        return grant
+    return None

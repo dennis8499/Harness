@@ -73,7 +73,7 @@ def check_examples():
                                                       "/.harness/backups/", "/.verify-requirements/")), path
         sheet = examples.read("language/.harness/specs/language-demo/FOLLOW-UP.md")
         assert sheet == (ROOT/f"docs/language-demo-v{SERIES}.md").read_bytes()
-        assert sheet.count(b"### Q-UL-") == 6 and "。。" not in sheet.decode("utf-8")
+        assert sheet.count(b"### Q-UL-") == 4 and b"### Q-UL-TECH" not in sheet and "。。" not in sheet.decode("utf-8")
         for name, count, mutations, faults in (("member",19,11,8),("transfer",5,4,3),("retry",2,2,2),("notification",19,11,9)):
             prefix=f"{name}/.harness/specs/{name}-demo/"
             def load(path):
@@ -140,11 +140,11 @@ def check_examples():
                     target.parent.mkdir(parents=True,exist_ok=True)
                     target.write_bytes(sample.read(name))
         preview = command("glossary",key)
-        assert preview["state"]=="WAITING_DECISION" and len(preview["language"]["pending"])==6
+        assert preview["state"]=="WAITING_DECISION" and len(preview["language"]["pending"])==4
         assert not preview["proposal"]
         assert command("status",key,"--brief")["phase"]=="context-engineering"
         shared = root/".harness/ubiquitous-language.json"
-        for n, left in [(2,4),(4,0)]:
+        for n, left in [(2,2),(2,0)]:
             draft = command("follow-up",key)
             questions = draft["language"]["questions"][:n]
             answers=[dict(id=q["id"],choice="A",source="reply",quote=q["id"]+" 選 A") for q in questions]
@@ -153,10 +153,10 @@ def check_examples():
             assert len(result["language"]["questions"])==left and not result["can_begin"]
             progress=command("status",key,"--brief")
             assert progress["phase"]==("context-engineering" if left else "specification"),progress
-            assert progress["language"]["confirmed"]==6-left and not progress["can_begin"]
+            assert progress["language"]["confirmed"]==4-left and not progress["can_begin"]
             assert not shared.exists()
         approved=command("glossary",key)
-        assert approved["state"]=="READY" and len(approved["changes"])==6
+        assert approved["state"]=="READY" and len(approved["changes"])==4
         args=["glossary",key,"--apply",approved["proposal"]]
         command(*args,expected=2)
         assert not shared.exists()
@@ -173,7 +173,7 @@ def check_examples():
         ledger.write_bytes(json.dumps(data).encode())
         status=command("explore","reuse")["language"]
         assert status["state"]=="READY" and status["confirmed"]==2 and not status["questions"]
-        print("UL: 6 confirmations, partial reply, separate publication, stale replay blocked, 2 reused",flush=True)
+        print("UL: 4 confirmations, partial reply, separate publication, stale replay blocked, 2 reused",flush=True)
         # Two new works start with the same project glossary, then propose different
         # meanings for one new entry. Neither can silently replace the other's decision.
         proposals = {}
@@ -197,13 +197,13 @@ def check_examples():
         consent = ("--quote", "同意更新專案詞彙表")
         command("glossary", "profile", "--apply", proposals["profile"], *consent)
         published = shared.read_bytes()
-        assert len(json.loads(published)["entries"]) == 7
+        assert len(json.loads(published)["entries"]) == 5
         command("glossary", "billing", "--apply", proposals["billing"], *consent, expected=2)
         conflict = command("glossary", "billing")
         assert conflict["publication_gaps"] and not conflict["proposal"]
         assert shared.read_bytes() == published
         pinned = command("glossary", "reuse")
-        assert len(pinned["available"]) == 6 and pinned["language"]["confirmed"] == 2
+        assert len(pinned["available"]) == 4 and pinned["language"]["confirmed"] == 2
         print("UL: concurrent conflicting write refused, unrelated entries retained, original work pinned", flush=True)
         command("retry-example","demo")
         work=root/".harness/specs/demo"
@@ -229,7 +229,7 @@ def check_examples():
 def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
     # Each series keeps the snapshot made by its first release, even after patch updates.
-    for series in dict.fromkeys(("6.2", SERIES)):
+    for series in dict.fromkeys(("6.2","6.4",SERIES)):
         _check_completed_member(series)
 
 
@@ -272,6 +272,11 @@ def _check_completed_member(series):
         assert trace["regressions"]["DEC-01"]["verified"]
         assert all(received==expected for received,expected in trace["metrics"].values())
         assert snapshot(work)==before
+        if series == "6.5":
+            assert trace["metrics"]["language"] == [4,4]
+            reviewed = trace["implementation-review"]["test_protection"]
+            assert len(reviewed) == 4 and reviewed.keys() == trace["test_protection"].keys()
+            assert all(v["test"].startswith("accept_profile.Product.") for v in reviewed.values())
         if series != "6.2":
             assert trace["metrics"]["architecture"] == [4,4]
             assert trace["metrics"]["code_map"] == [6,6]

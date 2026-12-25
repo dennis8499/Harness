@@ -81,6 +81,9 @@ def matrix(work, status):
             scan = status.get("lint",{})
             observations[rule["id"]] = dict(result=scan.get("state","UNVERIFIED"),rules=scan.get("rules"))
     report["guards"] = dict(report["guards"],observations=observations)
+    report["test_protection"]=status.get("test_protection",{})
+    if report["test_protection"] and "reviewed_changes" not in status:
+        gaps.extend(f"{key} 既有測試待確認" for key in report["test_protection"])
     for key,change in status.get("change_inventory",{}).items():
         report["changes"][key] = dict(change,review=reviewed.get(key))
         if key not in reviewed:
@@ -169,6 +172,12 @@ def matrix(work, status):
         if event and (stage=="plan-review" or event["subject"]==status.get("review_subject")):
             rec = archived(work,event["proof"])
             report[stage] = dict(mode=rec["mode"],reason=rec.get("reason"),proof=event["proof"],verdict=event["verdict"])
+            if rec.get("grouped"):
+                report[stage]["groups"]={key:dict(proof=r["proof"],subject=r["subject"],
+                    reused_from=r.get("reused_from"),ids=list(r["note"]["evidence"]),
+                    independent=list(r["note"].get("independent",{}))) for key,r in rec["group_reviews"].items()}
+            if rec.get("test_protection"):
+                report[stage]["test_protection"]=rec["test_protection"]
     require(events == journal(work),"讀取對帳時工作已變動")
     return report
 
@@ -217,6 +226,10 @@ def markdown(report):
         if stage in report:
             rev = report[stage]
             lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
+            if "groups" in rev:
+                for key,group in rev["groups"].items():
+                    reused = "沿用 " + group["reused_from"] if group["reused_from"] else "本版"
+                    lines.append(f"  - [{key}]({group['proof']})　{reused}　"+ "、".join(group["ids"]))
     labels = dict(architecture="代表情境與 C1～C3",code_map="C4 元件與直接相依",language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():

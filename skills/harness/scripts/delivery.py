@@ -124,7 +124,12 @@ def review(work, events, file, stage, subject, required, *, proofs=None, audit=N
             "無效審查方式或結論")
     if data["mode"] == "self":
         fields(data, "reason")
-    reviewing.validate(work, data, required, open_findings(work, events, stage), proofs or {})
+    grouped = data.get("grouped",False)
+    require(type(grouped) is bool and "group_reviews" not in data, "覆核方式不符")
+    if grouped:
+        import review_groups
+        review_groups.assemble(work, events, stage, data, proofs or {}, required)
+    reviewing.validate(work, data, required, open_findings(work, events, stage), proofs or {}, grouped=grouped)
     if audit is not None and data["verdict"] == "PASS":
         audit(data)
     current = events[events.index(last(events, "plan")):]
@@ -168,7 +173,12 @@ def run_product(check, root, *, baseline=False, fault=None):
             argv = [str(directory) if s == "{results}" else s for s in argv]
             env = dict(os.environ, PYTHONPYCACHEPREFIX=cache, PYTHONDONTWRITEBYTECODE="1")
             env.pop(runtime_evidence.ENV, None)
-            if "runtime" in check:
+            env.pop(runtime_evidence.DIR_ENV, None)
+            if check.get("runtime_mode")=="fragments":
+                folder=directory/runtime_evidence.PARTS
+                folder.mkdir()
+                env[runtime_evidence.DIR_ENV]=str(folder)
+            elif "runtime" in check:
                 env[runtime_evidence.ENV] = str(directory / runtime_evidence.FILE)
             if check["argv"][0] == "{python}":
                 argv[1:1] = ["-B", "-X", f"pycache_prefix={cache}"]

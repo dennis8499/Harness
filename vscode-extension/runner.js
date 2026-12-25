@@ -37,7 +37,7 @@ function run(python, root, scripts, name, args, log, input='') {
           return reject(Error('無法確認 Harness 回應或結束碼，請查看輸出並確認工作階段。'));
         }
       }
-      const diagnostic=['glossary','explore','follow-up','resolve'].includes(args[0]) || args[0]==='trace' || args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
+      const diagnostic=['review-check','glossary','explore','follow-up','resolve'].includes(args[0]) || args[0]==='trace' || args[0]==='summary' || (args[0]==='status' && ['--brief','--explain'].includes(args[2])) ||
         (args[0]==='preflight' && args[2]==='--environment');
       if (name==='workflow' && diagnostic && [1,2].includes(err?.code)) {
         try {

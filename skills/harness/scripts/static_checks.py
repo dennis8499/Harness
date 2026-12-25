@@ -182,7 +182,7 @@ def scan(work, plan, ledger, roots, hunks, records, subject, rules, task=None):
                                                   if k == "symbol" and v == design["symbol"]})
         present = {v for k,v,*_ in after if k == "symbol"}
         for name in sorted(designs[key] - present):
-            issue("FAIL","SYMBOL",f"缺少核定符號 {name}，請恢復或重新送審")
+            issue("FAIL","SYMBOL",f"缺少設計符號 {name}，請恢復或重新送審")
         prior = Counter((k,v) for k,v,*_ in before)
         language = {".py":"python",".cs":"csharp"}.get(ext)
         applicable = [r for r in rules if r["repo"]==repo and r["language"]==language and matches(path,r["paths"])]
@@ -201,7 +201,7 @@ def scan(work, plan, ledger, roots, hunks, records, subject, rules, task=None):
                     problems[-1]["restrictions"] = [dict(id=r["id"],forbid=r["forbid"]) for r in applicable]
             elif role in ("api","table","dto") and (key not in tests or designs[key]):
                 if (role,value) not in allowed[key] or sum(k==role and v==value for k,v,*_ in after)>1:
-                    issue("FAIL","TECH",f"未核定或重複的 {role} {value}，請移除或補登詞彙後重新送審",line,col)
+                    issue("FAIL","TECH",f"未登錄或重複的 {role} {value}，請移除或補技術對照後重驗",line,col)
     problems.sort(key=lambda d:tuple(d[k] for k in ("repo","path","line","column","rule")))
     levels = {p["level"] for p in problems}
     state = next((k for k in ("UNVERIFIED","FAIL","NEEDS_REVIEW") if k in levels),"PASS")
@@ -237,7 +237,7 @@ def validate_review(work, report, note, proofs, plan, ledger):
         if verb in VERBS:
             require(row["value"].startswith(verb.upper()+" "),f"{key} 路由動詞不符")
         require(match and any(d.get("repo")==pending[key]["repo"] and d.get("path")==pending[key]["path"]
-                and row["basis"] in d.get("technical",[]) for _,d in items(ledger)),f"{key} 實值未核定")
+                and row["basis"] in d.get("technical",[]) for _,d in items(ledger)),f"{key} 實值不在技術對照")
 
 
 def encode_proof(proof):

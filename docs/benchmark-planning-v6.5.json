@@ -1,0 +1,242 @@
+[
+  {
+    "model": "gpt-6.3-astra",
+    "arm": "without-skill",
+    "skill_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "correct": 16,
+    "missed": [],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 2
+    }
+  },
+  {
+    "model": "gpt-6.3-astra",
+    "arm": "6.4.0",
+    "skill_sha256": "3c015214ee11d4abaf5b2caeb6c6cee2b71368b3b9d39b2f8cac057ec9f15398",
+    "correct": 14,
+    "missed": [
+      "d",
+      "p"
+    ],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 2,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 0
+    }
+  },
+  {
+    "model": "gpt-6.3-astra",
+    "arm": "current",
+    "skill_sha256": "271798f41abe47908c9e9da4c0717a70999f52882de9eb9b53b1d81bb925d9d8",
+    "correct": 16,
+    "missed": [],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 2
+    }
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "arm": "without-skill",
+    "skill_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "correct": 14,
+    "missed": [
+      "i",
+      "p"
+    ],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 0,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 0
+    }
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "arm": "6.4.0",
+    "skill_sha256": "3c015214ee11d4abaf5b2caeb6c6cee2b71368b3b9d39b2f8cac057ec9f15398",
+    "correct": 14,
+    "missed": [
+      "d",
+      "p"
+    ],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 2,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 0
+    }
+  },
+  {
+    "model": "gpt-6.2-sol",
+    "arm": "current",
+    "skill_sha256": "271798f41abe47908c9e9da4c0717a70999f52882de9eb9b53b1d81bb925d9d8",
+    "correct": 16,
+    "missed": [],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 2
+    }
+  },
+  {
+    "model": "gpt-6.1-terra",
+    "arm": "without-skill",
+    "skill_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "correct": 14,
+    "missed": [
+      "i",
+      "p"
+    ],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 0,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 0
+    }
+  },
+  {
+    "model": "gpt-6.1-terra",
+    "arm": "6.4.0",
+    "skill_sha256": "3c015214ee11d4abaf5b2caeb6c6cee2b71368b3b9d39b2f8cac057ec9f15398",
+    "correct": 14,
+    "missed": [
+      "d",
+      "p"
+    ],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 2,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 0
+    }
+  },
+  {
+    "model": "gpt-6.1-terra",
+    "arm": "current",
+    "skill_sha256": "271798f41abe47908c9e9da4c0717a70999f52882de9eb9b53b1d81bb925d9d8",
+    "correct": 16,
+    "missed": [],
+    "answers": {
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "d": 1,
+      "e": 3,
+      "f": 1,
+      "g": 2,
+      "h": 3,
+      "i": 2,
+      "j": 3,
+      "k": 2,
+      "l": 3,
+      "m": 2,
+      "n": 3,
+      "o": 1,
+      "p": 2
+    }
+  }
+]

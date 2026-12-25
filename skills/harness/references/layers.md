@@ -35,7 +35,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init member-name
 
 `ledger.development` 的 frontend、backend、database 各為非空清單。按元件、公開介面或資料表分項。每項有唯一 `id`（FE-、BE-、DB- 開頭）、`name`、`reason` 與 `mode`。模式用 new、change、reuse。無關的層只填一筆 na 並給出判定依據。證據不足或尚待決議的層留在草稿，不可標為 na。
 
-適用項目用 `technical` 引用逐項核定的技術名稱，其他 DTO、業務類別、函式及狀態值另填 `names`。適用項目另填 `ac` 清單、`repo` 代號、庫內相對 `path`、`symbol` 和 `fields`。既有檔案須列入 sources。change 和 reuse 的 symbol 為檔內可直接搜尋的識別字。new 記預計建立的符號。每個 field 指定 name、type、required 及實際限制。無欄位時用空清單。依層別補齊下表。
+適用項目用 `technical` 引用已查證的技術名稱，其他 DTO、業務類別、函式及狀態值另填 `names`。適用項目另填 `ac` 清單、`repo` 代號、庫內相對 `path`、`symbol` 和 `fields`。既有檔案須列入 sources。change 和 reuse 的 symbol 為檔內可直接搜尋的識別字。new 記預計建立的符號。每個 field 指定 name、type、required 及實際限制。無欄位時用空清單。依層別補齊下表。
 
 | 層 | 設計文字 |
 |---|---|

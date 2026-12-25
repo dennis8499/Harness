@@ -32,7 +32,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py trace member-dem
 python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template member-demo
 ~~~
 
-選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 .harness/specs/language-demo/FOLLOW-UP.md，逐一核對會員、帳務兩個上下文內的「顯示名稱」、兩個別名與技術對應。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
+選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 .harness/specs/language-demo/FOLLOW-UP.md，核對會員、帳務兩個上下文內的「顯示名稱」及兩個別名。技術對照由 Agent 查驗。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
 
 依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
 solutions/member 下的四份檔案對應 member/.harness/specs/member-demo/sample/。
@@ -47,7 +47,7 @@ def exercise(project, name):
     from argparse import Namespace
     from reconcile import read_json
     from report import write, encode
-    from review_fixtures import synthetic_notes, member_changes, member_solution, example_map
+    from review_fixtures import synthetic_notes, member_replacements, member_changes, member_solution, example_map
     from test_workflow import PRODUCT, TEST_SOURCE
     from verify import generate, publish
     from workflow import workflow
@@ -135,6 +135,7 @@ def exercise(project, name):
             note["code_map"] = example_map(work,state)
             if member:
                 note["changes"] = member_changes(state)
+                note["test_protection"] = member_replacements(state)
                 if omitted:
                     del template["changes"][omitted]
                     del note["changes"][omitted]
@@ -299,8 +300,8 @@ def build():
                  source="request.json",quote="會員顯示名稱")])
         path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2)+"\n").encode())
         sheet = command("follow-up","language-demo","--write")
-        assert sheet["language"]["state"]=="WAITING_DECISION" and len(sheet["questions"])==6
-        print("language: six separate approvals pending, two bounded contexts",flush=True)
+        assert sheet["language"]["state"]=="WAITING_DECISION" and len(sheet["questions"])==4
+        print("language: four business approvals pending, two bounded contexts",flush=True)
         (out/"README.md").write_bytes(GUIDE.encode())
         for path in [*out.rglob("*"), *(temp/"completed").rglob("*")]:
             if path.is_file():

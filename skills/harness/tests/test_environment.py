@@ -40,7 +40,7 @@ class Preflight(unittest.TestCase):
         self.check["argv"] = ["{python}","-c","open('touched','w').close()"]
         bad_cache = self.root/"cache"
         write(bad_cache,b"a file")
-        with patch.dict(os.environ, UV_CACHE_DIR=str(bad_cache)), patch("subprocess.run",side_effect=AssertionError):
+        with patch.dict(os.environ, UV_CACHE_DIR=str(bad_cache), CODEX_HOME="", PATH=""), patch("subprocess.run",side_effect=AssertionError):
             info = self.inspect()
             self.assertEqual(info["state"],"READY")
             self.assertEqual({p["tool"] for p in info["probes"] if p["level"]=="WARNING"},{"venv","uv-cache"})
@@ -51,6 +51,14 @@ class Preflight(unittest.TestCase):
             import bootstrap
             bootstrap.environment_directory(self.root).mkdir(parents=True)
             self.assertEqual(self.inspect()["blocked"]["planning"],["venv"])
+
+    def test_inherited_custom_tool_environment_is_visible(self):
+        with patch.dict(os.environ,CODEX_HOME="custom",PATH="x"*8100):
+            probes=self.inspect()["probes"]
+            warnings={p["tool"] for p in probes if p["level"]=="WARNING"}
+            self.assertIn("CODEX_HOME",warnings)
+            if os.name=="nt":
+                self.assertIn("PATH",warnings)
 
     def test_feature_validation_uses_user_environment(self):
         import bootstrap

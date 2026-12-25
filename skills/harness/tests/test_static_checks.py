@@ -162,7 +162,8 @@ class Workflow(unittest.TestCase):
         path.write_bytes(b'class BadDTO: pass\n')
         product = f.root/"stock.py"
         product.write_bytes(tw.PRODUCT.replace("b + n","b").encode())
-        self.assertEqual(f.op("test",only=None,stage="red")["state"],"RECORDED")
+        with self.assertRaisesRegex(ValueError,"初始紅燈"):
+            f.op("test",only=None,stage="red")
         self.assertNotEqual(f.op("gate",target="verify")["exit_code"],0)
 
     def test_S10_observation_changed(self):

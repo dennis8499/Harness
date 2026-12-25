@@ -153,9 +153,12 @@ class Lifecycle(unittest.TestCase):
         f = self.f
         f.manual()
         f.plan["architecture"]["relationships"][0]["dynamic"] = True
+        with self.assertRaisesRegex(ValueError,"動態關係"):
+            f.prepare()
+        f.plan["checks"][0]["runtime"]=[dict(test=next(iter(f.plan["checks"][0]["case_tests"].values()))[0],
+                                                channel="trace",expected=True)]
         f.start()
         f.code()
         tested = f.op("test",only=None)
-        with self.assertRaisesRegex(ValueError,"執行期讀值"):
-            f.review(tested,True)
+        self.assertIn("TEST-1",tested["missing"])
         self.assertFalse(f.op("trace")["code_map"])

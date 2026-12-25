@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import test_protection
 
 from claims import bound, evidence_links
 from development import items
@@ -89,6 +90,14 @@ def record(work, plan, roots, origin, previous):
                 write(dest,raw)
             require(file_hash(dest) == sha, f"{repo}/{path} 本機基準不符")
             records[repo][path] = dict(kind="local")
+        declared = test_protection.test_files(plan)
+        for path in candidates:
+            ref = records[repo][path]
+            if ref["kind"]=="binary":
+                continue
+            if (repo,path) in declared or test_protection.TEST_PATH.search(path):
+                ref["test_baseline"]=test_protection.inventory(path,
+                    original(work,root,path,origin[repo][path],ref), (repo,path) in declared)
     return records
 
 

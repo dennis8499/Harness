@@ -294,19 +294,19 @@ def implementation_instruction(work, source, quote):
         direct = re.match(
             rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){topic}{action}",
             quote, re.I)
-        if direct:
-            # Distinguish 「實作前的評估」 from objects such as 「前端」 and 「前四項」.
-            tail = quote[direct.end():].lstrip()
-            purpose = re.match(r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
-                               r"的?(?:計[畫劃]|規劃|評估|可行性|分析)|"
-                               r"[^，,。！？\n]{0,80}前(?:置|的)?(?:進行|做)?(?:風險|可行性)?(?:評估|分析|規劃)", tail)
-            hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
-                             r"前[，, \t]*(?:請)?(?:先|評估|分析|檢查|確認|規劃)|"
-                             rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
-            direct = not (purpose or hold)
+    if direct:
+        # Distinguish 「實作前的評估」 from objects such as 「前端」 and 「前四項」.
+        tail = quote[direct.end():].lstrip()
+        purpose = re.match(r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
+                           r"的?(?:計[畫劃]|規劃|評估|可行性|分析)|"
+                           r"[^，,。！？\n]{0,80}前(?:置|的)?(?:進行|做)?(?:風險|可行性)?(?:評估|分析|規劃)", tail)
+        hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
+                         r"前[，, \t]*(?:請)?(?:先|評估|分析|檢查|確認|規劃)|"
+                         rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
+        direct = not (purpose or hold)
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
                          r"(?:修正|修好|修改|重構)(?:本版|這份)?(?:計畫|規格|草稿)|"
-                         r"先不要|不要實作|請勿|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
+                         r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
     require(direct and not deferred, "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
     return quote
 

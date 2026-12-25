@@ -52,6 +52,14 @@ exports.run=async()=>{
     assert.equal(state.delivery,'DRAFT');
     assert.deepEqual((await call('explain')).changed_inputs,[]);
     assert.equal((await call('revisionTemplate')).base,draft.revision);
+    const pending=await call('reviewCheck');
+    assert.equal(pending.state,'BLOCKED');
+    assert.equal(pending.review_progress.ids,38);
+    assert.equal(pending.review_progress.completed,0);
+    assert.deepEqual(pending,JSON.parse((await promisify(execFile)(process.env.HARNESS_PYTHON,
+      ['-I','-B','-X','utf8',path.join(scripts,'workflow.py'),'review-check','transfer-demo'],
+      {cwd:root,windowsHide:true,timeout:30000}).catch(e=>{assert.equal(e.code,2);return e;})).stdout));
+    state.pendingGroups=pending.review_progress.remaining;
     const template=await call('reviewTemplate');
     assert.equal(template.subject,draft.revision);
     assert.equal(template.verdict,undefined);
@@ -60,7 +68,7 @@ exports.run=async()=>{
     for (const key of ['ARCH-CASES','ARCH-C1','ARCH-C2','ARCH-C3']) assert.ok(template.checklist[key]);
     assert.ok(template.checklist['TERM-001']);
     state.language=(await call('glossary')).language.confirmed;
-    assert.equal(state.language,4);
+    assert.equal(state.language,3);
     assert.equal((await call('publishGlossary')).proposal,null);
     assert.match(await fs.readFile(path.join(root,work,'GLOSSARY.md'),'utf8'),/ALIAS-001/);
     assert.match(await fs.readFile(path.join(root,work,'PLAN.md'),'utf8'),/兩倉調撥/);

@@ -1,0 +1,75 @@
+{
+  "recovery": [
+    {
+      "version": "6.3.0",
+      "phase": "discovery",
+      "state": "DRAFT",
+      "raw_questions": 7,
+      "brief_questions": 0,
+      "can_begin": false,
+      "fragments": 296,
+      "pipes": 118
+    },
+    {
+      "version": "6.4.0",
+      "phase": "specification",
+      "state": "UNVERIFIED",
+      "raw_questions": 0,
+      "brief_questions": 0,
+      "can_begin": false,
+      "fragments": 60,
+      "pipes": 0,
+      "full_bytes": 7422,
+      "compact_bytes": 441,
+      "draft_rows": 59
+    },
+    {
+      "version": "6.5.0",
+      "phase": "specification",
+      "state": "UNVERIFIED",
+      "raw_questions": 0,
+      "brief_questions": 0,
+      "can_begin": false,
+      "fragments": 60,
+      "pipes": 0,
+      "full_bytes": 7442,
+      "compact_bytes": 461,
+      "draft_rows": 59
+    }
+  ],
+  "grouped": [
+    {
+      "ids": 126,
+      "covered": 126,
+      "representatives": 3,
+      "groups": 17,
+      "independent": 6,
+      "batches": 4,
+      "ordinary_reduction_percent": 85.8,
+      "compact_bytes": [
+        955,
+        959,
+        898,
+        852
+      ],
+      "start_instruction": "請開始實作",
+      "can_begin": false
+    },
+    {
+      "ids": 958,
+      "covered": 958,
+      "representatives": 71,
+      "groups": 80,
+      "independent": 0,
+      "batches": 16,
+      "ordinary_reduction_percent": 91.6,
+      "compact_bytes": [
+        1802,
+        1803,
+        1803
+      ],
+      "start_instruction": "請開始實作",
+      "can_begin": false
+    }
+  ]
+}

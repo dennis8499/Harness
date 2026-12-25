@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import plan_checks
 import subprocess
 import sys
 
@@ -104,6 +105,12 @@ def inspect(root, plan, ledger):
                  "C# 語法環境已準備" if ready else "如需分析 C#，先執行 bootstrap.py --setup-csharp")
         except (SetupError, OSError) as error:
             note("implementation","csharp","parser","WARNING",str(error))
+    for row in plan_checks.review(root,plan,ledger):
+        note(row["phase"],row["check"],row["tool"],row["level"],row["detail"])
+    if os.environ.get("CODEX_HOME"):
+        note("acceptance","environment","CODEX_HOME","WARNING","測試程序會繼承自訂 CODEX_HOME，請核對預設目錄假設")
+    if os.name=="nt" and len(os.environ.get("PATH","")) > 8000:
+        note("acceptance","environment","PATH","WARNING","PATH 過長，請核對子程序執行環境")
     version = sys.version_info[:2]
     note("planning", "python", "python", "OK" if (3, 11) <= version <= (3, 14) else "BLOCKED",
          f"{sys.executable} ({version[0]}.{version[1]})，支援 Python 3.11 至 3.14")

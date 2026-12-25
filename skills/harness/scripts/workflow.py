@@ -13,6 +13,7 @@ import baseline
 import architecture
 import changes as code_changes
 import code_map
+import test_protection
 import challenges
 import tracing
 import handoff
@@ -29,7 +30,9 @@ import static_checks
 import layout
 import insights
 import preflight
+import plan_checks
 import replan
+import review_groups
 import traceability
 from delivery import (final_proofs, append, archive, archived, check_task_changes, review_proofs, human, journal, last,
                       receipts, review, run_product, start_authorization, test_runs)
@@ -124,6 +127,8 @@ def publish_plan(work, events, plan, ledger, report, revision, verdict, link=Non
 
 
 def make_plan(work, events, plan, ledger, roots, *, proposal=None):
+    problems=[r for r in plan_checks.review(work.parents[2],plan,ledger) if r["level"]=="BLOCKED"]
+    require(not problems,"、".join(f"{r['check']} {r['detail']}" for r in problems))
     previous_plan = last(events,"plan")
     if previous_plan:
         require(archived(work,previous_plan["frozen"])["plan"]["guard_base"]==plan["guard_base"],
@@ -216,7 +221,7 @@ def _dispatch(root, args):
             return view
     if op == "status" and any(getattr(args, k, False) for k in ("brief", "explain", "compact")):
         mode = "explain" if getattr(args, "explain", False) else "brief"
-    elif op in ("summary", "review-template", "revision-template", "trace"):
+    elif op in ("review-save","review-check","summary", "review-template", "revision-template", "trace"):
         mode = op
     else:
         return _workflow(work, args)
@@ -226,6 +231,10 @@ def _dispatch(root, args):
         status = _workflow(work, argparse.Namespace(command="status", work=args.work))
     except insights.ERRORS as error:
         status = result("recheck", "BLOCKED", reason=str(error))
+    if mode in ("review-save","review-check") or (mode=="review-template" and (
+            getattr(args,"groups",False) or getattr(args,"group",None))):
+        require(before==journal(work),"讀取時工作歷程已變更")
+        return review_groups.action(work,status,args)
     if mode == "review-template":
         return insights.review_template(work, status)
     try:
@@ -447,6 +456,13 @@ def _workflow(work, args):
             verdict, link = review(work, events, args.file, "plan-review", rev, coverage_ids(plan, ledger))
             reviewed = publish_plan(work, events, plan, ledger, report, rev, verdict, link,
                                     baselines=frozen.get("baselines"), scope=frozen.get("replan"))
+            if verdict == "PASS":
+                prior_grant = replan.renewable_grant(work,events,frozen)
+                if prior_grant:
+                    append(work,events,"authorize",revision=rev,review=reviewed["digest"],
+                           source=prior_grant["source"],quote=prior_grant["quote"],
+                           renewed_from=prior_grant["digest"])
+            current = events[events.index(first):]
             op = "status"
         ready = reviewed and reviewed["verdict"] == "PASS"
         grant = last(current, "authorize", revision=rev, review=reviewed["digest"]) if ready else None
@@ -454,12 +470,18 @@ def _workflow(work, args):
             require(ready and args.revision == rev, "須有本版審查通過與正確版本才能登錄指示")
             require(args.source != "request" or plan["version"] == 6, "此版本須引用實際對話指示")
             quote = intake.implementation_instruction(work, args.source, getattr(args, "quote", None))
-            grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
-                           source=args.source, quote=quote)
+            if not grant or (grant["source"],grant["quote"]) != (args.source,quote):
+                grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
+                               source=args.source, quote=quote)
             op = "status"
         if grant:
             summary["authorization"] = dict(source=grant["source"], digest=grant["digest"])
         if op == "status":
+            if not ready:
+                summary["review_progress"]=review_groups.progress(
+                    *review_groups.load(work,events,"plan-review",rev,{}))
+            if ready and not grant:
+                summary["start_instruction"] = "請開始實作"
             return result("plan-review", "READY" if ready else (reviewed or {}).get("verdict", "PENDING"),
                           revision=rev, pending=pending, specification=report["status"],
                           can_begin=bool(grant), **summary)
@@ -485,7 +507,9 @@ def _workflow(work, args):
             require(file_hash(source) == saved, "庫外來源已變動，請重查上下文")
     subject = hash_object([rev, after])
     hunks = code_changes.inventory(work, plan, roots, replan.product_origin(frozen), after, changes, start["records"])
-    details = dict(subject=subject, revision=rev, changes=changes, change_inventory=hunks,
+    initial = replan._started_plan(work, events, next(e for e in events if e["event"]=="begin"))
+    losses = test_protection.compare(work,plan,roots,changes,start["records"],initial["plan"],replan.product_origin(frozen))
+    details = dict(subject=subject, revision=rev, changes=changes, change_inventory=hunks,test_protection=losses,
                    architecture=architecture.overview(frozen["report"]),
                    authorization=dict(source=grant["source"], digest=grant["digest"]))
     rule_set = frozen["guards"]
@@ -513,6 +537,10 @@ def _workflow(work, args):
         selected = [c for c in checks.values() if c["kind"] == "auto" and
                     (not args.only or args.only == c["id"])]
         require(selected, "沒有符合的自動檢查")
+        if stage=="red":
+            modified = sorted({item["path"] for layer in ledger["development"].values() for item in layer
+                               if item.get("path") in changes.get(item.get("repo"),[])})
+            require(not modified,"產品設計檔已偏離首次開工基準，不能補記初始紅燈。請以隔離副本核對反例 "+str(modified))
         observed = []
         for c in selected:
             info = run_product(c, roots[c["repo"]])
@@ -539,6 +567,11 @@ def _workflow(work, args):
         op = "status"
     if op == "observe":
         data = human(work, args.file, checks, subject)
+        for old in events:
+            if old["event"]=="check" and old["subject"]!=subject and "stage" not in old:
+                previous=archived(work,old["proof"])
+                require(previous.get("sha256")!=data["sha256"],
+                        "人工觀測沿用舊版檔案，請在目前 subject 重新觀測並保存獨立證據")
         require(snapshot(roots,plan)==after and signature(work,ledger)==frozen["inputs"],"人工觀測期間輸入變動")
         data["lint"] = lint
         proof = archive(work, "evidence", data)
@@ -570,6 +603,7 @@ def _workflow(work, args):
     details["lint"] = lint
     details["c4"] = "PENDING"
     def audit(record):
+        test_protection.validate(work,plan,ledger,losses,record,proofs)
         code_changes.validate_review(plan,ledger,hunks,record)
         static_checks.validate_review(work,lint,record,proofs,plan,ledger)
         details["code_map"] = code_map.validate(work,plan,ledger,roots,after,lint,proofs,record)
@@ -591,6 +625,8 @@ def _workflow(work, args):
             details["reviewed_changes"] = accepted_review["changes"]
     if not reviewed or reviewed["verdict"] != "PASS":
         require(op == "status", "需要實作審查通過")
+        details["review_progress"]=review_groups.progress(*review_groups.load(
+            work,events,"implementation-review",review_id,review_proofs(current,subject,checks)))
         return result("implementation-review", (reviewed or {}).get("verdict", "PENDING"), **details)
     accepted = last(events, "accept", review=reviewed["digest"])
     if op == "accept" and not accepted:
@@ -637,7 +673,7 @@ class WorkflowParser(argparse.ArgumentParser):
 def main():
     parser = WorkflowParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
-    for name in ("guard","lint","gate","glossary", "doctor", "scaffold", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
+    for name in ("review-save","review-check","guard","lint","gate","glossary", "doctor", "scaffold", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
                  "replan", "observe", "review-implementation", "accept", "retro"):
         p = verbs.add_parser(name)
@@ -652,6 +688,12 @@ def main():
                 p.add_argument("--request-file", action="append", default=[], help="本機需求，可重複指定")
                 p.add_argument("--context-file", action="append", default=[], help="工作區 SQL 或 XLSX 參考檔，只核對版本")
                 p.add_argument("--preview-hash", help="檢查 preview 的內容指紋")
+        elif name == "review-template":
+            group=p.add_mutually_exclusive_group()
+            group.add_argument("--groups",action="store_true",help="列出情境與分批進度")
+            group.add_argument("--group",help="只讀取指定群組的證據")
+        elif name in ("review-save","review-check"):
+            p.add_argument("--file",required=name=="review-save",help="本工作內的群組覆核 JSON")
         elif name == "gate":
             p.add_argument("--target",choices=gate.TARGETS,required=True)
         elif name == "lint":

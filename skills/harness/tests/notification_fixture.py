@@ -8,7 +8,7 @@ import test_workflow as tw
 import glossary
 import guards
 import planning
-from review_fixtures import member_changes
+from review_fixtures import member_replacements, member_changes
 
 ASSETS = tw.ROOT/"assets/member"
 RULE = "REG-NOTIFY"
@@ -171,7 +171,7 @@ class Notification(tw.Case):
         for k,h in state["change_inventory"].items():
             if h["path"]=="member.py":
                 changes[k]["claims"].append(self.claim)
-        self.review(state,True,changes=changes)
+        self.review(state,True,changes=changes,test_protection=member_replacements(state,self.check))
         self.assertEqual(self.op("accept")["state"],"ACCEPTED")
         tw.write(self.work/"retrospective.md","回歸使用通知記錄器及禁止直接寄信的規則。".encode())
         sources = self.op("guard")["sources"]

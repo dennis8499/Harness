@@ -71,3 +71,9 @@ if path := os.getenv("HARNESS_RUNTIME"):
 `workflow.py test <id> --only TEST-1 --stage red` 保留對應 CASE 的失敗觀測，審查者核對實際斷言及原因。`--stage green` 保留修正後的結果。重構後以 `workflow.py test <id>` 執行最終回歸，預設 `--stage final`。
 
 `status.runs` 列出本版各階段最近的產品指紋和封存路徑。`evidence/` 中保留命令模板、產品指紋、報告摘要雜湊、測試數和每一項對應結果。紅綠燈僅供追溯。只有當前產品的最終結果能滿足驗收。測試不足、缺漏、重名、跳過、失敗、版本不符或報告無效均無法驗收。
+
+## 多個測試程序的觀測
+
+單一寫入者將完整 JSON 陣列寫到 `HARNESS_RUNTIME`。同一檢查有平行寫入者時，在該自動檢查設定 `"runtime_mode":"fragments"`，各寫入者在本次 `HARNESS_RUNTIME_DIR` 以不重複的檔名建立 `.json`，每份都是非空陣列。每列含 `test`、`channel` 和 `observed`。建議以獨占建立避免覆蓋。工具核對所有分檔合計不超過 1 MiB，測試名與通道逐一符合計畫，重複、缺漏、額外觀測、混用單檔或讀值不符都無法通過。每次執行和反例各有獨立目錄。
+
+人工驗收在本版操作產品，記下條件、實際觀測、時間及版本並保存獨立檔案。相同 TEST 不能把舊附件換成新版 subject 再送。附件雜湊只能辨識內容相同，審查者仍要查驗觀測真實性。

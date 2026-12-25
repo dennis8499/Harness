@@ -1,18 +1,27 @@
-# Harness 6.4.0
+# Harness 6.5.0
 
 先用代表情境確認使用者操作與預期結果，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。
 
-**下載 6.4.0**　[VSIX](dist/harness-workflow-6.4.0.vsix) · [獨立 Skill](dist/harness-skill-6.4.0.zip) · [五組練習與參考實作](dist/harness-example-6.4.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.4.md)
+**下載 6.5.0**　[VSIX](dist/harness-workflow-6.5.0.vsix) · [獨立 Skill](dist/harness-skill-6.5.0.zip) · [五組練習與參考實作](dist/harness-example-6.5.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.5.md)
 
-[情境與架構規格](skills/harness/references/architecture.md) · [會員改名導讀](docs/architecture-example.md) · [完整計畫](docs/example-v6.4/PLAN.md) · [C4 追溯報告](docs/example-v6.4/TRACEABILITY.md)
+[情境與架構規格](skills/harness/references/architecture.md) · [會員改名導讀](docs/architecture-example.md) · [完整計畫](docs/example-v6.5/PLAN.md) · [C4 追溯報告](docs/example-v6.5/TRACEABILITY.md)
 
 **功能地圖與評估**　[功能地圖與瀏覽器畫面](docs/p2/examples/map.md) · [兩組實測比較](docs/p2/evaluation/results.md) · [重跑與計分方式](docs/p2/README.md)。評估工具與試驗資料留在原始碼和文件中。
 
-## 怎麼使用 6.4
+## 6.5 改了什麼
 
-說「幫我產生計畫書」就會以第 06 階段審查通過為終點。Agent 依據現有資料補齊可處理的缺件，只有需要決策或無法取得必要證據才請你介入。詞彙、別名與技術名稱在同一份清單逐項留證，可一次回覆多題。既有核定項目在內容不變時沿用。詳見[規劃續作與 UAT 對照](skills/harness/references/planning-recovery.md)。
+- 需求書和業務邏輯的名詞需要確認。純程式架構和內部名稱由 Agent 查驗。驗證後仍會影響結果的決定，才交由使用者選擇。
+- [按使用情境分批覆核](skills/harness/references/group-review.md)。每個 ID 連到具體證據，高風險項另寫判斷。修訂後，未受影響且證據相同的普通情境可以沿用。用 `status <id> --compact` 查看下一批。
+- 計畫 READY 且未授權時，會提示「如要開始實作，請回覆『請開始實作』。」已開工的同範圍技術修訂仍要通過新版審查。產品驗收使用本版實測，舊人工附件不得只換版本再送。
+- [既有測試保護](skills/harness/references/guards.md)比對首次開工基準。刪減測試、變動斷言、增加跳過或縮小驗收範圍時，須恢復保護、提出同版替代實測或附上移除決議。
 
-6.4 保留 v6 資料格式。6.3 工作切換工具版本前請保留原件，版本指紋會改變，須重新驗證及審查。已開工的版本可用原工具完成。匯入時 SQL 與 XLSX 僅供工作區參考，系統記錄檔案版本，內容另由 Agent 核對。
+[6.5 驗證紀錄](docs/verification-v6.5.md)包含 126 與 958 個 ID 的分批覆核結果、兩版清單對照及模型情境測試。
+
+## 怎麼使用 6.5
+
+說「幫我產生計畫書」就會以第 06 階段審查通過為終點。Agent 依據現有資料補齊可處理的缺件，只有需要決策或無法取得必要證據才請你介入。業務詞和別名可一次確認，技術名稱由 Agent 查證。既有核定項目在內容不變時沿用。詳見[規劃續作與 UAT 對照](skills/harness/references/planning-recovery.md)。
+
+6.5 保留 v6 資料格式。6.4 及更早的工作切換工具版本前請保留原件，版本指紋會改變，須重新驗證及審查。已開工的版本可用原工具完成。匯入時 SQL 與 XLSX 僅供工作區參考，系統記錄檔案版本，內容另由 Agent 核對。
 
 | 要判斷的事 | 在專案根目錄使用 workflow.py | 如何讀結果 |
 |---|---|---|
@@ -20,14 +29,14 @@
 | 哪一列或哪個欄位有問題 | `doctor <id> --compact` | 依處理人和代碼歸類，`doctor <id> --item UAT-050` 查具體原因 |
 | 如何建立初始對照 | `scaffold <id> --write` | 另存 SCAFFOLD.json。對照原文後再把有證據的內容合併到正式輸入 |
 | 這次修改會碰到哪些舊缺陷 | `guard <id>` | 列出凍結的規則、來源、綁定與缺漏。共用採獨立預覽和同意 |
-| 產品宣告或直接相依有沒有違規 | `lint <id>` | 未核定 API、DTO 或禁止匯入會阻擋成功路徑。動態項目需逐項佐證 |
+| 產品宣告或直接相依有沒有違規 | `lint <id>` | 未登錄 API、DTO 或禁止匯入會阻擋成功路徑。動態項目需逐項佐證 |
 | CI 能否放行 | `gate <id> --target verify` | 可選 plan、verify、accept、complete。只在結束碼 0、JSON 身分及 PASS 一致時放行 |
 
-[操作與資料格式](skills/harness/references/guards.md) · [GitHub Actions 範例](docs/ci-gate-v6.4.yml) · [6.2 回歸規則計畫](docs/plan-v6.2.md) · [6.2 驗收紀錄](docs/acceptance-v6.2.md)
+[操作與資料格式](skills/harness/references/guards.md) · [GitHub Actions 範例](docs/ci-gate-v6.5.yml) · [6.2 回歸規則計畫](docs/plan-v6.2.md) · [6.2 驗收紀錄](docs/acceptance-v6.2.md)
 
 下載練習包後，可先在 `notification` 查看 `notification-demo` 工作。`sample/` 裡的舊程式會多通知一次，`solutions/notification` 提供修正。通知記錄器與 SQLite 都只在記憶體內運作。若工作用到 C#，先於專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。查驗舊收據不需要安裝解析器。
 
-## 6.4 的工作目錄
+## 6.5 的工作目錄
 
 安裝後，在專案根目錄執行下列命令，開啟 `.harness/specs/order-retry/` 即可查看這件工作。VS Code 側欄使用同一個目錄。新工作沿用 v6 格式，保存回歸規則快照、代表情境與架構資料。
 
@@ -44,23 +53,23 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 
 首次建立工作或備份時，Harness 會在 `.harness/.gitignore` 排除備份、快取、回歸規則鎖檔與詞彙鎖檔，保留專案根目錄的 Git 設定。產品快照排除 `.harness/`。Skill 仍安裝在 `.agents/skills/harness/`，Python 環境和開工原始碼快取留在專案外。
 
-**從 6.2 或更早版本升級**　6.2 的計畫沒有新版的代表情境與架構驗證紀錄。　6.1 的 `.harness/specs/` 工作缺少 6.2 的快照，請另存原件。`docs/specs/` 的舊工作、收據及共用詞彙表會保留原狀。請用[原版工具](#歷史版本)續作。若兩版並用，請分開工作區，以免舊版將新目錄列為產品變更。改用 6.4 時請另建代號，補齊代表情境與架構，重新核定詞彙、驗證、審查及驗收。
+**從 6.2 或更早版本升級**　6.2 的計畫沒有新版的代表情境與架構驗證紀錄。　6.1 的 `.harness/specs/` 工作缺少 6.2 的快照，請另存原件。`docs/specs/` 的舊工作、收據及共用詞彙表會保留原狀。請用[原版工具](#歷史版本)續作。若兩版並用，請分開工作區，以免舊版將新目錄列為產品變更。改用 6.5 時請另建代號，補齊代表情境與架構，重新核定詞彙、驗證、審查及驗收。
 
 ## 統一領域語言（Ubiquitous Language）
 
-用 `$harness` 啟動工作。Agent 盤點原話、附件和既有程式中的領域名稱。每個新詞、新別名、新技術名稱和定義變更都會列入同一份 `FOLLOW-UP.md`。請按每題編號填 A 核定或 B 退回，可一次答多題。已有相同上下文和定義的核定項目可直接沿用。
+用 `$harness` 啟動工作。`FOLLOW-UP.md` 列出新增或變動的業務詞和別名，技術對照另列。按題號選 A 核定或 B 退回，也能依[整批核定格式](skills/harness/references/questioning.md)確認已展示的整份業務清單。未變動的核定可沿用。
 
-`workflow.py glossary <id>` 顯示詞彙表和待共用的異動。完成盤點且 `language.state=READY` 後才能驗證規格。共用更新需要另行同意，既有工作保存當時的快照。後續設計引入新路徑、DTO 或欄位時，先確認再重驗。程式能核對登錄關係及部分靜態宣告，語意和漏列項目由 Agent 和審查者逐項查證。
+`workflow.py glossary <id>` 顯示詞彙表和待共用的異動。完成盤點且 `language.state=READY` 後才能驗證規格。共用更新需要另行同意，既有工作保存當時的快照。後續設計引入新路徑、DTO 或欄位時，由 Agent 更新對照並重驗。程式能核對登錄關係及部分靜態宣告，語意和漏列項目由 Agent 和審查者逐項查證。
 
-解壓縮範例後，開啟 `language` 資料夾即可練習逐項核定。先看[六題確認單](docs/language-demo-v6.4.md)，比較會員管理與帳務中「顯示名稱」的意義。
+解壓縮範例後，開啟 `language` 資料夾即可練習逐項核定。先看[四題確認單](docs/language-demo-v6.5.md)，比較會員管理與帳務中「顯示名稱」的意義。
 
-[操作與資料格式](skills/harness/references/ubiquitous-language.md) · [會員詞彙表](docs/example-v6.4/GLOSSARY.md) · [完整核定與沿用演練](docs/verification-v6.2.md)
+[操作與資料格式](skills/harness/references/ubiquitous-language.md) · [會員詞彙表](docs/example-v6.5/GLOSSARY.md) · [完整核定與沿用演練](docs/verification-v6.2.md)
 
 ## 從原話到可重現的驗收
 
 | 步驟 | 操作與證據 |
 |---|---|
-| 詞彙核定 | 保存來源引文、限界上下文、標準詞、別名與技術對應。新項目逐一確認，後續使用同一份工作快照。 |
+| 詞彙核定 | 保存來源引文、限界上下文、標準詞、別名與技術對應。業務詞與別名由使用者確認，後續使用同一份工作快照。 |
 | 逐句核對 | 將原話片段連至 RULE 和 CLAIM，記下成立條件、必須發生與禁止發生的結果。審查者獨立找出模型與測試可能共同遺漏的情境。 |
 | 探索反例 | `explore` 依原話與欄位契約產生候選情境。將 PROBE 連至固定 CASE 和控制組，執行現況、模型、變異及產品測試，分開保留原始值與模型觀測。 |
 | 反問需求單位 | `follow-up --write` 把待補證據 A 和待決行為 Q 分開，列出重現方式、實測或模擬、選項、建議及影響。支援部分回答與相依題。 |
@@ -68,7 +77,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 
 [探索方法與限制](skills/harness/references/exploration.md) · [填答格式與版本](skills/harness/references/questioning.md) · [會員驗收帳](skills/harness/assets/member/ledger.json) · [交易重送範例題](skills/harness/assets/retry/ledger.json)
 
-要直接比較空格在原始處理器和參考實作的差異，可先看[逐筆實測](docs/replay-v6.4.json)，或在本專案執行 `python -I -B -X utf8 tests/replay_examples.py`。只需 Python 標準函式庫與範例 ZIP。
+要直接比較空格在原始處理器和參考實作的差異，可先看[逐筆實測](docs/replay-v6.5.json)，或在本專案執行 `python -I -B -X utf8 tests/replay_examples.py`。只需 Python 標準函式庫與範例 ZIP。
 
 在空白專案安裝後可先練習重送。以下命令建立待決草稿並產生確認單。期初 5 件，入庫 3 件後重送同一交易，可能得到 8 件或 11 件。清單中的建議不會自動成為答案。
 
@@ -118,24 +127,24 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 [雙向一致性規則](skills/harness/references/consistency.md)說明資料格式與實作限制。工具無法自行判定所有程式語意。測試與反例會真的執行專案命令。暫存副本不隔離系統或網路，請先確認命令可信且不連到正式服務。開工時優先使用內容相符的 Git 物件，必要的非 Git 或未提交文字只在本機快取核准範圍，請先排除機敏資料。
 
-**[會員範例追溯報告](docs/example-v6.4/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
+**[會員範例追溯報告](docs/example-v6.5/TRACEABILITY.md)**　這是隔離測試中的完整交付樣本。產品測試及反例實跑，授權與審查使用合成紀錄。例外回滾有獨立的 CLAIM-6、CASE-13、SQLite 觸發器測試與 FAULT-6。可下載的練習專案停在計畫待審，另附參考實作。
 
 | 會員資料維護範例 | 開發者可以查到的資訊 |
 |---|---|
-| [領域詞彙](docs/example-v6.4/GLOSSARY.md) | 三個業務概念、一項別名與六項技術名稱的合成核定 |
-| [開發計畫](docs/example-v6.4/PLAN.md) | 代表情境、C1～C3、原文出處、範圍、任務順序與測試證據 |
-| [前端](docs/example-v6.4/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
-| [後端](docs/example-v6.4/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
-| [資料表](docs/example-v6.4/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
-| [情境 JSON](docs/example-v6.4/scenarios.json) · [Gherkin](docs/example-v6.4/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
+| [領域詞彙](docs/example-v6.5/GLOSSARY.md) | 三個業務概念及一項別名的合成核定，另含六項技術對照 |
+| [開發計畫](docs/example-v6.5/PLAN.md) | 代表情境、C1～C3、原文出處、範圍、任務順序與測試證據 |
+| [前端](docs/example-v6.5/FRONTEND.md) | 元件、欄位、互動狀態、API 串接與錯誤處理 |
+| [後端](docs/example-v6.5/BACKEND.md) | 輸入輸出、處理器、權限、交易及錯誤碼 |
+| [資料表](docs/example-v6.5/DB-TABLES.md) | 欄位異動、約束、索引、資料遷移及復原 |
+| [情境 JSON](docs/example-v6.5/scenarios.json) · [Gherkin](docs/example-v6.5/scenarios.feature) | 每筆案例的輸入、期望、風險與對應設計 |
 
 ## 開始使用
 
-### 6.4 審查、預檢、續接與交付
+### 6.5 審查、預檢、續接與交付
 
 | 需要做的事 | 使用方式 |
 |---|---|
-| 核對審查證據 | `review-template <id>` 列出待審 ID、來源與未結缺陷。審查者逐項提供判斷與引文，沿用原缺陷編號記錄修正和結案依據。[審查格式](skills/harness/references/workflow.md#審查輸入) |
+| 核對審查證據 | `review-template <id> --groups` 依情境列出清單。`review-save` 保存已審批次，`review-check` 查缺漏。沿用原缺陷編號記錄修正和結案依據。[審查格式](skills/harness/references/workflow.md#審查輸入) |
 | 提早查出環境問題 | `preflight <id>` 分開列出規劃、實作和驗收的阻擋項。用 `--task TASK-1 --path src/File.cs` 預查修改範圍 |
 | 恢復進度或修訂規格 | `status <id> --brief` 查看決議和下一步。`--explain` 列出失效原因及受影響編號，`revision-template <id>` 整理待修訂項目 |
 | 交付前核對進度 | `summary <id>` 只計入當前版本的有效驗收證據。詳見[預檢、續接與交付](skills/harness/references/diagnostics.md) |
@@ -190,15 +199,19 @@ if ($LASTEXITCODE -ne 0) { throw 'VSIX 測試失敗' }
 if ($LASTEXITCODE -ne 0) { throw '練習打包失敗' }
 & $python -I -B -X utf8 tests/check_gate_example.py
 if ($LASTEXITCODE -ne 0) { throw 'CI 範例測試失敗' }
+python -I -B -X utf8 tests/replay_review65.py
+if ($LASTEXITCODE -ne 0) { throw '覆核比對失敗' }
 python -I -B -X utf8 tests/verify_release.py
 if ($LASTEXITCODE -ne 0) { throw '發行核對失敗' }
 ~~~
 
 打包需 Node.js、npm 及 @vscode/vsce 3.6.2。可用 VSCE_JS 指定本機已安裝的 vsce 入口。CI 範例固定核對對應版本的 Skill ZIP 摘要，公開下載網址需等同版 GitHub Release 上線後才可使用。自行打包時，請在測試副本改用新 ZIP 的 SHA-256。打包程式重新建立暫存目錄，逐檔比對封裝內容，再輸出 VSIX、獨立 Skill ZIP 及 SHA-256。測試樣本和版本紀錄僅供對照，不能當成其他專案的驗收證據。
 
-命令整合測試會在空白專案安裝驗證套件。實機測試使用獨立 VS Code 設定檔和合成工作區。需要評估自然語言觸發時，可在已登入的 Codex CLI 環境執行 `python -B -X utf8 tests/activation.py`，這會送出合成測試提示並使用模型額度。
+命令整合測試會在空白專案安裝驗證套件。實機測試使用獨立 VS Code 設定檔和合成工作區。比較三個模型在無 Skill、6.4 與 6.5 的情境判斷，可執行 `python -I -B -X utf8 tests/benchmark_planning_recovery.py --live`。這項選用評測會消耗九次模型呼叫，只送出合成題目和對應的入口文字。需要評估自然語言觸發時，可在已登入的 Codex CLI 環境執行 `python -B -X utf8 tests/activation.py`，這會送出合成測試提示並使用模型額度。
 
 ## 歷史版本
+
+**6.4.0 歷史版本**　[VSIX](dist/harness-workflow-6.4.0.vsix) · [獨立 Skill](dist/harness-skill-6.4.0.zip) · [五組練習與參考實作](dist/harness-example-6.4.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.4.md)
 
 **6.3.0 歷史版本**　[VSIX](dist/harness-workflow-6.3.0.vsix) · [獨立 Skill](dist/harness-skill-6.3.0.zip) · [五組練習與參考實作](dist/harness-example-6.3.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v6.3.md)
 

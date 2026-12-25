@@ -63,7 +63,9 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal((await cmd('followUp')).file,'FOLLOW-UP.md');
   assert.equal((await cmd('decisions')).decisions.length,0);
   const work=path.join(root,'.harness','specs','transfer-demo');
-  assert.equal((await cmd('glossary')).language.confirmed,4);
+  const language=(await cmd('glossary')).language;
+  assert.equal(language.confirmed,3);
+  assert.equal(language.technical,1);
   assert.equal((await cmd('publishGlossary')).proposal,null);
   assert.equal((await cmd('preflight')).state,'READY');
   assert.equal((await cmd('summary')).state,'UNVERIFIED');
@@ -196,6 +198,9 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   assert.match(clipboard,/--explain/);
   assert.match(clipboard,/summary case/);
   assert.match(clipboard,/doctor case --compact/);
+  assert.match(clipboard,/技術名稱自行查驗/);
+  assert.match(clipboard,/請開始實作/);
+  assert.match(clipboard,/review-save/);
   assert.match(clipboard,/第 06 階段計畫審查/);
   assert.doesNotMatch(clipboard+logs.join(''),/第一行/);
 });
@@ -211,7 +216,10 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   let quote,choice,retirement=false;
   const run=async(_python,_root,_scripts,_file,args)=>{
     calls.push([...args]);
-    if(args[0]==='status') return {phase:'plan-review',state:'READY',revision:'abcd',can_begin:false};
+    if(args[0]==='status') return {phase:'plan-review',state:'READY',revision:'abcd',can_begin:false,start_instruction:'請開始實作'};
+    if(args[0]==='review-template') return {groups:{'CASE-A':{count:3,independent:[],state:'pending'}}};
+    if(['review-save','review-check'].includes(args[0])) return {state:args[0]==='review-check'?'BLOCKED':'SAVED',
+      review_progress:{completed:1,total:3,covered:3,ids:8}};
     if(args[0]==='replan') return {impact:{app:{expanded:['Enums.cs']}},blockers:[]};
     if(args[0]==='authorize') return {can_begin:true};
     if(args[0]==='guard') return args.includes('--apply')?{state:'UPDATED'}:
@@ -223,7 +231,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const vscode={EventEmitter:class{fire(){}},ProgressLocation:{Notification:1},
     workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''})},
     window:{createOutputChannel:()=>({show(){},appendLine(){}}),registerTreeDataProvider:()=>({}),
-      showInputBox:async()=>quote,showWarningMessage:async()=>choice,
+      showQuickPick:async rows=>rows[0],showInputBox:async()=>quote,showWarningMessage:async()=>choice,
       withProgress:async(_,cb)=>cb(),showInformationMessage:()=>{},showErrorMessage:err=>assert.fail(err)},
     commands:{registerCommand:(name,cb)=>handlers.set(name,cb)}};
   const scope={module:{exports:{}},process,require:n=>n==='vscode'?vscode:n==='./runner'?
@@ -234,6 +242,15 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const cmd=op=>handlers.get('harness.'+op)({root,id:'demo'});
   await cmd('authorize');
   assert.deepEqual(calls,[['status','demo']]);
+  await cmd('reviewGroups');
+  assert.deepEqual(calls.slice(-2),[['review-template','demo','--groups'],['review-template','demo','--group','CASE-A']]);
+  await cmd('reviewSave');
+  assert.equal(calls.at(-1)[0],'review-template');
+  quote='batch.json';
+  assert.equal((await cmd('reviewSave')).state,'SAVED');
+  assert.deepEqual(calls.at(-1),['review-save','demo','--file','batch.json']);
+  assert.equal((await cmd('reviewCheck')).state,'BLOCKED');
+  assert.deepEqual(calls.at(-1),['review-check','demo']);
   quote='請實作';
   assert.equal((await cmd('authorize')).can_begin,true);
   assert.deepEqual(calls.at(-1),['authorize','demo','--revision','abcd','--source','reply','--quote',quote]);

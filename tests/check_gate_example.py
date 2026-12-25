@@ -88,6 +88,6 @@ def exercise(base):
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="h62-dispatch-") as folder:
         root = Path(folder).resolve()
-        for version in dict.fromkeys(("6.1.0","6.2.0","6.2.1",VERSION)):
+        for version in dict.fromkeys(("6.1.0","6.2.0","6.2.1","6.4.0",VERSION)):
             compare(root,version)
         exercise(root)

@@ -1,0 +1,57 @@
+name: Harness 6.5.0 acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/6.5.0]
+    paths:
+      - 'skills/harness/**'
+      - 'dist/harness-*-6.5.0.*'
+      - 'tests/ci_62.py'
+      - 'tests/verify_release.py'
+      - 'docs/example-v6.5/**'
+      - 'vscode-extension/**'
+      - 'dist/SHA256SUMS.txt'
+      - 'tests/replay_review65.py'
+      - 'tests/member_review.py'
+      - 'tests/release_examples.py'
+      - 'tests/check_gate_example.py'
+      - 'tests/replay_planning_recovery.py'
+      - 'tests/benchmark_planning_recovery.py'
+      - 'README.md'
+      - 'docs/ci-gate-v6.5.yml'
+      - '.github/workflows/harness-65.yml'
+permissions:
+  contents: read
+jobs:
+  packaged:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Check locked environments, syntax and packaged workflow
+        run: python -I -B -X utf8 tests/ci_62.py
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3.14'
+        with:
+          node-version: '24'
+      - name: Replay recovery across versions
+        if: matrix.python == '3.14'
+        run: python -I -B -X utf8 tests/replay_planning_recovery.py
+      - name: Compare every review ID and exercise observation files
+        if: matrix.python == '3.14'
+        run: python -I -B -X utf8 tests/replay_review65.py
+      - name: Test editor commands
+        if: matrix.python == '3.14'
+        run: node --test vscode-extension/test/commands.test.js vscode-extension/test/runner.test.js

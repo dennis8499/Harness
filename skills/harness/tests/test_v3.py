@@ -23,7 +23,7 @@ from report import encode, write
 from verify import existing, generate, publish
 from workflow import workflow
 from workspace import coverage_ids, validate
-from review_fixtures import synthetic_notes, member_changes
+from review_fixtures import synthetic_notes, member_replacements, member_changes
 
 
 def docx():
@@ -527,6 +527,11 @@ class V3(unittest.TestCase):
         detail = self.op("trace",change=key)
         self.assertIn("50",detail["original"])
         self.assertIn("100",detail["candidate"])
+        write(self.work/"tested.json",encode(record))
+        self.assertEqual(len(done["test_protection"]),4)
+        with self.assertRaisesRegex(ValueError,"既有測試保護"):
+            self.op("review-implementation",file="tested.json")
+        record["test_protection"]=member_replacements(done)
         write(self.work/"tested.json",encode(record))
         with self.assertRaisesRegex(ValueError,"CHANGE"):
             self.op("review-implementation",file="tested.json")

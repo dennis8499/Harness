@@ -195,11 +195,13 @@ def render(info):
     lines=[f"# {info['work']} 需求確認單","",f"工作版本 \x60{info['revision']}\x60","",
            "可分次回答。請保留題號及原文，提供選項或補件位置。填答後仍須重驗和審查。",""]
     view = info["language"]
-    lines += [f"詞彙核定 {view['confirmed']} / {view['total']}。可一次回覆多項，每題保留題號與選擇。"
+    lines += [f"業務詞彙核定 {view['confirmed']} / {view['total']}。可一次回覆多項，每題保留題號與選擇。"
               "A 核定，B 退回修正後再確認。只需回答尚未核定或已變更的項目。",""]
+    if view["pending"]:
+        lines += [f"若同意本版全部業務詞彙與別名，可回覆「{len(view['pending'])} 項全部核定 A」。行為決策另答。",""]
     lines += ["- " + cell(g) for g in glossary.blockers(view) if not g.startswith("Q-UL-")]
     lines.append("")
-    for prefix,title in (("Q-UL-TERM-","業務詞彙"), ("Q-UL-ALIAS-","業務別名"), ("Q-UL-TECH-","技術名稱"),
+    for prefix,title in (("Q-UL-TERM-","業務詞彙"), ("Q-UL-ALIAS-","業務別名"),
                          ("A-","待補資料"),("Q-","待確認行為")):
         group=[q for q in info["questions"] if q["id"].startswith(prefix)
                and not (prefix == "Q-" and q["id"].startswith("Q-UL-"))]
@@ -215,7 +217,10 @@ def render(info):
                 lines += [f"- 選項 {k}　{cell(v)}" for k,v in q["options"].items()]
                 lines.append(f"- 建議 {q['recommend']}　{cell(q['reason'])}")
             lines+=["- **我的回覆**　＿＿＿＿",""]
-    lines+=["## 已回覆事項",""]
+    lines+=["## 技術名稱對照（由 Agent 查驗）",""]
+    lines += [f"- {cell(r['item']['owner'])}　{cell(r['item']['name'])}" for r in view["rows"]
+              if r["state"]=="technical"]
+    lines+=["","## 已回覆事項",""]
     for a in info["answers"]:
         lines += [f"- {a['id']}　{cell(a['question']['prompt'])}　{cell(a['quote'])}"]
     if not info["answers"]:
@@ -246,6 +251,13 @@ def follow_up(work, info):
         write(path,data)
     if issued and issued != _issued(work):
         write(child(work, ISSUED), encode(issued))
+    if info["language"]["pending"]:
+        snapshot = child(work, "verification/issued-language/"+info["revision"]+".json")
+        snapshot.parent.mkdir(exist_ok=True)
+        data = encode(info["language"]["questions"])
+        require(not snapshot.exists() or snapshot.read_bytes()==data, "已發行的詞彙清單不一致")
+        if not snapshot.exists():
+            write(snapshot,data)
     info["file"]=path.name
     return info
 
@@ -253,9 +265,22 @@ def follow_up(work, info):
 def resolve(work, filename):
     packet=read_json(child(work,filename))
     info=current(work)
-    require(isinstance(packet,dict) and packet.get("work")==work.name and packet.get("revision")==info["revision"],
-            "工作或問題版本不符，請核對原答覆後重讀 follow-up")
+    require(isinstance(packet,dict) and packet.get("work")==work.name, "工作或問題版本不符")
     requested=packet.get("answers")
+    batch=packet.get("batch")
+    if batch is not None:
+        revision=packet.get("revision")
+        require(isinstance(batch,dict) and requested is None and isinstance(revision,str)
+                and re.fullmatch("[a-f0-9]{64}",revision), "整批核定須單獨指定確認單版本")
+        issued=read_json(child(work,"verification/issued-language/"+revision+".json"))
+        require(issued and issued==info["language"]["questions"], "詞彙清單已變動，請核對本版題目")
+        quote=batch.get("quote")
+        require(text(quote) and re.fullmatch(
+            rf"(?:-\s*)?(?:是[，,]\s*)?{len(issued)}\s*項(?:業務詞彙)?全部核定\s*A[。.]?",quote.strip()),
+            "請核對已展示的詞彙總數與整批核定原文")
+        requested=[dict(id=q["id"],source="reply",choice="A",quote=quote) for q in issued]
+    else:
+        require(packet.get("revision")==info["revision"],"工作或問題版本不符，請核對原答覆後重讀 follow-up")
     require(isinstance(requested,list) and requested,"缺少回答")
     open_items={q["id"]:q for q in info["questions"]}
     records=[]
@@ -283,7 +308,7 @@ def resolve(work, filename):
                         and not re.match(prefix+rf"(?:選擇|選|決定|採用|確認)?\s*(?:{codes})(?:\b|[、或和與])",quote)
                         and not re.search(r"^(?:不確定|待定|都可以|再看看|略過|不知道)$|[?？]$",quote),
                         f"{key} 須逐項選定原選項或修訂題意")
-            else:
+            elif batch is None:
                 require(choice in q["options"],f"{key} 選項不符")
                 code=rf"(?:選擇|選|決定|採用|確認)?\s*{re.escape(choice)}"
                 label=re.escape(q["options"][choice])
@@ -299,6 +324,8 @@ def resolve(work, filename):
     history=_history(work)
     record=dict(work=work.name,revision=info["revision"],answers=records,
                 previous=history[-1]["digest"] if history else None)
+    if batch is not None:
+        record["batch"]=dict(quote=quote, issued_revision=revision, ids=[a["id"] for a in records])
     record["digest"]=hash_object(record)
     require(current(work)["revision"]==info["revision"],"回覆期間工作有變動")
     write(child(work,"verification/answers.json"),encode(history+[record]))

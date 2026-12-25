@@ -19,7 +19,7 @@ def _reason(value, name):
             f"{name} 需要實際審查判斷")
 
 
-def validate(work, data, required, prior, proofs):
+def validate(work, data, required, prior, proofs, *, grouped=False):
     """Only read stable workflow inputs and receipts. Never resolve arbitrary project paths."""
     fields(data, "derivation", "challenges", "limits")
     for key in ("derivation", "challenges", "limits", "summary"):
@@ -53,7 +53,7 @@ def validate(work, data, required, prior, proofs):
 
     seen = set()
     ids = re.compile("|".join(re.escape(k) for k in sorted(required, key=len, reverse=True)))
-    for key, note in coverage.items():
+    for key, note in (() if grouped else coverage.items()):
         require(isinstance(note, dict), f"{key} 需要審查依據與具體判斷")
         _reason(note.get("judgment"), key)
         normalized = ids.sub("", "".join(note["judgment"].split())).strip(" -：:。").casefold()

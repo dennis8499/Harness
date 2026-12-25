@@ -85,6 +85,21 @@ def scope(text, n=1):
                 source="request.json",quote='"request"')
 
 
+def member_replacements(info, check="TEST-1"):
+    """Only the four old 50/51-character assertions in the member teaching case."""
+    expected = {
+        16: ("form",'self.assertEqual(controls["input"]["maxlength"]',"表單限制改以 100 字為上限"),
+        19: ("api_CASE-04","self.assertEqual(body, value","100 字可回傳原值"),
+        20: ("api_CASE-05","self.assertEqual((code, self.db.total_changes - before)","101 字遭拒且零寫入"),
+        21: ("api_CASE-04","self.assertEqual(self.names(), expected","保存後讀回 100 字並核對另一會員")}
+    result = {}
+    for key,issue in info.get("test_protection",{}).items():
+        assert issue["kind"]=="assertions" and issue["path"]=="test_current.py"
+        test,quote,judgment=expected[issue["line"]]
+        result[key]=dict(check=check,test="accept_profile.Product.test_"+test,quote=quote,judgment=judgment)
+    return result
+
+
 def member_solution(filename, raw):
     raw=raw.replace(b"50", b"100").replace(b"51", b"101")
     if filename=="member.py":

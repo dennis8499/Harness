@@ -158,15 +158,45 @@ class Planning(unittest.TestCase):
                           owner="查詢表單",source="request.json",quote=names[0]))
         write(self.path,encode(ledger))
         sheet = self.op("follow-up",write=True)
-        self.assertEqual([q["target"] for q in sheet["questions"]],["TECH-1"])
-        key = sheet["questions"][0]["id"]
-        self.submit(sheet,[dict(id=key,choice="A",quote="A 核定",source="reply")])
+        self.assertFalse(sheet["questions"])
+        key = sheet["language"]["rows"][-1]["fingerprint"]
         items[-1].update(name="profileName")
         write(self.path,encode(ledger))
         sheet = self.op("follow-up",write=True)
-        self.assertEqual([q["target"] for q in sheet["questions"]],["TECH-1"])
-        self.assertNotEqual(sheet["questions"][0]["id"],key)
+        self.assertFalse(sheet["questions"])
+        self.assertNotEqual(sheet["language"]["rows"][-1]["fingerprint"],key)
         self.assertEqual(sheet["language"]["confirmed"],17)
+        self.assertEqual(sheet["language"]["technical"],1)
+
+    def test_batch_approval_is_bound_to_presented_terms_not_technical_changes(self):
+        names=[f"名稱{i:02}" for i in range(28)]
+        self.op("init",kind="feature",title="、".join(names))
+        ledger=read_json(self.path)
+        items=[dict(id=f"TERM-{i}",name=n,context="會員",definition="定義"+n,source="request.json",quote=n)
+               for i,n in enumerate(names)]
+        ledger["language"].update(reviewed=True,items=items)
+        write(self.path,encode(ledger))
+        sheet=self.op("follow-up",write=True)
+        response=dict(work=self.work.name,revision=sheet["revision"],batch=dict(quote="27 項全部核定 A"))
+        write(self.work/"batch.json",encode(response))
+        with self.assertRaisesRegex(ValueError,"總數"):
+            self.op("resolve",file="batch.json")
+        response["batch"]["quote"]="是，28 項全部核定 A"
+        write(self.work/"batch.json",encode(response))
+        items[0]["definition"] += "（已更動）"
+        write(self.path,encode(ledger))
+        with self.assertRaisesRegex(ValueError,"詞彙清單已變動"):
+            self.op("resolve",file="batch.json")
+        items[0]["definition"]="定義"+names[0]
+        items.append(dict(id="TECH-find",name="RunSettings",owner="後端",role="class",
+                          source="request.json",quote=names[0]))
+        write(self.path,encode(ledger))
+        info=self.op("resolve",file="batch.json")
+        self.assertEqual(info["language"]["confirmed"],28)
+        self.assertEqual({a["quote"] for a in info["answers"]},{response["batch"]["quote"]})
+        self.assertFalse(info["questions"])
+        with self.assertRaises(ValueError):
+            self.op("resolve",file="batch.json")
 
     def test_question_numbers_survive_reordering(self):
         self.op("init",kind="feature",title="必填文字欄位")

@@ -47,7 +47,7 @@ def next_step(status):
         if status["can_begin"]:
             return "核對本版 revision 後執行 begin"
         if status["state"] == "READY":
-            return "交付計畫，等待明確實作指示"
+            return "交付計畫。要開始程式開發，請回覆「請開始實作」"
         return "使用 review-template 審查本版，處理阻擋缺陷後再送審"
     if status["state"] == "COMPLETE":
         return "交付同版驗收與回顧紀錄"
@@ -73,7 +73,7 @@ def review_template(work, status):
                 summary_cases=frozen["plan"]["summary_cases"],
                 **({"code_map": code_map.template(frozen["plan"], frozen["ledger"], status["lint"])}
                    if implementation else {}),
-                changes=status.get("change_inventory", {}), guards=report.get("guards",{}),
+                changes=status.get("change_inventory", {}), test_protection=status.get("test_protection",{}), guards=report.get("guards",{}),
                 static_review=status.get("lint",{}).get("diagnostics",[]),
                 checklist=traceability.checklist(frozen["plan"], frozen["ledger"], implementation, proofs),
                 open_findings=open_findings(work, events, stage))
@@ -85,7 +85,7 @@ def _summary(state, current):
         return "BLOCKED", "流程受阻，請先處理列出的問題"
     if phase == "plan-review" and state["state"] == "READY":
         return "PLAN READY", ("計畫審查通過，已登錄實作指示，尚未開工" if state["can_begin"]
-                              else "計畫審查通過，等待明確實作指示")
+                              else "計畫審查通過。要開始程式開發，請回覆「請開始實作」")
     if phase == "retrospective":
         if state["state"] == "COMPLETE":
             return "COMPLETE", "同版產品驗收及回顧完成"
@@ -189,7 +189,7 @@ def describe(work, status, mode, inputs):
     """Status validation is authoritative. Diagnostics cannot revive an invalid revision."""
     data = {key: status[key] for key in (
         "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
-        "architecture", "c4", "authorization", "specification", "pending", "questions", "blockers", "reason",
+        "start_instruction", "review_progress", "test_protection", "architecture", "c4", "authorization", "specification", "pending", "questions", "blockers", "reason",
         "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention", "owner",
         "gap_count", "pending_decisions") if key in status}
     data.update(work=work.name, next=next_step(status))

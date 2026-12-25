@@ -10,7 +10,7 @@
 
 [情境與架構驗證](../architecture.md)　開工後沿核准的 C3 元件定位 C4 程式元素與直接呼叫，依設計及任務實作，保留本版修改證據。
 
-[統一領域語言](../ubiquitous-language.md)　對照 GLOSSARY.md 使用已核定的領域名稱。實作需要新名稱時暫停相關修改，返回第 02 階段，核定、重驗並重審後依新版授權續作。
+[統一領域語言](../ubiquitous-language.md)　對照 GLOSSARY.md 使用已核定的領域名稱。新增程式名稱由 Agent 查證並補 TECH，按影響重驗、重審。新增或改變業務名詞時，返回第 02 階段核定。
 
 依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
 
@@ -19,6 +19,8 @@
 3. `can_begin=true` 後執行 `workflow.py begin <id> --revision <revision>`。收到 `STARTED` 才依任務修改產品，保護原有差異。授權與審查版本綁定。CLI 能核對已登錄的來源和文字，無法驗證發言人身分。不得改寫、推測或代替使用者授權。
 
 動手前按任務執行 `preflight <id> --task TASK-1 --path src/File.cs`，每個預計編輯的檔案各給一個 `--path`。若 `outside` 非空，先核對範圍。環境有變動用 `preflight <id> --environment`。預檢不能授權開工。
+
+保留首次開工時的產品行為。若程式已能通過，記錄先前行為和本次通過結果，查明是否需要補測。禁止為製造紅燈而改壞產品。已改動設計檔時不能補記初始紅燈。產品反例在隔離副本測試，永遠保留原工作區。
 
 先透過公開介面取得可區分目標行為的失敗斷言，以 `test <id> --only TEST-1 --stage red` 留證。核對失敗原因，啟動失敗不算成功重現。實作最小變更後用 `--stage green` 留證。重構先確保特徵測試通過，再比對新舊結果。完成後進入[自動化驗證](08-verification.md)執行完整 `test <id>`。變更契約或擴張範圍時依[重新規劃](../workflow.md)處理。
 

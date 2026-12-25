@@ -50,7 +50,8 @@ def validate_items(items):
                 fields(item, "english")
             strings(item.get("distinct", []), key, empty=True)
         else:
-            fields(item, "term")
+            if not key.startswith("TECH-") or "term" in item:
+                fields(item, "term")
             allowed.add("term")
             if key.startswith("TECH-"):
                 fields(item, "owner", "role")
@@ -63,6 +64,8 @@ def validate_items(items):
             require("quote" not in item, f"{key} 沿用共用基準時請保留原核定來源")
         index[key] = item
     for key, item in index.items():
+        if key.startswith("TECH-") and "term" not in item:
+            continue
         require(concept(item).startswith("TERM-") and concept(item) in index, f"{key} 找不到領域概念")
     return index
 
@@ -71,7 +74,7 @@ def conflicts(index):
     names, gaps = {}, []
     for key, item in index.items():
         term = index[concept(item)]
-        context = term["context"].strip().casefold()
+        context = term.get("context", "").strip().casefold()
         for name in [item["name"], *([item["english"]] if item.get("english") else [])]:
             if "role" in item:
                 token = ("technical", item["owner"], item["role"], name)
@@ -207,13 +210,13 @@ def binding_gaps(ledger, index):
                 if "role" not in t:
                     gaps.append(f"{key} 缺少技術名稱 {ref}")
                     continue
-                if set(d.get("ac", [])) <= valid_acs and t["term"] not in related:
+                if "term" in t and set(d.get("ac", [])) <= valid_acs and t["term"] not in related:
                     gaps.append(f"{key} 技術名稱 {ref} 未連結對應驗收的業務詞彙")
                 if t["role"] == "field" and any(f["name"] == t["name"] for f in d["fields"]):
                     previous = field_layers.setdefault(ref, layer)
                     if previous != layer:
-                        gaps.append(f"{key} 與 {previous} 共用欄位 {ref}，請按各層擁有者分開核定")
-                tech.setdefault((t["role"], t["name"]), set()).add(t["term"])
+                        gaps.append(f"{key} 與 {previous} 共用欄位 {ref}，請按各層擁有者分開登記")
+                tech.setdefault((t["role"], t["name"]), set()).add(t.get("term"))
 
             def check(role, name, expected=None):
                 linked = tech.get((role, name), set())
@@ -257,10 +260,11 @@ def inspect(work, plan, ledger, history):
     saved = {e["item"]["id"]: e for e in base["entries"]}
     answered = {a["id"]: (a, h["revision"]) for h in history for a in h["answers"]}
     gaps = conflicts(index) + source_gaps(work, plan, ledger, index.values())
+    business = {key for key in index if not key.startswith("TECH-")}
     if lang["reviewed"]:
-        if not index and not text(lang.get("none")):
+        if not business and not text(lang.get("none")):
             gaps.append("未列出領域詞彙，請提供不適用理由")
-        if index and "none" in lang:
+        if business and "none" in lang:
             gaps.append("已有領域詞彙，不能同時宣告不適用")
         gaps += binding_gaps(ledger, index)
     questions, rows = [], []
@@ -269,6 +273,11 @@ def inspect(work, plan, ledger, history):
         old = saved.get(key)
         row = dict(item=item, state="pending")
         rows.append(row)
+        if key.startswith("TECH-"):
+            if item["source"] == "project" and (not old or old["approval"]["digest"] != expected):
+                gaps.append(f"{key} 與共用基準不符，請提供本版技術來源")
+            row.update(state="technical", fingerprint=expected)
+            continue
         if old and old["approval"]["digest"] == expected:
             row.update(state="reused", approval=old["approval"])
             continue
@@ -293,7 +302,7 @@ def inspect(work, plan, ledger, history):
     # Pin the inventory at intake. Literal matches are suggestions, never approvals.
     matches = [k for k,e in saved.items() if e["item"]["name"] in plan["request"]]
     hints = sorted(set(re.findall(r"[「『`]([^「」『』`\r\n]{1,80})[」』`]", plan["request"])))
-    return dict(state=state, matches=matches, hints=hints, reviewed=lang["reviewed"], total=len(rows), base=lang["base"],
+    return dict(state=state, matches=matches, hints=hints, reviewed=lang["reviewed"], total=len(business), technical=len(index)-len(business), base=lang["base"],
                 confirmed=sum("approval" in row for row in rows), rows=rows, gaps=gaps,
                 pending=[q["id"] for q in questions], questions=questions)
 
@@ -366,11 +375,11 @@ def project(work, apply=None, quote=None):
 
 
 def markdown(ledger, view):
-    labels = {"approved":"本次核定", "reused":"沿用", "pending":"待確認", "rejected":"退回"}
+    labels = {"technical":"技術對照", "approved":"本次核定", "reused":"沿用", "pending":"待確認", "rejected":"退回"}
     rows = view["rows"]
     names = {r["item"]["id"]: r["item"] for r in rows}
     lines = [f"# {ledger['title']}｜統一領域語言", "", f"工作快照基準　{view['base']}", "",
-             f"已確認 {view['confirmed']} / {len(rows)} 項。原文及各層實際名稱保留供追溯。", ""]
+             f"業務核定 {view['confirmed']} / {view['total']} 項。技術對照 {view.get('technical', 0)} 項。原文及各層實際名稱保留供追溯。", ""]
     if ledger["language"].get("none"):
         lines.extend([cell(ledger["language"]["none"]), ""])
     for kind, header in (("TERM-", "業務定義"), ("ALIAS-", "別名"), ("TECH-", "技術名稱")):
@@ -381,12 +390,12 @@ def markdown(ledger, view):
             if not item["id"].startswith(kind):
                 continue
             t = names[concept(item)]
-            desc = describe(t)
+            desc = describe(t) if "definition" in t else f"{item['owner']} {item['role']} {item['name']}"
             if "term" in item:
                 desc = " ".join(filter(None, [item.get("owner"), item.get("role"), item["name"], "→", t["id"]]))
             proof = r.get("approval", {})
             source = "專案詞彙表" if item["source"] == "project" else item["source"] + " " + item["quote"]
-            values = [item["id"], t["context"], t["name"], desc, source,
+            values = [item["id"], t.get("context", "技術設計"), t["name"], desc, source,
                       " ".join([labels[r["state"]], proof.get("work",""), proof.get("question",r.get("question",""))])]
             lines.append("| " + " | ".join(map(cell, values)) + " |")
         lines.append("")
@@ -409,7 +418,7 @@ def product_gaps(ledger, roots, work=None, hunks=None, records=None):
         content = location.read_text("utf-8-sig") if location.is_file() else ""
         symbol = design["symbol"]
         if not re.search(r"(?<!\w)" + re.escape(symbol) + r"(?!\w)", content):
-            gaps.append(f"{design['id']} 產品未找到核定符號「{symbol}」，請核對詞彙與設計後重新規劃")
+            gaps.append(f"{design['id']} 產品未找到設計符號「{symbol}」，請核對詞彙與設計後重新規劃")
     if hunks:
         from changes import original
         touched = {(h["repo"], h["path"]): h for h in hunks.values() if not h["binary"] and h["after"]}
@@ -420,7 +429,7 @@ def product_gaps(ledger, roots, work=None, hunks=None, records=None):
             new = child(roots[repo],path).read_text("utf-8-sig")
             delta = declared_names(new) - declared_names(old.decode("utf-8-sig"))
             for role, name in sorted(delta - approved[key]):
-                gaps.append(f"{repo}/{path} 新增未核定的 {role}「{name}」，請回到詞彙確認")
+                gaps.append(f"{repo}/{path} 新增未登錄的 {role}「{name}」，請補技術對照並重驗")
     return gaps
 
 

@@ -72,13 +72,13 @@ class Language(unittest.TestCase):
 
     def test_every_item_has_an_individual_revision_bound_decision(self):
         view = self.inventory()
-        self.assertEqual((view["state"],len(view["pending"])), ("WAITING_DECISION",4))
+        self.assertEqual((view["state"],len(view["pending"])), ("WAITING_DECISION",3))
         sheet = self.cmd("follow-up",write=True)
         body = (self.work/sheet["file"]).read_text("utf-8")
         for s in ["業務詞彙","業務別名","技術名稱","顯示名稱","會員名稱","暱稱","displayName"]:
             self.assertIn(s, body)
         partial = self.reply(2)
-        self.assertEqual((partial["confirmed"],len(partial["questions"])),(2,2))
+        self.assertEqual((partial["confirmed"],len(partial["questions"])),(2,1))
         with self.assertRaisesRegex(ValueError,"版本"):
             self.cmd("resolve",file="input.json")
         self.assertEqual(self.cmd("status",brief=True)["state"], "WAITING_DECISION")
@@ -87,7 +87,7 @@ class Language(unittest.TestCase):
         self.assertFalse(self.catalog.exists())
         self.lang["items"][0]["definition"] += "，隱藏姓氏"
         fresh = self.save()
-        self.assertEqual(len(fresh["questions"]),4)
+        self.assertEqual(len(fresh["questions"]),3)
         self.assertTrue(set(view["pending"]).isdisjoint(fresh["pending"]))
 
     def test_sheet_and_glossary_share_meaning_and_distinctions(self):
@@ -108,7 +108,7 @@ class Language(unittest.TestCase):
         self.lang["items"][1]["name"] = "對外暱稱"
         changed = self.save()
         self.assertEqual(changed["confirmed"],1)
-        self.assertEqual(len(changed["pending"]),3)
+        self.assertEqual(len(changed["pending"]),2)
         self.assertEqual(self.reply()["state"],"READY")
 
     def test_conflicts_separate_contexts_and_invalid_evidence(self):
@@ -132,7 +132,7 @@ class Language(unittest.TestCase):
         self.reply()
         before = snapshot({"app":self.root})
         preview = self.cmd("glossary")
-        self.assertEqual(len(preview["changes"]),4)
+        self.assertEqual(len(preview["changes"]),3)
         with self.assertRaisesRegex(ValueError,"另行"):
             self.cmd("glossary",apply=preview["proposal"],quote="Q-01 選 A")
         self.assertFalse(self.catalog.exists())
@@ -144,8 +144,10 @@ class Language(unittest.TestCase):
         self.assertIn("ALIAS-1", self.cmd("glossary")["language"]["matches"])
         reused = self.inventory()
         self.assertEqual(reused["state"],"READY")
-        self.assertTrue(all(r["state"]=="reused" for r in reused["rows"]))
+        self.assertTrue([r["state"] for r in reused["rows"]]==["reused"]*3+["technical"])
         self.lang["items"][3]["name"] = "nickname"
+        self.assertFalse(self.save()["pending"])
+        self.lang["items"][1]["name"]="會員暱稱"
         self.assertEqual(len(self.save()["pending"]),1)
         self.reply()
         pending=self.cmd("glossary")["proposal"]
@@ -165,7 +167,7 @@ class Language(unittest.TestCase):
         self.assertEqual(self.save()["state"], "READY")
         backend = self.ledger["development"]["backend"][0]
         backend["technical"][0] = "TECH-001"
-        self.assertIn("按各層擁有者分開核定", "".join(self.save()["gaps"]))
+        self.assertIn("按各層擁有者分開登記", "".join(self.save()["gaps"]))
 
     def test_new_api_dto_symbol_enum_and_unapproved_mapping_block_existing_design(self):
         self.create("member","member-example")

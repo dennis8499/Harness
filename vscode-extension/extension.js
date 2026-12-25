@@ -18,6 +18,8 @@ const actions = {
   example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
   status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
   explain:['說明變動與缺少的證據','search'], preflight:['檢查工作環境','tools'],
+  reviewGroups:['按情境檢視覆核資料','list-tree'], reviewSave:['保存本批覆核','save'],
+  reviewCheck:['檢查覆核進度與缺漏','checklist'],
   reviewTemplate:['列出待審項目','checklist'], revisionTemplate:['預覽規格修訂範本','note'],
   summary:['檢視交付摘要','report'], trace:['檢視雙向一致性','references'],
   authorize:['登錄本版實作指示','check'], replan:['預覽重新規劃差異','diff'],
@@ -134,7 +136,7 @@ function activate(ctx) {
     async getChildren(parent) {
       if (parent) {
         const ops=['status','prompt','explore','glossary','guards','publishGuard','lint','gate','followUp','publishGlossary','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
-        ops.splice(2,0,'explain','preflight','reviewTemplate','authorize','replan','revisionTemplate');
+        ops.splice(2,0,'explain','preflight','reviewGroups','reviewSave','reviewCheck','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
       }
@@ -216,10 +218,10 @@ function activate(ctx) {
       return open(path.join(directory(root,id),op==='feature'?'scenarios.feature':'scenarios.json'));
     }
     if (op==='prompt') {
-      const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --brief 的 target、can_begin、決議及下一步。'+
+      const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --compact，必要時用 status '+id+' --brief 查看 的 target、can_begin、決議及下一步。'+
         '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，逐一核對業務詞、別名與技術名稱。新詞及變更逐項用 follow-up 確認，可一次回覆多題，共用更新需另行同意。用 doctor '+id+' --compact 定位並自行補齊缺口，驗證承諾與三層契約。完成第 06 階段計畫審查，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。尚未取得實作指示時停在規劃。');
+        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，核定業務詞與別名，技術名稱自行查驗。只有業務含義變動或驗證後尚待決策才用 follow-up 確認，可一次回覆多題，共用更新需另行同意。用 doctor '+id+' --compact 定位並自行補齊缺口，驗證承諾與三層契約。完成第 06 階段計畫審查，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。用 review-save 保存情境證據，高風險獨立判斷。尚未取得實作指示時停在規劃，READY 時提示回覆「請開始實作」。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
@@ -345,6 +347,30 @@ function activate(ctx) {
           return trace;
         }
         if(op==='test') return invoke('workflow','test',id,'--stage',stage);
+        if(op==='reviewGroups') {
+          const index=await invoke('workflow','review-template',id,'--groups');
+          const selection=await vscode.window.showQuickPick(Object.entries(index.groups).map(([key,row])=>({
+            label:key,description:({pending:'待審',saved:'已保存',reused:'沿用'})[row.state],
+            detail:row.count+' 個 ID，其中 '+row.independent.length+' 項需獨立判斷'
+          })),{title:id+'　選取覆核情境'});
+          if(!selection) return index;
+          return invoke('workflow','review-template',id,'--group',selection.label);
+        }
+        if(op==='reviewSave'||op==='reviewCheck') {
+          let report;
+          if(op==='reviewSave') {
+            const file=await vscode.window.showInputBox({title:id+'　保存覆核批次，不會送出正式結論',
+              prompt:'輸入工作目錄內已填妥的 JSON 檔名',placeHolder:'batch.json'});
+            if(!file?.trim()) return;
+            if(!/^[\w\u4e00-\u9fff][\w.\u4e00-\u9fff-]*\.json$/i.test(file)) throw Error('請填寫工作目錄內的 JSON 檔名。');
+            report=await invoke('workflow','review-save',id,'--file',file);
+          } else report=await invoke('workflow','review-check',id);
+          const p=report.review_progress;
+          const message=id+'　'+report.state+'　已覆核 '+p.completed+'/'+p.total+' 組，涵蓋 '+p.covered+'/'+p.ids+' 個 ID';
+          if(report.state==='BLOCKED') void vscode.window.showWarningMessage(message+'。請查看 Harness 輸出。');
+          else void vscode.window.showInformationMessage(message);
+          return report;
+        }
         if(op==='reviewTemplate'||op==='revisionTemplate') {
           return invoke('workflow',op==='reviewTemplate'?'review-template':'revision-template',id);
         }
@@ -361,7 +387,10 @@ function activate(ctx) {
         if(['status','explain','summary'].includes(op)) {
           const report=op==='summary'?await invoke('workflow','summary',id):
             await invoke('workflow','status',id,op==='status'?'--brief':'--explain');
-          const message=[id,report.state,report.language && ('詞彙 '+report.language.confirmed+'/'+report.language.total),report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
+          const p=report.review_progress;
+          const start=report.start_instruction && ![report.message,report.next].some(s=>s?.includes(report.start_instruction));
+          const message=[id,report.state,start && ('如要開工，請回覆「'+report.start_instruction+'」'),
+            p && ('已覆核 '+p.completed+'/'+p.total+' 組'),report.language && ('詞彙 '+report.language.confirmed+'/'+report.language.total),report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
           if(['BLOCKED','FAILED','FAIL'].includes(report.state)) void vscode.window.showWarningMessage(message);
           else void vscode.window.showInformationMessage(message);
           return report;
@@ -373,7 +402,7 @@ function activate(ctx) {
           const quote=await vscode.window.showInputBox({
             title:id+'　登錄實作指示　'+state.revision.slice(0,12),
             prompt:'輸入本版實作指示後，可由 Codex 開工。取消會維持規劃終點。',
-            placeHolder:'請依這版計畫實作'
+            placeHolder:'請開始實作'
           });
           if(!quote?.trim()) return;
           const grant=await invoke('workflow','authorize',id,'--revision',state.revision,

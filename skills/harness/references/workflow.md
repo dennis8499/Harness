@@ -2,7 +2,7 @@
 
 工作區是單一專案根目錄，或涵蓋相關 Repo 的本機共同目錄。工作代號沿用工單編號或取短英文主題，同名時先核對原話。所有命令在該根目錄執行。以下用專案安裝位置示範，若技能位於其他位置則改用實際絕對路徑。Python 3.11 至 3.14，優先 3.14。詳見[安裝與排錯](installation.md)。
 
-6.3 從 `.harness/specs/<id>/` 讀寫工作。6.2 及更早的工作沿用原版工具。升級後另建工作，補齊[代表情境與架構](architecture.md)再驗證。每件新工作沿用自己的詞彙及[回歸規則快照](guards.md)，只有取得同意才更新 `.harness/ubiquitous-language.json`。安裝備份、驗證快取和詞彙鎖檔由 `.harness/.gitignore` 排除。產品快照會略過 `.harness/`，專案原始碼仍放在計畫核准的產品路徑。
+6.5 從 `.harness/specs/<id>/` 讀寫工作。6.2 及更早的工作沿用原版工具。升級後另建工作，補齊[代表情境與架構](architecture.md)再驗證。每件新工作沿用自己的詞彙及[回歸規則快照](guards.md)，只有取得同意才更新 `.harness/ubiquitous-language.json`。安裝備份、驗證快取和詞彙鎖檔由 `.harness/.gitignore` 排除。產品快照會略過 `.harness/`，專案原始碼仍放在計畫核准的產品路徑。
 
 遇到舊版 `docs/specs/<id>/` 時保留全部原件和舊版共用表。續作用原工具。若要使用 6.1，另建工作代號並重新核定、驗證與審查。並用兩版時請分開工作區，避免舊版把 `.harness/` 納入快照。
 
@@ -30,7 +30,7 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 
 1. 開工後先查 `status`。若計畫失效或出現範圍外差異，執行 `workflow.py replan <id>`。預覽唯讀，保留使用者的變更和首次開工快照。不可還原檔案來通過檢查或重測覆蓋原始基準。
 2. 核對各庫的 `approved`、`expanded`、`outside` 和舊版忽略產物 `artifacts`。工作需要的新增差異逐檔明列於任務 `paths`，追溯至 AC 和 TEST。新增整個目錄無法納入已修改的範圍外檔案。無關差異留在 `outside`，保留阻擋並報告。開工後保持 Repo、角色和產物排除目錄不變。
-3. 修訂來源、規格、模型及任務後重跑 `bootstrap.py .harness/specs/<id>`。重新預覽，檢視影響和 `proposal`。執行 `workflow.py replan <id> --apply <proposal>` 發布待審草稿。產品或計畫有變動須重新預覽。每個新版都要重審並對照原始實作指示，舊版測試不移用。
+3. 修訂來源、規格、模型及任務後重跑 `bootstrap.py .harness/specs/<id>`。重新預覽，檢視影響和 `proposal`。執行 `workflow.py replan <id> --apply <proposal>` 發布待審草稿。產品或計畫有變動須重新預覽。新版仍須通過正式計畫審查。未受影響的普通情境按證據沿用。已開工且業務、任務、庫別和修改範圍相同的技術修訂可由工具續接原指示。核對 can_begin，舊版產品實測不移用。
 
 ## 文件權責
 
@@ -84,7 +84,7 @@ Git 根目錄、子目錄和連結工作樹依 Git 追蹤清單及忽略規則�
 }
 ~~~
 
-兩次審查都須提供 `derivation`、`challenges` 和 `limits`，逐項寫出 `judgment` 及 `evidence`。每個引文至少三個字元，須可在指定檔案中逐字找到，不能只列編號。可引用 `request.json`、`plan.json`、`context.md`、`verification/` 下的 `ledger.json`、`results.json`、`counterexamples.json`、工作目錄的 `scenarios.json`、`scenarios.feature`、`GLOSSARY.md`、`verification/language-base.json` 或 `development-spec.md`。實作審查的 TEST 與 FAULT 必須引用清單中對應的 `receipt`。工具記錄各引文檔案的雜湊。審查者仍須核對引文是否支持結論。
+兩次審查都須提供 `derivation`、`challenges` 和 `limits`。大型工作優先採用[分組覆核](group-review.md)。沿用逐項格式時，逐項寫出 `judgment` 及 `evidence`。每個引文至少三個字元，須可在指定檔案中逐字找到，不能只列編號。可引用 `request.json`、`plan.json`、`context.md`、`verification/` 下的 `ledger.json`、`results.json`、`counterexamples.json`、工作目錄的 `scenarios.json`、`scenarios.feature`、`GLOSSARY.md`、`verification/language-base.json` 或 `development-spec.md`。實作審查的 TEST 與 FAULT 必須引用清單中對應的 `receipt`。工具記錄各引文檔案的雜湊。審查者仍須核對引文是否支持結論。
 
 兩次審查均涵蓋 TERM、ALIAS、TECH、SRC、REQ、AC、CLAIM、CASE、MUT、TASK、TEST、FAULT。另須逐一審查 FE、BE、DB 編號，包含沿用和不適用判定。
 

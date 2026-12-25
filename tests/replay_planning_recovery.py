@@ -1,4 +1,4 @@
-"""Offline black-box comparison of the two packaged CLIs, with no customer files."""
+"""Offline black-box comparison of packaged CLIs, with no customer files."""
 import hashlib
 import json
 from pathlib import Path
@@ -62,7 +62,7 @@ def replay(root, version):
     command("init","table","--request-file","驗收表.html")
     view=command("explore","table")
     result.update(fragments=len(view["fragments"]),pipes=sum(f["quote"].strip()=="|" for f in view["fragments"]))
-    if version=="6.4.0":
+    if version in ("6.4.0","6.5.0"):
         assert raw["owner"]=="agent" and raw["phase"]=="specification"
         assert not raw["questions"] and not brief["questions"]
         small=command("explore","table","--compact")
@@ -80,4 +80,4 @@ if __name__=="__main__":
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     with tempfile.TemporaryDirectory(prefix="Harness-pair-") as temp:
-        print(json.dumps([replay(Path(temp)/v,v) for v in ("6.3.0","6.4.0")],indent=2))
+        print(json.dumps([replay(Path(temp)/v,v) for v in ("6.3.0","6.4.0","6.5.0")],indent=2))

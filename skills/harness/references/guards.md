@@ -49,3 +49,9 @@ workflow.py guard work-b --retire REG-NOTIFY --reason "已停用此入口"
 ## 交付查驗
 
 `workflow.py gate work-a --target verify` 只讀既有證據。`plan` 需要代表情境、C1～C3 檢查及計畫審查通過，`verify` 另需授權、同版最終驗證及待查結清，`accept` 另需 C4 對照、實作審查和實際驗收，`complete` 再核對回顧。只有 PASS 與 0 放行。FAIL 為 1、UNVERIFIED 為 2、WAITING_DECISION 為 3。CI 還要核對 JSON 的 schema=1、工作代號、目標及 exit_code。保留原工作目錄、相同產品位元組與 Git 物件。非 Git 本機基準無法重建時回 BASELINE_MISSING，回原環境查驗，不可用現況補造基準。
+
+## 保留既有測試
+
+首次開工對核准範圍的測試保存基準，重新規劃也不得以修改後的測試重設。`status` 與 `review-template` 的 `test_protection` 列出需處理的項目。檔案辨識、Python 語法樹及其他語言的文字規則只能提供線索。審查者仍需檢查跳過條件、資料驅動案例、移動與改寫後的行為。
+
+先恢復意外刪減。合理替換時，實作審查的 `test_protection` 按每個 LOSS、FILTER 或 SCOPE 編號填寫 `judgment`、`check`、`test` 和 `quote`。引文須等於當版 assertions 的 quote，具名測試須有本版通過收據。在判斷中說明新測試如何保留同一項保護。確定取消需求時另可填 `judgment`、`decision` 及決議文字內的 `basis`，必須連到有原答覆的 scope 或 behavior 決議。只填逾時原因、沿用總通過數或忽略缺漏，都不能通過實作審查。
