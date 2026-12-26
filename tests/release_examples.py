@@ -34,7 +34,8 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py review-template 
 
 選擇 language 資料夾為另一個獨立的拋棄式練習專案並安裝 Skill。開啟 .harness/specs/language-demo/FOLLOW-UP.md，核對會員、帳務兩個上下文內的「顯示名稱」及兩個別名。技術對照由 Agent 查驗。可先回答部分題號，再交由 Codex 執行 resolve。全數核定後先用 glossary 查看差異，只有另行同意才共用。另建工作時，請 Codex 依上下文沿用共用詞彙。這份練習停在第 02 階段。
 
-依安裝包內 references/consistency.md 完成計畫審查、實作指示和開工，再練習修改。
+依安裝包內 references/release-7.md 完成獨立計畫審查、實作指示和開工，再練習修改。未取得獨立審查時僅能交付草稿。
+會員先套用 solutions/member/test_current.py。兩倉與重送先套用各自的 test_stock.py，並把安裝目錄的 assets/stock.stub.txt 或 assets/retry/stock.stub.txt 原樣複製成 stock.py。各自以 test <id> --stage red 保存指定斷言失敗。再依序套用解答、執行 test <id> --stage green 和 test <id> --stage final。
 solutions/member 下的四份檔案對應 member/.harness/specs/member-demo/sample/。
 solutions/transfer 和 solutions/retry 分別對應各自的根目錄。參考實作僅供練習，請保留原檔的換行格式。
 核對過命令後再執行 test，然後對照 trace、實作審查與驗收。
@@ -69,6 +70,7 @@ def exercise(project, name):
         f.launch(info)
         assert f.op("test",only=None,stage="red")["state"]=="RECORDED"
         f.fix(solution)
+        assert f.op("test",only=None,stage="green")["state"]=="RECORDED"
         state = f.op("test",only=None)
         assert f.op("summary")["checks"][f.check]["count"]==37
         f.close(state)
@@ -126,12 +128,15 @@ def exercise(project, name):
 
     def review(state, implemented=False, omitted=None):
         template = run("review-template")
-        note = dict(subject=template["subject"], by="QA fixture", mode="self",
+        note = dict(subject=template["subject"], by="QA fixture", mode="independent",
                     reason="隔離環境的合成流程測試，沒有真人核准", summary="合成審查，僅供測試",
                     verdict="PASS", findings=[], derivation="範例的合成需求", challenges="實跑錯誤版本",
                     limits="只驗證流程，不作專案審查依據",
                     coverage=synthetic_notes(work,template["checklist"],state.get("subject")))
+        from review_fixtures import dispatch, compare_examples
+        note["delegation"] = dispatch(note["subject"], note["by"], implemented)
         if implemented:
+            note["case_review"] = compare_examples(template)
             note["code_map"] = example_map(work,state)
             if member:
                 note["changes"] = member_changes(state)
@@ -160,7 +165,6 @@ def exercise(project, name):
     run("authorize",revision=plan["revision"],source="reply",quote="請實作練習範例（合成流程測試）")
     run("begin",revision=plan["revision"])
     if member:
-        assert run("test",only=None,stage="red")["state"] == "RECORDED"
         target = work/"sample"
         for filename in ("member.py","profile.html","schema.sql","test_current.py"):
             raw = (target/filename).read_bytes()
@@ -173,6 +177,14 @@ def exercise(project, name):
         target = project
         write(solution/"stock.py", PRODUCT.encode())
         write(solution/"test_stock.py", TEST_SOURCE.encode())
+    if member:
+        shutil.copyfile(solution/"test_current.py", target/"test_current.py")
+    else:
+        shutil.copyfile(solution/"test_stock.py",target/"test_stock.py")
+        assets = project/".agents/skills/harness/assets"
+        shutil.copyfile((assets/"retry" if retry else assets)/"stock.stub.txt",target/"stock.py")
+    red = run("test",only=None,stage="red")
+    assert red["state"] == "RECORDED", red["runs"]
     for path in solution.iterdir():
         shutil.copyfile(path,target/path.name)
     assert run("test",only=None,stage="green")["state"] == "RECORDED"
@@ -226,6 +238,7 @@ def exercise(project, name):
         success = b"    return 200, name"
         assert original.count(success) == 1
         write(handler,original.replace(success,b'    print("notify: fixture only")\n'+success))
+        assert run("test", only=None, stage="green")["state"]=="RECORDED"
         extra = run("test",only=None)
         assert extra["phase"] == "implementation-review", extra
         measured = read_json(work/extra["runs"]["TEST-1"]["final"]["proof"])

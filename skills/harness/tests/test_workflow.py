@@ -35,7 +35,8 @@ from stock import transfer
 class WarehouseTransfer(unittest.TestCase):
     def check(self, a,b,n, expected):
         actual = transfer(a,b,n)
-        self.assertEqual(sum(actual),a+b,"quantity mismatch")
+        if actual is not None:
+            self.assertEqual(sum(actual),a+b,"quantity mismatch")
         self.assertEqual(actual, expected,"balance mismatch")
 
     def test_CASE_01(self): self.check(5,1,3,[2,4])
@@ -103,7 +104,7 @@ class Case(unittest.TestCase):
     def review(self, info, impl=False, **overrides):
         from workspace import coverage_ids
         ids = coverage_ids(self.plan,self.ledger)
-        record = dict(by="isolated fixture", mode="self", reason="合成測試資料", findings=[],
+        record = dict(by="isolated fixture", mode="independent", reason="合成測試資料", findings=[],
                       subject=info["review_subject" if impl else "revision"], verdict="PASS",
                       derivation="合成需求", challenges="合成反例", limits="僅用於測試",
                       coverage=synthetic_notes(self.work, ids, info.get("subject") if impl else None),
@@ -118,8 +119,13 @@ class Case(unittest.TestCase):
                 elif self.plan["checks"][0]["kind"]=="human":
                     note.update(kind="technical",unchanged="獨立回歸測試不更動顯示")
                 else:
-                    note.update(kind="test",cases=self.plan["checks"][0]["cases"])
+                    note.update(kind="test", cases=self.plan["checks"][0]["cases"],
+                                claims=sorted({k for a in self.plan["checks"][0]["assertions"] for k in a["claims"]}))
                 record["changes"][key]=note
+        from review_fixtures import dispatch, compare_examples
+        record["delegation"] = dispatch(record["subject"], record["by"], impl)
+        if impl:
+            record["case_review"] = compare_examples(self.op("review-template"))
         record.update(overrides)
         write(self.work / "review.json", encode(record))
         return self.op("review-implementation" if impl else "review-plan",file="review.json")
@@ -133,8 +139,20 @@ class Case(unittest.TestCase):
 
     def code(self, directory=None):
         directory = directory or self.root
-        (directory / "stock.py").write_text(PRODUCT, encoding="utf8")
+        checks = [c for c in self.plan["checks"] if c["kind"]=="auto"]
+        run = (self.work/"progress.jsonl").is_file() and any(e["event"]=="begin" for e in journal(self.work))
+        new = run and not (directory/"stock.py").exists() and checks
         (directory / "test_stock.py").write_text(TEST_SOURCE, encoding="utf8")
+        if new:
+            (directory/"stock.py").write_bytes((ROOT/"assets/stock.stub.txt").read_bytes())
+            for c in checks:
+                if c["repo"] != "app":
+                    self.op("test",only=c["id"],stage="baseline")
+                else:
+                    self.op("test",only=c["id"],stage="red")
+        (directory / "stock.py").write_text(PRODUCT, encoding="utf8")
+        if new:
+            self.op("test", only=None, stage="green")
 
     def test_real_example_to_retrospective(self):
         self.start()
@@ -142,7 +160,7 @@ class Case(unittest.TestCase):
         self.assertFalse((self.root/"stock.py").exists())
         self.assertEqual(self.op("summary")["state"], "UNVERIFIED")
         self.code()
-        self.assertEqual(self.op("summary")["state"], "IMPLEMENTED")
+        self.assertEqual(self.op("summary")["state"], "UNVERIFIED")
         info = self.op("test",only=None)
         self.assertEqual(info["phase"], "implementation-review", info)
         summary = self.op("summary")
@@ -431,7 +449,7 @@ class Case(unittest.TestCase):
             (self.root/d).mkdir()
         self.plan["repos"][0]["path"]="service"
         self.plan["repos"].append(dict(id="client",path="consumer",mode="verify",ac=["AC-1"],impact="API caller"))
-        self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="client"))
+        self.plan["checks"].append(dict(self.plan["checks"][0],id="TEST-2",repo="client",existing_cases=["CASE-UI"]))
         self.code(self.root/"consumer")
         self.start()
         self.code(self.root/"service")
@@ -614,7 +632,9 @@ class Case(unittest.TestCase):
         self.review(info)
         self.op("authorize",revision=info["revision"],source="reply",quote="請實作")
         self.op("begin",revision=info["revision"])
-        self.assertEqual(self.op("test",only=None)["phase"],"implementation-review")
+        self.assertTrue(self.op("test",only=None)["tdd"]["gaps"])  # A new final without a new green cannot close.
+        self.op("test",only=None,stage="green")
+        self.assertEqual(self.op("test",only=None)["phase"], "implementation-review")
 
     def test_revisions_have_separate_review_limits(self):
         self.manual()

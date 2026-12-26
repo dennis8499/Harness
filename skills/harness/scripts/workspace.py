@@ -107,7 +107,7 @@ def coverage_ids(plan, ledger, implementation=False):
         ids.extend(row["id"] for row in plan["source_map"])
         ids.extend(case["id"] for ac in ledger["acceptance"] for case in scenarios(ac))
         ids.extend(item["id"] for _, item in mutations(ledger))
-    if plan["version"] == 6:
+    if plan["version"] == 7:
         from development import items
         from architecture import SECTIONS
         ids.extend(SECTIONS)
@@ -177,8 +177,9 @@ def validate_cases(plan, ledger, repos, tasks, checks):
 
 def validate(work, plan, ledger, *, started=False):
     root = work.parents[2]
-    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 6,
-            "僅支援 v6 計畫，請使用原版本續作或另建 v6 工作")
+    require(isinstance(plan, dict) and type(plan.get("version")) is int and plan["version"] == 7,
+            "僅支援 v7 計畫，請使用原版本續作或另建 v7 工作")
+    strings(plan.get("authors"), "authors")
     fields(plan, "request", "audience", "outcome", "non_goals", "interfaces", "risks", "rollback")
     reconcile(ledger)
     require(plan["version"] == ledger.get("version", 1), "計畫與需求帳版本不同")
@@ -249,7 +250,7 @@ def validate(work, plan, ledger, *, started=False):
         require(set(t["ac"]) <= local, f"{t['id']} 所屬庫缺少對應驗收")
     if plan["version"] >= 2:
         validate_cases(plan, ledger, repos, tasks, checks)
-    if plan["version"] == 6:
+    if plan["version"] == 7:
         import development
         import intake
         intake.validate(read_json(child(work, "request.json")), plan, root)
@@ -339,11 +340,11 @@ def hash_object(value):
     return digest(encode(value))
 
 
-def require_v6(work):
+def require_v7(work):
     for path in ("plan.json", "verification/ledger.json"):
         obj = read_json(child(work, path))
-        require(type(obj.get("version")) is int and obj["version"] == 6,
-                f"{path} 僅支援 v6，請以原版續作或另建工作重新驗收")
+        require(type(obj.get("version")) is int and obj["version"] == 7,
+                f"{path} 僅支援 v7，請以原版續作或另建工作重新驗收")
     import guards
     guards.base(work, read_json(child(work,"plan.json")))
 

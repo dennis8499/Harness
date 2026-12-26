@@ -2,6 +2,7 @@
 from argparse import Namespace
 from pathlib import Path
 import os
+import subprocess
 
 from changes import BaselineMissing
 from delivery import journal, last
@@ -17,7 +18,15 @@ VERDICTS = ("PASS","FAIL","UNVERIFIED","WAITING_DECISION")
 
 def response(work, target, code, status=None, reason=None, ids=()):
     status = status or {}
-    return dict(schema=1, work=work, target=target, verdict=VERDICTS[code], exit_code=code,
+    excluded = status.get("exclusions", [])
+    extra = {}
+    verdict = VERDICTS[code]
+    if excluded:
+        extra["exclusions"] = excluded
+        if code == 0:
+            verdict = "PASS_WITH_EXCLUSIONS"
+            extra["message"] = f"可驗證範圍通過，另有 {len(excluded)} 項未驗證"
+    return dict(schema=1, work=work, target=target, verdict=verdict, exit_code=code, **extra,
                 phase=status.get("phase","recheck"), state=status.get("state","BLOCKED"),
                 revision=status.get("revision"),subject=status.get("subject"),
                 reasons=[dict(code=reason,ids=list(ids))] if reason else [],
@@ -45,6 +54,8 @@ def decide(target, status, events, trace):
         return (2,"BEGIN_REQUIRED",[]) if status["can_begin"] else (3,"AUTHORIZATION_REQUIRED",[])
     if status.get("failed") or state=="FAILED":
         return 1,"CHECK_FAILED",status.get("failed",[])
+    if status.get("tdd",{}).get("gaps") and not (status.get("missing") or status.get("no_changes")):
+        return 2,"TEST_FIRST_MISSING",status["tdd"]["gaps"]
     if phase in ("implementation","verification") or status.get("missing") or status.get("no_changes"):
         return 2,"FINAL_MISSING",status.get("missing",[])+status.get("no_changes",[])
     proof = status.get("lint",{})
@@ -54,7 +65,7 @@ def decide(target, status, events, trace):
         return 2,"STATIC_PENDING",[d["id"] for d in proof["diagnostics"]]
     if not status.get("review_subject") or proof.get("state") not in ("PASS","NEEDS_REVIEW"):
         return 2,"EVIDENCE_MISSING",[]
-    required = ("sources","evidence","faults","language","decisions","runtime")
+    required = ("sources","in_scope" if status.get("exclusions") else "evidence","faults","language","decisions","runtime")
     if any(trace["metrics"][k][0]!=trace["metrics"][k][1] for k in required):
         return 2,"TRACE_GAP",[]
     if level == 2:
@@ -90,13 +101,44 @@ def raise_io(error):
     raise error
 
 
+def unstaged(work):
+    """Detect product files that would be left out of a commit. Never stage files."""
+    from workspace import git_worktree, reserved
+    differences = set()
+    for repo in read_json(child(work, "plan.json"))["repos"]:
+        root = child(work.parents[2], repo["path"], dot=True)
+        require(git_worktree(root), f"{repo['id']} 並非 Git 工作樹")
+        for argv in (["diff", "--no-ext-diff", "--no-renames", "--name-only", "--relative"],
+                     ["ls-files", "--others", "--exclude-standard"], ["ls-files", "-v"]):
+            run = subprocess.run(["git", "--no-optional-locks", "-C", str(root), *argv, "-z", "--", "."],
+                                 timeout=60, capture_output=True)
+            require(run.returncode == 0, "無法檢查暫存區")
+            for row in run.stdout.split(b"\0"):
+                name = row.decode("utf8")
+                if "-v" in argv:
+                    # Only H is a normal cached entry. Reject conflicts, sparse
+                    # checkouts and assume-unchanged paths hidden from git diff.
+                    if name.startswith("H "):
+                        continue
+                    name = name[2:]
+                if name and not reserved(name):
+                    differences.add(repo["id"]+"/"+name)
+    return differences
+
+
 def check(work, args, inspect):
+    staged = getattr(args, 'staged', False)
+    differences = unstaged(work) if staged else set()
     before = stamp(work)
     events = journal(work)
     status = inspect(work,Namespace(command="status",work=work.name))
     trace = tracing.matrix(work,status)
     code,reason,ids = decide(args.target,status,events,trace)
     require(events==journal(work) and before==stamp(work),"查驗期間版本異動")
+    if staged and code == 0:
+        differences.update(unstaged(work))
+        if differences:
+            return response(work.name,args.target,2,status,'STAGED_MISMATCH',sorted(differences))
     return response(work.name,args.target,code,status,reason,ids)
 
 

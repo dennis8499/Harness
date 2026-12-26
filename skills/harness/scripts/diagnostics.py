@@ -24,7 +24,7 @@ def diagnose(work, item=None):
         data = _inspect(work)
     except INVALID as error:
         issue = dict(code="INPUT", path="plan.json / verification/ledger.json", actual=str(error),
-                     expected="可讀取的 v6 輸入", fix="核對欄位型別、缺少的鍵與來源版本，再執行 doctor",
+                     expected="可讀取的 v7 輸入", fix="核對欄位型別、缺少的鍵與來源版本，再執行 doctor",
                      owner="agent")
         data = dict(work=work.name, state="BLOCKED", target="plan", can_begin=False,
                     diagnostics=[issue], counts={"INPUT":1}, owners={"agent":1}, next=issue["fix"])
@@ -185,7 +185,7 @@ def _inspect(work):
 
 def compact(data):
     """A CLI projection only. Preserve the answer revision, actionable IDs and exit status."""
-    small = {k:data[k] for k in ("work","phase","state","target","can_begin","owner","next","reason",
+    small = {k:data[k] for k in ("work","phase","state","target","can_begin","can_edit","verified_cases","exclusions","verdict","message","metrics","proposal","task","allowed","tdd","owner","next","reason",
              "start_instruction","review_progress","subject","review_subject","failed","missing","specification",
              "file","preserved","revision","answer_revision","sheet_warning","pending","pending_decisions",
              "decision_count","gap_count","blocked","counts","owners","matches","semantic_gap_count","uat","uat_count","source_count")
@@ -251,7 +251,7 @@ def compact(data):
         elif isinstance(value,str):
             small[key]=value[:200]
     if len(encode(small))>8192:
-        essential = {"work","state","phase","can_begin","owner","subject","revision","target",
+        essential = {"work","state","phase","can_begin","can_edit","verdict","message","proposal","owner","subject","revision","target",
                      "review_subject","start_instruction","review_progress","more","answer_revision"}
         minimal = {k:v for k,v in small.items() if k in essential}
         for key in ("questions","failed","missing","pending","blockers","diagnostics"):

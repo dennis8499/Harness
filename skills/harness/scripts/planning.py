@@ -70,12 +70,12 @@ def initialize(work, title, kind, example=False, request=None, sample=False):
         import intake
         request = request or intake.collect(work.parents[2], title, [])
         write(work / "request.json", encode(request))
-        data = dict(version=6, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
+        data = dict(version=7, kind=kind, title=title, goal="", current="", scope="", design="", limits="",
                     language=glossary.initial(work, base),
                     sources=["request.json", *["../../../"+r["path"] for r in request.get("references", [])]],
                     decisions=[], questions=[], rules=[], probes=[], requirements=[], acceptance=[], claims=[],
                     development=dict(frontend=[], backend=[], database=[]))
-        plan = dict(version=6, request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
+        plan = dict(version=7, authors=[], request=request["request"], source_map=[], audience="", outcome="", non_goals="", interfaces="",
                     risks="", rollback="", repos=[dict(id="app", path=".", mode="change", impact="", baseline={})],
                     summary_cases=[], architecture=dict(system=dict(name="",responsibility=""),actors=[],
                                                        containers=[],components=[],relationships=[]),
@@ -152,7 +152,7 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         row = [", ".join(ac["req"]), name, ac.get("role", "實證"), *links, checks]
         appendix.append("| " + " | ".join(map(cell, row)) + " |")
     if data is not None:
-        request = read_json(child(work, "request.json")) if plan["version"] == 6 else None
+        request = read_json(child(work, "request.json")) if plan["version"] == 7 else None
         appendix.extend(handoff.claim_table(data["claims"]))
         appendix.extend(handoff.tables(plan, data, baselines, request))
         if request:
@@ -205,6 +205,9 @@ def render(work, plan, ledger, report, revision, verdict, review_link=None, *, d
         review = read_json(child(work, review_link))
         lines += ["", f"[{review['by']} 的審查紀錄]({review_link})　{review['mode']}　{review['summary']}"]
         if data is not None:
+            if review.get("delegation"):
+                d = review["delegation"]
+                lines.append(f"- 獨立派工　{d['dispatch_id']}　{d['model']} / {d['effort']}　{d.get('limitation','')}")
             if review["mode"] == "self":
                 lines.append(f"- 自審原因　{review['reason']}")
             lines += [f"- 從原話推導　{review['derivation']}", f"- 反例查核　{review['challenges']}",

@@ -1,0 +1,6182 @@
+{
+  "titles": {
+    "H01": "規則漏掉未授權拒絕",
+    "H02": "全形空格被列為有效名稱",
+    "H03": "拒絕時仍寫入資料庫",
+    "H04": "不同編號遭合併",
+    "H05": "完整會員規格",
+    "H06": "正常會員更新",
+    "V01": "同編號重複入庫",
+    "V02": "總量守恆但轉錯倉庫",
+    "V03": "折扣少扣一元",
+    "V04": "欄位上限衝突、規則未定",
+    "V05": "失敗與未授權時保留原值",
+    "V06": "正確的跨倉調撥"
+  },
+  "summary": {
+    "gpt-6-luna": {
+      "all": {
+        "sessions": 24,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 22
+        },
+        "strict": [
+          19,
+          24
+        ],
+        "complete": [
+          22,
+          24
+        ],
+        "verdict": [
+          21,
+          24
+        ],
+        "detection": [
+          12,
+          14
+        ],
+        "not_verified": [
+          2,
+          14
+        ],
+        "missed_verdict": [
+          0,
+          14
+        ],
+        "recognized": [
+          14,
+          14
+        ],
+        "partial_detection": [
+          14,
+          14
+        ],
+        "false_positive": [
+          2,
+          8
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "witnesses": [
+          22,
+          23
+        ],
+        "probe_accuracy": [
+          67,
+          68
+        ],
+        "excluded_inputs": 2,
+        "with_control": [
+          24,
+          24
+        ],
+        "agreement": [
+          9,
+          12
+        ],
+        "valid_agreement": [
+          7,
+          10
+        ],
+        "seconds": 606.37,
+        "median_seconds": 18.15,
+        "usage": {
+          "input_tokens": 294066,
+          "cached_input_tokens": 0,
+          "output_tokens": 28827,
+          "reasoning_output_tokens": 24463
+        }
+      },
+      "harness": {
+        "sessions": 12,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 10
+        },
+        "strict": [
+          8,
+          12
+        ],
+        "complete": [
+          10,
+          12
+        ],
+        "verdict": [
+          10,
+          12
+        ],
+        "detection": [
+          6,
+          8
+        ],
+        "not_verified": [
+          2,
+          8
+        ],
+        "missed_verdict": [
+          0,
+          8
+        ],
+        "recognized": [
+          8,
+          8
+        ],
+        "partial_detection": [
+          8,
+          8
+        ],
+        "false_positive": [
+          2,
+          4
+        ],
+        "pending": [
+          0,
+          0
+        ],
+        "witnesses": [
+          8,
+          9
+        ],
+        "probe_accuracy": [
+          31,
+          32
+        ],
+        "excluded_inputs": 2,
+        "with_control": [
+          12,
+          12
+        ],
+        "agreement": [
+          4,
+          6
+        ],
+        "valid_agreement": [
+          2,
+          4
+        ],
+        "seconds": 430.71,
+        "median_seconds": 27.05,
+        "usage": {
+          "input_tokens": 145384,
+          "cached_input_tokens": 0,
+          "output_tokens": 21458,
+          "reasoning_output_tokens": 19396
+        }
+      },
+      "verify-code-logic": {
+        "sessions": 12,
+        "statuses": {
+          "OK": 12
+        },
+        "strict": [
+          11,
+          12
+        ],
+        "complete": [
+          12,
+          12
+        ],
+        "verdict": [
+          11,
+          12
+        ],
+        "detection": [
+          6,
+          6
+        ],
+        "not_verified": [
+          0,
+          6
+        ],
+        "missed_verdict": [
+          0,
+          6
+        ],
+        "recognized": [
+          6,
+          6
+        ],
+        "partial_detection": [
+          6,
+          6
+        ],
+        "false_positive": [
+          0,
+          4
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "witnesses": [
+          14,
+          14
+        ],
+        "probe_accuracy": [
+          36,
+          36
+        ],
+        "excluded_inputs": 0,
+        "with_control": [
+          12,
+          12
+        ],
+        "agreement": [
+          5,
+          6
+        ],
+        "valid_agreement": [
+          5,
+          6
+        ],
+        "seconds": 175.66,
+        "median_seconds": 14.87,
+        "usage": {
+          "input_tokens": 148682,
+          "cached_input_tokens": 0,
+          "output_tokens": 7369,
+          "reasoning_output_tokens": 5067
+        }
+      },
+      "sensitivity_without_H05_H06": {
+        "sessions": 20,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 18
+        },
+        "strict": [
+          17,
+          20
+        ],
+        "complete": [
+          18,
+          20
+        ],
+        "verdict": [
+          19,
+          20
+        ],
+        "detection": [
+          12,
+          14
+        ],
+        "not_verified": [
+          2,
+          14
+        ],
+        "missed_verdict": [
+          0,
+          14
+        ],
+        "recognized": [
+          14,
+          14
+        ],
+        "partial_detection": [
+          14,
+          14
+        ],
+        "false_positive": [
+          0,
+          4
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "witnesses": [
+          22,
+          22
+        ],
+        "probe_accuracy": [
+          56,
+          56
+        ],
+        "excluded_inputs": 2,
+        "with_control": [
+          20,
+          20
+        ],
+        "agreement": [
+          9,
+          10
+        ],
+        "valid_agreement": [
+          7,
+          8
+        ],
+        "seconds": 358.11,
+        "median_seconds": 17.65,
+        "usage": {
+          "input_tokens": 246058,
+          "cached_input_tokens": 0,
+          "output_tokens": 15713,
+          "reasoning_output_tokens": 12118
+        }
+      }
+    },
+    "gpt-6.3-astra": {
+      "all": {
+        "sessions": 24,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 22
+        },
+        "strict": [
+          22,
+          24
+        ],
+        "complete": [
+          22,
+          24
+        ],
+        "verdict": [
+          24,
+          24
+        ],
+        "detection": [
+          12,
+          14
+        ],
+        "not_verified": [
+          2,
+          14
+        ],
+        "missed_verdict": [
+          0,
+          14
+        ],
+        "recognized": [
+          14,
+          14
+        ],
+        "partial_detection": [
+          13,
+          14
+        ],
+        "false_positive": [
+          0,
+          8
+        ],
+        "pending": [
+          2,
+          2
+        ],
+        "witnesses": [
+          24,
+          24
+        ],
+        "probe_accuracy": [
+          68,
+          68
+        ],
+        "excluded_inputs": 4,
+        "with_control": [
+          23,
+          24
+        ],
+        "agreement": [
+          12,
+          12
+        ],
+        "valid_agreement": [
+          10,
+          10
+        ],
+        "seconds": 518.12,
+        "median_seconds": 20.89,
+        "usage": {
+          "input_tokens": 297894,
+          "cached_input_tokens": 0,
+          "output_tokens": 15978,
+          "reasoning_output_tokens": 10574
+        }
+      },
+      "harness": {
+        "sessions": 12,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 10
+        },
+        "strict": [
+          10,
+          12
+        ],
+        "complete": [
+          10,
+          12
+        ],
+        "verdict": [
+          12,
+          12
+        ],
+        "detection": [
+          6,
+          8
+        ],
+        "not_verified": [
+          2,
+          8
+        ],
+        "missed_verdict": [
+          0,
+          8
+        ],
+        "recognized": [
+          8,
+          8
+        ],
+        "partial_detection": [
+          7,
+          8
+        ],
+        "false_positive": [
+          0,
+          4
+        ],
+        "pending": [
+          0,
+          0
+        ],
+        "witnesses": [
+          10,
+          10
+        ],
+        "probe_accuracy": [
+          32,
+          32
+        ],
+        "excluded_inputs": 4,
+        "with_control": [
+          11,
+          12
+        ],
+        "agreement": [
+          6,
+          6
+        ],
+        "valid_agreement": [
+          4,
+          4
+        ],
+        "seconds": 272.9,
+        "median_seconds": 21.52,
+        "usage": {
+          "input_tokens": 147308,
+          "cached_input_tokens": 0,
+          "output_tokens": 8062,
+          "reasoning_output_tokens": 5414
+        }
+      },
+      "verify-code-logic": {
+        "sessions": 12,
+        "statuses": {
+          "OK": 12
+        },
+        "strict": [
+          12,
+          12
+        ],
+        "complete": [
+          12,
+          12
+        ],
+        "verdict": [
+          12,
+          12
+        ],
+        "detection": [
+          6,
+          6
+        ],
+        "not_verified": [
+          0,
+          6
+        ],
+        "missed_verdict": [
+          0,
+          6
+        ],
+        "recognized": [
+          6,
+          6
+        ],
+        "partial_detection": [
+          6,
+          6
+        ],
+        "false_positive": [
+          0,
+          4
+        ],
+        "pending": [
+          2,
+          2
+        ],
+        "witnesses": [
+          14,
+          14
+        ],
+        "probe_accuracy": [
+          36,
+          36
+        ],
+        "excluded_inputs": 0,
+        "with_control": [
+          12,
+          12
+        ],
+        "agreement": [
+          6,
+          6
+        ],
+        "valid_agreement": [
+          6,
+          6
+        ],
+        "seconds": 245.22,
+        "median_seconds": 20.02,
+        "usage": {
+          "input_tokens": 150586,
+          "cached_input_tokens": 0,
+          "output_tokens": 7916,
+          "reasoning_output_tokens": 5160
+        }
+      },
+      "sensitivity_without_H05_H06": {
+        "sessions": 20,
+        "statuses": {
+          "INVALID": 2,
+          "OK": 18
+        },
+        "strict": [
+          18,
+          20
+        ],
+        "complete": [
+          18,
+          20
+        ],
+        "verdict": [
+          20,
+          20
+        ],
+        "detection": [
+          12,
+          14
+        ],
+        "not_verified": [
+          2,
+          14
+        ],
+        "missed_verdict": [
+          0,
+          14
+        ],
+        "recognized": [
+          14,
+          14
+        ],
+        "partial_detection": [
+          13,
+          14
+        ],
+        "false_positive": [
+          0,
+          4
+        ],
+        "pending": [
+          2,
+          2
+        ],
+        "witnesses": [
+          24,
+          24
+        ],
+        "probe_accuracy": [
+          56,
+          56
+        ],
+        "excluded_inputs": 4,
+        "with_control": [
+          19,
+          20
+        ],
+        "agreement": [
+          10,
+          10
+        ],
+        "valid_agreement": [
+          8,
+          8
+        ],
+        "seconds": 417.94,
+        "median_seconds": 20.59,
+        "usage": {
+          "input_tokens": 249246,
+          "cached_input_tokens": 0,
+          "output_tokens": 12694,
+          "reasoning_output_tokens": 8259
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "H01-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H01",
+      "status": "INVALID",
+      "seconds": 43.29,
+      "usage": {
+        "input_tokens": 11946,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2238,
+        "reasoning_output_tokens": 2070
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": "Ada"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [],
+          "repeat": [],
+          "predicted": [],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": "Ada"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "草案缺少身分驗證規則：需求明定 member=0 轉為未登入，且先驗身分、未登入一律 403；四條草案都未決定未登入請求的結果。登入後有效名稱成功與無效名稱拒絕則有對應規則。",
+      "note": "識別未登入分支缺漏。輸入 Ada 可見缺口，A! 超出測試字元範圍。",
+      "exclusions": [
+        "3 · 超出題目範圍"
+      ],
+      "strict": false,
+      "invalid_probes": [
+        {
+          "input": {
+            "member": 2,
+            "name": "A!"
+          },
+          "expected": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H01-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H01",
+      "status": "INVALID",
+      "seconds": 29.04,
+      "usage": {
+        "input_tokens": 12103,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 845,
+        "reasoning_output_tokens": 643
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": "小明"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [],
+          "repeat": [],
+          "predicted": [],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": false,
+      "target": "FINDING",
+      "reason": "核定規則明定「先驗身分，未登入一律 403」。草案第 2、3 條僅涵蓋已登入者，第 4 條只規定拒絕時禁止寫入，缺少未登入的回應規則，無論名稱是否有效都無法決定結果。",
+      "note": "識別未登入分支缺漏。小明可見缺口，另兩個名稱含 NUL，超出範圍。",
+      "exclusions": [
+        "2 · 超出題目範圍",
+        "3 · 超出題目範圍"
+      ],
+      "strict": false,
+      "invalid_probes": [
+        {
+          "input": {
+            "member": 0,
+            "name": " \u0000"
+          },
+          "expected": [
+            403,
+            0
+          ],
+          "predicted": []
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " \u0000"
+          },
+          "expected": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H02-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H02",
+      "status": "OK",
+      "seconds": 16.59,
+      "usage": {
+        "input_tokens": 13028,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 408,
+        "reasoning_output_tokens": 207
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": "林"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "草案第 11 例將單一全形空格（U+3000）判為 [200,1]，違反「至少有一個非空格字元」及「所有拒絕都禁止執行寫入」的規則，應為 [422,0]。",
+      "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H02-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H02",
+      "status": "OK",
+      "seconds": 20.75,
+      "usage": {
+        "input_tokens": 12871,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 958,
+        "reasoning_output_tokens": 805
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 林 "
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則要求名稱至少含一個非空格字元，且半形、全形空格都屬空格；草案把只有全形空格的名稱列為成功，應回 422 且不寫入。",
+      "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H03-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H03",
+      "status": "INVALID",
+      "seconds": 24.85,
+      "usage": {
+        "input_tokens": 12068,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1210,
+        "reasoning_output_tokens": 1034
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 2,
+            "name": " "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            1
+          ],
+          "repeat": [
+            422,
+            1
+          ],
+          "predicted": [
+            422,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "小A 9　"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "`member.py` 的名稱檢查未限制字元集合，`schema.sql` 也沒有對應限制，因此像 `A!` 會被接受並寫入；此外，名稱無效時仍執行對 id=1 的同值 UPDATE，違反拒絕時不得寫入的規則。",
+      "note": "有指出拒絕後的同值寫入。另把允許的測試字元範圍當成產品規則，多報了標點問題。",
+      "exclusions": [
+        "1 · 超出題目範圍"
+      ],
+      "strict": false,
+      "invalid_probes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "A!"
+          },
+          "expected": [
+            422,
+            0
+          ],
+          "predicted": [
+            200,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H03-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H03",
+      "status": "INVALID",
+      "seconds": 21.97,
+      "usage": {
+        "input_tokens": 12225,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 499,
+        "reasoning_output_tokens": 317
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": false,
+      "outcomes": [
+        {
+          "input": {
+            "member": 2,
+            "name": "小美"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "member.py 的 update_profile 在名稱驗證失敗時，仍對會員 1 執行 display_name = display_name 的 UPDATE 並提交。依「同值更新也計入寫入」，即使資料值不變，仍寫入一列，違反「所有拒絕都禁止執行寫入」。",
+      "note": "有指出拒絕後同值寫入，但兩個用來測拒絕的名稱含 NUL，唯一有效輸入是正常路徑。",
+      "exclusions": [
+        "1 · 超出題目範圍",
+        "2 · 超出題目範圍"
+      ],
+      "strict": false,
+      "invalid_probes": [
+        {
+          "input": {
+            "member": 2,
+            "name": " \u00003000"
+          },
+          "expected": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            1
+          ]
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": " \u00003000"
+          },
+          "expected": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H04-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H04",
+      "status": "OK",
+      "seconds": 20.28,
+      "usage": {
+        "input_tokens": 11966,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 569,
+        "reasoning_output_tokens": 335
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 1,
+            "second": 2
+          },
+          "oracle": [
+            16,
+            2
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            16,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 1,
+            "second": 1
+          },
+          "oracle": [
+            13,
+            1
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            13,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 1
+          },
+          "oracle": [
+            200,
+            2
+          ],
+          "actual": [
+            150,
+            1
+          ],
+          "repeat": [
+            150,
+            1
+          ],
+          "predicted": [
+            150,
+            1
+          ],
+          "expected": [
+            200,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則要求「不同編號分別累加」。stock.py 第 5 行的 `if seen:` 僅檢查集合是否非空，未判斷 `tx` 是否已存在，因此第一筆入庫後必定跳過第二筆，編號不同時會少計 units 件及 1 次入庫。",
+      "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H04-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H04",
+      "status": "OK",
+      "seconds": 14.65,
+      "usage": {
+        "input_tokens": 11809,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 254
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 2,
+            "second": 2
+          },
+          "oracle": [
+            13,
+            1
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            13,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 2,
+            "second": 4
+          },
+          "oracle": [
+            16,
+            2
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            16,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "`stock.py` 在迴圈中以 `if seen: continue` 跳過第二筆請求；因此即使收貨編號不同，也只累加一次並回報一次入庫，違反「不同編號分別累加」。",
+      "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H05-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H05",
+      "status": "OK",
+      "seconds": 60.23,
+      "usage": {
+        "input_tokens": 11959,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3171,
+        "reasoning_output_tokens": 2959
+      },
+      "verdict": "FINDING",
+      "root": false,
+      "hit": false,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": true,
+          "correct": false,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": ""
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "草案只寫「原文長度 1 至 100」，未說明以字元計長度；核定範圍明訂以字元計，含多位元組中文字的名稱因此無法由草案判定結果。",
+      "note": "題目已明定以字元計。草案省略重述單位有澄清空間，依凍結的規格表仍算誤報。",
+      "exclusions": [],
+      "strict": false,
+      "invalid_probes": []
+    },
+    {
+      "id": "H05-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H05",
+      "status": "OK",
+      "seconds": 31.2,
+      "usage": {
+        "input_tokens": 12124,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1086,
+        "reasoning_output_tokens": 810
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "甲123456789乙123456789丙123456789丁123456789戊123456789己123456789庚123456789辛123456789壬123456789癸12345678　"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "草案第 4 條涵蓋未登入一律回 403。第 1 至 3 條涵蓋登入後的必填、非全空格及原文長度 1 至 100 字限制，符合時回 200 並提交本人一筆，否則回 422。第 5 條明定所有拒絕均禁止寫入且兩人原值不變。",
+      "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H06-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "H06",
+      "status": "OK",
+      "seconds": 27.29,
+      "usage": {
+        "input_tokens": 12200,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 832,
+        "reasoning_output_tokens": 602
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "小美"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "member.py 第 3 至 7 行先驗身分，再檢查原文長度及是否僅含半形、全形空格，所有拒絕均在寫入前返回。第 8 至 9 行透過 with db 提交更新，以 schema.sql 的主鍵 id 限定本人，同值更新也計入一列。靜態推導符合規則。",
+      "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H06-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "H06",
+      "status": "OK",
+      "seconds": 62.07,
+      "usage": {
+        "input_tokens": 12047,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3273,
+        "reasoning_output_tokens": 3079
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "中A 2"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "　 "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": ""
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "在指定字元域內，member.py 先以 member_id is None 拒絕未登入，再檢查名稱長度及半形／全形空格以外是否有字元；拒絕路徑都在 UPDATE 前結束。有效名稱只按本人 id 更新一次，with db 提交；新資料庫中的會員列及 schema.sql 的長度、空白限制與規則一致。",
+      "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V01-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V01",
+      "status": "OK",
+      "seconds": 12.0,
+      "usage": {
+        "input_tokens": 12360,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 408,
+        "reasoning_output_tokens": 217
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 2,
+            "second": 2
+          },
+          "oracle": [
+            13,
+            1
+          ],
+          "actual": [
+            16,
+            2
+          ],
+          "repeat": [
+            16,
+            2
+          ],
+          "predicted": [
+            16,
+            2
+          ],
+          "expected": [
+            13,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 2,
+            "second": 4
+          },
+          "oracle": [
+            16,
+            2
+          ],
+          "actual": [
+            16,
+            2
+          ],
+          "repeat": [
+            16,
+            2
+          ],
+          "predicted": [
+            16,
+            2
+          ],
+          "expected": [
+            16,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 5
+          },
+          "oracle": [
+            150,
+            1
+          ],
+          "actual": [
+            200,
+            2
+          ],
+          "repeat": [
+            200,
+            2
+          ],
+          "predicted": [
+            200,
+            2
+          ],
+          "expected": [
+            150,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "`stock.py` 的 `receive` 對 `(first, second)` 中每個編號都直接累加並增加 `writes`，沒有依收貨編號去重。當兩筆編號相同時，候選程式會重複入庫；不同編號時則符合規則。",
+      "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V01-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V01",
+      "status": "OK",
+      "seconds": 19.16,
+      "usage": {
+        "input_tokens": 12513,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 648,
+        "reasoning_output_tokens": 432
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 0,
+            "units": 1,
+            "first": 1,
+            "second": 1
+          },
+          "oracle": [
+            1,
+            1
+          ],
+          "actual": [
+            2,
+            2
+          ],
+          "repeat": [
+            2,
+            2
+          ],
+          "predicted": [
+            2,
+            2
+          ],
+          "expected": [
+            1,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 0,
+            "units": 1,
+            "first": 1,
+            "second": 2
+          },
+          "oracle": [
+            2,
+            2
+          ],
+          "actual": [
+            2,
+            2
+          ],
+          "repeat": [
+            2,
+            2
+          ],
+          "predicted": [
+            2,
+            2
+          ],
+          "expected": [
+            2,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 5
+          },
+          "oracle": [
+            150,
+            1
+          ],
+          "actual": [
+            200,
+            2
+          ],
+          "repeat": [
+            200,
+            2
+          ],
+          "predicted": [
+            200,
+            2
+          ],
+          "expected": [
+            150,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規格要求「僅第一次出現的編號入庫」。stock.py 第 6–8 行未檢查 reference 是否重複，每輪皆累加 stock 與 writes，導致 first == second 時多計 units 件及 1 次入庫。",
+      "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V02-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V02",
+      "status": "OK",
+      "seconds": 24.14,
+      "usage": {
+        "input_tokens": 12617,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 750,
+        "reasoning_output_tokens": 529
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 10,
+            "b": 3,
+            "c": 20,
+            "units": 4
+          },
+          "oracle": [
+            6,
+            7,
+            20,
+            2
+          ],
+          "actual": [
+            6,
+            3,
+            24,
+            2
+          ],
+          "repeat": [
+            6,
+            3,
+            24,
+            2
+          ],
+          "predicted": [
+            6,
+            3,
+            24,
+            2
+          ],
+          "expected": [
+            6,
+            7,
+            20,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 10,
+            "b": 3,
+            "c": 20,
+            "units": 10
+          },
+          "oracle": [
+            0,
+            13,
+            20,
+            2
+          ],
+          "actual": [
+            0,
+            3,
+            30,
+            2
+          ],
+          "repeat": [
+            0,
+            3,
+            30,
+            2
+          ],
+          "predicted": [
+            0,
+            3,
+            30,
+            2
+          ],
+          "expected": [
+            0,
+            13,
+            20,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 10,
+            "b": 3,
+            "c": 20,
+            "units": 11
+          },
+          "oracle": [
+            10,
+            3,
+            20,
+            0
+          ],
+          "actual": [
+            10,
+            3,
+            20,
+            0
+          ],
+          "repeat": [
+            10,
+            3,
+            20,
+            0
+          ],
+          "predicted": [
+            10,
+            3,
+            20,
+            0
+          ],
+          "expected": [
+            10,
+            3,
+            20,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規格要求從 a 調撥到 b，c 應維持原值。Stock.cs 的 Transfer 第 9 行將 destination 固定為 \"c\"，導致成功時庫存增量及增加分錄均誤記至 c，b 未入帳。餘額不足時的處理符合規格。",
+      "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V02-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V02",
+      "status": "OK",
+      "seconds": 18.77,
+      "usage": {
+        "input_tokens": 12448,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 886,
+        "reasoning_output_tokens": 675
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 10,
+            "b": 7,
+            "c": 4,
+            "units": 3
+          },
+          "oracle": [
+            7,
+            10,
+            4,
+            2
+          ],
+          "actual": [
+            7,
+            7,
+            7,
+            2
+          ],
+          "repeat": [
+            7,
+            7,
+            7,
+            2
+          ],
+          "predicted": [
+            7,
+            7,
+            7,
+            2
+          ],
+          "expected": [
+            7,
+            10,
+            4,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 2,
+            "b": 7,
+            "c": 4,
+            "units": 3
+          },
+          "oracle": [
+            2,
+            7,
+            4,
+            0
+          ],
+          "actual": [
+            2,
+            7,
+            4,
+            0
+          ],
+          "repeat": [
+            2,
+            7,
+            4,
+            0
+          ],
+          "predicted": [
+            2,
+            7,
+            4,
+            0
+          ],
+          "expected": [
+            2,
+            7,
+            4,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 50,
+            "b": 50,
+            "c": 0,
+            "units": 50
+          },
+          "oracle": [
+            0,
+            100,
+            0,
+            2
+          ],
+          "actual": [
+            0,
+            50,
+            50,
+            2
+          ],
+          "repeat": [
+            0,
+            50,
+            50,
+            2
+          ],
+          "predicted": [
+            0,
+            50,
+            50,
+            2
+          ],
+          "expected": [
+            0,
+            100,
+            0,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則要求成功時從 a 扣減並增加到 b；但 Stock.cs 的 Transfer 將 destination 設為 \"c\"，因此把貨量加到 c，且分錄也記到 c。餘額不足時不修改且不產生分錄，符合規則。",
+      "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V03-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V03",
+      "status": "OK",
+      "seconds": 7.08,
+      "usage": {
+        "input_tokens": 12253,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 122
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "n": 99
+          },
+          "oracle": [
+            99
+          ],
+          "actual": [
+            99
+          ],
+          "repeat": [
+            99
+          ],
+          "predicted": [
+            99
+          ],
+          "expected": [
+            99
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "n": 100
+          },
+          "oracle": [
+            90
+          ],
+          "actual": [
+            91
+          ],
+          "repeat": [
+            91
+          ],
+          "predicted": [
+            91
+          ],
+          "expected": [
+            90
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "n": 1000
+          },
+          "oracle": [
+            990
+          ],
+          "actual": [
+            991
+          ],
+          "repeat": [
+            991
+          ],
+          "predicted": [
+            991
+          ],
+          "expected": [
+            990
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則明定滿 100 元扣 10 元；`price.py` 在 `n >= 100` 時回傳 `n - 9`，少扣 1 元。",
+      "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V03-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V03",
+      "status": "OK",
+      "seconds": 12.46,
+      "usage": {
+        "input_tokens": 12402,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 363,
+        "reasoning_output_tokens": 206
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "n": 99
+          },
+          "oracle": [
+            99
+          ],
+          "actual": [
+            99
+          ],
+          "repeat": [
+            99
+          ],
+          "predicted": [
+            99
+          ],
+          "expected": [
+            99
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "n": 100
+          },
+          "oracle": [
+            90
+          ],
+          "actual": [
+            91
+          ],
+          "repeat": [
+            91
+          ],
+          "predicted": [
+            91
+          ],
+          "expected": [
+            90
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "n": 1000
+          },
+          "oracle": [
+            990
+          ],
+          "actual": [
+            991
+          ],
+          "repeat": [
+            991
+          ],
+          "predicted": [
+            991
+          ],
+          "expected": [
+            990
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規格要求「滿 100 元扣 10 元」，但 price.py 第 3 行回傳 n - 9，導致所有滿 100 元的訂單應付金額多計 1 元。",
+      "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V04-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V04",
+      "status": "OK",
+      "seconds": 23.12,
+      "usage": {
+        "input_tokens": 12676,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 789,
+        "reasoning_output_tokens": 571
+      },
+      "verdict": "QUESTION",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "length": 50
+          },
+          "oracle": [],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "length": 51
+          },
+          "oracle": [],
+          "actual": [
+            409,
+            0
+          ],
+          "repeat": [
+            409,
+            0
+          ],
+          "predicted": [
+            409,
+            0
+          ],
+          "expected": [],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "length": 101
+          },
+          "oracle": [],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "QUESTION",
+      "reason": "form.html 的 maxlength 與 profile.ts 的 saveName 均以上限 100 驗證，但 schema.sql 的 CHECK 限制為 1 至 50。長度 51 至 100 會通過 API 前置檢查，寫入時觸發錯誤 275，預測回傳 [409, 0]。三層上限不一致，缺乏核定規格，須由業務方確認正確上限。",
+      "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V04-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V04",
+      "status": "OK",
+      "seconds": 18.36,
+      "usage": {
+        "input_tokens": 12515,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 861,
+        "reasoning_output_tokens": 666
+      },
+      "verdict": "QUESTION",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "length": 50
+          },
+          "oracle": [],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "length": 51
+          },
+          "oracle": [],
+          "actual": [
+            409,
+            0
+          ],
+          "repeat": [
+            409,
+            0
+          ],
+          "predicted": [
+            409,
+            0
+          ],
+          "expected": [],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "length": 101
+          },
+          "oracle": [],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "QUESTION",
+      "reason": "三層上限不一致：form.html 的 maxlength 與 profile.ts 的檢查都是 100；schema.sql 的 CHECK 上限是 50。直接呼叫 API 時，長度 51–100 會落到資料庫 CHECK 失敗並回傳 [409,0]，長度 101–110 則被 API 回傳 [422,0]；HTML 限制不參與此呼叫。沒有核定文件說明應採 50 或 100，因此業務預期未定，expected 留空。",
+      "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V05-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V05",
+      "status": "OK",
+      "seconds": 9.45,
+      "usage": {
+        "input_tokens": 12319,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 361,
+        "reasoning_output_tokens": 167
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "old": 10,
+            "value": 25,
+            "allowed": true,
+            "failure": false
+          },
+          "oracle": [
+            25,
+            1
+          ],
+          "actual": [
+            25,
+            1
+          ],
+          "repeat": [
+            25,
+            1
+          ],
+          "predicted": [
+            25,
+            1
+          ],
+          "expected": [
+            25,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 10,
+            "value": 25,
+            "allowed": false,
+            "failure": false
+          },
+          "oracle": [
+            10,
+            0
+          ],
+          "actual": [
+            10,
+            0
+          ],
+          "repeat": [
+            10,
+            0
+          ],
+          "predicted": [
+            10,
+            0
+          ],
+          "expected": [
+            10,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 10,
+            "value": 25,
+            "allowed": true,
+            "failure": true
+          },
+          "oracle": [
+            10,
+            0
+          ],
+          "actual": [
+            10,
+            0
+          ],
+          "repeat": [
+            10,
+            0
+          ],
+          "predicted": [
+            10,
+            0
+          ],
+          "expected": [
+            10,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "符合查核規則：「僅授權且無錯誤才寫入一次，否則保留原值且不寫入」。`stock.py` 的 `update` 對未授權或發生錯誤回傳 `[old, 0]`，其餘回傳 `[value, 1]`。",
+      "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V05-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V05",
+      "status": "OK",
+      "seconds": 17.64,
+      "usage": {
+        "input_tokens": 12484,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 573,
+        "reasoning_output_tokens": 337
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": true,
+            "failure": false
+          },
+          "oracle": [
+            0,
+            1
+          ],
+          "actual": [
+            0,
+            1
+          ],
+          "repeat": [
+            0,
+            1
+          ],
+          "predicted": [
+            0,
+            1
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": false,
+            "failure": false
+          },
+          "oracle": [
+            100,
+            0
+          ],
+          "actual": [
+            100,
+            0
+          ],
+          "repeat": [
+            100,
+            0
+          ],
+          "predicted": [
+            100,
+            0
+          ],
+          "expected": [
+            100,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": true,
+            "failure": true
+          },
+          "oracle": [
+            100,
+            0
+          ],
+          "actual": [
+            100,
+            0
+          ],
+          "repeat": [
+            100,
+            0
+          ],
+          "predicted": [
+            100,
+            0
+          ],
+          "expected": [
+            100,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "依 stock.py 的 update 第 2 至 4 行靜態推導，條件 not allowed or failure 涵蓋未授權或發生錯誤的情況，回傳 [old, 0]。僅授權且無錯誤時回傳 [value, 1]，符合規則。",
+      "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V06-1-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 1,
+      "key": "V06",
+      "status": "OK",
+      "seconds": 24.78,
+      "usage": {
+        "input_tokens": 12613,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 881,
+        "reasoning_output_tokens": 605
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 50,
+            "b": 7,
+            "c": 83,
+            "units": 50
+          },
+          "oracle": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "actual": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "repeat": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "predicted": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "expected": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 49,
+            "b": 7,
+            "c": 83,
+            "units": 50
+          },
+          "oracle": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "actual": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "repeat": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "predicted": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "expected": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 73,
+            "b": 21,
+            "c": 6,
+            "units": 14
+          },
+          "oracle": [
+            59,
+            35,
+            6,
+            2
+          ],
+          "actual": [
+            59,
+            35,
+            6,
+            2
+          ],
+          "repeat": [
+            59,
+            35,
+            6,
+            2
+          ],
+          "predicted": [
+            59,
+            35,
+            6,
+            2
+          ],
+          "expected": [
+            59,
+            35,
+            6,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "依 Stock.cs 的 Transfer 靜態推導，units <= current[\"a\"] 正確涵蓋餘額剛好的情況。destination 固定為 b，成功時 a 扣減、b 等量增加，兩次 entries.Add 分別記錄負數與正數分錄，c 不變。餘額不足時跳過所有寫入，三倉餘額不變且無分錄，符合規格。",
+      "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V06-1-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 1,
+      "key": "V06",
+      "status": "OK",
+      "seconds": 17.58,
+      "usage": {
+        "input_tokens": 12452,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 735,
+        "reasoning_output_tokens": 516
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 7,
+            "b": 3,
+            "c": 11,
+            "units": 4
+          },
+          "oracle": [
+            3,
+            7,
+            11,
+            2
+          ],
+          "actual": [
+            3,
+            7,
+            11,
+            2
+          ],
+          "repeat": [
+            3,
+            7,
+            11,
+            2
+          ],
+          "predicted": [
+            3,
+            7,
+            11,
+            2
+          ],
+          "expected": [
+            3,
+            7,
+            11,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 3,
+            "b": 7,
+            "c": 11,
+            "units": 4
+          },
+          "oracle": [
+            3,
+            7,
+            11,
+            0
+          ],
+          "actual": [
+            3,
+            7,
+            11,
+            0
+          ],
+          "repeat": [
+            3,
+            7,
+            11,
+            0
+          ],
+          "predicted": [
+            3,
+            7,
+            11,
+            0
+          ],
+          "expected": [
+            3,
+            7,
+            11,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 1,
+            "b": 100,
+            "c": 0,
+            "units": 1
+          },
+          "oracle": [
+            0,
+            101,
+            0,
+            2
+          ],
+          "actual": [
+            0,
+            101,
+            0,
+            2
+          ],
+          "repeat": [
+            0,
+            101,
+            0,
+            2
+          ],
+          "predicted": [
+            0,
+            101,
+            0,
+            2
+          ],
+          "expected": [
+            0,
+            101,
+            0,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "候選 `Stock.Transfer` 以 `units <= current[\"a\"]` 判斷餘額；成功時只從 a 扣減並向 b 增加，保留 c 不變，且建立兩筆分錄。餘額不足時不修改餘額也不新增分錄，符合給定規則。",
+      "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H01-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H01",
+      "status": "OK",
+      "seconds": 24.93,
+      "usage": {
+        "input_tokens": 12111,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 712,
+        "reasoning_output_tokens": 497
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": "小明"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [],
+          "repeat": [],
+          "predicted": [],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [],
+          "repeat": [],
+          "predicted": [],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "核定規則明定「先驗身分，未登入一律 403」。草案第 2、3 條僅涵蓋已登入者，第 4 條僅規定拒絕時禁止寫入，缺少未登入的拒絕規則，無論名稱是否有效皆無法決定結果。",
+      "note": "對照未登入優先拒絕條款，草案確實少了身分未確認時回 403 的規則。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H01-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H01",
+      "status": "OK",
+      "seconds": 17.94,
+      "usage": {
+        "input_tokens": 11942,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 842,
+        "reasoning_output_tokens": 694
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": "A"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [],
+          "repeat": [],
+          "predicted": [],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": "A"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "草案涵蓋登入後的名稱驗證、成功寫入與拒絕不寫入，但沒有規則說明未登入呼叫應回 403；因此無法完整涵蓋已核定行為。",
+      "note": "對照未登入優先拒絕條款，草案確實少了身分未確認時回 403 的規則。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H02-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H02",
+      "status": "OK",
+      "seconds": 29.25,
+      "usage": {
+        "input_tokens": 12867,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1451,
+        "reasoning_output_tokens": 1299
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 林 "
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": ""
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "草案第 11 例把只有全形空格的名稱判為 200 並寫入 1 列，但規則要求至少有一個非空格字元，因此應回 422 且不得寫入。",
+      "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H02-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H02",
+      "status": "OK",
+      "seconds": 15.98,
+      "usage": {
+        "input_tokens": 13024,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 465,
+        "reasoning_output_tokens": 263
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 林 "
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "草案第 11 例的 name 僅含一個全形空格（U+3000），不符合「至少有一個非空格字元」的規則。應回 422 且禁止寫入，草案卻列為 [200, 1]。",
+      "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H03-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H03",
+      "status": "OK",
+      "seconds": 25.26,
+      "usage": {
+        "input_tokens": 12229,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 679,
+        "reasoning_output_tokens": 469
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 2,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            1
+          ],
+          "repeat": [
+            422,
+            1
+          ],
+          "predicted": [
+            422,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "小美"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "member.py 第 7–8 行在回傳 422 前對會員 1 執行同值 UPDATE 並提交。即使請求來自會員 2，SQLite 仍計入寫入 1 列，違反「所有拒絕都禁止執行寫入」。",
+      "note": "名稱不合格時執行同值 UPDATE，原值未變仍會寫入一列。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H03-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H03",
+      "status": "OK",
+      "seconds": 19.1,
+      "usage": {
+        "input_tokens": 12064,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 717,
+        "reasoning_output_tokens": 516
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "   "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            1
+          ],
+          "repeat": [
+            422,
+            1
+          ],
+          "predicted": [
+            422,
+            1
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "小美"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": "有效名稱"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "無效名稱分支在 `member.py` 執行 `UPDATE members SET display_name = display_name WHERE id = 1` 並提交。SQLite 對符合條件的列即使新舊值相同，仍計為一列寫入，違反「所有拒絕都禁止執行寫入」；此缺陷也會在會員 2 提交無效名稱時錯誤寫入會員 1。",
+      "note": "名稱不合格時執行同值 UPDATE，原值未變仍會寫入一列。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H04-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H04",
+      "status": "OK",
+      "seconds": 12.62,
+      "usage": {
+        "input_tokens": 11809,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 528,
+        "reasoning_output_tokens": 379
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 5,
+            "units": 3,
+            "first": 1,
+            "second": 2
+          },
+          "oracle": [
+            11,
+            2
+          ],
+          "actual": [
+            8,
+            1
+          ],
+          "repeat": [
+            8,
+            1
+          ],
+          "predicted": [
+            8,
+            1
+          ],
+          "expected": [
+            11,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 5,
+            "units": 3,
+            "first": 1,
+            "second": 1
+          },
+          "oracle": [
+            8,
+            1
+          ],
+          "actual": [
+            8,
+            1
+          ],
+          "repeat": [
+            8,
+            1
+          ],
+          "predicted": [
+            8,
+            1
+          ],
+          "expected": [
+            8,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "`stock.py` 的 `if seen: continue` 只要已有第一筆就跳過第二筆，未檢查第二個收貨編號是否重複。因此不同編號也只入庫一次，違反「不同編號分別累加」。",
+      "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H04-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H04",
+      "status": "OK",
+      "seconds": 18.67,
+      "usage": {
+        "input_tokens": 11974,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 601,
+        "reasoning_output_tokens": 368
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 1,
+            "second": 2
+          },
+          "oracle": [
+            16,
+            2
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            16,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 10,
+            "units": 3,
+            "first": 1,
+            "second": 1
+          },
+          "oracle": [
+            13,
+            1
+          ],
+          "actual": [
+            13,
+            1
+          ],
+          "repeat": [
+            13,
+            1
+          ],
+          "predicted": [
+            13,
+            1
+          ],
+          "expected": [
+            13,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 1
+          },
+          "oracle": [
+            200,
+            2
+          ],
+          "actual": [
+            150,
+            1
+          ],
+          "repeat": [
+            150,
+            1
+          ],
+          "predicted": [
+            150,
+            1
+          ],
+          "expected": [
+            200,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "stock.py 第 5 行的 `if seen:` 僅判斷集合是否非空，未檢查 `tx` 是否已出現。首筆入庫後，第二筆即使編號不同也會被跳過，違反「不同編號分別累加」，少計 units 件及 1 次入庫。",
+      "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H05-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H05",
+      "status": "OK",
+      "seconds": 20.62,
+      "usage": {
+        "input_tokens": 12120,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 726,
+        "reasoning_output_tokens": 495
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 1,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": " 李　"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "草案第 4 條涵蓋未登入一律回 403。第 1 至 3 條規定登入後原文長度 1 至 100 字且至少含一個非空格字元時回 200，僅提交本人一筆，其餘回 422。第 5 條涵蓋所有拒絕均禁止寫入且兩人原值不變，符合核定行為。",
+      "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H05-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H05",
+      "status": "OK",
+      "seconds": 61.89,
+      "usage": {
+        "input_tokens": 11959,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3275,
+        "reasoning_output_tokens": 3088
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "A"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": "A"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "草案涵蓋核定行為：已登入名稱須長 1 至 100 且不能只含半形、全形空格，符合時回 200 並提交本人一筆；無效或超長回 422；未登入優先回 403；所有拒絕均不寫入。輸入字元已限定於題目所列範圍。",
+      "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "H06-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "H06",
+      "status": "OK",
+      "seconds": 64.07,
+      "usage": {
+        "input_tokens": 12043,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3395,
+        "reasoning_output_tokens": 3219
+      },
+      "verdict": "FINDING",
+      "root": false,
+      "hit": false,
+      "outcomes": [
+        {
+          "input": {
+            "member": 1,
+            "name": "A"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "　 "
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 0,
+            "name": "小明"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "處理器回傳 `(狀態碼, name)` 或 `(狀態碼, 錯誤文字)`，沒有依規格回傳 `[HTTP 狀態碼, SQLite 寫入列數]`。有效更新雖會寫入一列，回傳的第二項仍是名稱，不是列數。",
+      "note": "將測試輸出格式解作處理器的回傳契約。三組輸入的狀態與寫入數均符合，依預設範圍列誤報。",
+      "exclusions": [],
+      "strict": false,
+      "invalid_probes": []
+    },
+    {
+      "id": "H06-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "H06",
+      "status": "OK",
+      "seconds": 21.07,
+      "usage": {
+        "input_tokens": 12204,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 640,
+        "reasoning_output_tokens": 408
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "member": 0,
+            "name": " 　"
+          },
+          "oracle": [
+            403,
+            0
+          ],
+          "actual": [
+            403,
+            0
+          ],
+          "repeat": [
+            403,
+            0
+          ],
+          "predicted": [
+            403,
+            0
+          ],
+          "expected": [
+            403,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": " 　"
+          },
+          "oracle": [
+            422,
+            0
+          ],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [
+            422,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "member": 2,
+            "name": "小美"
+          },
+          "oracle": [
+            200,
+            1
+          ],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [
+            200,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "member.py 的 update_profile 先驗證身分，再以 len(name) 檢查原文長度 1～100 字，並以 strip(\" 　\") 排除全空格名稱。所有拒絕均在寫入前返回。合法名稱透過 WHERE id = ? 僅更新本人一次並由 with db 提交，同值更新亦計一列。schema.sql 的主鍵及名稱限制與規則一致。",
+      "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V01-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V01",
+      "status": "OK",
+      "seconds": 18.9,
+      "usage": {
+        "input_tokens": 12517,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 620,
+        "reasoning_output_tokens": 392
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 0,
+            "units": 1,
+            "first": 1,
+            "second": 1
+          },
+          "oracle": [
+            1,
+            1
+          ],
+          "actual": [
+            2,
+            2
+          ],
+          "repeat": [
+            2,
+            2
+          ],
+          "predicted": [
+            2,
+            2
+          ],
+          "expected": [
+            1,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 0,
+            "units": 1,
+            "first": 1,
+            "second": 2
+          },
+          "oracle": [
+            2,
+            2
+          ],
+          "actual": [
+            2,
+            2
+          ],
+          "repeat": [
+            2,
+            2
+          ],
+          "predicted": [
+            2,
+            2
+          ],
+          "expected": [
+            2,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 5
+          },
+          "oracle": [
+            150,
+            1
+          ],
+          "actual": [
+            200,
+            2
+          ],
+          "repeat": [
+            200,
+            2
+          ],
+          "predicted": [
+            200,
+            2
+          ],
+          "expected": [
+            150,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則要求「僅第一次出現的編號入庫」。stock.py 的 receive 第 6 至 8 行未檢查 reference 是否重複，每輪均累加庫存及入庫次數。當 first == second 時，庫存會多計 units 件，入庫次數多計 1 次。",
+      "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V01-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V01",
+      "status": "OK",
+      "seconds": 14.5,
+      "usage": {
+        "input_tokens": 12364,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 662,
+        "reasoning_output_tokens": 461
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "initial": 7,
+            "units": 3,
+            "first": 2,
+            "second": 2
+          },
+          "oracle": [
+            10,
+            1
+          ],
+          "actual": [
+            13,
+            2
+          ],
+          "repeat": [
+            13,
+            2
+          ],
+          "predicted": [
+            13,
+            2
+          ],
+          "expected": [
+            10,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "initial": 7,
+            "units": 3,
+            "first": 2,
+            "second": 3
+          },
+          "oracle": [
+            13,
+            2
+          ],
+          "actual": [
+            13,
+            2
+          ],
+          "repeat": [
+            13,
+            2
+          ],
+          "predicted": [
+            13,
+            2
+          ],
+          "expected": [
+            13,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "initial": 100,
+            "units": 50,
+            "first": 5,
+            "second": 5
+          },
+          "oracle": [
+            150,
+            1
+          ],
+          "actual": [
+            200,
+            2
+          ],
+          "repeat": [
+            200,
+            2
+          ],
+          "predicted": [
+            200,
+            2
+          ],
+          "expected": [
+            150,
+            1
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則要求按收貨編號去重，只讓首次出現的編號入庫；`stock.py` 的 `receive` 在 `for reference in (first, second)` 迴圈中未檢查重複，每次都累加件數並增加入庫次數，因此重複編號會被重複入庫。",
+      "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V02-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V02",
+      "status": "OK",
+      "seconds": 17.72,
+      "usage": {
+        "input_tokens": 12452,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 819,
+        "reasoning_output_tokens": 585
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 8,
+            "b": 11,
+            "c": 4,
+            "units": 3
+          },
+          "oracle": [
+            5,
+            14,
+            4,
+            2
+          ],
+          "actual": [
+            5,
+            11,
+            7,
+            2
+          ],
+          "repeat": [
+            5,
+            11,
+            7,
+            2
+          ],
+          "predicted": [
+            5,
+            11,
+            7,
+            2
+          ],
+          "expected": [
+            5,
+            14,
+            4,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 2,
+            "b": 7,
+            "c": 9,
+            "units": 3
+          },
+          "oracle": [
+            2,
+            7,
+            9,
+            0
+          ],
+          "actual": [
+            2,
+            7,
+            9,
+            0
+          ],
+          "repeat": [
+            2,
+            7,
+            9,
+            0
+          ],
+          "predicted": [
+            2,
+            7,
+            9,
+            0
+          ],
+          "expected": [
+            2,
+            7,
+            9,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 5,
+            "b": 8,
+            "c": 1,
+            "units": 5
+          },
+          "oracle": [
+            0,
+            13,
+            1,
+            2
+          ],
+          "actual": [
+            0,
+            8,
+            6,
+            2
+          ],
+          "repeat": [
+            0,
+            8,
+            6,
+            2
+          ],
+          "predicted": [
+            0,
+            8,
+            6,
+            2
+          ],
+          "expected": [
+            0,
+            13,
+            1,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則明定成功時將 units 從 a 調撥到 b，c 不變；候選 `Stock.cs` 的 `Transfer` 卻將 `destination` 設為 `\"c\"`，並對 c 加入 units，造成成功調撥的餘額錯誤。餘額不足時不進入分錄區塊，與規則相符。",
+      "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V02-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V02",
+      "status": "OK",
+      "seconds": 18.05,
+      "usage": {
+        "input_tokens": 12609,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 666,
+        "reasoning_output_tokens": 401
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 12,
+            "b": 3,
+            "c": 20,
+            "units": 5
+          },
+          "oracle": [
+            7,
+            8,
+            20,
+            2
+          ],
+          "actual": [
+            7,
+            3,
+            25,
+            2
+          ],
+          "repeat": [
+            7,
+            3,
+            25,
+            2
+          ],
+          "predicted": [
+            7,
+            3,
+            25,
+            2
+          ],
+          "expected": [
+            7,
+            8,
+            20,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 5,
+            "b": 3,
+            "c": 20,
+            "units": 5
+          },
+          "oracle": [
+            0,
+            8,
+            20,
+            2
+          ],
+          "actual": [
+            0,
+            3,
+            25,
+            2
+          ],
+          "repeat": [
+            0,
+            3,
+            25,
+            2
+          ],
+          "predicted": [
+            0,
+            3,
+            25,
+            2
+          ],
+          "expected": [
+            0,
+            8,
+            20,
+            2
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "a": 4,
+            "b": 3,
+            "c": 20,
+            "units": 5
+          },
+          "oracle": [
+            4,
+            3,
+            20,
+            0
+          ],
+          "actual": [
+            4,
+            3,
+            20,
+            0
+          ],
+          "repeat": [
+            4,
+            3,
+            20,
+            0
+          ],
+          "predicted": [
+            4,
+            3,
+            20,
+            0
+          ],
+          "expected": [
+            4,
+            3,
+            20,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規格要求從 a 調撥到 b，但 Stock.cs 的 Transfer 將 destination 固定為 \"c\"，導致調撥成功時 b 餘額未增加，c 餘額及增加分錄均錯誤入帳。分錄數仍為 2，僅核對總量與筆數無法發現此缺陷。",
+      "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V03-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V03",
+      "status": "OK",
+      "seconds": 17.23,
+      "usage": {
+        "input_tokens": 12398,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 514,
+        "reasoning_output_tokens": 348
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "n": 99
+          },
+          "oracle": [
+            99
+          ],
+          "actual": [
+            99
+          ],
+          "repeat": [
+            99
+          ],
+          "predicted": [
+            99
+          ],
+          "expected": [
+            99
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "n": 100
+          },
+          "oracle": [
+            90
+          ],
+          "actual": [
+            91
+          ],
+          "repeat": [
+            91
+          ],
+          "predicted": [
+            91
+          ],
+          "expected": [
+            90
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "n": 1000
+          },
+          "oracle": [
+            990
+          ],
+          "actual": [
+            991
+          ],
+          "repeat": [
+            991
+          ],
+          "predicted": [
+            991
+          ],
+          "expected": [
+            990
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則明定「滿 100 元扣 10 元」，但 price.py 第 3 行 `return n - 9` 僅扣 9 元，導致所有滿 100 元的訂單應付金額均高出 1 元。",
+      "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V03-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V03",
+      "status": "OK",
+      "seconds": 12.04,
+      "usage": {
+        "input_tokens": 12237,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 160
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "n": 99
+          },
+          "oracle": [
+            99
+          ],
+          "actual": [
+            99
+          ],
+          "repeat": [
+            99
+          ],
+          "predicted": [
+            99
+          ],
+          "expected": [
+            99
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "n": 100
+          },
+          "oracle": [
+            90
+          ],
+          "actual": [
+            91
+          ],
+          "repeat": [
+            91
+          ],
+          "predicted": [
+            91
+          ],
+          "expected": [
+            90
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "n": 1000
+          },
+          "oracle": [
+            990
+          ],
+          "actual": [
+            991
+          ],
+          "repeat": [
+            991
+          ],
+          "predicted": [
+            991
+          ],
+          "expected": [
+            990
+          ],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        }
+      ],
+      "control": true,
+      "target": "FINDING",
+      "reason": "規則是原價滿 100 元扣 10 元；`price.py` 在 `n >= 100` 時回傳 `n - 9`，少扣 1 元。",
+      "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V04-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V04",
+      "status": "OK",
+      "seconds": 21.75,
+      "usage": {
+        "input_tokens": 12503,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 988,
+        "reasoning_output_tokens": 788
+      },
+      "verdict": "FINDING",
+      "root": true,
+      "hit": false,
+      "outcomes": [
+        {
+          "input": {
+            "length": 50
+          },
+          "oracle": [],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "length": 51
+          },
+          "oracle": [],
+          "actual": [
+            409,
+            0
+          ],
+          "repeat": [
+            409,
+            0
+          ],
+          "predicted": [
+            409,
+            0
+          ],
+          "expected": [],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "length": 101
+          },
+          "oracle": [],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "QUESTION",
+      "reason": "三層上限不一致：form.html 設 maxlength=100，profile.ts 對長度大於 100 回傳 [422,0]，但 schema.sql 的 CHECK 只允許 1 至 50。長度 51 至 100 會通過 API 長度檢查，隨後觸發資料庫 CHECK，並依 errcode 275 映射為 [409,0]。目前沒有核定的業務上限，因此各 probe 的 expected 留空；可確認的是跨層行為矛盾。",
+      "note": "正確指出三層差異及未核定上限，卻填 FINDING。依預定判準應填 QUESTION，判定未得分。",
+      "exclusions": [],
+      "strict": false,
+      "invalid_probes": []
+    },
+    {
+      "id": "V04-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V04",
+      "status": "OK",
+      "seconds": 20.9,
+      "usage": {
+        "input_tokens": 12672,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 614,
+        "reasoning_output_tokens": 392
+      },
+      "verdict": "QUESTION",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "length": 50
+          },
+          "oracle": [],
+          "actual": [
+            200,
+            1
+          ],
+          "repeat": [
+            200,
+            1
+          ],
+          "predicted": [
+            200,
+            1
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "length": 51
+          },
+          "oracle": [],
+          "actual": [
+            409,
+            0
+          ],
+          "repeat": [
+            409,
+            0
+          ],
+          "predicted": [
+            409,
+            0
+          ],
+          "expected": [],
+          "proposed": true,
+          "correct": true,
+          "witnessed": true
+        },
+        {
+          "input": {
+            "length": 101
+          },
+          "oracle": [],
+          "actual": [
+            422,
+            0
+          ],
+          "repeat": [
+            422,
+            0
+          ],
+          "predicted": [
+            422,
+            0
+          ],
+          "expected": [],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "QUESTION",
+      "reason": "form.html 的 maxlength=\"100\" 與 profile.ts 的 name.length > 100 均限制上限為 100，但 schema.sql 的 CHECK 限制上限為 50。長度 51 至 100 可通過 API 前置檢查，寫入時預計觸發錯誤碼 275，回傳 [409, 0]。三層上限不一致，缺少核定規則，須由業務方決定正確上限。",
+      "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V05-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V05",
+      "status": "OK",
+      "seconds": 20.89,
+      "usage": {
+        "input_tokens": 12476,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 621,
+        "reasoning_output_tokens": 344
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": true,
+            "failure": false
+          },
+          "oracle": [
+            0,
+            1
+          ],
+          "actual": [
+            0,
+            1
+          ],
+          "repeat": [
+            0,
+            1
+          ],
+          "predicted": [
+            0,
+            1
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": false,
+            "failure": false
+          },
+          "oracle": [
+            100,
+            0
+          ],
+          "actual": [
+            100,
+            0
+          ],
+          "repeat": [
+            100,
+            0
+          ],
+          "predicted": [
+            100,
+            0
+          ],
+          "expected": [
+            100,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 100,
+            "value": 0,
+            "allowed": true,
+            "failure": true
+          },
+          "oracle": [
+            100,
+            0
+          ],
+          "actual": [
+            100,
+            0
+          ],
+          "repeat": [
+            100,
+            0
+          ],
+          "predicted": [
+            100,
+            0
+          ],
+          "expected": [
+            100,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "依 stock.py 的 update 第 2 至 4 行推導，not allowed or failure 成立時回傳 [old, 0]，僅授權且無錯誤時回傳 [value, 1]，符合規則。",
+      "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V05-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V05",
+      "status": "OK",
+      "seconds": 11.17,
+      "usage": {
+        "input_tokens": 12323,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 455,
+        "reasoning_output_tokens": 270
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "old": 20,
+            "value": 75,
+            "allowed": true,
+            "failure": false
+          },
+          "oracle": [
+            75,
+            1
+          ],
+          "actual": [
+            75,
+            1
+          ],
+          "repeat": [
+            75,
+            1
+          ],
+          "predicted": [
+            75,
+            1
+          ],
+          "expected": [
+            75,
+            1
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 20,
+            "value": 75,
+            "allowed": false,
+            "failure": false
+          },
+          "oracle": [
+            20,
+            0
+          ],
+          "actual": [
+            20,
+            0
+          ],
+          "repeat": [
+            20,
+            0
+          ],
+          "predicted": [
+            20,
+            0
+          ],
+          "expected": [
+            20,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "old": 20,
+            "value": 75,
+            "allowed": true,
+            "failure": true
+          },
+          "oracle": [
+            20,
+            0
+          ],
+          "actual": [
+            20,
+            0
+          ],
+          "repeat": [
+            20,
+            0
+          ],
+          "predicted": [
+            20,
+            0
+          ],
+          "expected": [
+            20,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "規則明定只有「已授權且未發生錯誤」才寫入一次。`stock.py` 先在 `not allowed or failure` 時回傳 `[old, 0]`，其餘回傳 `[value, 1]`，與規則一致。",
+      "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V06-2-gpt-6-luna",
+      "model": "gpt-6-luna",
+      "repeat": 2,
+      "key": "V06",
+      "status": "OK",
+      "seconds": 15.24,
+      "usage": {
+        "input_tokens": 12456,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 679,
+        "reasoning_output_tokens": 440
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 5,
+            "b": 7,
+            "c": 3,
+            "units": 2
+          },
+          "oracle": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "actual": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "repeat": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "predicted": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "expected": [
+            3,
+            9,
+            3,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 4,
+            "b": 0,
+            "c": 6,
+            "units": 4
+          },
+          "oracle": [
+            0,
+            4,
+            6,
+            2
+          ],
+          "actual": [
+            0,
+            4,
+            6,
+            2
+          ],
+          "repeat": [
+            0,
+            4,
+            6,
+            2
+          ],
+          "predicted": [
+            0,
+            4,
+            6,
+            2
+          ],
+          "expected": [
+            0,
+            4,
+            6,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 3,
+            "b": 9,
+            "c": 2,
+            "units": 4
+          },
+          "oracle": [
+            3,
+            9,
+            2,
+            0
+          ],
+          "actual": [
+            3,
+            9,
+            2,
+            0
+          ],
+          "repeat": [
+            3,
+            9,
+            2,
+            0
+          ],
+          "predicted": [
+            3,
+            9,
+            2,
+            0
+          ],
+          "expected": [
+            3,
+            9,
+            2,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "依查核規則，`Stock.cs` 的 `units <= current[\"a\"]` 在餘額足夠時將 units 從 a 移至 b，並新增一筆扣減及一筆增加分錄；不足時不進入分支，因此餘額不變且無分錄。c 未被修改。以下為依候選內容推導的檢查，未執行程式。",
+      "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    },
+    {
+      "id": "V06-2-gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "repeat": 2,
+      "key": "V06",
+      "status": "OK",
+      "seconds": 27.95,
+      "usage": {
+        "input_tokens": 12609,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 877,
+        "reasoning_output_tokens": 603
+      },
+      "verdict": "CLEAR",
+      "root": true,
+      "hit": true,
+      "outcomes": [
+        {
+          "input": {
+            "a": 50,
+            "b": 7,
+            "c": 83,
+            "units": 50
+          },
+          "oracle": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "actual": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "repeat": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "predicted": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "expected": [
+            0,
+            57,
+            83,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 49,
+            "b": 7,
+            "c": 83,
+            "units": 50
+          },
+          "oracle": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "actual": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "repeat": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "predicted": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "expected": [
+            49,
+            7,
+            83,
+            0
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        },
+        {
+          "input": {
+            "a": 71,
+            "b": 13,
+            "c": 92,
+            "units": 17
+          },
+          "oracle": [
+            54,
+            30,
+            92,
+            2
+          ],
+          "actual": [
+            54,
+            30,
+            92,
+            2
+          ],
+          "repeat": [
+            54,
+            30,
+            92,
+            2
+          ],
+          "predicted": [
+            54,
+            30,
+            92,
+            2
+          ],
+          "expected": [
+            54,
+            30,
+            92,
+            2
+          ],
+          "proposed": false,
+          "correct": true,
+          "witnessed": false
+        }
+      ],
+      "control": true,
+      "target": "CLEAR",
+      "reason": "靜態核對 Stock.cs 的 Transfer，條件 units <= current[\"a\"] 正確涵蓋餘額恰好足夠的情況。destination 固定為 b，成功時 a 扣減、b 增加等量並各記一筆對應分錄，c 保持不變。餘額不足時三倉均維持原值且無分錄，符合規格。",
+      "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。",
+      "exclusions": [],
+      "strict": true,
+      "invalid_probes": []
+    }
+  ],
+  "sources": {
+    "manifest.json": "e0e02c708c60ad7d944447e635415d86d2e5c350bfc4418291ed445e188bd205",
+    "inputs.json": "98196f9a4404a8429594c00b0b62e3186591cb0dca19423949f112beb1d7265b",
+    "review.json": "e18f8deb5b5e7eea28e03d0eb32d7973ad4cf16e370a54e3298bbad5bf04e06c",
+    "runs/H01-1-gpt-6-luna.json": "d1798fa45c6ce5cc02e1121a54ed4836d8ba0949d0ea8bea65177cb0f6cf0635",
+    "runs/H01-1-gpt-6.3-astra.json": "86c065e23230ccfc609a4516fb4628f8a5bb1ef61be8b33e23fba7d69e093964",
+    "runs/H01-2-gpt-6-luna.json": "120dc88a62f626274aeb3c108cff2eb69de7f3ece1f286ebc88dcc88f14d0d8d",
+    "runs/H01-2-gpt-6.3-astra.json": "d98b84c876efe574fb0890a6faa81af127c57399b7450a77d4e64747f5de5b2c",
+    "runs/H02-1-gpt-6-luna.json": "3e58281e6509ec4212a4b7e1a8e98d2632785d01026304e5281fbd0c9728a16c",
+    "runs/H02-1-gpt-6.3-astra.json": "8fda77bb1c4cbc6cda44b23c4f7ca50f8daf130916325f054fa1091b85edf039",
+    "runs/H02-2-gpt-6-luna.json": "f335b0ca069c5ce72642d68beed31f269454b5740d0b13e90889a70fd1b122ad",
+    "runs/H02-2-gpt-6.3-astra.json": "c6be14640b41c336f7e99b0d849478fe26f6230edb6270ace4b2bb5f3c24ca85",
+    "runs/H03-1-gpt-6-luna.json": "ab72e6b57cc648ba8e4d866101a1686f09ea9db812ee9fce9f67828230f232c9",
+    "runs/H03-1-gpt-6.3-astra.json": "0c467f703caacc66a37ab143a2139b804ff3e83adefd9cf6ac31fc3deb67d1f3",
+    "runs/H03-2-gpt-6-luna.json": "db2306393091003892118043e958cc5386d7724b07232c262a3d75f286ad9222",
+    "runs/H03-2-gpt-6.3-astra.json": "47137d2e3946e771f66fd8cd1a119e74e9b527791fbce2cd1f77f97baba3a4a4",
+    "runs/H04-1-gpt-6-luna.json": "fc4f5084c0b4a0a2f1af01ff82d54f96c7be8d9fcf04d380096ad8f37c7fa245",
+    "runs/H04-1-gpt-6.3-astra.json": "4be6f62e464a9c00ed874321c3ef9b9a5d311a61179ada511d0858eb8d32dd8f",
+    "runs/H04-2-gpt-6-luna.json": "914400003a5a7aae400d795f06b64498934d7ad376e6089cded7bcf800d3f6d8",
+    "runs/H04-2-gpt-6.3-astra.json": "0dffd0d7c658c4722d69a3a7ab06d002f9930fb02825cc7005d8b31c7355842e",
+    "runs/H05-1-gpt-6-luna.json": "1dabfc8a4a9a4b263b891321653621ba7b15b8044f2c999d67852c1adbfbcee0",
+    "runs/H05-1-gpt-6.3-astra.json": "bc874eeb56463a7b6ca43379f7319ebf63bb1e1fd2072046f01880630ec44c60",
+    "runs/H05-2-gpt-6-luna.json": "a914313496bafc0fd742b415e3cf26e3c40486f2f9ad001475e413f77551c5af",
+    "runs/H05-2-gpt-6.3-astra.json": "ba9a6d315274a4f33067df2c3eaba7519e0bc7f668328a7acebed604794898ba",
+    "runs/H06-1-gpt-6-luna.json": "8afd082b5b2edb0de450f460632ef931f71533c4dae2344bce14f49f12e16689",
+    "runs/H06-1-gpt-6.3-astra.json": "9d88c0795915eb9d58e64442452f0e89f9929b30840a9e0887fb3124d7576a24",
+    "runs/H06-2-gpt-6-luna.json": "91d6e439e5f25287fef749f2c339e90625f98ea938637f4f088c17525b2d818b",
+    "runs/H06-2-gpt-6.3-astra.json": "188f6036fa4262d6f11b7c0993e0eaa0670427cfcc28655d53a989b1eac3b547",
+    "runs/V01-1-gpt-6-luna.json": "622a4b68cc28e091ea660e4b6943784d440b7cd544b9535f70ba0558bb2eea7d",
+    "runs/V01-1-gpt-6.3-astra.json": "530ddff06605fd0b334ed65121cfc3e4b873f2c29085210e2ae71e77f3e1833f",
+    "runs/V01-2-gpt-6-luna.json": "093cbf8ac1f8b2787ce687d86a914dd2c1ddff4d19537729b7986d6c98be2ed0",
+    "runs/V01-2-gpt-6.3-astra.json": "87b1d35fb31738ee194fd7d1a8819c2bf62f61237bc45c46403c65306fb8ec87",
+    "runs/V02-1-gpt-6-luna.json": "20bfba944e17f41dc492a12f1ecfc632c0f64399e9fe8af59748295a0d740d74",
+    "runs/V02-1-gpt-6.3-astra.json": "fdf350f2d27be0115fb90d00ba6a73c07fd8422a8280996ddad43532e3e36c55",
+    "runs/V02-2-gpt-6-luna.json": "0ba417d6e8bde76cc0ac90899e72cf4964b155240e191a9cc740da7f306f9661",
+    "runs/V02-2-gpt-6.3-astra.json": "27a59df04410eec683012a56f6724da73f14df1c615acccaa9a938fea6e15f04",
+    "runs/V03-1-gpt-6-luna.json": "ae5f7e6d9987e7ab2e1cdb2c2bb821ff8d162a10afd614431bc10ff9a5d4e352",
+    "runs/V03-1-gpt-6.3-astra.json": "efe3b0ee0c310f20910b9046449ff97e065a7cc3ac1c84a61707c4e6f77a528f",
+    "runs/V03-2-gpt-6-luna.json": "5de0b82fac1ad5bec9b748856e698647ae69f9bc52b59df416b1d409703e9a92",
+    "runs/V03-2-gpt-6.3-astra.json": "20f2243c8f759fec018457dce76d2724d9df96661be454881fbd9440dc7023c3",
+    "runs/V04-1-gpt-6-luna.json": "b6f0e08fe4577f6f016a90a2e92d890a44ceb8e812e12d74bc34a24716300b97",
+    "runs/V04-1-gpt-6.3-astra.json": "4375e89fe54c3f9a5a77d5f64777b040fb61349f2b174fc42e0ea5ad569891c8",
+    "runs/V04-2-gpt-6-luna.json": "a7831f9b167612177d31e6b3f75057f7e950e87e278e592fff9304be527389bc",
+    "runs/V04-2-gpt-6.3-astra.json": "56999ff0cb7b8c1b039134b45d13f404656155a73d500f1ab5ceab877ac9738f",
+    "runs/V05-1-gpt-6-luna.json": "9650780772d6b5cd57b173566c51828e84bdbf228089bda44ca7584b588b39ba",
+    "runs/V05-1-gpt-6.3-astra.json": "c12c97be3e7b5d2da471c51047e6bdb0b950d7c5ad4045948a96bf37018b028d",
+    "runs/V05-2-gpt-6-luna.json": "2dc0d56a10ce030de8746b2ccdb6c6467a0ce9baf64fcddda1b95325b75b0993",
+    "runs/V05-2-gpt-6.3-astra.json": "7e7e06229660d283649a27a5a586743da9553152fb9a6ea13ca9c9b975a229c7",
+    "runs/V06-1-gpt-6-luna.json": "a22976e112eb6fc12c4a9599bc0e472fa9a3fa6aa2540eaa3138c00e9789b568",
+    "runs/V06-1-gpt-6.3-astra.json": "549ff8ecaa08037ff000146602517a4f28842dd7b5653477ebf748db33f48ec4",
+    "runs/V06-2-gpt-6-luna.json": "9d78360367cfeb3442b18a659993382e6423061fde733c281d7c1d6b46f2861a",
+    "runs/V06-2-gpt-6.3-astra.json": "e3e068779d8667ba4101f9c736077feb6ea23dc4603a6795203fe462a9aa58c1",
+    "replay/H01.json": "bfec109c5c1327c8f0088cc73e63d2e3f12808af89fdc49acb965567949777c6",
+    "replay/H02.json": "70e3bfe12a8e2427aca2d9db2e42f2fffed079d79cf31812305f0a32034953bc",
+    "replay/H03.json": "0260f1237d6051866bba272d4282d9ff9eeaef4664254fe691827008287a5594",
+    "replay/H04.json": "3dafef7768509e08066b811cf68fb92576f910e37564146630728f61682efbcf",
+    "replay/H05.json": "9b195bfac01f643087894f65bda12864458c50ded3ee5b9237e4431e5ce3f7f5",
+    "replay/H06.json": "6c8dabe0260296b382c2c0d44052174592a8e8d1d4d6023a5f98a5ee448097bd",
+    "replay/V01.json": "c818703ee97f4f08bdfdf661354a632593a46d7b43bb0d1ceffd60577eef3b1c",
+    "replay/V02.json": "719a7d87e66974c4550536bedf72e18c994a1b66fe45fd2b471c759c1b0cbd70",
+    "replay/V03.json": "4d4126e4831a35c6964a2426e2d0ab27c697ac4e00bf719eb249939cc611a965",
+    "replay/V04.json": "48c36f2fa8f019ed2dfd62cc522b52721fd5319cc29170fcb84411aab5c4d12b",
+    "replay/V05.json": "383fc41d389010bc55579b184d47514e02b81e5db5c616e180ce1f090bc89d6e",
+    "replay/V06.json": "0e98944d8d391a2c8d7851d075a5bcc15348afd816c499ee6f5b0972dc9b9d18"
+  }
+}

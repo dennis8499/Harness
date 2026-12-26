@@ -244,6 +244,40 @@ def collect(root, message, paths, context_files=()):
     return result
 
 
+def supplement(work, extra):
+    """Append original source spans. Preserve old evidence and force a new reconciliation."""
+    from delivery import archive
+    from report import encode, write
+    from workspace import child, hash_object
+    plan_path = child(work,"plan.json")
+    source_path = child(work,"request.json")
+    plan, original = read_json(plan_path), read_json(source_path)
+    root = work.parents[2]
+    validate(original, plan, root)
+    require(not extra.get("references"), "請另用原始需求文字或文件補充行為")
+    offset = len(original["request"]) + 1
+    combined = original["request"] + "\n" + extra["request"]
+    require(len(combined) <= 500_000, "合併需求過長，請拆分工作")
+    sources = list(original["sources"])
+    for source in extra["sources"]:
+        spans = [dict(v,start=offset+v["start"],end=offset+v["end"]) for v in source["spans"]]
+        sources.append(dict(source,spans=spans,supplement=True))
+    request = dict(original,request=combined,sources=sources)
+    updated = dict(plan,request=combined)
+    validate(request, updated, root)
+    backup = archive(work,"evidence",dict(request=original,plan=plan))
+    require(read_json(plan_path)==plan and read_json(source_path)==original, "補件時輸入有變動")
+    write(source_path, encode(request))
+    try:
+        require(read_json(plan_path)==plan, "補件時計畫有變動")
+        write(plan_path, encode(updated))
+    except (ValueError,OSError):
+        if read_json(source_path)==request:
+            write(source_path, encode(original))
+        raise
+    return dict(request_sha256=hash_object(request), previous=backup, start=offset)
+
+
 def validate(request, plan, root):
     require(plan["request"] == request["request"], "需求與匯入快照不符")
     for ref in request.get("references", []):
@@ -273,6 +307,7 @@ def implementation_instruction(work, source, quote):
     if source == "request":
         require(quote is None, "原始指示由 request.json 讀取")
         request = read_json(work / "request.json")
+        require(not any(s.get("supplement") for s in request["sources"]), "需求補充後請使用本版明確實作回覆")
         spans = [span for item in request["sources"] if item["kind"] == "text"
                  and item["name"] == "輸入文字" and "path" not in item
                  for span in item["spans"]]
@@ -280,11 +315,17 @@ def implementation_instruction(work, source, quote):
     else:
         require(source == "reply" and text(quote), "請引用使用者明確的實作指示及來源")
     quote = clean(quote.strip())
+    original = quote
+    # Only complete code spans are data. Preserve the original text in the grant.
+    quote = re.sub(r"(?ms)^[ \t]{0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$", "", quote)
+    inline = r"(?<!\x60)\x60([^\x60\n]+)\x60(?!\x60)"
+    prose = re.sub(inline, " ", quote).strip()
+    quote = re.sub(inline, lambda m:m[1].replace("?","").replace("？",""), quote).strip()
     # Conservative language guard. The CLI cannot authenticate the speaker.
     polite = r"請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
     action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
     direct = re.match(
-        rf"(?:\$harness\s+)?(?:{polite}(?:(?:依|按|照|根據)[^，。！？\n]{{1,80}})?{action}|"
+        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}(?:(?:依|按|照|根據)[^，。！？\n]{{1,80}})?{action}|"
         r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", quote, re.I)
     # Match a complete skill token before the command. Keep the original
     # quote for the veto below and for the authorization journal.
@@ -305,10 +346,10 @@ def implementation_instruction(work, source, quote):
                          rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
         direct = not (purpose or hold)
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
-                         r"(?:修正|修好|修改|重構)(?:本版|這份)?(?:計畫|規格|草稿)|"
+                         r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
                          r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
-    require(direct and not deferred, "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
-    return quote
+    require(direct and not deferred and re.search(action + r"|\b(?:implement|fix|refactor)\b", prose, re.I), "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
+    return original
 
 
 def locate(request, mapping):

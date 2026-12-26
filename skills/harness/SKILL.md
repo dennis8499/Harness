@@ -3,7 +3,11 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 6.5.0
+# Harness 7.0.0
+
+**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。
+
+**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。
 
 **收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。
 
@@ -47,7 +51,7 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 **從原話驗證。** 先看[反例探索](references/exploration.md)，以 `workflow.py explore <id>` 找出需求、模型和測試可能一起遺漏的情境。例如對照空字串、單一空格及同長度可見名稱，核對回應與實際寫入。原文明定空格算空值時直接補測。行為問題在查無規則且答案影響驗收時用 `follow-up <id> --write` 批次反問需求單位，回填後用 `resolve` 記錄決議來源並補回歸證據。探索結果不能當成實跑結果。
 
-**雙向核對。** 只處理 v6 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。任何缺口都不能宣稱驗收完成。
+**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。
 
 讀取[工作與交接](references/workflow.md)。僅從本套件載入當前階段所需的資料，有舊版 verify-requirements 時不要重複執行兩套流程。使用者語言優先，文件預設繁體中文。
 
@@ -55,11 +59,11 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 **進入或續接。** 新工作從第一階段開始。既有工作或上下文壓縮後，先執行 `workflow.py status <id> --brief`。依 `phase`、`state` 和 `next` 回報已保留的成果與尚缺的部分，從最早未完成或失效的階段續作。若出現阻擋、版本失效或需要修改規格，用 `--explain` 核對差異和缺件。`recheck` 時先用 **【Harness｜版本核對｜受阻】** 說明原因，查明後再報階段。遇到 `FOLLOW-UP.md`、回填或按編號回覆，依[清單回填](references/questioning.md)核對未結項目。沿用既有決議，避免重問。
 
-**回歸與交付。** 先依[回歸規則、靜態檢查與 CI](references/guards.md)查 `guard` 及 `preflight`。改動後用 `lint` 解決違規，核對動態項目的同版實證。以 `gate` 檢查指定里程碑。回顧補齊必要處置，發布到專案另取本次同意。6.1 工作留給原工具續作。
+**回歸與交付。** 先依[回歸規則、靜態檢查與 CI](references/guards.md)查 `guard` 及 `preflight`。改動後用 `lint` 解決違規，核對動態項目的同版實證。以 `gate` 檢查指定里程碑。回顧補齊必要處置，發布到專案另取本次同意。6.x 工作留給原工具續作。
 
 **規劃到 C3，實作追到 C4。** 依[情境與架構驗證](references/architecture.md)讓需求方先看懂完成後的行為。PLAN.md 由代表案例展開系統、容器及元件。開工後從實際程式與同版證據核對每個元件和直接相依，C4 隨 TRACEABILITY.md 交付。不得用預定設計冒充實測。
 
-**開工前驗證。** 新工作與 v6 續作讀取 [v6 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
+**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。
 
 | 階段 | 讀取時機與交接 |
 |---|---|
@@ -75,4 +79,4 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 | [10 驗收](references/phases/10-acceptance.md) | 核對同一版產品及指定人工結果 |
 | [11 回顧改善](references/phases/11-retrospective.md) | 對照結果提出後續改善，完成交接 |
 
-**交付。** 交付前核對 `workflow.py trace <id>` 與 `workflow.py summary <id>`，交付時用 trace --write 另存 TRACEABILITY.md。依[摘要狀態](references/diagnostics.md)回報版本、階段、審查方式、實跑結果、缺口與下一步。附工作代號、GLOSSARY.md、同版計畫、v6 前端、後端及資料表文件、JSON 與 Gherkin 連結。只有 `ACCEPTED` 或 `COMPLETE` 可稱產品驗收通過。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。
+**交付。** 交付前核對 `workflow.py trace <id>` 與 `workflow.py summary <id>`，交付時用 trace --write 另存 TRACEABILITY.md。依[摘要狀態](references/diagnostics.md)回報版本、階段、審查方式、實跑結果、缺口與下一步。附工作代號、GLOSSARY.md、同版計畫、v7 前端、後端及資料表文件、JSON 與 Gherkin 連結。只有 `ACCEPTED` 或 `COMPLETE` 且沒有排除項才可稱全部驗收通過。只讀查詢不執行模型或安裝相依。除非另有明確要求，保留 Git 分支與既有變更，不提交、推送、部署或更新共用知識庫。

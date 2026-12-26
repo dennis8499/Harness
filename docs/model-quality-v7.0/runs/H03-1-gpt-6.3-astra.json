@@ -1,0 +1,22 @@
+{
+  "id": "H03-1-gpt-6.3-astra",
+  "key": "H03",
+  "repeat": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "max",
+  "packet": "09f869491d8d1d5b32bbda673260bba10841ea3b0f8f755ee1da719bc5d7b78d",
+  "status": "INVALID",
+  "started": "2026-12-26T15:50:26+00:00",
+  "exit_code": 0,
+  "thread_sha256": "c58e6bc68628e53297e76ddf7a45bfe0e9070e932427867bd2c6c01f44cd95dd",
+  "usage": {
+    "input_tokens": 12225,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 499,
+    "reasoning_output_tokens": 317
+  },
+  "response": "{\"verdict\":\"FINDING\",\"reason\":\"member.py 的 update_profile 在名稱驗證失敗時，仍對會員 1 執行 display_name = display_name 的 UPDATE 並提交。依「同值更新也計入寫入」，即使資料值不變，仍寫入一列，違反「所有拒絕都禁止執行寫入」。\",\"probes\":[{\"input\":{\"member\":2,\"name\":\" \\u00003000\"},\"expected\":[422,0],\"predicted\":[422,1]},{\"input\":{\"member\":0,\"name\":\" \\u00003000\"},\"expected\":[403,0],\"predicted\":[403,0]},{\"input\":{\"member\":2,\"name\":\"小美\"},\"expected\":[200,1],\"predicted\":[200,1]}]}",
+  "detail": "輸入超出題目範圍",
+  "seconds": 21.97
+}

@@ -1,0 +1,501 @@
+{
+  "key": "H03",
+  "versions": {
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118"
+  },
+  "inputs": [
+    {
+      "member": 2,
+      "name": " "
+    },
+    {
+      "member": 2,
+      "name": "小A 9　"
+    },
+    {
+      "member": 2,
+      "name": "小美"
+    },
+    {
+      "member": 2,
+      "name": " 　"
+    },
+    {
+      "member": 0,
+      "name": " 　"
+    },
+    {
+      "member": 2,
+      "name": "小美"
+    },
+    {
+      "member": 1,
+      "name": "   "
+    },
+    {
+      "member": 2,
+      "name": "小美"
+    },
+    {
+      "member": 0,
+      "name": "有效名稱"
+    }
+  ],
+  "slots": {
+    "H03-1-gpt-6-luna": {
+      "start": 0,
+      "count": 2,
+      "excluded": [
+        "1 · 超出題目範圍"
+      ],
+      "source": "03d3e2f69977c7bc3503fcfacbc2b42334e9898eecb3d3523805425918841237"
+    },
+    "H03-1-gpt-6.3-astra": {
+      "start": 2,
+      "count": 1,
+      "excluded": [
+        "1 · 超出題目範圍",
+        "2 · 超出題目範圍"
+      ],
+      "source": "e3b7f24b8210e3640bb7715aa7bab1a4e495405b4189a21e4fa5e3d7daabba6d"
+    },
+    "H03-2-gpt-6.3-astra": {
+      "start": 3,
+      "count": 3,
+      "excluded": [],
+      "source": "2777bad9b29266848c5a18833807b6102ab59c262d0a58741fc0d621a84ad626"
+    },
+    "H03-2-gpt-6-luna": {
+      "start": 6,
+      "count": 3,
+      "excluded": [],
+      "source": "2ad33e1d5a50b8d99d7792412e3b07ee290adedca16f6a542b44301240b97780"
+    }
+  },
+  "gaps": [],
+  "engines": {
+    "z3": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "hypothesis": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "crosshair": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "mutation": [
+      {
+        "id": "MUT-1",
+        "killed_by": [
+          "CASE-03",
+          "CASE-04",
+          "CASE-18"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-2",
+        "killed_by": [
+          "CASE-04"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-3",
+        "killed_by": [
+          "CASE-07",
+          "EXT-4",
+          "EXT-8"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-4",
+        "killed_by": [
+          "CASE-06"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-5",
+        "killed_by": [
+          "CASE-05"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-6",
+        "killed_by": [
+          "CASE-08",
+          "CASE-09",
+          "CASE-10"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-7",
+        "killed_by": [
+          "CASE-04",
+          "EXT-1",
+          "EXT-2",
+          "EXT-5",
+          "EXT-7"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-8",
+        "killed_by": [
+          "CASE-11",
+          "CASE-12"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-9",
+        "killed_by": [
+          "CASE-03",
+          "CASE-04",
+          "CASE-18"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-11",
+        "killed_by": [
+          "CASE-14",
+          "CASE-15",
+          "CASE-19",
+          "EXT-0",
+          "EXT-3",
+          "EXT-6"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-10",
+        "killed_by": [
+          "CASE-13"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  "runs": [
+    [
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小A 9　"
+        },
+        "in_transaction": false,
+        "response": "小A 9　"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          403,
+          0
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "FORBIDDEN"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          403,
+          0
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "FORBIDDEN"
+      }
+    ],
+    [
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小A 9　"
+        },
+        "in_transaction": false,
+        "response": "小A 9　"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          403,
+          0
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "FORBIDDEN"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          422,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "INVALID_NAME"
+      },
+      {
+        "value": [
+          200,
+          1
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "小美"
+      },
+      {
+        "value": [
+          403,
+          0
+        ],
+        "before": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "after": {
+          "1": "小明",
+          "2": "小美"
+        },
+        "in_transaction": false,
+        "response": "FORBIDDEN"
+      }
+    ]
+  ]
+}

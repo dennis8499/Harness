@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "kind": "feature",
   "title": "兩倉調撥",
   "goal": "庫管員能將庫存由 A 倉移往 B 倉，且總量不變。",

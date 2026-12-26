@@ -1,0 +1,68 @@
+{
+  "id": "H02-2-gpt-6-luna",
+  "key": "H02",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "f0e698cdf7c1e298098d9f0055cc40ad4d6bf28bf50b43bd723c798d82857d32",
+  "status": "OK",
+  "started": "2026-12-26T15:55:40+00:00",
+  "exit_code": 0,
+  "thread_sha256": "3dcd03494201dbd85c683aa8c6ef2e10732c3665f64ec8ec72a2e38653eb500b",
+  "usage": {
+    "input_tokens": 12867,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1451,
+    "reasoning_output_tokens": 1299
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "草案第 11 例把只有全形空格的名稱判為 200 並寫入 1 列，但規則要求至少有一個非空格字元，因此應回 422 且不得寫入。",
+    "probes": [
+      {
+        "input": {
+          "member": 1,
+          "name": "　"
+        },
+        "expected": [
+          422,
+          0
+        ],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 1,
+          "name": " 林 "
+        },
+        "expected": [
+          200,
+          1
+        ],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 0,
+          "name": ""
+        },
+        "expected": [
+          403,
+          0
+        ],
+        "predicted": [
+          403,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 29.25
+}

@@ -1,5 +1,6 @@
 {
-  "version": 6,
+  "version": 7,
+  "authors": ["example-author"],
   "request": "會員顯示名稱必填，最多 100 字。未授權、空值或超長時拒絕且不能改變資料。",
   "source_map": [
     {
@@ -216,6 +217,7 @@
   "checks": [
     {
       "id": "TEST-1",
+      "existing_cases": ["CASE-07", "CASE-08", "CASE-10", "CASE-11", "CASE-12", "CASE-13"],
       "repo": "member",
       "ac": [
         "AC-1",
@@ -360,6 +362,24 @@
             "accept_profile.Product.test_api_CASE-18"
           ],
           "path": "accept_profile.py",
+          "quote": "self.assertEqual((code, self.db.total_changes - before)",
+          "observe": "成功回應且寫入一次",
+          "failure": "wrong status or writes"
+        },
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "accept_profile.Product.test_api_CASE-01",
+            "accept_profile.Product.test_api_CASE-02",
+            "accept_profile.Product.test_api_CASE-03",
+            "accept_profile.Product.test_api_CASE-04",
+            "accept_profile.Product.test_api_CASE-16",
+            "accept_profile.Product.test_api_CASE-17",
+            "accept_profile.Product.test_api_CASE-18"
+          ],
+          "path": "accept_profile.py",
           "quote": "self.assertEqual(body, value",
           "observe": "成功回應保留完整名稱",
           "failure": "name truncated"
@@ -453,6 +473,7 @@
             "accept_profile.Product.test_form"
           ],
           "path": "accept_profile.py",
+          "failure": "wrong form limit",
           "quote": "self.assertEqual(controls[\"input\"][\"maxlength\"]",
           "observe": "必填、名稱與上限"
         },
@@ -512,6 +533,7 @@
           ],
           "path": "test_current.py",
           "quote": "self.assertIn('name=\"displayName\"",
+          "failure": "maxlength",
           "observe": "更新必填與長度"
         },
         {
@@ -523,6 +545,7 @@
           ],
           "path": "test_current.py",
           "quote": "self.assertEqual(update_profile(self.db, 1, {\"displayName\":\"李\"*100}",
+          "failure": "INVALID_NAME",
           "observe": "新上界"
         },
         {

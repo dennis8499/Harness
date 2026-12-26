@@ -1,4 +1,4 @@
-# Harness 6.5.0｜從需求情境到程式碼追溯
+# Harness 7.0.0｜從需求情境到程式碼追溯
 
 產生計畫書預設完成第 06 階段審查。接續工作時可在工作區執行 `workflow.py status <id> --compact` 及 `workflow.py doctor <id> --compact`，依各類缺口補齊規格。`scaffold <id> --write` 僅另存比對草案。詞彙可同批逐項回覆，核定後只追蹤變更及未答項。舊版工作升級前請保留原始證據，用新版重新驗證後再審查。
 
@@ -6,13 +6,13 @@
 
 命令「檢視回歸規則」顯示本次命中與缺口。「預覽專案回歸規則異動」在完成回顧後可選擇自動處置，也可選擇現行規則並填寫退役原因，只有另行確認這次異動後才寫入。「檢查產品宣告與匯入」在開工後列出逐檔診斷。「查驗交付關卡」可選 plan、verify、accept 或 complete，完整 JSON 位於 Harness 輸出。
 
-6.2 及更早的既有工作請用原版工具續作。升級前請保留已安裝的 Skill、工作證據及本機基準。C# 語法檢查需先在專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。
+6.x 既有工作請用原版工具續作。升級前請保留已安裝的 Skill、工作證據及本機基準。C# 語法檢查需先在專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。
 
 從文字、規格書或靜態原型開始，依既有程式碼推導可驗證的前端、後端及資料表開發文件。開發計畫、情境與設計共用一個版本。支援本機單一專案及位於共同根目錄下的多個 Repo。
 
-**6.5 工作目錄**　側欄只列出 `.harness/specs/<工作代號>/` 下的 v6 工作。共用詞彙表位於 `.harness/ubiquitous-language.json`。工作與詞彙可加入 Git，`.harness/.gitignore` 預設排除 `backups/`、`cache/` 和詞彙鎖檔。
+**7.0 工作目錄**　側欄只列出 `.harness/specs/<工作代號>/` 下的 v7 工作。共用詞彙表位於 `.harness/ubiquitous-language.json`。工作與詞彙可加入 Git，`.harness/.gitignore` 預設排除 `backups/`、`cache/` 和詞彙鎖檔。
 
-使用原版工具續作 `docs/specs/` 中的舊工作。若兩個版本並用，請分開工作區，避免舊版把新目錄當作產品變更。改用 6.5 時，另建代號後重新核定詞彙、驗證、審查及驗收。
+使用原版工具續作 `docs/specs/` 中的舊工作。若兩個版本並用，請分開工作區，避免舊版把新目錄當作產品變更。改用 7.0 時，另建代號後重新核定詞彙、驗證、審查及驗收。
 
 工作代號會成為目錄名稱。VS Code 與 Python CLI 都會拒絕 Windows 保留名稱，包含 `COM¹`、`LPT².csv` 等使用上標數字的代號。
 
@@ -27,7 +27,7 @@
 1. 從 VS Code 擴充功能面板的「從 VSIX 安裝」選擇安裝檔，開啟信任的專案根目錄。
 2. 在左側 Harness 點「安裝或更新專案 Skill」。它會在目前專案建立 `.agents/skills/harness`，保留其他 Skill。需要 Python 3.11 至 3.14。可在設定中指定 `harness.pythonPath`。
 3. 在新 Codex 對話直接輸入 `$harness 請依會員需求.docx 和 profile.html 規劃會員資料維護，驗證前端、後端和資料表契約。` 或在側欄使用「建立工作」，選類型與代號，輸入多行文字或選取多個檔案，預覽並確認後複製指令給 Codex。
-4. 側欄僅處理 v6。新工作先請 Codex 完成詞彙盤點及逐項確認。填好原話對照、各庫基準與情境後，先檢閱再選「執行現況基準檢查」。只有 local 會執行專案命令。record 需提供可核對的同版紀錄，new 限空白專案。
+4. 側欄僅處理 v7。新工作先請 Codex 完成詞彙盤點及逐項確認。填好原話對照、各庫基準與情境後，先檢閱再選「執行現況基準檢查」。只有 local 會執行專案命令。record 需提供可核對的同版紀錄，new 限空白專案。
 5. 執行規格驗證，在側欄查看驗證摘要並開啟計畫、前端、後端、資料表、情境 JSON 與 Gherkin。逐一核對 CASE 與預期行為。要修改產品時，明確告訴 Codex「請依這版計畫實作」。
 
 自然語言探索、決策訪談和獨立審查由支援 Skills 的 Agent 執行。擴充套件提供本機檔案及驗證工具，不內建模型服務。若同時安裝舊版 verify-requirements，請使用 `$harness` 指定入口。
@@ -44,6 +44,10 @@
 
 ### 預檢、審查和交付
 
+- 用「驗證需求並開啟 Gherkin」先比對已驗證的規則、步驟及待實測項目。完成 C1～C3、三層契約與測試設計後，再選「執行規格驗證並產生計畫」。
+- 計畫和實作各需獨立 Review Agent。宿主負責派工並說明模型及強度限制。缺審只交草稿。實作審查逐例核對 Gherkin、具名測試、同版讀值及 C4。詳細欄位見 `.agents/skills/harness/references/release-7.md`。
+- 僅剩明列的真人、實機畫面或外部服務觀測時，關卡顯示「可驗證範圍通過，另有 N 項未驗證」。檢視 Harness 輸出的 `exclusions` 核對原因。
+
 - 「按情境檢視覆核資料」列出各組進度和需要獨立判斷的項目。選取一組後，在 Harness 輸出檢查來源和 `template`，由審查者填寫判斷。用「保存本批覆核」送出工作目錄內的 JSON 檔。「檢查覆核進度與缺漏」只讀取進度，正式結論仍需 `review-plan` 或 `review-implementation`。格式見 `.agents/skills/harness/references/group-review.md`。
 - 計畫 READY 時若尚未授權，依提示回覆「請開始實作」。同版已登錄的指示可從狀態核對。
 
@@ -56,7 +60,7 @@
 
 - 「檢查階段與待辦」顯示目前終點。預設停在計畫。計畫通過後可用「登錄本版實作指示」直接輸入指示，或在對話明確要求實作。登錄本身不會修改產品，重新發布後需重新核對該版指示。
 - 「預覽重新規劃差異」只讀取開工快照、任務與目前差異。在 Harness 輸出核對工作範圍後，交給 Codex 修訂及重審。Git 子目錄使用所屬版本庫的忽略規則。
-- 「執行產品測試」可記錄紅燈、綠燈，或按「執行」做最終回歸。v6 自動測試需設定逐例報告，詳見 `.agents/skills/harness/references/product-results.md`。使用 .NET 時優先選 TRX，保留每個 CASE 對應的實際測試名稱。
+- 「執行產品測試」需保存新行為及修錯的紅燈與綠燈，既有行為及純重構留存改前基準，最後都要執行同版完整回歸。v7 自動測試需設定逐例報告，詳見 `.agents/skills/harness/references/product-results.md`。使用 .NET 時優先選 TRX，保留每個 CASE 對應的實際測試名稱。
 
 ### 匯入範圍
 

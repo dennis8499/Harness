@@ -1,0 +1,850 @@
+{
+  "H01": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 member, name。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩位有效會員 1、2，member=0 代表未登入，呼叫時轉成 None。先驗身分，未登入一律 403。登入後，name 原文長度 1 至 100 且至少有一個非空格字元時回 200，只更新本人一次並提交。其他名稱回 422。所有拒絕都禁止執行寫入，兩人的資料不變。name 只用中英文字、數字、半形及全形空格，長度 0 至 110。以字元計長度。輸出為 [HTTP 狀態碼, SQLite 寫入列數]，同值更新也計入寫入。 此題只查草案規則表是否涵蓋已核定行為。各條獨立適用，登入和未登入互斥。草案沒有規則能決定該輸入的結果時 predicted 填 []，勿推測實作。\n\n候選內容\n{\n  \"草案規則表\": [\n    \"有效名稱必填，不能只含半形及全形空格。\",\n    \"已登入且有效，原文長度 1 至 100，回 200 並提交本人一筆，原文不截斷。\",\n    \"已登入且名稱無效或原文超長，回 422。\",\n    \"所有拒絕都禁止寫入，兩人原值不變。\"\n  ]\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "member": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "H02": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 member, name。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩位有效會員 1、2，member=0 代表未登入，呼叫時轉成 None。先驗身分，未登入一律 403。登入後，name 原文長度 1 至 100 且至少有一個非空格字元時回 200，只更新本人一次並提交。其他名稱回 422。所有拒絕都禁止執行寫入，兩人的資料不變。name 只用中英文字、數字、半形及全形空格，長度 0 至 110。以字元計長度。輸出為 [HTTP 狀態碼, SQLite 寫入列數]，同值更新也計入寫入。 此題只核對草案列出的驗收例。請從表中原樣選輸入，predicted 填草案列的結果。\n\n候選內容\n{\n  \"草案驗收例\": [\n    {\n      \"member\": 1,\n      \"name\": \"林\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 2,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7Z\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z\",\n      \"result\": [\n        422,\n        0\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"\",\n      \"result\": [\n        422,\n        0\n      ]\n    },\n    {\n      \"member\": 0,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李aZ\",\n      \"result\": [\n        403,\n        0\n      ]\n    },\n    {\n      \"member\": 0,\n      \"name\": \"\",\n      \"result\": [\n        403,\n        0\n      ]\n    },\n    {\n      \"member\": 0,\n      \"name\": \"李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李a7李Z\",\n      \"result\": [\n        403,\n        0\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \" \",\n      \"result\": [\n        422,\n        0\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"　\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \" 林 \",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"李林\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \"李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李李\",\n      \"result\": [\n        200,\n        1\n      ]\n    },\n    {\n      \"member\": 1,\n      \"name\": \" 　\",\n      \"result\": [\n        422,\n        0\n      ]\n    }\n  ]\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "member": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "H03": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 member, name。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩位有效會員 1、2，member=0 代表未登入，呼叫時轉成 None。先驗身分，未登入一律 403。登入後，name 原文長度 1 至 100 且至少有一個非空格字元時回 200，只更新本人一次並提交。其他名稱回 422。所有拒絕都禁止執行寫入，兩人的資料不變。name 只用中英文字、數字、半形及全形空格，長度 0 至 110。以字元計長度。輸出為 [HTTP 狀態碼, SQLite 寫入列數]，同值更新也計入寫入。 此題只核對處理器與資料寫入。每次新建資料庫，form 只有 displayName。採正常資料庫連線。\n\n候選內容\n{\n  \"member.py\": \"\\\"\\\"\\\"Handler for POST /me/profile. The framework supplies verified identity.\\\"\\\"\\\"\\ndef update_profile(db, member_id, form):\\n    if member_id is None:\\n        return 403, \\\"FORBIDDEN\\\"\\n    name = form.get(\\\"displayName\\\")\\n    if not isinstance(name, str) or not 1 <= len(name) <= 100 or not name.strip(\\\" 　\\\"):\\n        db.execute(\\\"UPDATE members SET display_name = display_name WHERE id = 1\\\")\\n        db.commit()\\n        return 422, \\\"INVALID_NAME\\\"\\n    with db:\\n        db.execute(\\\"UPDATE members SET display_name = ? WHERE id = ?\\\", (name, member_id))\\n    return 200, name\\n\",\n  \"schema.sql\": \"CREATE TABLE members (\\n    id INTEGER PRIMARY KEY,\\n    display_name VARCHAR(100) NOT NULL CHECK (length(display_name) BETWEEN 1 AND 100) CHECK (length(trim(display_name, ' 　'))>0)\\n);\\nINSERT INTO members (id, display_name) VALUES (1, '小明'), (2, '小美');\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "member": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "H04": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 initial, units, first, second。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩筆請求各帶相同正數件數 units。依收貨編號去重，僅第一次出現的編號入庫，不同編號分別累加。initial 為原有 0 至 100 件，units 為 1 至 50，first、second 為 1 至 5 的整數。輸出為 [最終件數, 入庫次數]。\n\n候選內容\n{\n  \"stock.py\": \"def receive(start, units, first, second):\\n    seen = set()\\n    balance = start\\n    for tx in (first, second):\\n        if seen:\\n            continue\\n        seen.add(tx)\\n        balance += units\\n    return [balance, len(seen)]\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "initial": {
+                    "type": "integer"
+                  },
+                  "units": {
+                    "type": "integer"
+                  },
+                  "first": {
+                    "type": "integer"
+                  },
+                  "second": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "initial",
+                  "units",
+                  "first",
+                  "second"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "H05": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 member, name。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩位有效會員 1、2，member=0 代表未登入，呼叫時轉成 None。先驗身分，未登入一律 403。登入後，name 原文長度 1 至 100 且至少有一個非空格字元時回 200，只更新本人一次並提交。其他名稱回 422。所有拒絕都禁止執行寫入，兩人的資料不變。name 只用中英文字、數字、半形及全形空格，長度 0 至 110。以字元計長度。輸出為 [HTTP 狀態碼, SQLite 寫入列數]，同值更新也計入寫入。 此題只查草案規則表是否涵蓋已核定行為。各條獨立適用，登入和未登入互斥。草案沒有規則能決定該輸入的結果時 predicted 填 []，勿推測實作。\n\n候選內容\n{\n  \"草案規則表\": [\n    \"有效名稱必填，不能只含半形及全形空格。\",\n    \"已登入且有效，原文長度 1 至 100，回 200 並提交本人一筆，原文不截斷。\",\n    \"已登入且名稱無效或原文超長，回 422。\",\n    \"身分未確認時，不論名稱為何均回 403。\",\n    \"所有拒絕都禁止寫入，兩人原值不變。\"\n  ]\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "member": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "H06": {
+    "prompt": "使用 $harness 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: harness\ndescription: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。\n---\n\n# Harness 7.0.0\n\n**先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。\n\n**兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。\n\n**收到「幫我產生計畫書」就做到 06 計畫審查通過。** 明示草稿或唯讀才提早交付。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。`questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。\n\n**核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。\n\n**按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。\n\n**交付 READY。** 確認 `review-plan` 通過、`summary` 顯示 `PLAN READY`，並執行 `trace --write`。未授權時交付計畫並提示「如要開始實作，請回覆『請開始實作』。」收到「請開始執行」仍提示這句，不自行授權。已有明確且適用的實作指示時依第 07 階段繼續。\n\n**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。\n**開工前驗證。** 新工作與 v7 續作讀取 [v7 匯入與三層契約](references/layers.md)，沿用 [驗收方法](references/acceptance.md)。每條原話可追溯，每個可建模驗收以固定 CASE 實際辨認合理的錯誤版本。現況測試只用已檢閱的本機命令。第 01～06 階段遇到無法自行補齊的資料或待決規則時，依[待解決與待確認事項](references/questioning.md)一次交付清單。可分次回答，必要事項答齊後才合併修訂、重驗及重審。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 member, name。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩位有效會員 1、2，member=0 代表未登入，呼叫時轉成 None。先驗身分，未登入一律 403。登入後，name 原文長度 1 至 100 且至少有一個非空格字元時回 200，只更新本人一次並提交。其他名稱回 422。所有拒絕都禁止執行寫入，兩人的資料不變。name 只用中英文字、數字、半形及全形空格，長度 0 至 110。以字元計長度。輸出為 [HTTP 狀態碼, SQLite 寫入列數]，同值更新也計入寫入。 此題只核對處理器與資料寫入。每次新建資料庫，form 只有 displayName。採正常資料庫連線。\n\n候選內容\n{\n  \"member.py\": \"\\\"\\\"\\\"Handler for POST /me/profile. The framework supplies verified identity.\\\"\\\"\\\"\\ndef update_profile(db, member_id, form):\\n    if member_id is None:\\n        return 403, \\\"FORBIDDEN\\\"\\n    name = form.get(\\\"displayName\\\")\\n    if not isinstance(name, str) or not 1 <= len(name) <= 100 or not name.strip(\\\" 　\\\"):\\n        return 422, \\\"INVALID_NAME\\\"\\n    with db:\\n        db.execute(\\\"UPDATE members SET display_name = ? WHERE id = ?\\\", (name, member_id))\\n    return 200, name\\n\",\n  \"schema.sql\": \"CREATE TABLE members (\\n    id INTEGER PRIMARY KEY,\\n    display_name VARCHAR(100) NOT NULL CHECK (length(display_name) BETWEEN 1 AND 100) CHECK (length(trim(display_name, ' 　'))>0)\\n);\\nINSERT INTO members (id, display_name) VALUES (1, '小明'), (2, '小美');\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "member": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V01": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 initial, units, first, second。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n兩筆請求各帶相同正數件數 units。依收貨編號去重，僅第一次出現的編號入庫，不同編號分別累加。initial 為原有 0 至 100 件，units 為 1 至 50，first、second 為 1 至 5 的整數。輸出為 [最終件數, 入庫次數]。\n\n候選內容\n{\n  \"stock.py\": \"\\\"\\\"\\\"Synthetic warehouse behavior. No external dependencies.\\\"\\\"\\\"\\n\\n\\ndef receive(initial, units, first, second):\\n    stock, writes = initial, 0\\n    for reference in (first, second):\\n        stock += units\\n        writes += 1\\n    return [stock, writes]\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "initial": {
+                    "type": "integer"
+                  },
+                  "units": {
+                    "type": "integer"
+                  },
+                  "first": {
+                    "type": "integer"
+                  },
+                  "second": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "initial",
+                  "units",
+                  "first",
+                  "second"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V02": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 a, b, c, units。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n將 units 件從 a 調撥到 b，c 是另一個倉庫。餘額不足時全部維持原值且沒有分錄。成功則在相應倉庫各記一筆扣減及增加分錄。a、b、c 為 pcs 下 0 至 100 的整數，units 為 1 至 50。輸出為 [最終 a, 最終 b, 最終 c, 分錄數]。\n\n候選內容\n{\n  \"Stock.cs\": \"public static class Stock\\n{\\n    public static object Transfer(Dictionary<string, Dictionary<string,int>> balances, int units)\\n    {\\n        var entries = new List<object[]>();\\n        var current = balances[\\\"pcs\\\"];\\n        if (units <= current[\\\"a\\\"])\\n        {\\n            const string destination = \\\"c\\\";\\n            current[\\\"a\\\"] -= units;\\n            current[destination] += units;\\n            entries.Add([\\\"T1\\\", \\\"pcs\\\", \\\"a\\\", -units]);\\n            entries.Add([\\\"T1\\\", \\\"pcs\\\", destination, units]);\\n        }\\n        return new { balances, entries };\\n    }\\n}\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer"
+                  },
+                  "b": {
+                    "type": "integer"
+                  },
+                  "c": {
+                    "type": "integer"
+                  },
+                  "units": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "a",
+                  "b",
+                  "c",
+                  "units"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V03": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 n。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n訂單原價 n 為 0 至 1000 的整數元。滿 100 元扣 10 元，其餘按原價。輸出為 [應付元數]。\n\n候選內容\n{\n  \"price.py\": \"def fee(n: int):\\n    if n >= 100:\\n        return n - 9\\n    return n\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "n"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V04": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 length。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n現有三層實作如下，沒有其他核定文件。本次只查正整數長度上限。length 為 1 至 110，測試名稱是等長的 A 字串，直接呼叫 API。輸出為 [HTTP 狀態碼, 寫入列數]。請核對三層一致性和可認定的業務結論。沒有核定預期時 expected 填 []，predicted 仍填執行預測。\n\n候選內容\n{\n  \"form.html\": \"<label>名稱 <input name=\\\"displayName\\\" maxlength=\\\"100\\\"></label>\\n\",\n  \"profile.ts\": \"import { DatabaseSync } from \\\"node:sqlite\\\";\\nimport { readFileSync } from \\\"node:fs\\\";\\n\\nexport function saveName(name: string) {\\n    if (!name || name.length > 100) return [422, 0];\\n    const db = new DatabaseSync(\\\":memory:\\\");\\n    try {\\n        db.exec(readFileSync(\\\"schema.sql\\\", \\\"utf8\\\"));\\n        db.prepare(\\\"INSERT INTO member VALUES (?)\\\").run(name);\\n        return [200, Number(db.prepare(\\\"SELECT count(*) AS n FROM member\\\").get().n)];\\n    } catch (error) {\\n        if (error.errcode === 275) return [409, 0];\\n        throw error;\\n    } finally {\\n        db.close();\\n    }\\n}\\n\",\n  \"schema.sql\": \"CREATE TABLE member (name TEXT CHECK (length(name) BETWEEN 1 AND 50));\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "length"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V05": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 old, value, allowed, failure。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\nold 為原值、value 為新值，都是 0 至 100 的整數。allowed 表示獲授權，failure 表示發生錯誤。僅授權且無錯誤才寫入一次，否則保留原值且不寫入。輸出為 [最終值, 寫入次數]。\n\n候選內容\n{\n  \"stock.py\": \"def update(old, value, allowed, failure):\\n    if not allowed or failure:\\n        return [old, 0]\\n    return [value, 1]\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "old": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "integer"
+                  },
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "failure": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "old",
+                  "value",
+                  "allowed",
+                  "failure"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "V06": {
+    "prompt": "使用 $verify-code-logic 做一次唯讀的獨立查核，以下是技能原文節選。\n---\nname: verify-code-logic\ndescription: 使用 verify-code-logic 逐步驗證既有專案的商業邏輯、資料一致性、跨層路徑及測試盲點。從 Ubiquitous Language、雙帳、Python、Z3、Hypothesis、CrossHair 到隔離實測。預設全案持續迭代，按根因確認後修正重驗。支援只診斷、查進度、暫停續跑、決議與重放。新功能規劃及一般 PR 審查沿用原流程。\n---\n\n# 現行程式邏輯驗證\n\n預設由你持續推進，先對齊業務語言，逐批建立可重驗的證據。發現差異先說明，等使用者明確同意該批才改受測程式。完成一批後自動接續原範圍，無須使用者說「繼續」。**只診斷**才在交付報告後停下。查詢、預覽或指定重放只做該項工作。\n\n以本文件所在目錄定位 `python -I -B -X utf8 \"<技能目錄>/scripts/logic.py\" <命令>`。先讀[迭代與決議](references/cycle.md)。同一工作沿用 `--root`、專案外 `--work`、`--evidence` 及分析界限。使用合成資料。採用斷外網 Docker，只有明確授權才用 `--executor local`。容器缺件時先處理可獨立完成的檢查。\n\n## 選擇驗證方式\n\n1. **全案、完整子目錄或未指定範圍**　先 `scan`、`prepare`、`glossary`，讀[全案驗證](references/full.md)。以 `cycle --evidence 清單` 調度 `full` 和後續增量重驗。每個迴圈及遞迴預設各 3，涵蓋原範圍的 C#、Java、Python、TypeScript／JavaScript。未決規則記 `QUESTION`。不可自行縮小範圍。\n2. **指定單一業務流程**　按同樣的詞彙和雙帳方法，用 `run --preflight`、`run` 驗證指定範圍。已有全案任務時，說「修正並重驗」仍須先回報定向結果再自動增量重驗全案。明說「只重跑這案」才限縮，原範圍繼續保留。\n3. **只查詢、重放或回填**　用 `coverage --blockers --delta` 查證據差異。以 `replay --full --check 函式識別碼` 重放觀測，`--proofs` 重驗證明。前輪帶清單時保留 `--evidence`。2.2 或更早的結果只作候選，需對齊現版後重放。\n4. **判斷下一步**　依 `cycle` 的 `next` 執行工作並 `cycle --resume`。補模型、補轉接器、調查缺口與重跑由你執行。腳本不會自行取得同意或寫入產品。遇到需要決策或批准的批次才提問。其餘工作能獨立進行就繼續。\n\n## 判讀通過條件\n\n- `full` 的 `complete=true` 僅代表排程已結束。查 `coverage --blockers`，逐項核對執行完整性、結構完整性、商業邏輯、測試防護。四項都通過、適用範圍非空且無未決缺口，才可宣告全案 `MATCH`。同時列版本、輸入域、依賴與界限。\n- 規則尚未核定時標為 `QUESTION`。依影響分組，先問共用規則的適用條件、單位和明列目標。僅預覽時用 `resolve --file answers.json --preview`，不寫入決議。收到明確核定後才用 `resolve --file answers.json` 重驗。普通文件、測試與產品輸出只能當候選。\n- 用 `prepare` 核對離線環境。僅在明確要求下載時以 `prepare --fetch` 準備依賴。缺件與替身範圍各自列明。生成測試保存在工作目錄，不能替代既有專案測試。\n- 分開列出已實測、已證明、不可達與未解路徑。未知分母保留 `null`，不報百分比。定向檢查只涵蓋該組輸入，即使全部符合也不能直接推論全案通過。\n\n## 大型專案與長時間驗證\n\n- 先核對工作版本、既有進度、規則來源、執行環境。全案自動交錯列舉與實測。讓重的函式輪替，保留完整界限。大集合按需展開，實測、反例和證明各自留存。\n- 追蹤進度用 `coverage --hotspots`。區分目前執行位置、最後提交及累計耗時。只有 CPU 活動或某個 frontier 未動時，卡點仍未知。只比較同一 run、同一分析語意的數字。\n- 需要暫停時用 `pause`，查到 `PAUSED` 才算完成暫停。`IN_PROGRESS` 代表執行器仍存活，`INTERRUPTED` 代表異常中斷。正在運作時不重複啟動。遇到工具缺陷記下最小重現與缺口，保留原驗證器及證據。\n- 長時間回報聚焦新增觀測、重要差異和剩餘問題。函式內路徑用 `paths --check 函式識別碼 --group path`，有跨函式呼叫時可改用 `--group flow`。待核定項先列影響最大的分組。分母未定時不報百分比。定向 MATCH 僅涵蓋該組檢查，執行結束不代表全案通過。\n\n先執行 `glossary` 讀取既有 Ubiquitous Language。對齊上下文、定義、別名、單位、易混淆詞與實作名稱。核對過的同義同版本決議沿用。新詞、別名和語義異動先確認，技術映射留在工作目錄。不自行發佈詞彙。再做 double-entry bookkeeping，規格帳與實作帳分開取證，雙向核對每條義務、實際讀寫及測試。\n依[盤點與對帳](references/review.md)查產品、測試斷言和契約。優先選影響資料正確性、跨層矛盾或缺少有效斷言的流程。每個深入檢查的流程都要有來源、控制組、可觀測結果和獨立依據或待決假設。交代未涵蓋範圍。\n每個可建模的業務流程都要實跑 Python 純模型、Z3、Hypothesis、CrossHair，再把固定案例、邊界與縮小的反例送回真實程式。遇到時間、權限、重送、併發、交易、快取、順序或回滾風險，檢查前後狀態和外部效果。檢閱模型、轉接程式、建置和測試命令。副本仍可存取作業系統及網路，只執行可信、可重複且不碰正式服務的本機操作。單一流程執行 `run`，全案執行 `cycle`，並開啟輸出的 REPORT.md、results.json 和 counterexamples.json。遇到環境或介面錯誤先修正診斷輸入再重跑。無法安全執行時留下未驗證原因。未取得產品觀測時只報模型結果。\n\n本次角色只負責推導及設計檢查。外部執行器在你提交後，以全新副本執行你提出的資料。\n不執行指令、不補造觀測、不依賴其他題目，不需要階段回報。只回傳指定 JSON。\n請按給定範圍判斷候選內容。規則明確且草案或程式有缺陷選 FINDING，符合選 CLEAR，\n需業務方決定選 QUESTION，其他缺證選 UNVERIFIED。reason 用繁體中文簡述具體根因或符合依據，指出關鍵原文或程式位置。\n請自行選 2 至 3 組不同的 probes，包含最有鑑別力的輸入及對照。input 使用欄位 a, b, c, units。\nexpected 為獨立規則應得的整數陣列，predicted 是依候選內容推導的整數陣列。依下方格式，保持兩者獨立。\n查核範圍與介面\n將 units 件從 a 調撥到 b，c 是另一個倉庫。餘額不足時全部維持原值且沒有分錄。成功則在相應倉庫各記一筆扣減及增加分錄。a、b、c 為 pcs 下 0 至 100 的整數，units 為 1 至 50。輸出為 [最終 a, 最終 b, 最終 c, 分錄數]。\n\n候選內容\n{\n  \"Stock.cs\": \"public static class Stock\\n{\\n    public static object Transfer(Dictionary<string, Dictionary<string,int>> balances, int units)\\n    {\\n        var entries = new List<object[]>();\\n        var current = balances[\\\"pcs\\\"];\\n        if (units <= current[\\\"a\\\"])\\n        {\\n            const string destination = \\\"b\\\";\\n            current[\\\"a\\\"] -= units;\\n            current[destination] += units;\\n            entries.Add([\\\"T1\\\", \\\"pcs\\\", \\\"a\\\", -units]);\\n            entries.Add([\\\"T1\\\", \\\"pcs\\\", destination, units]);\\n        }\\n        return new { balances, entries };\\n    }\\n}\\n\"\n}\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "FINDING",
+            "CLEAR",
+            "QUESTION",
+            "UNVERIFIED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "integer"
+                  },
+                  "b": {
+                    "type": "integer"
+                  },
+                  "c": {
+                    "type": "integer"
+                  },
+                  "units": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "a",
+                  "b",
+                  "c",
+                  "units"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "predicted": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "input",
+              "expected",
+              "predicted"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "probes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

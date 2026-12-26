@@ -124,6 +124,9 @@ def review(work, events, file, stage, subject, required, *, proofs=None, audit=N
             "無效審查方式或結論")
     if data["mode"] == "self":
         fields(data, "reason")
+    if data["verdict"] == "PASS":
+        import independent
+        independent.validate(data, stage, subject, read_json(child(work,"plan.json")))
     grouped = data.get("grouped",False)
     require(type(grouped) is bool and "group_reviews" not in data, "覆核方式不符")
     if grouped:
@@ -163,7 +166,7 @@ def evaluate(check, output, code):
         return "UNVERIFIED", 0
 
 
-def run_product(check, root, *, baseline=False, fault=None):
+def run_product(check, root, *, baseline=False, fault=None, red=False):
     product_results.validate_mapping(check, check.get("id", "baseline"))
     argv = [sys.executable if s == "{python}" else s for s in check["argv"]]
     try:
@@ -181,7 +184,7 @@ def run_product(check, root, *, baseline=False, fault=None):
             elif "runtime" in check:
                 env[runtime_evidence.ENV] = str(directory / runtime_evidence.FILE)
             if check["argv"][0] == "{python}":
-                argv[1:1] = ["-B", "-X", f"pycache_prefix={cache}"]
+                argv[1:1] = ["-B", "-X", "utf8", "-X", f"pycache_prefix={cache}"]
             proc = subprocess.run(argv, cwd=root, capture_output=True, stdin=subprocess.DEVNULL,
                                   env=env, shell=False, timeout=check.get("timeout", 120))
             output = (proc.stdout + b"\n" + proc.stderr).decode("utf-8", "replace")
@@ -190,6 +193,9 @@ def run_product(check, root, *, baseline=False, fault=None):
                 try:
                     console = _console(check, output, proc.returncode) if check.get("report") == "unittest" else None
                     info.update(product_results.summarize(check, directory, output, proc.returncode, console))
+                    if red:
+                        import tdd
+                        info["failed_assertions"] = tdd.failures(check, directory, output, info)
                     if fault:
                         info["detected"] = product_results.detected(check, directory, output, info, fault)
                 except ValueError as exc:

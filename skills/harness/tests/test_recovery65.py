@@ -32,7 +32,9 @@ class Groups(unittest.TestCase):
             records[key] = dict(judgment="合成檢查逐筆來源 "+str([v["source"] for v in group["items"].values()])+str(list(group["items"].values())[0]["value"]),
                                 evidence={k:v["digest"] for k,v in group["items"].items()},
                                 independent={k:"獨立測試數值 "+str(i)+" "+group["items"][k]["source"] for i,k in enumerate(group["independent"])})
-        return dict(by="fixture",mode="self",reason="合成覆核",subject=state["revision"],groups=records)
+        from review_fixtures import dispatch
+        return dict(by="fixture",mode="independent",
+                    delegation=dispatch(state.get("review_subject", state["revision"]), "fixture", "review_subject" in state),reason="合成覆核",subject=state["revision"],groups=records)
 
     def save(self,packet):
         write(self.work/"batch.json",encode(packet))
@@ -52,6 +54,7 @@ class Groups(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.save(dict(template,by="fixture",mode="independent"))
         first=self.packet(state,keys[:1])
+        first["delegation"].update(selection="selected", model="gpt-6-luna", effort="max")
         self.save(first)
         with self.assertRaises(ValueError):
             self.finalize(state)
@@ -186,7 +189,8 @@ class Groups(unittest.TestCase):
                 sample=next(iter(group["items"].values()))
                 batch[k]=dict(judgment="合成情境檢核 "+sample["source"]+" "+str(sample["value"]),
                               evidence=review_groups.evidence(group))
-            packet=dict(subject=state["revision"],mode="self",by="fixture",reason="合成覆核",groups=batch)
+            from review_fixtures import dispatch
+            packet=dict(subject=state["revision"],mode="independent",delegation=dispatch(state["revision"],"fixture"),by="fixture",reason="合成覆核",groups=batch)
             if i==0:
                 invalid=deepcopy(packet)
                 invalid["groups"][keys[0]]["evidence"].popitem()
@@ -225,7 +229,14 @@ class Groups(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"既有測試保護"):
             self.review(info,True)
         self.assertNotEqual(self.op("gate",target="complete")["verdict"],"PASS")
+        self.assertTrue(info["test_protection"])
         write(self.root/"test_stock.py",old.encode())
+        changed = self.op("test",only=None)
+        self.assertTrue(changed["tdd"]["gaps"])
+        write(self.root/"stock.py",(test_workflow.ROOT/"assets/stock.stub.txt").read_bytes())
+        self.op("test",only=None,stage="red")
+        write(self.root/"stock.py",test_workflow.PRODUCT.encode())
+        self.op("test",only=None,stage="green")
         info=self.op("test",only=None)
         self.assertEqual(info["test_protection"],{})
         self.assertEqual(self.review(info,True)["phase"],"acceptance")

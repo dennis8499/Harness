@@ -45,15 +45,16 @@ def _items(ledger, key):
         yield row
 
 
-def reconcile(ledger):
+def reconcile(ledger, *, requirements_only=False):
     """Fail on broken links. Technical evidence is evaluated separately."""
     require(isinstance(ledger, dict), "需求帳必須是 JSON 物件")
     version = ledger.get("version", 1)
-    require(type(version) is int and version == 6, "僅支援 v6 需求帳，請使用原版本續作或另建 v6 工作")
+    require(type(version) is int and version == 7, "僅支援 v7 需求帳，請使用原版本續作或另建 v7 工作")
     kind = ledger.get("kind")
     require(kind in ("feature", "refactor", "bugfix"), "kind 應為 feature、refactor 或 bugfix")
     for key in ("title", "goal", "current", "scope", "design", "limits"):
-        require(text(ledger.get(key)), f"缺少文件欄位 {key}")
+        if not requirements_only or key != "design":
+            require(text(ledger.get(key)), f"缺少文件欄位 {key}")
     for key in ("sources",):
         rows = ledger.get(key)
         require(isinstance(rows, list) and all(map(text, rows)), f"{key} 必須是文字清單")
@@ -66,6 +67,8 @@ def reconcile(ledger):
     allowed = {"feature": ("target",), "refactor": ("preserve",),
                "bugfix": ("reproduce", "preserve", "target")}
     for ac in _items(ledger, "acceptance"):
+        import scope
+        scope.validate(ac)
         name = ac["id"]
         links = ac.get("req")
         require(isinstance(links, list) and links and all(map(text, links)), f"{name} 缺少需求編號")
@@ -108,7 +111,7 @@ def reconcile(ledger):
     if kind == "bugfix":
         require({"reproduce", "preserve"} <= roles, "Bug 修正需要錯誤重現與回歸案例")
     if version >= 2:
-        validate_scenarios(ledger)
+        validate_scenarios(ledger, requirements_only)
 
 
 def scenarios(ac):
@@ -130,7 +133,7 @@ def required_checks(ledger):
         engines = ["manual"] if "manual" in ac else ["z3", "hypothesis", "crosshair"]
         keys.update((ac["id"], e) for e in engines)
     keys.update((item["id"], "mutation") for ac, item in mutations(ledger))
-    if ledger.get("version") == 6:
+    if ledger.get("version") == 7:
         from development import items
         from architecture import SECTIONS
         keys.update((k, "architecture") for k in SECTIONS)
@@ -138,7 +141,7 @@ def required_checks(ledger):
     return keys
 
 
-def validate_scenarios(ledger):
+def validate_scenarios(ledger, requirements_only=False):
     used, functions = {"ledger"}, set()
 
     def register(name):
@@ -150,7 +153,7 @@ def validate_scenarios(ledger):
         register(req["id"])
     for ac in ledger["acceptance"]:
         register(ac["id"])
-        if ledger["version"] == 6:
+        if ledger["version"] == 7:
             for item in [ac, *ac.get("examples", [])]:
                 require("feature" not in item or text(item["feature"]), f"{item['id']} 功能名稱不可空白")
                 if "steps" in item:
@@ -175,12 +178,13 @@ def validate_scenarios(ledger):
                     and not keyword.iskeyword(fn) and fn not in functions,
                     f"{item['id']} 缺少風險或錯誤函式名稱無效、重複")
             functions.add(fn)
-    if ledger["version"] == 6:
+    if ledger["version"] == 7:
         from development import validate
         require("request.json" in ledger["sources"], "缺少需求快照")
-        validate(ledger, used)
+        if not requirements_only:
+            validate(ledger, used)
         import claims
-        claims.validate(ledger, used)
+        claims.validate(ledger, used, requirements_only=requirements_only)
         import semantics
         semantics.validate(ledger, used)
         import glossary

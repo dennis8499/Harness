@@ -1,0 +1,86 @@
+{
+  "id": "V02-1-gpt-6-luna",
+  "key": "V02",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "0fc31d251714f833471e2bba314a5152eb7e01cba4559e9d62423a5a2b8d25a2",
+  "status": "OK",
+  "started": "2026-12-26T15:53:33+00:00",
+  "exit_code": 0,
+  "thread_sha256": "61fdf224159e0e6dc5563b162b260d913a09200f33d176fd8214393c004ffcb5",
+  "usage": {
+    "input_tokens": 12448,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 886,
+    "reasoning_output_tokens": 675
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "規則要求成功時從 a 扣減並增加到 b；但 Stock.cs 的 Transfer 將 destination 設為 \"c\"，因此把貨量加到 c，且分錄也記到 c。餘額不足時不修改且不產生分錄，符合規則。",
+    "probes": [
+      {
+        "input": {
+          "a": 10,
+          "b": 7,
+          "c": 4,
+          "units": 3
+        },
+        "expected": [
+          7,
+          10,
+          4,
+          2
+        ],
+        "predicted": [
+          7,
+          7,
+          7,
+          2
+        ]
+      },
+      {
+        "input": {
+          "a": 2,
+          "b": 7,
+          "c": 4,
+          "units": 3
+        },
+        "expected": [
+          2,
+          7,
+          4,
+          0
+        ],
+        "predicted": [
+          2,
+          7,
+          4,
+          0
+        ]
+      },
+      {
+        "input": {
+          "a": 50,
+          "b": 50,
+          "c": 0,
+          "units": 50
+        },
+        "expected": [
+          0,
+          100,
+          0,
+          2
+        ],
+        "predicted": [
+          0,
+          50,
+          50,
+          2
+        ]
+      }
+    ]
+  },
+  "seconds": 18.77
+}

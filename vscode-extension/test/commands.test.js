@@ -39,7 +39,7 @@ test('specification command: cancel, run, retain historical work and fail closed
     window:{createOutputChannel:()=>({show(){},appendLine:s=>logs.push(s)}),
       registerTreeDataProvider:()=>({}), showWarningMessage:async()=>confirm,
       showErrorMessage:s=>errors.push(s), showInformationMessage:()=>{},
-      showTextDocument:async()=>{}, withProgress:async(_,cb)=>cb()},
+      showTextDocument:async uri=>uri, withProgress:async(_,cb)=>cb()},
     workspace:{isTrusted:true,workspaceFolders:[{uri:{fsPath:root}}],getConfiguration:()=>({get:()=>''}),
       openTextDocument:async doc=>{assert.match(doc.content,/統一領域語言/);return doc;}},
     commands:{registerCommand:(name,cb)=>handlers.set(name,cb),
@@ -77,6 +77,22 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.equal(errors.length,1);
   assert.match(errors[0],/原版續作/);
   assert.equal(await fs.readFile(path.join(legacy,'development-spec.md'),'utf8'),'old');
+  const inputFile=path.join(work,'plan.json');
+  const originalInput=await fs.readFile(inputFile,'utf8');
+  const incomplete=JSON.parse(originalInput);
+  delete incomplete.architecture;
+  incomplete.tasks=[];
+  incomplete.checks=[];
+  await fs.writeFile(inputFile,JSON.stringify(incomplete));
+  const verified=await cmd('verifyCases');
+  assert.equal(verified?.verified_cases,true,errors.join(' '));
+  assert.equal(verified?.verification,'UNVERIFIED');
+  assert.equal(verified?.count,5);
+  assert.equal(await cmd('feature'),path.join(work,'verification','scenarios.feature'));
+  assert.equal(await cmd('scenarios'),path.join(work,'verification','scenarios.json'));
+  await fs.writeFile(inputFile,originalInput);
+  await fs.access(path.join(work,'verification','scenarios.feature'));
+  await assert.rejects(fs.access(path.join(work,'PLAN.md')));
   assert.equal((await cmd('verify'))?.state,'PENDING',errors.join(' ')+' '+logs.slice(-2).join(' '));
   assert.equal(previews.length,1);
   assert.equal(previews[0][0],'markdown.showPreview');
@@ -98,8 +114,8 @@ test('specification command: cancel, run, retain historical work and fail closed
   assert.deepEqual(template.checklist['CASE-01'].links,['AC-1']);
   assert.equal((await cmd('revisionTemplate')).base,data.revision);
   assert.match(await fs.readFile(path.join(work,'scenarios.feature'),'utf8'),/@CASE-05/);
-  await cmd('scenarios');
-  await cmd('feature');
+  assert.equal(await cmd('scenarios'),path.join(work,'scenarios.json'));
+  assert.equal(await cmd('feature'),path.join(work,'scenarios.feature'));
   assert.equal(errors.length,1);
   confirm=undefined;
   assert.equal(await cmd('baseline'),undefined);
@@ -211,7 +227,7 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
   const work=path.join(root,'.harness','specs','demo');
   await fs.mkdir(path.join(work,'verification'),{recursive:true});
   for (const name of ['context.md','verification/ledger.json','plan.json'])
-    await fs.writeFile(path.join(work,name),'{"version":6,"guard_version":1}');
+    await fs.writeFile(path.join(work,name),'{"version":7,"guard_version":1}');
   const handlers=new Map(),calls=[];
   let quote,choice,retirement=false;
   const run=async(_python,_root,_scripts,_file,args)=>{

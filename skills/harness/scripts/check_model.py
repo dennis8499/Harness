@@ -118,7 +118,7 @@ def exercise(ac, module):
         require(isinstance(inputs,(tuple,list)), "模型轉換須產生引數 tuple 或 list")
         actual = call_model(target, inputs)
         if case is not None:
-            fixed[case["id"]] = dict(args=list(inputs),actual=actual)
+            fixed[case["id"]] = dict(source_args=list(args), args=list(inputs), actual=actual)
         compare(args, "目標模型", actual, expected)
         if ac["role"] == "preserve":
             compare(args, "新舊行為不同", actual, call_model(old, args))

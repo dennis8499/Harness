@@ -20,6 +20,14 @@ docs/example-v6.4/** text=auto eol=lf
 docs/language-demo-v6.4.md text eol=lf
 docs/replay-v6.4.json text eol=lf
 docs/ci-gate-v6.4.yml text eol=lf
+docs/example-v7.0/** text=auto eol=lf
+docs/language-demo-v7.0.md text eol=lf
+docs/replay-v7.0.json text eol=lf
+docs/replay-cases-v7.0.json text eol=lf
+docs/ci-gate-v7.0.yml text eol=lf
+docs/evidence-v7.0.json text eol=lf
+docs/model-quality-v7.0/** text=auto eol=lf
+tests/model_quality/** text=auto eol=lf
 docs/example-v6.5/** text=auto eol=lf
 docs/language-demo-v6.5.md text eol=lf
 docs/replay-v6.5.json text eol=lf

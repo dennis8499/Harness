@@ -60,7 +60,7 @@ class Product(unittest.TestCase):
         self.assertNotIn("disabled", controls["input"])
         self.assertNotIn("readonly", controls["input"])
         self.assertIn("required", controls["input"])
-        self.assertEqual(controls["input"]["maxlength"], "100")
+        self.assertEqual(controls["input"]["maxlength"], "100", "wrong form limit")
         self.assertIn("button", controls)
         self.assertEqual(controls["button"].get("type", "submit"), "submit")
         self.assertNotIn("disabled", controls["button"])

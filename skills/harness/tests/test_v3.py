@@ -131,7 +131,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(run("init").returncode,0)
         work = self.root/".harness/specs/x"
         self.assertEqual(read_json(work/"plan.json")["request"], "中文\n第二行\nhello\nchanged")
-        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 6)
+        self.assertEqual(read_json(work/"verification/ledger.json")["version"], 7)
 
     def test_invalid_files_and_no_text(self):
         with patch("bootstrap.prepare",return_value=sys.executable):
@@ -187,9 +187,11 @@ class V3(unittest.TestCase):
 
     def review(self, info, omit=None):
         ids = coverage_ids(self.plan,self.ledger)
-        record = dict(subject=info["revision"], by="fixture", mode="self", reason="test",
+        record = dict(subject=info["revision"], by="fixture", mode="independent", reason="test",
                       verdict="PASS", summary="test",derivation="100",challenges="101",
                       limits="test",coverage=synthetic_notes(self.work,ids-{omit}),findings=[])
+        from review_fixtures import dispatch
+        record["delegation"] = dispatch(record["subject"], record["by"])
         write(self.work/"review.json",encode(record))
         return self.op("review-plan",file="review.json")
 
@@ -232,7 +234,7 @@ class V3(unittest.TestCase):
         ready = self.review(state)
         self.assertEqual(ready["state"],"READY")
         data = read_json(self.work/"scenarios.json")
-        self.assertEqual(data["version"],6)
+        self.assertEqual(data["version"],7)
         self.assertEqual(data["scenarios"][2]["development"], ["BE-1","DB-1"])
         self.assertIn("輸入文字 L1",(self.work/"PLAN.md").read_text("utf8"))
         for file in development.FILES:
@@ -461,6 +463,8 @@ class V3(unittest.TestCase):
         self.op("authorize",revision=ready["revision"],source="reply",quote="請實作範例")
         self.op("begin",revision=ready["revision"])
         sample = self.work/"sample"
+        test = sample/"test_current.py"
+        write(test, member_solution(test.name,test.read_bytes()))
         red = self.op("test",only=None,stage="red")
         self.assertEqual(red["state"],"RECORDED",red)
         self.assertEqual(red["runs"]["TEST-1"]["red"]["result"],"FAILED")
@@ -482,7 +486,8 @@ class V3(unittest.TestCase):
             saved=path.read_bytes()
             self.assertIn(old.encode(), saved)
             write(path,saved.replace(old.encode(),new.encode()))
-            self.assertEqual(self.op("test",only=None)["state"],"FAILED")
+            result = self.op("test",only=None)
+            self.assertEqual(result["state"],"FAILED",(name,old,result["runs"]))
             write(path,saved)
         green = self.op("test",only=None,stage="green")
         self.assertEqual(green["state"],"RECORDED",green)
@@ -505,7 +510,9 @@ class V3(unittest.TestCase):
         self.assertEqual(read_json(self.work/"scenarios.json")["scenarios"][0]["tests"]["TEST-1"],
                          list(receipt["case_results"]["CASE-01"]))
         record=read_json(self.work/"review.json")
-        record.update(subject=done["review_subject"])
+        from review_fixtures import dispatch, compare_examples
+        record.update(subject=done["review_subject"], delegation=dispatch(done["review_subject"],record["by"],True),
+                      case_review=compare_examples(self.op("review-template")))
         write(self.work/"tested.json",encode(record))
         with self.assertRaisesRegex(ValueError,"收據"):
             self.op("review-implementation",file="tested.json")

@@ -14,6 +14,6 @@
 
 從[使用者功能地圖](../product-results.md#使用者功能地圖與執行期證據)挑出成功、拒絕及重送路徑。逐個 CASE 追到具名測試、實際操作與收據，核對拒絕後的原值和寫入次數。畫面、處理器、資料庫分別說明各自能證明的結果。
 
-使用 status.review_subject，將固定計畫、原始決策、開工基準、實際差異、產品檢查及證據交給[獨立審查](../workflow.md)。按 coverage 所有必要編號核對實際產品結果。v6 逐項核對 FE、BE、DB 編號與程式差異及實測結果。逐一比對 CASE 和紅綠燈斷言、錯誤版本與產品測試的辨錯能力。另沿差異追查可觸發的正確性、效能、相容性及回歸問題。
+依[獨立派工與逐例比對](../release-7.md)保留 delegation 和完整 case_review。使用 status.review_subject，將固定計畫、原始決策、開工基準、實際差異、產品檢查及證據交給[獨立審查](../workflow.md)。按 coverage 所有必要編號核對實際產品結果。v7 逐項核對 FE、BE、DB 編號與程式差異及實測結果。逐一比對 CASE 和紅綠燈斷言、錯誤版本與產品測試的辨錯能力。另沿差異追查可觸發的正確性、效能、相容性及回歸問題。
 
 優先依[分組覆核](../group-review.md)核對實作與原測試保護。沿用逐項模式時執行 `workflow.py review-template <id>`。每個 TEST 的 `evidence.file` 須使用清單所列本版 `receipt`。核對逐例結果與產品斷言，填寫獨立判斷、引文、反例、限制和既有缺陷處置。以 `workflow.py review-implementation <id> --file implementation-review.json` 保存審查。發現缺陷回到實作，完成修正後重驗新快照，原審查不能移用。缺件時回報缺口與已確認的發現。

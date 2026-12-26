@@ -11,6 +11,8 @@ from report import digest, encode, file_hash
 
 def validate_mapping(check, key):
     kind = check.get("report")
+    if "runner" in check:
+        require(kind == "trx" and check["runner"] in ("mtp","vstest"), f"{key} runner 須與 TRX 對應")
     if kind is not None:
         require(kind in ("unittest", "trx", "json"), f"{key} 不支援報告格式 {kind}")
     if kind in ("trx", "json"):
@@ -144,8 +146,13 @@ _TRX_ASSERTION = re.compile(
     r"(?:Assert(?:\.\w+(?:\(\))?)?[ \t]+(?:failed|failure|失敗)"
     r"|(?:Microsoft\.VisualStudio\.TestTools\.UnitTesting\.)?AssertFailedException"
     r"|(?:NUnit\.Framework\.)?AssertionException"
+    r"|(?:Shouldly\.)?ShouldAssertException"
     r"|Xunit\.Sdk\.(?:Xunit|Equal|NotEqual|True|False|Contains|Throws)Exception)"
     r"(?=$|[\s.:：。])", re.IGNORECASE)
+
+
+def failure_exit(check):
+    return 2 if check.get("report") == "trx" and check.get("runner") == "mtp" else 1
 
 
 def detected(check, directory, output, info, fault):
@@ -154,7 +161,7 @@ def detected(check, directory, output, info, fault):
     rows, _, _ = _read(check,directory,output)
     results = dict(rows)
     required = {n for names in check["case_tests"].values() for n in names}
-    if (info["exit"] != 1 or not required <= results.keys() or results.get(target) != "Failed"
+    if (info["exit"] != failure_exit(check) or not required <= results.keys() or results.get(target) != "Failed"
             or any(v not in ("Passed","Failed") for v in results.values())):
         return False
     messages = []

@@ -107,3 +107,16 @@ def member_solution(filename, raw):
     if filename=="schema.sql":
         raw=raw.replace(b"BETWEEN 1 AND 100)", "BETWEEN 1 AND 100) CHECK (length(trim(display_name, ' 　'))>0)".encode())
     return raw
+
+
+def dispatch(subject, by, implementation=False):
+    """Test doubles only. No reviewer or authorization is shipped with the drafts."""
+    stage = "implementation-review" if implementation else "plan-review"
+    return dict(agent_id=by, dispatch_id="fixture-run-"+subject, stage=stage, subject=subject,
+                selection="host_default", model="host_default", effort="host_default",
+                rationale="測試專用的隔離審查資料", limitation="合成測試未派送模型")
+
+
+def compare_examples(template):
+    return {k:dict(v, judgment=f"合成逐例核對第 {i} 個情境 · {v['result']}")
+            for i,(k,v) in enumerate(template["case_review"].items())}

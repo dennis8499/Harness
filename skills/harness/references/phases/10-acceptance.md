@@ -18,4 +18,4 @@
 {"id":"TEST-2","subject":"產品版本","by":"觀測人與日期","observations":[{"claim":"CLAIM-1","case":"CASE-01","observed":"畫面顯示兩倉數量 2、4","result":"PASS"}],"file":"evidence/screen.md","sha256":"證據檔的 SHA-256","result":"PASS"}
 ~~~
 
-每組 CLAIM 和 CASE 都需要一筆獨立觀測，可共用同版證據檔。失敗用 FAILED。自動項目以同版實際結果判斷，不額外要求人工核准。確認實作審查、全部檢查及必要人工證據仍有效後，執行 `workflow.py accept <id>`，列出逐項結果、未涵蓋風險及驗收版本。
+每組 CLAIM 和 CASE 都需要一筆獨立觀測，可共用同版證據檔。失敗用 FAILED。自動項目以同版實際結果判斷，不額外要求人工核准。依[可驗證範圍](../release-7.md)逐項保留尚未驗證的原因，禁止略過實測失敗。確認實作審查、必要檢查及必要人工證據仍有效後，執行 `workflow.py accept <id>`，列出逐項結果、未涵蓋風險及驗收版本。

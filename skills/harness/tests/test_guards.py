@@ -32,6 +32,7 @@ class Regression(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.op("guard",publish=fixture.RULE)
         a.fix()
+        a.op("test",only=None,stage="green")
         info = a.op("test",only=None)
         proof = delivery.archived(a.work,tw.journal(a.work)[-1]["proof"])
         self.assertEqual((proof["count"],proof["fault_results"][a.fault]["result"]),(37,"PASS"))

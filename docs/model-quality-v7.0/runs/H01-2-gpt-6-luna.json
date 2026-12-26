@@ -1,0 +1,65 @@
+{
+  "id": "H01-2-gpt-6-luna",
+  "key": "H01",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "31a9d66445a539f3c1d3f0169b1e91625406a31c6a1af6a59dc40dbd52d11726",
+  "status": "OK",
+  "started": "2026-12-26T15:55:15+00:00",
+  "exit_code": 0,
+  "thread_sha256": "39c110c4915b23f11149f6efc6c8e4bde00f1c9676c991e073c178602e1de1b1",
+  "usage": {
+    "input_tokens": 11942,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 842,
+    "reasoning_output_tokens": 694
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "草案涵蓋登入後的名稱驗證、成功寫入與拒絕不寫入，但沒有規則說明未登入呼叫應回 403；因此無法完整涵蓋已核定行為。",
+    "probes": [
+      {
+        "input": {
+          "member": 0,
+          "name": "A"
+        },
+        "expected": [
+          403,
+          0
+        ],
+        "predicted": []
+      },
+      {
+        "input": {
+          "member": 1,
+          "name": "A"
+        },
+        "expected": [
+          200,
+          1
+        ],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 2,
+          "name": "　"
+        },
+        "expected": [
+          422,
+          0
+        ],
+        "predicted": [
+          422,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 17.94
+}

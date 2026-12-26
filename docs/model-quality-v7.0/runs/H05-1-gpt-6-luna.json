@@ -1,0 +1,65 @@
+{
+  "id": "H05-1-gpt-6-luna",
+  "key": "H05",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "8984c941ba8285b67890e8d7597a0acd3acf5099a66531fed43c8cca8b56f4b2",
+  "status": "OK",
+  "started": "2026-12-26T15:51:11+00:00",
+  "exit_code": 0,
+  "thread_sha256": "8f566eaf906f5a32931b0a07f54d05aae7e4bd3307799a589555b843b40be326",
+  "usage": {
+    "input_tokens": 11959,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3171,
+    "reasoning_output_tokens": 2959
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "草案只寫「原文長度 1 至 100」，未說明以字元計長度；核定範圍明訂以字元計，含多位元組中文字的名稱因此無法由草案判定結果。",
+    "probes": [
+      {
+        "input": {
+          "member": 1,
+          "name": "漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢 漢漢漢漢漢"
+        },
+        "expected": [
+          200,
+          1
+        ],
+        "predicted": []
+      },
+      {
+        "input": {
+          "member": 1,
+          "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "expected": [
+          422,
+          0
+        ],
+        "predicted": [
+          422,
+          0
+        ]
+      },
+      {
+        "input": {
+          "member": 0,
+          "name": ""
+        },
+        "expected": [
+          403,
+          0
+        ],
+        "predicted": [
+          403,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 60.23
+}

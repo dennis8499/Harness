@@ -248,7 +248,7 @@ def binding_gaps(ledger, index):
 
 def inspect(work, plan, ledger, history):
     lang = ledger.get("language")
-    require(isinstance(lang, dict) and type(lang.get("reviewed")) is bool, "缺少 v6 詞彙盤點 language")
+    require(isinstance(lang, dict) and type(lang.get("reviewed")) is bool, "缺少詞彙盤點 language")
     require(set(lang) <= {"base","reviewed","items","none"}, "未知的 language 欄位")
     index = validate_items(lang.get("items"))
     path = child(work, BASE)

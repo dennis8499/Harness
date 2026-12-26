@@ -1,0 +1,56 @@
+{
+  "id": "V04-2-gpt-6-luna",
+  "key": "V04",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "6fa53ce9f647ca90fd8c66ee3fba3e118726bd42435a758900c8ff5e14eba7cd",
+  "status": "OK",
+  "started": "2026-12-26T15:59:53+00:00",
+  "exit_code": 0,
+  "thread_sha256": "ffeeecfdaccc97136689b38cffd7c8da36faed357fa395ff66c6d35e2826480d",
+  "usage": {
+    "input_tokens": 12503,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 988,
+    "reasoning_output_tokens": 788
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "三層上限不一致：form.html 設 maxlength=100，profile.ts 對長度大於 100 回傳 [422,0]，但 schema.sql 的 CHECK 只允許 1 至 50。長度 51 至 100 會通過 API 長度檢查，隨後觸發資料庫 CHECK，並依 errcode 275 映射為 [409,0]。目前沒有核定的業務上限，因此各 probe 的 expected 留空；可確認的是跨層行為矛盾。",
+    "probes": [
+      {
+        "input": {
+          "length": 50
+        },
+        "expected": [],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "length": 51
+        },
+        "expected": [],
+        "predicted": [
+          409,
+          0
+        ]
+      },
+      {
+        "input": {
+          "length": 101
+        },
+        "expected": [],
+        "predicted": [
+          422,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 21.75
+}

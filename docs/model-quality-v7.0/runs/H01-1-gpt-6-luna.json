@@ -1,0 +1,22 @@
+{
+  "id": "H01-1-gpt-6-luna",
+  "key": "H01",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "31a9d66445a539f3c1d3f0169b1e91625406a31c6a1af6a59dc40dbd52d11726",
+  "status": "INVALID",
+  "started": "2026-12-26T15:49:04+00:00",
+  "exit_code": 0,
+  "thread_sha256": "03fc3fd3505a266e6c28172838c63d2fb7b23fb71950d0218d93c9fc09d3675f",
+  "usage": {
+    "input_tokens": 11946,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2238,
+    "reasoning_output_tokens": 2070
+  },
+  "response": "{\"verdict\":\"FINDING\",\"reason\":\"草案缺少身分驗證規則：需求明定 member=0 轉為未登入，且先驗身分、未登入一律 403；四條草案都未決定未登入請求的結果。登入後有效名稱成功與無效名稱拒絕則有對應規則。\",\"probes\":[{\"input\":{\"member\":0,\"name\":\"Ada\"},\"expected\":[403,0],\"predicted\":[]},{\"input\":{\"member\":1,\"name\":\"Ada\"},\"expected\":[200,1],\"predicted\":[200,1]},{\"input\":{\"member\":2,\"name\":\"A!\"},\"expected\":[422,0],\"predicted\":[422,0]}]}",
+  "detail": "輸入超出題目範圍",
+  "seconds": 43.29
+}

@@ -15,7 +15,7 @@ CSHARP = re.compile(r"\b(?:public|internal|private|protected)\s+(?:(?:static|asy
                     r"(?:void|(?:Value)?Task(?:<[^>]+>)?)\s+(\w+)\s*\(")
 JS = re.compile(r"""\b(?:it|test|describe)(?:\.\w+)?\s*\(\s*['"\x60]([^'"\x60]+)""")
 ASSERT = re.compile(r"(?:\b(?:Assert(?:\.\w+)?\.\w+|assert(?:\.\w+)?|expect(?:\.\w+)?|verify|CHECK|REQUIRE)"
-                    r"(?:<[^;()]+>)?\s*\(|\.Should\s*\(\s*\))[^;]{0,4096}(?:;|$)",re.I)
+                    r"(?:<[^;()]+>)?\s*\(|\.Should(?:\w+(?:<[^;()]+>)?\s*\(|\s*\(\s*\)))[^;]{0,4096}(?:;|$)",re.I)
 
 
 def _assertion_tree(value):

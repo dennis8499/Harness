@@ -1,5 +1,7 @@
 {
-  "version": 6,
+  "version": 7,
+  "red_scaffolds": [{"repo":"app","path":"stock.py","sha256":"10266310f00f48961822355c6ad4f95274dec95f533c673dbf85282953b39771"}],
+  "authors": ["example-author"],
   "request": "設計兩倉調撥功能，數量不足時不准部分移轉，兩倉總量必須保持不變。",
   "source_map": [
     {

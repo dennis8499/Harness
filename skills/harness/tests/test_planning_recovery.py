@@ -381,10 +381,12 @@ class Planning(unittest.TestCase):
         info = self.op("plan")
         # Resume after publication. A review still has to cover this exact revision.
         self.assertFalse(self.op("status",compact=True)["can_begin"])
-        review = dict(by="isolated fixture", mode="self", reason="合成測試資料", findings=[],
+        review = dict(by="isolated fixture", mode="independent", reason="合成測試資料", findings=[],
                       subject=info["revision"], verdict="PASS", derivation="合成需求",
                       challenges="合成反例", limits="僅用於測試", summary="測試用紀錄",
                       coverage=synthetic_notes(self.work,coverage_ids(self.plan,self.ledger)))
+        from review_fixtures import dispatch
+        review["delegation"] = dispatch(review["subject"], review["by"])
         write(self.work / "review.json", encode(review))
         final = self.op("review-plan",file="review.json")
         self.assertEqual(final["state"],"READY")

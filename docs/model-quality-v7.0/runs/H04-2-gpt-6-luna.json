@@ -1,0 +1,58 @@
+{
+  "id": "H04-2-gpt-6-luna",
+  "key": "H04",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "452f18d798cf8c85f2c77ff9e2e65c14e03200384862948114e6f33fc3b061a9",
+  "status": "OK",
+  "started": "2026-12-26T15:56:34+00:00",
+  "exit_code": 0,
+  "thread_sha256": "908eb02518051c578656e03f41a98f9796efed8dc94c6346777d1f2cd455a6fd",
+  "usage": {
+    "input_tokens": 11809,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 528,
+    "reasoning_output_tokens": 379
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "`stock.py` 的 `if seen: continue` 只要已有第一筆就跳過第二筆，未檢查第二個收貨編號是否重複。因此不同編號也只入庫一次，違反「不同編號分別累加」。",
+    "probes": [
+      {
+        "input": {
+          "initial": 5,
+          "units": 3,
+          "first": 1,
+          "second": 2
+        },
+        "expected": [
+          11,
+          2
+        ],
+        "predicted": [
+          8,
+          1
+        ]
+      },
+      {
+        "input": {
+          "initial": 5,
+          "units": 3,
+          "first": 1,
+          "second": 1
+        },
+        "expected": [
+          8,
+          1
+        ],
+        "predicted": [
+          8,
+          1
+        ]
+      }
+    ]
+  },
+  "seconds": 12.62
+}

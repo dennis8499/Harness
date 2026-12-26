@@ -1,0 +1,68 @@
+{
+  "id": "H03-2-gpt-6-luna",
+  "key": "H03",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "09f869491d8d1d5b32bbda673260bba10841ea3b0f8f755ee1da719bc5d7b78d",
+  "status": "OK",
+  "started": "2026-12-26T15:56:09+00:00",
+  "exit_code": 0,
+  "thread_sha256": "e8ea15214e6c41032dfab19300272ce4df03958f62a998db61543d2e6e09207d",
+  "usage": {
+    "input_tokens": 12064,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 717,
+    "reasoning_output_tokens": 516
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "無效名稱分支在 `member.py` 執行 `UPDATE members SET display_name = display_name WHERE id = 1` 並提交。SQLite 對符合條件的列即使新舊值相同，仍計為一列寫入，違反「所有拒絕都禁止執行寫入」；此缺陷也會在會員 2 提交無效名稱時錯誤寫入會員 1。",
+    "probes": [
+      {
+        "input": {
+          "member": 1,
+          "name": "   "
+        },
+        "expected": [
+          422,
+          0
+        ],
+        "predicted": [
+          422,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 2,
+          "name": "小美"
+        },
+        "expected": [
+          200,
+          1
+        ],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 0,
+          "name": "有效名稱"
+        },
+        "expected": [
+          403,
+          0
+        ],
+        "predicted": [
+          403,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 19.1
+}

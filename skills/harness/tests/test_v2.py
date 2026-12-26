@@ -52,7 +52,7 @@ class V2(unittest.TestCase):
             validate(self.work, self.plan, self.ledger)
 
     def test_smoke_kills_four_faults_and_exports_five_cases(self):
-        self.assertEqual(self.plan["version"], 6)
+        self.assertEqual(self.plan["version"], 7)
         report = self.verify()
         self.assertEqual(report["status"], "VERIFIED", report["checks"])
         mutations = [r for r in report["checks"] if r["engine"] == "mutation"]
@@ -106,10 +106,12 @@ class V2(unittest.TestCase):
     def review(self, state, **changes):
         from workspace import coverage_ids
         ids = coverage_ids(self.plan,self.ledger)
-        record = dict(subject=state["revision"], mode="self", reason="合成樣本",
+        record = dict(subject=state["revision"], mode="independent", reason="合成樣本",
                       by="test", verdict="PASS", summary="合成範例", findings=[],
                       coverage=synthetic_notes(self.work, ids), derivation="重新推導",
                       challenges="辨認空倉", limits="僅模型")
+        from review_fixtures import dispatch
+        record["delegation"] = dispatch(record["subject"], record["by"])
         record.update(changes)
         write(self.work / "review.json", encode(record))
         return self.op("review-plan", file="review.json")
@@ -223,7 +225,7 @@ class V2(unittest.TestCase):
         self.manual()
         self.verify()
         state = self.op("plan")
-        for key in ("derivation","challenges","limits","reason"):
+        for key in ("derivation","challenges","limits","delegation"):
             with self.assertRaises(ValueError):
                 self.review(state,**{key:""})
         for missing in ("TEST-1","CASE-11","SRC-2"):
@@ -233,7 +235,7 @@ class V2(unittest.TestCase):
                 self.review(state,coverage=coverage)
         ready = self.review(state)
         self.assertEqual(ready["state"], "READY")
-        self.assertIn("自審原因", (self.work/"PLAN.md").read_text("utf8"))
+        self.assertIn("independent", (self.work/"PLAN.md").read_text("utf8"))
         for name in ("PLAN.md","scenarios.feature","scenarios.json"):
             path = self.work/name
             original = path.read_bytes()

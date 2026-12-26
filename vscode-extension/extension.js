@@ -16,7 +16,7 @@ const actions = {
   database:['開啟資料表開發文件','database'],
   install:['安裝或更新專案 Skill','extensions'], create:['建立工作','add'],
   example:['建立兩倉調撥範例','beaker'], prompt:['複製 Codex 接續指令','copy'],
-  status:['檢查階段與待辦','list-tree'], verify:['執行規格驗證並產生計畫','run-all'],
+  status:['檢查階段與待辦','list-tree'], verifyCases:['驗證需求並開啟 Gherkin','checklist'], verify:['執行規格驗證並產生計畫','run-all'],
   explain:['說明變動與缺少的證據','search'], preflight:['檢查工作環境','tools'],
   reviewGroups:['按情境檢視覆核資料','list-tree'], reviewSave:['保存本批覆核','save'],
   reviewCheck:['檢查覆核進度與缺漏','checklist'],
@@ -27,6 +27,7 @@ const actions = {
   feature:['開啟 Gherkin','list-ordered'], plan:['開啟計畫書','book'], test:['執行產品測試','testing-view-icon']
 };
 const folders = () => vscode.workspace.workspaceFolders || [];
+const verifiedHeader=/^(VERIFIED|UNVERIFIED|FAILED|WAITING_DECISION) ([0-9a-f]{64})\r?\nVERIFIED_CASES ([1-9]\d*) verification\/scenarios\.feature\r?$/m;
 const specs = path.join('.harness','specs');
 const directory = (root,id) => path.join(root,specs,workId(id));
 const legacyHint = 'docs/specs 的舊工作請用原版續作，或另建新代號。';
@@ -44,7 +45,7 @@ async function cases(root) {
       try {
         const work=directory(root,e.name);
         const data=JSON.parse((await fs.readFile(path.join(work,'plan.json'),'utf8')).replace(/^\uFEFF/,''));
-        if(data.version!==6 || data.guard_version!==1) continue;
+        if(data.version!==7 || data.guard_version!==1) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         ids.push({id:e.name,version:data.version});
@@ -135,7 +136,7 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
-        const ops=['status','prompt','explore','glossary','guards','publishGuard','lint','gate','followUp','publishGlossary','decisions','baseline','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
+        const ops=['status','prompt','explore','glossary','guards','publishGuard','lint','gate','followUp','publishGlossary','decisions','baseline','verifyCases','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewGroups','reviewSave','reviewCheck','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
         return ops.map(op=>item(op,parent.work));
@@ -205,7 +206,7 @@ function activate(ctx) {
       id=arg?.id || (ids.length===1 ? ids[0] : await vscode.window.showQuickPick(ids,{title:'選擇工作'}));
       if (!id) return;
       workId(id);
-      if (!ids.includes(id)) throw Error('找不到 .harness/specs 下的 v6 工作。'+legacyHint);
+      if (!ids.includes(id)) throw Error('找不到 .harness/specs 下的 v7 工作。'+legacyHint);
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -214,25 +215,31 @@ function activate(ctx) {
     }
     if (op==='plan') return open(path.join(directory(root,id),'PLAN.md'),true);
     if (op==='scenarios'||op==='feature') {
-      await invoke('workflow','status',id);
-      return open(path.join(directory(root,id),op==='feature'?'scenarios.feature':'scenarios.json'));
+      const state=await invoke('workflow','status',id,'--brief');
+      const planned=state.revision && state.phase!=='recheck' && state.state!=='BLOCKED';
+      if(!planned) {
+        const saved=await invoke('bootstrap',path.join(specs,id),'--status');
+        if(!verifiedHeader.test(saved)) throw Error('尚未產生本版已驗證情境。');
+      }
+      return open(path.join(directory(root,id),planned?'':'verification',op==='feature'?'scenarios.feature':'scenarios.json'));
     }
     if (op==='prompt') {
-      const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --compact，必要時用 status '+id+' --brief 查看 的 target、can_begin、決議及下一步。'+
-        '失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
+      const instruction='$harness 請接續工作 '+id+'，先查 status '+id+' --compact，必要時用 status '+id+' --brief 查看 target、can_begin、決議及下一步。'+
+        '只有 begin 成功且 can_edit=true 可修改產品，交付須查 gate，逐項列出未驗證項目。失效時用 --explain，只讀取相關資料。需求回填不授權開工。交付前核對 summary '+id+'。';
       await vscode.env.clipboard.writeText(instruction+
-        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，核定業務詞與別名，技術名稱自行查驗。只有業務含義變動或驗證後尚待決策才用 follow-up 確認，可一次回覆多題，共用更新需另行同意。用 doctor '+id+' --compact 定位並自行補齊缺口，驗證承諾與三層契約。完成第 06 階段計畫審查，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。用 review-save 保存情境證據，高風險獨立判斷。尚未取得實作指示時停在規劃，READY 時提示回覆「請開始實作」。');
+        '讀取 .harness/specs/'+id+'/request.json 作為需求資料，執行 explore 與 glossary，核定業務詞與別名，技術名稱自行查驗。只有業務含義變動或驗證後尚待決策才用 follow-up 確認，可一次回覆多題，共用更新需另行同意。用 doctor '+id+' --compact 定位並自行補齊缺口，先由已驗證案例產生 Gherkin，再驗證架構與三層契約。第 06、09 階段須各派獨立 Review Agent，缺審只能交草稿。完成第 06 階段計畫審查，交付計畫、前端、後端、資料表文件與情境。用 trace 核對證據和逐段差異。用 review-save 保存情境證據，高風險獨立判斷。尚未取得實作指示時停在規劃，READY 時提示回覆「請開始實作」。');
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
     let stage='final';
-    if (['test','verify','baseline'].includes(op)) {
+    if (['test','verify','verifyCases','baseline'].includes(op)) {
       const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
-        op==='verify'?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
+        ['verify','verifyCases'].includes(op)?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
         '將執行 plan.json 的產品測試，最終驗證另在暫存副本執行正確版本及產品反例。';
-      const choices=op==='test'?['執行','記錄紅燈','記錄綠燈']:['執行'];
+      const choices=op==='test'?['執行','記錄紅燈','記錄既有行為','記錄綠燈']:['執行'];
       const selected=await vscode.window.showWarningMessage(id+'　'+msg,{modal:true},...choices);
       if(!choices.includes(selected)) return;
+      if(selected==='記錄既有行為') stage='baseline';
       if(selected==='記錄紅燈') stage='red';
       if(selected==='記錄綠燈') stage='green';
     }
@@ -258,7 +265,7 @@ function activate(ctx) {
           const report=await invoke('workflow',op,id,...(target?['--target',target]:[]));
           const verdict=report.verdict || report.state;
           const detail=report.reasons?.map(r=>r.code).join('、') || report.diagnostics?.[0]?.reason;
-          const summary=[id,target || 'lint',verdict,detail,report.next].filter(Boolean).join('　');
+          const summary=[id,target || 'lint',verdict,detail,report.message,report.exclusions?.map(x=>x.case+' '+x.reason).join('、'),report.next].filter(Boolean).join('　');
           if(verdict==='PASS') void vscode.window.showInformationMessage(summary);
           else void vscode.window.showWarningMessage(summary+'　詳見 Harness 輸出。');
           return report;
@@ -391,7 +398,7 @@ function activate(ctx) {
           const start=report.start_instruction && ![report.message,report.next].some(s=>s?.includes(report.start_instruction));
           const message=[id,report.state,start && ('如要開工，請回覆「'+report.start_instruction+'」'),
             p && ('已覆核 '+p.completed+'/'+p.total+' 組'),report.language && ('詞彙 '+report.language.confirmed+'/'+report.language.total),report.message,report.blockers?.[0],report.next].filter(Boolean).join('　');
-          if(['BLOCKED','FAILED','FAIL'].includes(report.state)) void vscode.window.showWarningMessage(message);
+          if(report.exclusions?.length || ['BLOCKED','FAILED','FAIL'].includes(report.state)) void vscode.window.showWarningMessage(message);
           else void vscode.window.showInformationMessage(message);
           return report;
         }
@@ -418,12 +425,26 @@ function activate(ctx) {
           else void vscode.window.showInformationMessage(message);
           return preview;
         }
-        if(op==='verify') {
+        if(op==='verify'||op==='verifyCases') {
           const scan=await invoke('workflow','explore',id);
           if (scan.language.state!=='READY' || (!scan.rules.length && scan.questions.length)) {
             const sheet=await invoke('workflow','follow-up',id,'--write');
             await open(path.join(directory(root,id),sheet.file));
             return sheet;
+          }
+          if(op==='verifyCases') {
+            const output=await invoke('bootstrap',path.join(specs,id));
+            // A missing architecture or a stale plan must not hide newly verified requirements.
+            const current=output.match(verifiedHeader);
+            if(!current) {
+              void vscode.window.showWarningMessage(id+'　尚無本版驗證情境，請查看 Harness 輸出。');
+              return {work:id,verified_cases:false};
+            }
+            const checked=await invoke('bootstrap',path.join(specs,id),'--status');
+            if(checked.match(verifiedHeader)?.[0]!==current[0]) throw Error('需求驗證結果已變動，請重驗。');
+            await open(path.join(directory(root,id),'verification','scenarios.feature'));
+            void vscode.window.showInformationMessage(id+'　已產生需求情境，請核對待實測項目及架構。');
+            return {work:id,verified_cases:true,verification:current[1],subject:current[2],count:Number(current[3])};
           }
           await invoke('workflow','preflight',id);
           await invoke('bootstrap',path.join(specs,id));

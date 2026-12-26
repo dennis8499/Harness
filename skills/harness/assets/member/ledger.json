@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "kind": "feature",
   "title": "會員資料維護",
   "goal": "讓會員儲存最多 100 字的顯示名稱，拒絕時保留舊值。",

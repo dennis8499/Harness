@@ -1,4 +1,4 @@
-"""Render the checked v6 ledger. No independent prose copies of field definitions."""
+"""Render the checked v7 ledger. No independent prose copies of field definitions."""
 from development import LAYERS, MODES
 from handoff import literal
 from report import cell

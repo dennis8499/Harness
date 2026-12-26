@@ -20,7 +20,7 @@ def by_case(ledger):
     return result
 
 
-def validate(ledger, used):
+def validate(ledger, used, *, requirements_only=False):
     from development import items, LAYERS
     acs = rows(ledger, "acceptance")
     claims = rows(ledger, "claims")
@@ -43,6 +43,8 @@ def validate(ledger, used):
     for aid, ac in acs.items():
         require(requirements[aid] == set(ac["req"]) and cases[aid] == {c["id"] for c in scenarios(ac)},
                 f"{aid} 有需求或案例缺少承諾")
+    if requirements_only:
+        return
     for layer, item in items(ledger):
         key = item["id"]
         if item["mode"] == "na":

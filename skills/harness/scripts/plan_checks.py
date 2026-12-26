@@ -24,11 +24,22 @@ def review(root,plan,ledger):
     for label,data in (("plan",plan),("ledger",ledger)):
         if any("\ufffd" in s or re.fullmatch(r"[\s?？]{3,}",s) and "?" in s for s in strings(data)):
             yield issue(label,"encoding","發現替代字元或損壞文字，請從 UTF-8 來源重新核對")
+    tests = {(c["repo"],a["path"].casefold()) for c in plan.get("checks",[]) if c.get("kind")=="auto"
+             for a in c.get("assertions",[]) if a.get("path")}
+    for task in plan.get("tasks", []):
+        paths = task.get("paths", [])
+        if paths and all(Path(p).suffix.lower() in (".md",".rst",".txt",".adoc") for p in paths):
+            yield issue(task["id"],"documentation","純文件任務無法提供行為差異，請併入對應實作任務")
     for layer in ledger.get("development",{}).values():
         for design in layer:
             if design.get("mode")=="na" or design.get("repo") not in repos:
                 continue
             key,path,repo=design["id"],design["path"],design["repo"]
+            if (repo,path.casefold()) in tests:
+                yield issue(key,"design-test","測試斷言檔不能兼作 C4 產品實作 "+path)
+            if path.endswith("/") or child(repos[repo],path).is_dir():
+                yield issue(key,"design-file","C4 必須指定程式檔 "+path)
+                continue
             file=child(repos[repo],path)
             if design.get("mode")=="reuse" and not file.is_file():
                 yield issue(key,"design","沿用的程式檔不存在 "+path)
@@ -46,6 +57,23 @@ def review(root,plan,ledger):
         runtime={r["test"] for r in check.get("runtime",[])}
         argv=check.get("argv",[])
         dotnet=argv and Path(argv[0]).stem.lower()=="dotnet" and "test" in argv
+        if dotnet and check.get("report") == "trx":
+            import json
+            config = child(repos[repo],"global.json")
+            runner = None
+            if config.is_file():
+                try:
+                    runner = json.loads(config.read_text("utf-8-sig")).get("test",{}).get("runner")
+                except (ValueError, AttributeError):
+                    yield issue(key,"runner","無法讀取 global.json 的 test.runner，請確認測試平台","WARNING")
+            uses_mtp = "--report-trx" in argv or runner == "Microsoft.Testing.Platform"
+            declared = check.get("runner","vstest")
+            if uses_mtp and declared != "mtp" or declared=="mtp" and not "--report-trx" in argv:
+                yield issue(key,"runner","MTP 要明列 runner=mtp 並使用 --report-trx；VSTest 使用 --logger trx")
+            elif declared=="mtp" and any(a.startswith("--logger") for a in argv):
+                yield issue(key,"runner","MTP 不可混用 VSTest 的 --logger")
+            else:
+                yield issue(key,"runner",declared,"OK")
         if dotnet:
             for arg in argv:
                 if arg.lower().endswith((".csproj",".sln",".slnx")) and not arg.startswith("-"):

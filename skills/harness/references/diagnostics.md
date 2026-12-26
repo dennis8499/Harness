@@ -1,6 +1,6 @@
 # 預檢、續接與交付
 
-搭配 [v6 逐項承諾、證據與變更對照](consistency.md) 使用。
+搭配 [v7 逐項承諾、證據與變更對照](consistency.md) 使用。
 
 長需求先查 [規劃續作](planning-recovery.md)。`status <id> --compact` 顯示當前階段與決議，`doctor <id> --compact` 彙整各類缺件，`doctor <id> --item UAT-050` 顯示指定明細。計畫審查狀態以同版 `summary` 為準。
 

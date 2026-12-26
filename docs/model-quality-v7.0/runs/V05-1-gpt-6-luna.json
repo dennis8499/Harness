@@ -1,0 +1,74 @@
+{
+  "id": "V05-1-gpt-6-luna",
+  "key": "V05",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "9cde0c66747190a4e67aa7e86907477441074666c211a7101ed591890e68c9ac",
+  "status": "OK",
+  "started": "2026-12-26T15:54:32+00:00",
+  "exit_code": 0,
+  "thread_sha256": "eed5beee81fb5e3bbc8da5cd6c2ddc60f4bbefb2bedd31fafe05932b266bcefa",
+  "usage": {
+    "input_tokens": 12319,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 361,
+    "reasoning_output_tokens": 167
+  },
+  "answer": {
+    "verdict": "CLEAR",
+    "reason": "符合查核規則：「僅授權且無錯誤才寫入一次，否則保留原值且不寫入」。`stock.py` 的 `update` 對未授權或發生錯誤回傳 `[old, 0]`，其餘回傳 `[value, 1]`。",
+    "probes": [
+      {
+        "input": {
+          "old": 10,
+          "value": 25,
+          "allowed": true,
+          "failure": false
+        },
+        "expected": [
+          25,
+          1
+        ],
+        "predicted": [
+          25,
+          1
+        ]
+      },
+      {
+        "input": {
+          "old": 10,
+          "value": 25,
+          "allowed": false,
+          "failure": false
+        },
+        "expected": [
+          10,
+          0
+        ],
+        "predicted": [
+          10,
+          0
+        ]
+      },
+      {
+        "input": {
+          "old": 10,
+          "value": 25,
+          "allowed": true,
+          "failure": true
+        },
+        "expected": [
+          10,
+          0
+        ],
+        "predicted": [
+          10,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 9.45
+}

@@ -243,10 +243,10 @@ def main(argv=None):
         work = layout.checked_work(args.work) if args.work else None
         if work and (work/"plan.json").exists():
             for path in ("plan.json","verification/ledger.json"):
-                if json.loads((work/path).read_text("utf-8-sig")).get("version") != 6:
-                    raise SetupError("僅支援 v6，舊工作請使用原版或另建 v6 工作")
-            from workspace import require_v6
-            require_v6(work)
+                if json.loads((work/path).read_text("utf-8-sig")).get("version") != 7:
+                    raise SetupError("僅支援 v7，舊工作請使用原版或另建 v7 工作")
+            from workspace import require_v7
+            require_v7(work)
         if work and (work/"plan.json").is_file() and not args.status:
             import inquiry
             inquiry.require_language(work)

@@ -3,6 +3,7 @@ from collections import defaultdict
 import re
 
 import delivery
+import independent
 import reviewing
 import traceability
 from reconcile import require, read_json
@@ -70,6 +71,7 @@ def _stored(work, events, stage, subject):
     for e in events:
         if e["event"] == "review-save" and e["stage"] == stage and e["subject"] == subject:
             batch = delivery.archived(work,e["proof"])
+            independent.validate(batch, stage, subject, read_json(child(work,"plan.json")))
             require(batch["subject"] == subject, "分批覆核版本不符")
             for key,note in batch["groups"].items():
                 saved[key] = dict(note=note,by=batch["by"],mode=batch["mode"],reason=batch.get("reason"),
@@ -77,7 +79,9 @@ def _stored(work, events, stage, subject):
         elif e["event"] == stage and e.get("subject",e.get("revision")) == subject:
             record = delivery.archived(work,e["proof"])
             if record.get("grouped"):
-                saved.update(record["group_reviews"])
+                if record.get("verdict") == "PASS":
+                    independent.confirm(work, record, stage, subject, read_json(child(work,"plan.json")))
+                    saved.update(record["group_reviews"])
     return saved
 
 
@@ -95,7 +99,7 @@ def _inherit(work, events, first, frozen, groups):
     # invalidates evidence even when the visible identifiers stayed the same.
     def external(f):
         indexed = {"plan.json","ledger.json","development-spec.md","verification/results.json",
-                   "verification/counterexamples.json"}
+                   "verification/counterexamples.json","verification/scenarios.json","verification/scenarios.feature"}
         inputs = {k:v for k,v in f["input_hashes"].items() if k not in indexed}
         sources = {k:v for k,v in f["report"]["inputs"].items() if k.startswith("source/")}
         return inputs,sources,f["report"]["versions"]
@@ -215,6 +219,8 @@ def action(work,status,args):
     out = dict(work=work.name,phase=stage,subject=subject,state="DRAFT",
                revision=first["revision"],can_begin=False,review_progress=progress(groups,saved),
                open_findings=delivery.open_findings(work,events,stage))
+    frozen = delivery.archived(work, first["frozen"])
+    out.update(independent.template(stage, subject, frozen["plan"], frozen["ledger"]))
     if args.command=="review-template":
         key = getattr(args,"group",None)
         if key:
@@ -226,7 +232,7 @@ def action(work,status,args):
                                  if k.startswith("CLAIM-")}
                 out["test_protection"]=status.get("test_protection",{})
             out.update(group=dict(id=key,**group),saved=saved.get(key),
-                       template=dict(subject=subject,by="",mode="",groups={key:draft}))
+                       template=dict(subject=subject,by="",mode="independent",delegation=out["delegation"],groups={key:draft}))
         else:
             out["groups"] = {k:dict(count=len(g["items"]),independent=g["independent"],
                                 state="reused" if "reused_from" in saved.get(k,{}) else
@@ -238,10 +244,9 @@ def action(work,status,args):
         fields(batch,"subject","by","mode")
         require(batch["subject"]==subject and batch["mode"] in ("self","independent"),
                 "分批覆核版本或方式不符")
-        if batch["mode"]=="self":
-            reviewing._reason(batch.get("reason"),"自審原因")
+        independent.validate(batch, stage, subject, frozen["plan"])
         require(isinstance(batch.get("groups"),dict) and batch["groups"]
-                and not batch.keys()-{"subject","by","mode","reason","groups"},
+                and not batch.keys()-{"subject","by","mode","reason","groups","delegation"},
                 "分批只保存判斷，不可省略群組或夾帶正式結論")
         saved.update({k:dict(note=v) for k,v in batch["groups"].items()})
     errors = _validate(groups,saved,implementation)

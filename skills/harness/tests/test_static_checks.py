@@ -119,6 +119,7 @@ class Workflow(unittest.TestCase):
         f.code()
         path = f.root/"stock.py"
         path.write_text("from importlib import import_module\nmath = import_module('math')\n"+tw.PRODUCT,encoding="utf8")
+        f.op("test",only=None,stage="green")
         info = f.op("test",only=None)
         diag, = f.op("review-template")["static_review"]
         row = dict(judgment="逐案核對匯入 math 與調撥結果",test="TEST-1",case="CASE-01",

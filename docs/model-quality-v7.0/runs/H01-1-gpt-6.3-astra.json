@@ -1,0 +1,22 @@
+{
+  "id": "H01-1-gpt-6.3-astra",
+  "key": "H01",
+  "repeat": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "max",
+  "packet": "31a9d66445a539f3c1d3f0169b1e91625406a31c6a1af6a59dc40dbd52d11726",
+  "status": "INVALID",
+  "started": "2026-12-26T15:49:04+00:00",
+  "exit_code": 0,
+  "thread_sha256": "276ecd953af45f4c1ad673402f133290ce4ab73ef1b207db62ca65071b3bee1b",
+  "usage": {
+    "input_tokens": 12103,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 845,
+    "reasoning_output_tokens": 643
+  },
+  "response": "{\"verdict\":\"FINDING\",\"reason\":\"核定規則明定「先驗身分，未登入一律 403」。草案第 2、3 條僅涵蓋已登入者，第 4 條只規定拒絕時禁止寫入，缺少未登入的回應規則，無論名稱是否有效都無法決定結果。\",\"probes\":[{\"input\":{\"member\":0,\"name\":\"小明\"},\"expected\":[403,0],\"predicted\":[]},{\"input\":{\"member\":0,\"name\":\" \\u0000\"},\"expected\":[403,0],\"predicted\":[]},{\"input\":{\"member\":1,\"name\":\" \\u0000\"},\"expected\":[422,0],\"predicted\":[422,0]}]}",
+  "detail": "輸入超出題目範圍",
+  "seconds": 29.04
+}

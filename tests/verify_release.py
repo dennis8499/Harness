@@ -51,6 +51,9 @@ def check_links():
     reports = [ROOT/f"docs/verification-v{SERIES}.md"]
     if current_report.is_file() and current_report not in reports:
         reports.append(current_report)
+    quality = ROOT/f"docs/model-quality-v{SERIES}"/"README.md"
+    if quality.is_file():
+        reports.append(quality)
     for p in [ROOT/"README.md",ROOT/"docs/architecture-example.md",*reports,*(ROOT/f"docs/example-v{SERIES}").rglob("*.md"),*SKILL.rglob("*.md")]:
         for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)",p.read_text("utf-8-sig")):
             name = link.split("#",1)[0]
@@ -82,10 +85,17 @@ def check_examples():
             report=load("verification/results.json")
             assert report["rerun_command"].endswith(f".harness/specs/{name}-demo")
             plan=load("plan.json")
-            assert ledger["version"]==plan["version"]==6
+            assert ledger["version"]==plan["version"]==7
             assert plan["guard_version"]==1 and load("verification/guards-base.json")["sample"]
             scenarios=load("scenarios.json")["scenarios"]
             assert len(scenarios)==count and all(c["terms"] for c in scenarios)
+            early = load("verification/scenarios.json")
+            assert early == report["verified_cases"] and early["subject"] == report["subject"]
+            assert [c["id"] for c in early["scenarios"]] == [c["id"] for c in scenarios]
+            assert all(c["model"]["source_args"] == c["args"] and c["model"]["actual"] == c["expect"]
+                       for c in early["scenarios"] if "args" in c)
+            assert examples.read(prefix+"verification/scenarios.feature").splitlines()[1:] == (
+                examples.read(prefix+"scenarios.feature").splitlines()[1:])
             assert b"@TERM-" in examples.read(prefix+"scenarios.feature")
             assert b"TECH-" in examples.read(prefix+"GLOSSARY.md")
             assert load("verification/language-base.json")["sample"]
@@ -229,7 +239,7 @@ def check_examples():
 def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
     # Each series keeps the snapshot made by its first release, even after patch updates.
-    for series in dict.fromkeys(("6.2","6.4",SERIES)):
+    for series in dict.fromkeys(("6.2","6.4","6.5",SERIES)):
         _check_completed_member(series)
 
 
@@ -258,7 +268,7 @@ def _check_completed_member(series):
         assert lost["state"]=="BLOCKED" and "開工基準" in lost["reason"],lost
         # Recover only the four original synthetic files from the pending archive.
         # The CLI independently checks their hashes against the original snapshot.
-        location=cache/"Harness/v6"/hashlib.sha256(str(work).encode()).hexdigest()
+        location=cache/("Harness/v7" if series=="7.0" else "Harness/v6")/hashlib.sha256(str(work).encode()).hexdigest()
         location.mkdir(parents=True,exist_ok=True)
         with ZipFile(DIST/f"harness-example-{sample_version}.zip") as z:
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
@@ -272,7 +282,7 @@ def _check_completed_member(series):
         assert trace["regressions"]["DEC-01"]["verified"]
         assert all(received==expected for received,expected in trace["metrics"].values())
         assert snapshot(work)==before
-        if series == "6.5":
+        if series in ("6.5", "7.0"):
             assert trace["metrics"]["language"] == [4,4]
             reviewed = trace["implementation-review"]["test_protection"]
             assert len(reviewed) == 4 and reviewed.keys() == trace["test_protection"].keys()
@@ -317,7 +327,10 @@ def check_upgrade_61():
             def status():
                 return invoke(root,root/".agents/skills/harness/scripts/workflow.py","status",path.name,"--brief")
             assert status()["state"]==state,status()
-            for op,args in (("status",[]),("plan",[]),("test",[]),("trace",["--write"]),
+            for op in ("status","summary"):
+                legacy = invoke(root, new/"workflow.py", op, path.name)
+                assert legacy["state"] == "READ_ONLY" and not legacy["can_edit"] and legacy["version"] == 6
+            for op,args in (("plan",[]),("test",[]),("trace",["--write"]),
                             ("gate",["--target","complete"]),("guard",[]),("lint",[])):
                 invoke(root,new/"workflow.py",op,path.name,*args,code=2)
             for script in ("verify.py","bootstrap.py"):

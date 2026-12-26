@@ -21,6 +21,7 @@ exports.run=async()=>{
     const registered=await vs.commands.getCommands(true);
     state.commands=ext.packageJSON.contributes.commands.filter(c=>registered.includes(c.command)).length;
     assert.equal(state.commands,ext.packageJSON.contributes.commands.length);
+    assert.ok(registered.includes('harness.verifyCases'));
     assert.ok(registered.includes('harness.authorize'));
     assert.ok(registered.includes('harness.replan'));
     const call=(op)=>vs.commands.executeCommand('harness.'+op);

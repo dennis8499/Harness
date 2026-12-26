@@ -87,6 +87,8 @@ class Notification(tw.Case):
         backend["logic"] += SENTENCE
         backend["bindings"]["logic"].append(self.claim)
         c = p["checks"][0]
+        if self.b:
+            c["existing_cases"] = list(c["cases"])
         c.update(id=self.check,minimum=37,threshold="37 項具名測試全數通過，成功修改不得通知。",
                  evidence="逐案實測、通知記錄器與九組反例。")
         c["case_tests"][self.case].append(METHOD)
@@ -149,6 +151,11 @@ class Notification(tw.Case):
         self.review(info,resolutions=fixes)
         self.op("authorize",revision=info["revision"],source="reply",quote="請實作合成練習")
         self.op("begin",revision=info["revision"])
+        if self.b:
+            self.op("test",only=None,stage="baseline")
+        else:
+            path=self.repo/"test_current.py"
+            tw.write(path,tw.member_solution(path.name,path.read_bytes()))
 
     def fix(self,solution=None):
         for name in ("member.py","profile.html","schema.sql","test_current.py"):

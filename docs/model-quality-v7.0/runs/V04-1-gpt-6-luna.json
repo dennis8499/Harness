@@ -1,0 +1,56 @@
+{
+  "id": "V04-1-gpt-6-luna",
+  "key": "V04",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "6fa53ce9f647ca90fd8c66ee3fba3e118726bd42435a758900c8ff5e14eba7cd",
+  "status": "OK",
+  "started": "2026-12-26T15:54:09+00:00",
+  "exit_code": 0,
+  "thread_sha256": "a105a232dc029b5985b0be59c0ca6dfb484cb9cd1300233e451042ec9abe33dd",
+  "usage": {
+    "input_tokens": 12515,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 861,
+    "reasoning_output_tokens": 666
+  },
+  "answer": {
+    "verdict": "QUESTION",
+    "reason": "三層上限不一致：form.html 的 maxlength 與 profile.ts 的檢查都是 100；schema.sql 的 CHECK 上限是 50。直接呼叫 API 時，長度 51–100 會落到資料庫 CHECK 失敗並回傳 [409,0]，長度 101–110 則被 API 回傳 [422,0]；HTML 限制不參與此呼叫。沒有核定文件說明應採 50 或 100，因此業務預期未定，expected 留空。",
+    "probes": [
+      {
+        "input": {
+          "length": 50
+        },
+        "expected": [],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "length": 51
+        },
+        "expected": [],
+        "predicted": [
+          409,
+          0
+        ]
+      },
+      {
+        "input": {
+          "length": 101
+        },
+        "expected": [],
+        "predicted": [
+          422,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 18.36
+}

@@ -57,6 +57,8 @@ def matrix(work, status):
     report = {k:status[k] for k in ("state","phase","revision","subject","review_subject","reason","blockers",
                                      "missing","failed","no_changes","next") if k in status}
     report.update(work=work.name,changes={},claims={},metrics={},gaps=[],feature_map={})
+    report.update({k:status[k] for k in ("exclusions","verdict","message","tdd") if k in status})
+    excluded = {item["check"] for item in status.get("exclusions", [])}
     gaps = report["gaps"]
     if status["phase"]=="recheck" or not latest:
         gaps.append(status.get("reason","尚未發布計畫，請先驗證規格與承諾對照"))
@@ -67,6 +69,7 @@ def matrix(work, status):
     report.update(architecture=plan.get("architecture"), code_map=status.get("code_map"),
                   guards=frozen.get("guards",{}),lint=status.get("lint"),
                   static_reviewed=status.get("static_reviewed",False),prevention=status.get("prevention"))
+    gaps.extend(status.get("tdd",{}).get("gaps", []))
     reviewed = status.get("reviewed_changes",{})
     paths = final_proofs(active,status["subject"],rows(plan,"checks")) if status.get("subject") else {}
     proofs = {k:archived(work,v) for k,v in paths.items() if k not in status.get("missing",[])}
@@ -119,7 +122,9 @@ def matrix(work, status):
             gaps.append(tid+" "+proof["reason"])
     for key,c in rules.items():
         c["verified"] = bool(c["assertions"]) and all(a["result"]=="PASS" for a in c["assertions"])
-        if not c["verified"]:
+        c["excluded"] = any(a["check"] in excluded for a in c["assertions"])
+        if not c["verified"] and not (c["excluded"] and all(
+                a["check"] in excluded or a["result"] == "PASS" for a in c["assertions"])):
             gaps.append(f"{key} 缺少有效實證，核對 {', '.join(c['checks'])} 與 {', '.join(c['cases'])}")
         for f in c["faults"]:
             if f["result"]!="PASS":
@@ -135,6 +140,9 @@ def matrix(work, status):
         changes=[len(reviewed),len(report["changes"])],
         evidence=[sum(c["verified"] for c in rules.values()),len(rules)],
         faults=[sum(f["result"]=="PASS" for f in faults),len(faults)])
+    if excluded:
+        report["metrics"]["in_scope"] = [sum(c["verified"] for c in rules.values()),
+                                          sum(not c["excluded"] for c in rules.values())]
     arch_results = architecture.overview(frozen["report"])
     report["metrics"]["architecture"] = [sum(v == "PASS" and source_ok for v in arch_results.values()),
                                          len(architecture.SECTIONS)]
@@ -146,7 +154,7 @@ def matrix(work, status):
             gaps.append("C4 尚待核對程式符號、直接相依與同版實測")
     view = report["language"]
     runtime = [o for case in report["feature_map"].values() for row in case["evidence"]
-               for o in row["observations"]]
+               if row["check"] not in excluded for o in row["observations"]]
     report["metrics"]["runtime"] = [sum(o["result"] == "PASS" for o in runtime), len(runtime)]
     report["metrics"]["language"] = [view["confirmed"], view["total"]]
     report["regressions"]={}
@@ -160,7 +168,8 @@ def matrix(work, status):
         proof=case_results.get(d["case"],[])
         report["regressions"][d["id"]]=dict(rule=d["rule"],case=d["case"],tests=proof,
                 verified=bool(proof) and all(a["result"]=="PASS" for a in proof))
-    values=list(report["regressions"].values())
+    values=[r for r in report["regressions"].values() if not r["tests"] or
+            any(a["check"] not in excluded for a in r["tests"])]
     report["metrics"]["decisions"]=[sum(d["verified"] for d in values),len(values)]
     if not source_ok:
         gaps.append("原話與承諾尚待計畫審查")
@@ -171,7 +180,7 @@ def matrix(work, status):
         event = last(active,stage)
         if event and (stage=="plan-review" or event["subject"]==status.get("review_subject")):
             rec = archived(work,event["proof"])
-            report[stage] = dict(mode=rec["mode"],reason=rec.get("reason"),proof=event["proof"],verdict=event["verdict"])
+            report[stage] = dict(mode=rec["mode"],delegation=rec.get("delegation"),reason=rec.get("reason"),proof=event["proof"],verdict=event["verdict"])
             if rec.get("grouped"):
                 report[stage]["groups"]={key:dict(proof=r["proof"],subject=r["subject"],
                     reused_from=r.get("reused_from"),ids=list(r["note"]["evidence"]),
@@ -222,6 +231,11 @@ def markdown(report):
              f"**{report['state']}** · {report['phase']}　此份快照只適用於下列版本。即時結果請執行 trace。",
              "",f"計畫版本 {report.get('revision','待發布')}","",f"產品版本 {report.get('subject','待實作')}","",
              "[開發計畫](PLAN.md) · [驗收情境](scenarios.json)", ""]
+    if report.get("exclusions"):
+        lines += ["## 未驗證項目", "", report.get("message","待實測"), ""]
+        for item in report["exclusions"]:
+            lines += [f"- {item['case']} · {item['check']} · {item['category']}　{cell(item['reason'])}"]
+        lines.append("")
     for stage,label in (("plan-review","計畫審查"),("implementation-review","實作審查")):
         if stage in report:
             rev = report[stage]
@@ -230,7 +244,7 @@ def markdown(report):
                 for key,group in rev["groups"].items():
                     reused = "沿用 " + group["reused_from"] if group["reused_from"] else "本版"
                     lines.append(f"  - [{key}]({group['proof']})　{reused}　"+ "、".join(group["ids"]))
-    labels = dict(architecture="代表情境與 C1～C3",code_map="C4 元件與直接相依",language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
+    labels = dict(in_scope="可驗證範圍內的承諾",architecture="代表情境與 C1～C3",code_map="C4 元件與直接相依",language="詞彙核定",decisions="決議回歸",sources="原話審查",implementation="實作審查",changes="差異反查",evidence="承諾實證",faults="產品反例",runtime="執行期觀測")
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
@@ -306,5 +320,5 @@ def publish(work,report):
     if file.exists():
         raw = file.read_bytes().replace(b"\r\n",b"\n")
         header,_,old = raw.partition(b"\n")
-        require(header==f"<!-- harness-v6 {digest(old)} -->".encode(),"TRACEABILITY.md 有手動修改，請先另存")
-    write(file,f"<!-- harness-v6 {digest(body)} -->\n".encode()+body)
+        require(header==f"<!-- harness-v7 {digest(old)} -->".encode(),"TRACEABILITY.md 有手動修改，請先另存")
+    write(file,f"<!-- harness-v7 {digest(body)} -->\n".encode()+body)

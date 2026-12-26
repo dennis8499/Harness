@@ -1,0 +1,799 @@
+{
+  "release": "7.0.0",
+  "sha256": {
+    "harness-example-7.0.0.zip": "435266468c83ae873fcdd1dabaa60cb39947d0459c2b95adb0b1601706746f9e",
+    "harness-skill-7.0.0.zip": "68bd2db7d66b0c1f43d157d2e97d30c11843bd46c00d310cefd70fcc6282818d",
+    "harness-workflow-7.0.0.vsix": "5ac9de8c877381df951e7696e410b0a080b9380c46126d06429dbf68cf9c9cc1"
+  },
+  "windows": {
+    "python": "3.14.7",
+    "passed": [
+      "test_architecture.Architecture.test_malformed_inputs_unconnected_nodes_and_missing_coverage",
+      "test_architecture.Architecture.test_projection_is_derived_from_endpoints",
+      "test_architecture.Architecture.test_untrusted_labels_cannot_close_a_mermaid_block",
+      "test_architecture.Lifecycle.test_code_map_requires_real_declaration_direction_anchor_and_test",
+      "test_architecture.Lifecycle.test_dynamic_dependency_requires_runtime_observation",
+      "test_architecture.Lifecycle.test_old_draft_missing_architecture_cannot_be_approved",
+      "test_architecture.Lifecycle.test_plan_review_requires_architecture_and_fresh_evidence",
+      "test_architecture.Lifecycle.test_success_only_cannot_hide_rejection_under_same_acceptance",
+      "test_bootstrap.Setup.test_bad_interpreter_preserves_owned_environment",
+      "test_bootstrap.Setup.test_cache_identity_separates_projects",
+      "test_bootstrap.Setup.test_cache_in_workspace_is_rejected",
+      "test_bootstrap.Setup.test_empty_project_creates_real_isolated_python_without_system_packages",
+      "test_bootstrap.Setup.test_existing_env_does_not_require_installer_or_network",
+      "test_bootstrap.Setup.test_import_failure_only_retries_once",
+      "test_bootstrap.Setup.test_missing_or_wrong_version_uses_exported_hashes_and_target_python",
+      "test_bootstrap.Setup.test_setup_failure_cannot_execute_model_or_claim_success",
+      "test_bootstrap.Setup.test_status_bypasses_install_and_setup_only_skips_verifier",
+      "test_bootstrap.Setup.test_timeout_and_exit_status_propagate_to_verifier_in_target_project",
+      "test_bootstrap.Setup.test_unowned_directory_is_untouched",
+      "test_bootstrap.Setup.test_uv_installs_with_local_pip_even_if_global_uv_exists",
+      "test_bootstrap.Setup.test_uv_pip_config_is_disabled_only_for_install",
+      "test_bootstrap.Setup.test_uv_requires_local_executable_and_locked_version",
+      "test_bootstrap.Setup.test_workspace_environment_is_never_used_or_modified",
+      "test_bootstrap.Setup.test_workspace_interpreter_is_rejected_before_execution",
+      "test_consistency.Consistency.test_git_subfolder_index_head_and_uncommitted_text",
+      "test_consistency.Consistency.test_human_case_coverage_and_result",
+      "test_consistency.Consistency.test_json_target_must_be_assertion_not_skip_or_error",
+      "test_consistency.Consistency.test_non_git_scope_distinct_hunks_binary_and_lost_baseline",
+      "test_consistency.Consistency.test_sensitive_local_text_never_cached",
+      "test_consistency.Consistency.test_trx_assertion_message_and_complete_counters",
+      "test_contract4.Contract.test_approved_path_does_not_explain_an_extra_notification_or_deletion",
+      "test_contract4.Contract.test_legacy_refused_without_writing",
+      "test_contract4.Contract.test_orphans_and_missing_rollback",
+      "test_contract4.Contract.test_required_tests_cannot_be_replaced_by_counts",
+      "test_environment.Preflight.test_environment_absent_docker_only_blocks_declared_integration",
+      "test_environment.Preflight.test_environment_cache_venv_and_dry_command",
+      "test_environment.Preflight.test_environment_cli_read_only_views",
+      "test_environment.Preflight.test_environment_dotnet_unit_and_container_project",
+      "test_environment.Preflight.test_environment_sdk_probe_is_fixed_and_never_uses_local_binary",
+      "test_environment.Preflight.test_environment_task_check_rejects_unknown_and_outside_paths",
+      "test_environment.Preflight.test_feature_validation_uses_user_environment",
+      "test_environment.Preflight.test_inherited_custom_tool_environment_is_visible",
+      "test_feature_map.RuntimeEvidence.test_failed_assertion_keeps_actual_readings_and_cannot_pass",
+      "test_feature_map.RuntimeEvidence.test_lifecycle_missing_wrong_correct_stale",
+      "test_feature_map.RuntimeEvidence.test_mapping",
+      "test_feature_map.RuntimeEvidence.test_retry_evidence_does_not_leak_between_cases",
+      "test_feature_map.RuntimeEvidence.test_strict_results_and_no_unapproved_text",
+      "test_gate.Matrix.test_G01_G13_cli_matrix_and_invalidation",
+      "test_gate.Matrix.test_G13_invalid_arguments",
+      "test_gate.Matrix.test_X04_multirepo_subdirectory_dirty_and_partial",
+      "test_guards.Regression.test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow",
+      "test_guards.Regression.test_R09_bad_import_controls",
+      "test_guards.Regression.test_R10_R11_R12_paths_ambiguity_and_catalog",
+      "test_language.Language.test_conflicts_separate_contexts_and_invalid_evidence",
+      "test_language.Language.test_direct_contract_declarations_and_new_route_detected_after_edit",
+      "test_language.Language.test_direct_execution_never_runs_model_or_creates_a_plan_while_pending",
+      "test_language.Language.test_draft_must_inventory_and_explain_no_domain",
+      "test_language.Language.test_every_item_has_an_individual_revision_bound_decision",
+      "test_language.Language.test_identically_spelled_fields_have_separate_owners_across_layers",
+      "test_language.Language.test_new_api_dto_symbol_enum_and_unapproved_mapping_block_existing_design",
+      "test_language.Language.test_no_overwrite_on_shared_alias_conflict",
+      "test_language.Language.test_rejection_reopens_only_the_changed_alias",
+      "test_language.Language.test_revision_propagates_to_scenarios_designs_and_checks",
+      "test_language.Language.test_separate_publication_consent_reuse_and_snapshot_isolation",
+      "test_language.Language.test_sheet_and_glossary_share_meaning_and_distinctions",
+      "test_language.Language.test_wrong_source_and_manually_filled_sheet",
+      "test_layout.ProjectLayout.test_git_tracks_work_and_terms_but_snapshot_omits_managed_files",
+      "test_layout.ProjectLayout.test_hypothesis_uses_a_fresh_cache_per_run",
+      "test_layout.ProjectLayout.test_legacy_v6_cannot_be_opened_or_shadowed",
+      "test_layout.ProjectLayout.test_preview_and_status_leave_no_project_changes",
+      "test_layout.ProjectLayout.test_product_challenge_reads_scenarios_from_new_relative_path",
+      "test_layout.ProjectLayout.test_project_link_cannot_redirect_writes",
+      "test_layout.ProjectLayout.test_updates_back_up_managed_installation_only",
+      "test_planning_recovery.Planning.test_17_language_approvals_then_only_changes",
+      "test_planning_recovery.Planning.test_answered_questions_do_not_send_agent_back_to_discovery",
+      "test_planning_recovery.Planning.test_batch_approval_is_bound_to_presented_terms_not_technical_changes",
+      "test_planning_recovery.Planning.test_compact_cli",
+      "test_planning_recovery.Planning.test_doctor_groups_actionable_issues_without_writes",
+      "test_planning_recovery.Planning.test_exact_original_and_free_reply",
+      "test_planning_recovery.Planning.test_external_evidence_and_incomplete_input_stay_distinct",
+      "test_planning_recovery.Planning.test_html_and_snapshot_scaffold",
+      "test_planning_recovery.Planning.test_legacy_rows_cannot_be_covered_by_a_heading_alone",
+      "test_planning_recovery.Planning.test_mixed_batch_must_distinguish_status_and_references",
+      "test_planning_recovery.Planning.test_question_numbers_survive_reordering",
+      "test_planning_recovery.Planning.test_review_with_59_html_rows_and_three_resumes",
+      "test_planning_recovery.Planning.test_typed_case_conflicts_and_bad_scope",
+      "test_product_evidence.ProductEvidence.test_fresh_trx_per_run_english_chinese_multi_and_baseline",
+      "test_product_evidence.ProductEvidence.test_generic_project_adapter_has_to_emit_actual_names",
+      "test_product_evidence.ProductEvidence.test_incomplete_failed_duplicate_and_malformed_trx_cannot_pass",
+      "test_product_evidence.ProductEvidence.test_mapping_and_report_must_be_complete",
+      "test_product_evidence.ProductEvidence.test_original_37_tests_and_count_only_are_not_case_evidence",
+      "test_product_evidence.ProductEvidence.test_unittest_description_cannot_steal_next_result",
+      "test_product_evidence.ProductEvidence.test_unittest_verbose_method_descriptions_and_outcomes",
+      "test_recovery65.Groups.test_958_ids_59_uat_71_cases_and_53_pending",
+      "test_recovery65.Groups.test_compact_does_not_hide_pending_questions",
+      "test_recovery65.Groups.test_fragment_observations_are_exclusive_and_bounded",
+      "test_recovery65.Groups.test_grouped_implementation_and_old_observation",
+      "test_recovery65.Groups.test_inspect_and_test_scope",
+      "test_recovery65.Groups.test_missing_risk_tamper_and_stale",
+      "test_recovery65.Groups.test_old_assertions_cannot_disappear_after_a_green_run",
+      "test_recovery65.Groups.test_preflight_namespace_project_and_symbol",
+      "test_recovery65.Groups.test_python_assertion_digest_is_portable",
+      "test_recovery65.Groups.test_resume_and_ready",
+      "test_recovery65.Groups.test_technical_replan_and_changed_business",
+      "test_recovery65.Instructions.test_no_accidental_start",
+      "test_start_instruction.StartInstruction.test_case_01",
+      "test_start_instruction.StartInstruction.test_case_02",
+      "test_start_instruction.StartInstruction.test_case_03",
+      "test_start_instruction.StartInstruction.test_case_04",
+      "test_start_instruction.StartInstruction.test_case_05",
+      "test_start_instruction.StartInstruction.test_case_06",
+      "test_start_instruction.StartInstruction.test_case_07",
+      "test_start_instruction.StartInstruction.test_case_08",
+      "test_start_instruction.StartInstruction.test_case_09",
+      "test_start_instruction.StartInstruction.test_case_10",
+      "test_start_instruction.StartInstruction.test_case_11",
+      "test_start_instruction.StartInstruction.test_case_12",
+      "test_start_instruction.StartInstruction.test_case_13",
+      "test_start_instruction.StartInstruction.test_case_14",
+      "test_start_instruction.StartInstruction.test_case_15",
+      "test_start_instruction.StartInstruction.test_case_16",
+      "test_static_checks.Syntax.test_S01_python",
+      "test_static_checks.Syntax.test_S02_csharp",
+      "test_static_checks.Syntax.test_S03_symbols_and_dto",
+      "test_static_checks.Syntax.test_S04_old_line_moved_and_duplicate",
+      "test_static_checks.Syntax.test_S05_direct_imports",
+      "test_static_checks.Syntax.test_S06_dynamic",
+      "test_static_checks.Syntax.test_S08_fail_closed",
+      "test_static_checks.Syntax.test_S11_legacy",
+      "test_static_checks.Workflow.test_S07_dynamic_current_evidence",
+      "test_static_checks.Workflow.test_S08_S09_S12_preflight_and_cli",
+      "test_static_checks.Workflow.test_S10_observation_changed",
+      "test_v2.V2.test_existing_product_cannot_masquerade_as_greenfield",
+      "test_v2.V2.test_local_baseline_runs_only_on_request_and_is_version_bound",
+      "test_v2.V2.test_mismatched_gherkin_is_rejected_at_publication",
+      "test_v2.V2.test_missing_source_clause_blocks_plan",
+      "test_v2.V2.test_mutation_proof_cannot_hide_behind_pending_manual_case",
+      "test_v2.V2.test_mutation_runtime_errors_and_stale_mutants",
+      "test_v2.V2.test_mutation_timeout_and_incomplete_observations",
+      "test_v2.V2.test_publication_is_restartable_across_three_files",
+      "test_v2.V2.test_replan_expansion_preserves_original_and_requires_fresh_review",
+      "test_v2.V2.test_replan_keeps_original_baseline_and_approved_changes",
+      "test_v2.V2.test_request_disposition_and_manual_pending",
+      "test_v2.V2.test_required_scenarios_mutants_and_consumer_coverage",
+      "test_v2.V2.test_review_requires_cases_checks_rederivation_and_all_artifacts",
+      "test_v2.V2.test_same_revision_external_baseline_for_refactor",
+      "test_v2.V2.test_smoke_kills_four_faults_and_exports_five_cases",
+      "test_v2.V2.test_survivors_fail_and_cannot_be_reviewed",
+      "test_v3.Intake.test_all_formats_order_locations_redaction_and_form_controls",
+      "test_v3.Intake.test_cli_preview_then_change_rejected_before_writing",
+      "test_v3.Intake.test_email_masking_and_source_offsets",
+      "test_v3.Intake.test_external_file_snapshot_is_portable",
+      "test_v3.Intake.test_input_limit_is_checked_before_masking",
+      "test_v3.Intake.test_invalid_files_and_no_text",
+      "test_v3.Intake.test_masking_large_email_candidates",
+      "test_v3.V3.test_common_wrong_design_is_caught_by_oracle_and_models",
+      "test_v3.V3.test_cross_layer_scenarios_reach_product_acceptance",
+      "test_v3.V3.test_empty_project_with_imported_spec_and_new_file",
+      "test_v3.V3.test_enum_witness_distinguishes_real_contracts_in_both_directions",
+      "test_v3.V3.test_enum_witness_obeys_remaining_domain_and_reports_exhaustion",
+      "test_v3.V3.test_mapped_enum_and_non_bijective_conversion",
+      "test_v3.V3.test_missing_evidence_symbol_task_and_layer",
+      "test_v3.V3.test_name_type_required_enum_null_and_physical_type",
+      "test_v3.V3.test_no_db_and_reused_api_in_a_second_repo",
+      "test_v3.V3.test_publication_restart_and_preserve_edits",
+      "test_v3.V3.test_real_engines_publish_review_protect_and_invalidate",
+      "test_v3.V3.test_shrunk_db_returns_51_chars_even_for_storage_only",
+      "test_v3.V3.test_source_conflict_waits_for_decision",
+      "test_v3.V3.test_stale_or_forged_design_evidence",
+      "test_v3.V3.test_traceability_case_edits_removals_and_renames_include_old_and_new_links",
+      "test_v3.V3.test_ui_only_and_manual_observation_still_publish_all_layers",
+      "test_v5.Business.test_answer_requires_fresh_origin_and_a_real_regression",
+      "test_v5.Business.test_bounded_generators_and_order",
+      "test_v5.Business.test_case_cannot_claim_unrelated_notification_or_missing_boundary",
+      "test_v5.Business.test_decision_must_match_response_and_observed_mutant",
+      "test_v5.Business.test_field_specific_space_policies_do_not_apply_to_other_fields",
+      "test_v5.Business.test_mentioning_spaces_does_not_set_a_policy",
+      "test_v5.Business.test_missing_effect_and_scope_bypass",
+      "test_v5.Business.test_model_collapse_and_wrong_decision",
+      "test_v5.Business.test_partial_sheet_dependencies_and_conflicting_reply",
+      "test_v5.Business.test_passing_case_does_not_authorize_its_own_business_rule",
+      "test_v5.Business.test_question_and_conflict_require_confirmation",
+      "test_v5.Business.test_questions_work_without_a_plan_or_model",
+      "test_v5.Business.test_same_source_link_does_not_cover_new_clause",
+      "test_v5.Business.test_stale_mutation_evidence",
+      "test_v5.SpaceRules.test_explicit_and_unresolved_forms",
+      "test_v5.SpaceRules.test_field_policies_are_scoped",
+      "test_v7.Contract.test_edit_and_review_boundaries",
+      "test_v7.Contract.test_exclusion_lifecycle_and_observed_failure",
+      "test_v7.Contract.test_gherkin_before_architecture",
+      "test_v7.Contract.test_legacy_is_never_a_v7_gate",
+      "test_v7.Contract.test_max_plan_and_implementation_receipts",
+      "test_v7.Contract.test_nullable_is_not_a_question_or_permission",
+      "test_v7.Contract.test_precheck_and_model_coverage",
+      "test_v7.Contract.test_real_mtp_assertion_only",
+      "test_v7.Contract.test_replan_existing_design_retains_original_failure_only",
+      "test_v7.Contract.test_replan_uses_only_unchanged_initial_proof",
+      "test_v7.Contract.test_republish_after_failed_run_protects_manual_edits",
+      "test_v7.Contract.test_shouldly_loss_among_other_assertions",
+      "test_v7.Contract.test_staged_gate_rejects_a_partial_commit",
+      "test_v7.Contract.test_supplement_reopens_discovery_without_authorization",
+      "test_v7.Contract.test_visible_partial_result",
+      "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+      "test_v7.ReviewEffort.test_max_preserves_delegation_requirements",
+      "test_verify.Integrity.test_checkout_crlf_is_not_a_human_edit",
+      "test_verify.Integrity.test_crosshair_requires_each_post_line_exactly_once_including_helpers",
+      "test_verify.Integrity.test_first_publication_and_revisions_recover_after_each_write_failure",
+      "test_verify.Integrity.test_interrupted_retry_does_not_overwrite_human_changes",
+      "test_verify.Integrity.test_interruption_after_all_writes_still_requires_recovery",
+      "test_verify.Integrity.test_local_helper_changes_invalidate_receipts",
+      "test_verify.Integrity.test_model_exception_is_a_failure_but_strategy_error_is_not",
+      "test_verify.Integrity.test_nested_helper_cannot_be_hidden_by_a_source_with_the_same_name",
+      "test_verify.Integrity.test_rerun_for_custom_work_uses_system_launcher",
+      "test_verify.Integrity.test_rerun_preserves_timeout",
+      "test_verify.Integrity.test_same_timestamp_and_length_cannot_reuse_cached_model",
+      "test_verify.Integrity.test_shrunk_baseline_exception_survives_publication",
+      "test_verify.Integrity.test_status_recomputes_forged_manual_pass_and_rejects_duplicates",
+      "test_verify.Integrity.test_unreachable_baseline_contract_blocks_verification",
+      "test_verify.ModelIsolation.test_case_helpers_can_share_verifier_module_names",
+      "test_verify.ModelIsolation.test_implicit_contract_allowed_for_baseline_and_helper_only",
+      "test_verify.ModelIsolation.test_implicit_contract_needs_one_confirmation_on_definition",
+      "test_verify.PublishedEvidence.test_automated_failure_cannot_be_promoted_by_editing_results",
+      "test_verify.PublishedEvidence.test_old_reconciliation_failure_must_still_apply",
+      "test_verify.PublishedEvidence.test_reconciliation_failure_includes_verifier_fingerprint",
+      "test_verify.PublishedEvidence.test_rehashing_an_inconsistent_artifact_does_not_make_it_valid",
+      "test_verify.PublishedEvidence.test_saved_rerun_command_is_independent_of_status_installation",
+      "test_verify.PublishedEvidence.test_suppressed_counterexample_is_detected_even_with_matching_hash",
+      "test_verify.ReportFormatting.test_cell_escapes_markdown_table_boundaries",
+      "test_verify.Work.test_bug_requires_reproduction_and_unchanged_behaviour",
+      "test_verify.Work.test_cli_invalidates_changed_source",
+      "test_verify.Work.test_crosshair_missing_checks_are_not_success",
+      "test_verify.Work.test_crosshair_partial_coverage_and_exit_zero",
+      "test_verify.Work.test_decisions_and_evidence_resume",
+      "test_verify.Work.test_engine_timeouts_do_not_pass",
+      "test_verify.Work.test_manual_edits_are_not_overwritten",
+      "test_verify.Work.test_missing_receipts_do_not_pass",
+      "test_verify.Work.test_nested_json_values_require_matching_types",
+      "test_verify.Work.test_real_engines_and_document",
+      "test_verify.Work.test_reconcile_both_directions",
+      "test_verify.Work.test_refactor_compares_the_old_function",
+      "test_verify.Work.test_repeated_transfer_balanced_per_transaction_and_unit",
+      "test_verify.Work.test_status_rechecks_the_receipts",
+      "test_verify.Work.test_unbalanced_generated_postings_fail",
+      "test_verify.Work.test_wrong_target_fails_generated_inputs_and_symbolic_execution",
+      "test_verify.Work.test_z3_conflict_is_not_vacuous_proof",
+      "test_workflow.Case.test_allowed_rename_survives_original_source_removal",
+      "test_workflow.Case.test_artifacts_must_be_explicit_and_bounded_without_git",
+      "test_workflow.Case.test_brief_resume_and_summary_do_not_promote_decisions_or_change_files",
+      "test_workflow.Case.test_bugfix_ui_needs_baseline_and_control",
+      "test_workflow.Case.test_changed_plan_and_corrupt_log",
+      "test_workflow.Case.test_changed_source_allowed_only_in_declared_scope",
+      "test_workflow.Case.test_cross_revision_closure_requires_evidence_and_nonblockers_can_wait",
+      "test_workflow.Case.test_decisions_do_not_grant_permission_and_revision_must_match",
+      "test_workflow.Case.test_dry_install_preserves_neighbor_and_local_edits",
+      "test_workflow.Case.test_explain_scope_and_invalid_draft_before_replanning",
+      "test_workflow.Case.test_follow_up_replies_preserve_blocked_plan_until_replanned_and_reviewed",
+      "test_workflow.Case.test_fresh_python_bytecode_required",
+      "test_workflow.Case.test_git_snapshot_tracks_untracked_and_staged",
+      "test_workflow.Case.test_git_subdirectory_scope_build_churn_and_tracked_output",
+      "test_workflow.Case.test_greenfield_initialization_and_status_pure",
+      "test_workflow.Case.test_human_receipt_and_source_freshness",
+      "test_workflow.Case.test_incomplete_receipt_cannot_be_postponed",
+      "test_workflow.Case.test_independent_checks_continue_on_missing_service_but_stop_on_input_change",
+      "test_workflow.Case.test_interrupted_publication_recovers_without_overwriting_edits",
+      "test_workflow.Case.test_legacy_begin_without_authorization_never_changes_resume_target",
+      "test_workflow.Case.test_legacy_git_subdirectory_replan_preserves_old_snapshot",
+      "test_workflow.Case.test_mechanical_review_list_cannot_substitute_for_judgment",
+      "test_workflow.Case.test_multirepo_consumer",
+      "test_workflow.Case.test_no_implementation_without_review_and_authorization",
+      "test_workflow.Case.test_no_silent_overwrite",
+      "test_workflow.Case.test_only_deferred_observations_can_be_planned",
+      "test_workflow.Case.test_only_direct_message_can_be_used_as_an_initial_grant",
+      "test_workflow.Case.test_orphans_dependencies_and_path_bounds",
+      "test_workflow.Case.test_pending_spec_invalidates_product_gate",
+      "test_workflow.Case.test_preflight_refuses_started_or_legacy_projects",
+      "test_workflow.Case.test_preplan_status_returns_to_earliest_gap",
+      "test_workflow.Case.test_real_example_to_retrospective",
+      "test_workflow.Case.test_replan_after_product_changes_keeps_origin",
+      "test_workflow.Case.test_rerun_invalidates_review_even_on_same_source",
+      "test_workflow.Case.test_revisions_have_separate_review_limits",
+      "test_workflow.Case.test_status_views_do_not_recover_pending_publication_or_corrupt_history",
+      "test_workflow.Case.test_zero_skipped_and_ambiguous_counts"
+    ],
+    "skipped": [
+      "test_bootstrap.Setup.test_shared_cache_directory_is_rejected",
+      "test_guards.Regression.test_R12_symlink"
+    ]
+  },
+  "linux": {
+    "source": "harness-skill-7.0.0.zip",
+    "network": "none",
+    "passed": {
+      "3.11.18": [
+        "test_bootstrap.Setup.test_shared_cache_directory_is_rejected",
+        "test_guards.Regression.test_R12_symlink",
+        "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+        "test_v7.ReviewEffort.test_max_preserves_delegation_requirements"
+      ],
+      "3.12.16": [
+        "test_bootstrap.Setup.test_shared_cache_directory_is_rejected",
+        "test_guards.Regression.test_R12_symlink",
+        "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+        "test_v7.ReviewEffort.test_max_preserves_delegation_requirements"
+      ],
+      "3.13.18": [
+        "test_bootstrap.Setup.test_shared_cache_directory_is_rejected",
+        "test_guards.Regression.test_R12_symlink",
+        "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+        "test_v7.ReviewEffort.test_max_preserves_delegation_requirements"
+      ],
+      "3.14.11": [
+        "test_bootstrap.Setup.test_shared_cache_directory_is_rejected",
+        "test_guards.Regression.test_R12_symlink",
+        "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+        "test_v7.ReviewEffort.test_max_preserves_delegation_requirements"
+      ]
+    },
+    "extra_dependencies": "Read-only mounts of gherkin and typing_extensions from the validated Harness environment."
+  },
+  "node": {
+    "version": "v24.21.0",
+    "passed": [
+      "specification command: cancel, run, retain historical work and fail closed at preflight",
+      "intake panel previews multiple sources, rejects stale content and hands off by ID",
+      "explicit grant, replan preview and product test stages stay separate",
+      "workspace IDs must be single safe components",
+      "workspace IDs agree with the Python CLI on reserved names and boundaries",
+      "preflight, install, create fixture and read status in real Python",
+      "package declares a matching handler for each palette command",
+      "read-only diagnostics return blocked reports without enabling a write command",
+      "X02 gate validates identity, schema, verdict and exit code"
+    ]
+  },
+  "vsix": {
+    "vscode": "1.151.1",
+    "extension": "7.0.0",
+    "trusted": true,
+    "commands": 38,
+    "install": "install",
+    "engines": [
+      "reconcile PASS",
+      "z3 PASS",
+      "hypothesis PASS",
+      "crosshair PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "contract PASS",
+      "contract PASS",
+      "contract PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "semantics PASS"
+    ],
+    "plan": "PENDING",
+    "delivery": "DRAFT",
+    "pendingGroups": 17,
+    "checklist": 38,
+    "language": 3,
+    "scenarios": 5,
+    "newCommands": {
+      "guards": true,
+      "publishPreview": true,
+      "gate": "UNVERIFIED",
+      "lint": "TECH"
+    },
+    "contracts": {
+      "FE-1": "PASS",
+      "BE-1": "PASS",
+      "DB-1": "PASS"
+    },
+    "memberCases": 19,
+    "ok": true,
+    "vsix_sha256": "5ac9de8c877381df951e7696e410b0a080b9380c46126d06429dbf68cf9c9cc1",
+    "exit": 0
+  },
+  "examples": [
+    {
+      "project": "member",
+      "state": "COMPLETE",
+      "tests": 36,
+      "metrics": {
+        "sources": [
+          2,
+          2
+        ],
+        "implementation": [
+          8,
+          8
+        ],
+        "changes": [
+          6,
+          6
+        ],
+        "evidence": [
+          8,
+          8
+        ],
+        "faults": [
+          8,
+          8
+        ],
+        "architecture": [
+          4,
+          4
+        ],
+        "code_map": [
+          6,
+          6
+        ],
+        "runtime": [
+          8,
+          8
+        ],
+        "language": [
+          4,
+          4
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "c719cb90f6e8055c6db4766fe34b7dbda06e5dada53ff0e13771975c33a4cfe0",
+      "subject": "9d01d895e579643132e79d20398b6954db9a2a717569b3f05a7e71bf36d531ea"
+    },
+    "dead rollback assertion: 36 passed, FAULT-6 blocked",
+    "unreviewed notification: 36 passed, 8 faults detected, missing CHANGE blocked",
+    {
+      "project": "transfer",
+      "state": "COMPLETE",
+      "tests": 5,
+      "metrics": {
+        "sources": [
+          3,
+          3
+        ],
+        "implementation": [
+          3,
+          3
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          3,
+          3
+        ],
+        "faults": [
+          3,
+          3
+        ],
+        "architecture": [
+          4,
+          4
+        ],
+        "code_map": [
+          2,
+          2
+        ],
+        "runtime": [
+          0,
+          0
+        ],
+        "language": [
+          3,
+          3
+        ],
+        "decisions": [
+          0,
+          0
+        ]
+      },
+      "revision": "2b7441f546cc67739bb81db988962ecfb293da22c1ea83779172f2c93c0026d1",
+      "subject": "0cb4bf7c9f853d0f5cc5378095bef1bc394938f271155642f0238c220417bae2"
+    },
+    "retry: question -> simulated answer -> fixed regression",
+    {
+      "project": "retry",
+      "state": "COMPLETE",
+      "tests": 2,
+      "metrics": {
+        "sources": [
+          1,
+          1
+        ],
+        "implementation": [
+          2,
+          2
+        ],
+        "changes": [
+          2,
+          2
+        ],
+        "evidence": [
+          2,
+          2
+        ],
+        "faults": [
+          2,
+          2
+        ],
+        "architecture": [
+          4,
+          4
+        ],
+        "code_map": [
+          2,
+          2
+        ],
+        "runtime": [
+          8,
+          8
+        ],
+        "language": [
+          3,
+          3
+        ],
+        "decisions": [
+          1,
+          1
+        ]
+      },
+      "revision": "b7dfbff67c429463247a00f230dc4d062db36227d200683999f5fda8cf225916",
+      "subject": "6ee3e4a519934b7461db608162d5158844dbc852972e69c6d47cf0ed69ab7726"
+    },
+    "notification: red -> 37 tests, 9 faults, COMPLETE, sample publication refused",
+    "language: four business approvals pending, two bounded contexts",
+    "member reopened PENDING",
+    "transfer reopened PENDING",
+    "retry reopened PENDING",
+    "notification reopened PENDING"
+  ],
+  "gate": [
+    "B03 6.1.0 language WAITING_DECISION DRAFT",
+    "B03 6.1.0 member PENDING DRAFT",
+    "B03 6.2.0 language WAITING_DECISION DRAFT",
+    "B03 6.2.0 member PENDING DRAFT",
+    "B03 6.2.1 language WAITING_DECISION DRAFT",
+    "B03 6.2.1 member PENDING DRAFT",
+    "B03 6.4.0 language WAITING_DECISION DRAFT",
+    "B03 6.4.0 member PENDING DRAFT",
+    "B03 6.5.0 language WAITING_DECISION DRAFT",
+    "B03 6.5.0 member PENDING DRAFT",
+    "B03 7.0.0 language WAITING_DECISION DRAFT",
+    "B03 7.0.0 member PENDING DRAFT",
+    "X04 example: 0/1/2/3 and stale product, malformed JSON, inconsistent identity/verdict/exit refused"
+  ],
+  "partial_gate": [
+    {
+      "event": "retro",
+      "verdict": "PASS_WITH_EXCLUSIONS",
+      "exit": 0,
+      "case": "CASE-UI",
+      "message": "可驗證範圍通過，另有 1 項未驗證"
+    },
+    {
+      "event": "observe",
+      "verdict": "FAIL",
+      "exit": 1,
+      "case": "CASE-UI"
+    }
+  ],
+  "dialogue": [
+    "__main__.StageDialogue.test_delegated_examples_separate_execution_and_interpretation",
+    "__main__.StageDialogue.test_delegated_retries_keep_the_correct_actor",
+    "__main__.StageDialogue.test_example_actions_skip_source_prefaces",
+    "__main__.StageDialogue.test_harness_decisions_rework_and_endpoints",
+    "__main__.StageDialogue.test_harness_transitions_follow_the_phase_index",
+    "__main__.StageDialogue.test_logic_transitions_follow_the_diagnostic_steps",
+    "__main__.StageDialogue.test_openings_name_deliverables_for_each_endpoint",
+    "__main__.StageDialogue.test_partial_observations_are_not_filled_by_calculation",
+    "__main__.StageDialogue.test_progress_examples_vary_the_handoff",
+    "__main__.StageDialogue.test_results_pair_expectations_with_observations",
+    "__main__.StageDialogue.test_status_and_replay_have_their_own_unphased_handoffs",
+    "__main__.StageDialogue.test_unknown_results_stay_unverified",
+    "__main__.StageDialogue.test_unresolved_business_choice_prompts_for_an_answer"
+  ],
+  "review_effort": {
+    "before": {
+      "errors": [
+        "test_known_efforts_with_selected_and_inherited_models (test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models) (selection='selected', effort='max')",
+        "test_known_efforts_with_selected_and_inherited_models (test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models) (selection='host_default', effort='max')",
+        "test_max_plan_and_implementation_receipts (test_v7.Contract.test_max_plan_and_implementation_receipts)",
+        "test_resume_and_ready (test_recovery65.Groups.test_resume_and_ready)"
+      ]
+    },
+    "after": {
+      "passed": [
+        "test_v7.ReviewEffort.test_known_efforts_with_selected_and_inherited_models",
+        "test_v7.ReviewEffort.test_max_preserves_delegation_requirements",
+        "test_v7.Contract.test_max_plan_and_implementation_receipts",
+        "test_recovery65.Groups.test_resume_and_ready"
+      ]
+    },
+    "mode": "synthetic delegation records",
+    "archives": {
+      "models": [
+        "gpt-6-luna",
+        "gpt-6.3-astra"
+      ],
+      "stages": [
+        "plan-review",
+        "implementation-review"
+      ],
+      "selections": [
+        "selected",
+        "host_default"
+      ],
+      "cases_per_effort": 8,
+      "packages": {
+        "harness-skill-7.0.0.zip": {
+          "previous_sha256": "f99dd5c76e4987e13d5d7695a35ee960dbbe991bd9fd46f8b87dbae3d28f909b",
+          "updated_sha256": "68bd2db7d66b0c1f43d157d2e97d30c11843bd46c00d310cefd70fcc6282818d",
+          "changed_files": [
+            "skills/harness/references/release-7.md",
+            "skills/harness/references/workflow.md",
+            "skills/harness/scripts/independent.py",
+            "skills/harness/tests/test_recovery65.py",
+            "skills/harness/tests/test_v7.py"
+          ],
+          "accepted_before": {
+            "max": 0,
+            "xhigh": 8,
+            "unknown": 4,
+            "incorrect": 0
+          },
+          "accepted_after": {
+            "max": 8,
+            "xhigh": 8,
+            "unknown": 4,
+            "incorrect": 0
+          }
+        },
+        "harness-workflow-7.0.0.vsix": {
+          "previous_sha256": "a4fa5d10ebba6989a48b2487212dd80866fcd0a9a39e867142e6ded3991b1168",
+          "updated_sha256": "5ac9de8c877381df951e7696e410b0a080b9380c46126d06429dbf68cf9c9cc1",
+          "changed_files": [
+            "extension/skills/harness/references/release-7.md",
+            "extension/skills/harness/references/workflow.md",
+            "extension/skills/harness/scripts/independent.py",
+            "extension/skills/harness/tests/test_recovery65.py",
+            "extension/skills/harness/tests/test_v7.py"
+          ],
+          "accepted_before": {
+            "max": 0,
+            "xhigh": 8,
+            "unknown": 4,
+            "incorrect": 0
+          },
+          "accepted_after": {
+            "max": 8,
+            "xhigh": 8,
+            "unknown": 4,
+            "incorrect": 0
+          }
+        }
+      }
+    }
+  },
+  "package_checks": [
+    "43 artifacts verified, 138 identical Skill files",
+    "member 19 cases, 11 mutations, 8 product faults defined",
+    "transfer 5 cases, 4 mutations, 3 product faults defined",
+    "retry 2 cases, 2 mutations, 2 product faults defined",
+    "notification 19 cases, 11 mutations, 9 product faults defined",
+    "UL: 4 confirmations, partial reply, separate publication, stale replay blocked, 2 reused",
+    "UL: concurrent conflicting write refused, unrelated entries retained, original work pinned",
+    "CLI: explicit vs unresolved, sheet preservation, answer, stale replay blocked",
+    "Original vs solution: 6 member inputs, 2 retry sequences match the saved observations",
+    "Completed member 6.2.0: missing baseline blocked, original files restored, COMPLETE",
+    "Completed member 6.4.0: missing baseline blocked, original files restored, COMPLETE",
+    "Completed member 6.5.0: missing baseline blocked, original files restored, COMPLETE",
+    "Completed member 7.0.0: missing baseline blocked, original files restored, COMPLETE",
+    "1.0.0 21 files unchanged across 14 refusals",
+    "2.0.0 29 files unchanged across 14 refusals",
+    "3.0.0 28 files unchanged across 14 refusals",
+    "3.1.0 13 files unchanged across 14 refusals",
+    "3.2.0 13 files unchanged across 14 refusals",
+    "4.0.0 13 files unchanged across 14 refusals",
+    "5.0.0 14 files unchanged across 14 refusals",
+    "6.0.0 15 files unchanged across 14 refusals",
+    "6.0.0 installation backed up, old work intact, new work in .harness",
+    "X01/X06: 6.1 PENDING and COMPLETE, cancellation, conflict, interrupted upgrade, backup and restore",
+    "543 links resolved"
+  ],
+  "model_quality": {
+    "cli": "codex-cli 0.180.0",
+    "effort": "max",
+    "backend_identity_independently_verified": false,
+    "claims": "Blind synthetic checks using skill excerpts, model-selected inputs and common external replay.",
+    "sessions": 48,
+    "distinct_thread_hashes": 48,
+    "statuses": {
+      "INVALID": 4,
+      "OK": 44
+    },
+    "submitted": 142,
+    "excluded": 6,
+    "replayed": 136,
+    "runs_per_input": 2,
+    "independent_copy_identical": true,
+    "strict": {
+      "gpt-6-luna": {
+        "all": [
+          19,
+          24
+        ],
+        "harness": [
+          8,
+          12
+        ],
+        "verify-code-logic": [
+          11,
+          12
+        ],
+        "sensitivity_without_H05_H06": [
+          17,
+          20
+        ]
+      },
+      "gpt-6.3-astra": {
+        "all": [
+          22,
+          24
+        ],
+        "harness": [
+          10,
+          12
+        ],
+        "verify-code-logic": [
+          12,
+          12
+        ],
+        "sensitivity_without_H05_H06": [
+          18,
+          20
+        ]
+      }
+    },
+    "offline_regressions": [
+      "test_balanced_design_and_sealed_material",
+      "test_changed_policy_or_status_rejected_even_for_invalid_answers",
+      "test_correct_verdict_without_a_witness",
+      "test_deterministic_observations_and_exclusions",
+      "test_equal_total_wrong_destination",
+      "test_mixed_or_reused_session_rejected",
+      "test_offline_report_preserves_json_and_escapes_html",
+      "test_one_good_probe_does_not_repair_invalid_session",
+      "test_out_of_range_never_runs_as_model_input",
+      "test_public_output_only",
+      "test_published_trial_integrity",
+      "test_replay_slot_must_refer_to_the_actual_input",
+      "test_reservation_prevents_double_spending",
+      "test_unsupported_business_decision"
+    ],
+    "platforms": [
+      "Windows 3.14",
+      "Linux 3.11",
+      "Linux 3.12",
+      "Linux 3.13",
+      "Linux 3.14"
+    ],
+    "browser": {
+      "offline": true,
+      "rounds_by_models_checked": 48,
+      "export_verified": true,
+      "widths_px": [
+        320,
+        390,
+        700,
+        860,
+        1024,
+        1360
+      ]
+    },
+    "source_checksums": "model-quality-v7.0/results.json#sources",
+    "sha256": {
+      "model-quality-v7.0/manifest.json": "e0e02c708c60ad7d944447e635415d86d2e5c350bfc4418291ed445e188bd205",
+      "model-quality-v7.0/results.json": "5618768453fc941d490285f3f96184e0c581c1f46ccc95786d4a53b6a03781c9",
+      "model-quality-v7.0/index.html": "5998bfe737d09af426d97dc2d8b3ff0bca8283c6c2389b394e04b5d3df33bc1d",
+      "model-quality-v7.0/README.md": "07e8b4e5cb914a50fa64080be86e2571ca509a6364bf656a3392fe2ac7aea244"
+    }
+  }
+}

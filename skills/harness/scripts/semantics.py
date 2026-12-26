@@ -249,7 +249,7 @@ def _decision_gaps(plan,ledger,rules,claims,cases,acs,gaps,checks):
                 if not (200<=status<300 if d["outcome"]=="accept" else status>=400 and writes==0):
                     gaps.append(f"{key} 接受或拒絕的決議與回應及異動數不符")
         critical={c["id"] for c in links if c["risk"]!="standard"}
-        if critical:
+        if critical and not plan.get('_requirements_only'):
             f,check=faults.get(d.get("fault"),({},{}))
             if f.get("claim") not in critical or f.get("test") not in check.get("case_tests",{}).get(name,[]):
                 gaps.append(f"{key} 缺少 {name} 對應的關鍵產品反例")
@@ -316,7 +316,7 @@ def inspect(plan,ledger,checks=None):
                 evidence=[a["observe"] for check in plan.get("checks",[]) for a in check.get("assertions",[])
                           if selected.intersection(a["claims"]) and any(n in a["tests"] for n in
                               check.get("case_tests",{}).get(p["case"],[p["case"]]))]
-                if not any(re.search(terms,claims[c]["method"],re.I) for c in selected) or not any(
+                if not any(re.search(terms,claims[c]["method"],re.I) for c in selected) or not plan.get('_requirements_only') and not any(
                         re.search(terms,value,re.I) for value in evidence):
                     gaps.append(f"{key} 通知需有專屬承諾及可定位的通知觀測")
             if control and kind in ("space","wide","trim","retry","concurrency"):
@@ -334,6 +334,7 @@ def inspect(plan,ledger,checks=None):
         for name,ac in acs.items():
             if ac["id"] in passed and (name not in fixed or not isinstance(fixed[name],dict)
                     or not isinstance(fixed[name].get("args"),list) or "actual" not in fixed[name]
+                    or not equal(fixed[name].get("source_args"),cases[name]["args"])
                     or not equal(fixed[name]["actual"],cases[name]["expect"])):
                 gaps.append(f"{name} 缺少與預期相符的固定模型觀測")
         for probe in probes:

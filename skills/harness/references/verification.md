@@ -2,7 +2,9 @@
 
 在執行前依[反例探索](exploration.md)檢查原始輸入、控制組及預期。驗證結果的 semantics 提供實際模型固定觀測、問題及缺口。仍待決議時依[回填流程](questioning.md)交接。
 
-以 `.harness/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。可建模項目依工作建立三個模型驗證模組，另需錯誤版本。v6 依[三層開發契約](layers.md)提供各端設計，逐筆核對 contract 結果及獨立算例。範例只示範介面，不能當成其他任務的證據。
+以 `.harness/specs/<工作代號>/` 為工作目錄，其下 `verification/` 保存輸入與執行紀錄。`ledger.json` 欄位見[雙向對帳](double-entry.md)。可建模項目依工作建立三個模型驗證模組，另需錯誤版本。v7 依[三層開發契約](layers.md)提供各端設計，逐筆核對 contract 結果及獨立算例。範例只示範介面，不能當成其他任務的證據。
+
+參考[兩階段驗證](release-7.md)。架構資料未齊時，先以本輪 `VERIFIED_CASES` 核對 `verification/scenarios.json` 和 `verification/scenarios.feature`。計畫產生前應完成三層檢查並重驗。
 
 ## 建立模型
 
@@ -59,4 +61,4 @@
 
 `VERIFIED` 退出碼為 0。`FAILED` 為 1，先處理反例或對帳缺漏。`UNVERIFIED` 為 2，待補技術證據。`WAITING_DECISION` 為 3，待釐清決議。查看全部檢查及待決問題，規劃時仍需使用者補件或決定的項目一併列入[交接清單](questioning.md)。修訂 `ledger.json` 後重新產生開發文件。若有人工修改，先保留原稿，將決議合併回帳本再重跑。
 
-若發布中斷，`--status` 會回報 `UNVERIFIED`。保留 `verification/.publish-pending.json`，排除寫入問題後重跑驗證。只有三份產物各自仍符合中斷前或預計寫入的版本，才會繼續發布。若另有修改，請先備份並合併決議，將受影響的產物還原到記錄的版本再重跑。產物比對容許 Git 轉換 LF 與 CRLF。輸入和人工實證仍按原始位元組核對。
+若發布中斷，`--status` 會回報 `UNVERIFIED`。保留 `verification/.publish-pending.json`，排除寫入問題後重跑驗證。只有各份產物各自仍符合中斷前或預計寫入的版本，才會繼續發布。若另有修改，請先備份並合併決議，將受影響的產物還原到記錄的版本再重跑。產物比對容許 Git 轉換 LF 與 CRLF。輸入和人工實證仍按原始位元組核對。

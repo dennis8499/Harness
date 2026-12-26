@@ -52,6 +52,8 @@ def manifest(plan, ledger, report, revision, pending):
             item.update(route(ledger, ac, case))
             if "manual" in ac:
                 item["manual"] = ac["manual"]
+                if "exclusion" in ac:
+                    item["exclusion"] = ac["exclusion"]
                 if "before" in ac:
                     item["before"] = ac["before"]
             else:
@@ -70,6 +72,8 @@ def gherkin(title, data):
             tags.append("manual")
         if item["pending"]:
             tags.append("pending")
+        if item.get("exclusion"):
+            tags.append(item["exclusion"]["category"])
         lines += ["", "  " + " ".join("@" + tag for tag in tags),
                   f"  Scenario: {item['id']}　{line(item['title'])}",
                   f"    Given {line(item['given'])}"]
@@ -77,9 +81,20 @@ def gherkin(title, data):
             lines.append(f"    And 輸入 JSON {literal(item['args'])}")
         if "before" in item:
             lines.append(f"    And 舊版觀測 JSON {literal(item['before'])}")
-        lines += [f"    When {line(item['when'])}", f"    Then {line(item['then'])}"]
+        actions = item.get("steps") or [item["when"]]
+        lines.append("    When " + line(actions[0]))
+        lines.extend("    And " + line(action) for action in actions[1:])
+        if item["when"] != actions[-1]:
+            lines.append("    And 操作條件 " + line(item["when"]))
+        lines.append("    Then " + line(item["then"]))
         if "expect" in item:
             lines.append(f"    And 預期 JSON {literal(item['expect'])}")
+        for key in item["claims"]:
+            lines.append(f"    And 禁止 {key} " + line(data["claims"][key]["forbidden"]))
+        if "manual" in item:
+            lines.append("    And 人工觀測 " + line(item["manual"]))
+        if item.get("exclusion"):
+            lines.append("    And 未驗證條件 " + line(item["exclusion"]["reason"]))
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -146,7 +161,7 @@ def tables(plan, data, baselines, request=None):
         actual = literal(item["args"]) if "args" in item else "人工"
         expected = literal(item["expect"]) if "expect" in item else item["manual"]
         if item["pending"]:
-            expected += "（待實測）"
+            expected += "（待實測）" + item.get("exclusion", {}).get("reason","")
         scenario = " ／ ".join([item["feature"], item["risk"], item["given"],
                                " → ".join(item["steps"]), item["then"]])
         row = [item["id"], ", ".join([*item["req"], item["ac"], *item["claims"]]), scenario, actual, expected,

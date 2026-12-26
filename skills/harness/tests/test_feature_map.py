@@ -105,7 +105,7 @@ class RuntimeEvidence(unittest.TestCase):
         self.assertEqual(result["missing"], ["TEST-1"])
         self.assertEqual(f.op("gate", target="verify")["exit_code"], 2)
         path = f.root / "test_stock.py"
-        source = tw.TEST_SOURCE.replace("        self.assertEqual(sum", ADAPTER + "        self.assertEqual(sum")
+        source = tw.TEST_SOURCE.replace("        self.assertEqual(actual,", ADAPTER.replace("if (a, b, n)", "if actual is not None and (a, b, n)") + "        self.assertEqual(actual,")
         path.write_bytes(source.replace("observed=actual[0]", "observed=99").encode())
         failed = f.op("test", only=None)
         self.assertEqual(failed["failed"], ["TEST-1"])
@@ -113,6 +113,9 @@ class RuntimeEvidence(unittest.TestCase):
         self.assertEqual(f.op("summary")["checks"]["TEST-1"]["cases"]["CASE-01"], "FAILED")
         self.assertIn("99（預期 2）", tracing.markdown(f.op("trace")))
         path.write_bytes(source.encode())
+        (f.root/"stock.py").write_bytes((ASSETS/"stock.stub.txt").read_bytes())
+        f.op("test", only=None, stage="red")
+        (f.root/"stock.py").write_text(tw.PRODUCT, encoding="utf8")
         f.op("test", only=None, stage="green")
         self.assertEqual(f.op("trace")["metrics"]["runtime"], [0, 1])
         tested = f.op("test", only=None)

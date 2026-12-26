@@ -52,7 +52,7 @@ test('preflight, install, create fixture and read status in real Python',async t
   for (const name of ['docs','.verify-requirements']) await assert.rejects(fs.access(path.join(root,name)));
   assert.match(await fs.readFile(path.join(root,'.harness','.gitignore'),'utf8'),/\/backups\//);
   assert.equal(plan.request,req);
-  assert.equal(plan.version,6);
+  assert.equal(plan.version,7);
   assert.deepEqual(plan.source_map,[]);
   assert.equal((await invoke('workflow','status','job-1')).phase,'discovery');
   assert.equal((await invoke('workflow','example','demo')).state,'DRAFT');
@@ -109,6 +109,11 @@ test('X02 gate validates identity, schema, verdict and exit code',async t=>{
   const ok={schema:1,work:'demo',target:'verify',verdict:'PASS',exit_code:0,phase:'acceptance',
             revision:'b'.repeat(64),subject:'a'.repeat(64),reasons:[],next:null,state:'READY'};
   assert.equal((await simulate(0,ok)).verdict,'PASS');
+  const partial={...ok,verdict:'PASS_WITH_EXCLUSIONS',message:'可驗證範圍通過，另有 1 項未驗證',
+      exclusions:[{case:'CASE-01',check:'TEST-1',category:'ui',reason:'實機畫面'}]};
+  assert.equal((await simulate(0,partial)).verdict,partial.verdict);
+  for(const patch of [{exclusions:[]},{message:'全部通過'},{verdict:'PASS'},{exclusions:[{}]}])
+    await assert.rejects(simulate(0,{...partial,...patch}));
   for(const [index,verdict] of ['FAIL','UNVERIFIED','WAITING_DECISION'].entries()) {
     const code=index+1;
     assert.equal((await simulate(code,{...ok,verdict,exit_code:code,reasons:[{code:'TEST'}]})).verdict,verdict);

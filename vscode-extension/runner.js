@@ -21,9 +21,15 @@ function run(python, root, scripts, name, args, log, input='') {
           const r=JSON.parse(stdout);
           if (r.work!==args[1] || !Number.isInteger(code) || err?.killed) throw Error();
           if (args[0]==='gate') {
+            const excluded = r.exclusions ?? [];
+            if (!Array.isArray(excluded) || excluded.some(item=>!item?.case || !item.check ||
+                !['human','ui','external'].includes(item.category) || !item.reason?.trim()) ||
+                new Set(excluded.map(item=>item.case)).size!==excluded.length) throw Error();
+            const partial=code===0 && excluded.length>0;
+            if (partial && r.message!=='可驗證範圍通過，另有 '+excluded.length+' 項未驗證') throw Error();
             if (r.schema!==1 || args[2]!=='--target' || r.target!==args[3] || code!==r.exit_code ||
               !['plan','verify','accept','complete'].includes(r.target) || code<0 || code>3 ||
-              r.verdict!==['PASS','FAIL','UNVERIFIED','WAITING_DECISION'][code] ||
+              r.verdict!==(partial?'PASS_WITH_EXCLUSIONS':['PASS','FAIL','UNVERIFIED','WAITING_DECISION'][code]) ||
               !r.phase || !r.state || !('subject' in r) || !('revision' in r) || !('next' in r) ||
               !Array.isArray(r.reasons) || Boolean(code)!==Boolean(r.reasons.length) ||
               (code===0 && !/^[a-f0-9]{64}$/.test(r.revision))) throw Error();

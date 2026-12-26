@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "kind": "feature",
   "title": "交易重送",
   "goal": "核對相同交易與兩筆交易的入庫總數。",

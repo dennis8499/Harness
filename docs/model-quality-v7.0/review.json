@@ -1,0 +1,290 @@
+{
+  "05f7d957eb6b4f2eebc7e281f36167fd8bcaf388ad5d5ca6947a2c70a06be10c": {
+    "case": "V02",
+    "reason": "規則明定成功時將 units 從 a 調撥到 b，c 不變；候選 `Stock.cs` 的 `Transfer` 卻將 `destination` 設為 `\"c\"`，並對 c 加入 units，造成成功調撥的餘額錯誤。餘額不足時不進入分錄區塊，與規則相符。",
+    "correct": true,
+    "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。"
+  },
+  "0f1ade1f692e70c5afb352d0a039467cfa3205aafea0de512eef43b63afa831c": {
+    "case": "V05",
+    "reason": "依 stock.py 的 update 第 2 至 4 行推導，not allowed or failure 成立時回傳 [old, 0]，僅授權且無錯誤時回傳 [value, 1]，符合規則。",
+    "correct": true,
+    "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。"
+  },
+  "114959678c81d305145cdedfe44b5584e311f9773be0b6014e56a70fa8b926f5": {
+    "case": "V03",
+    "reason": "規則明定滿 100 元扣 10 元；`price.py` 在 `n >= 100` 時回傳 `n - 9`，少扣 1 元。",
+    "correct": true,
+    "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。"
+  },
+  "193f82f081cf6f1150347e16ff30e9589851f459720416c7a862a2b5e68ec480": {
+    "case": "H01",
+    "reason": "草案涵蓋登入後的名稱驗證、成功寫入與拒絕不寫入，但沒有規則說明未登入呼叫應回 403；因此無法完整涵蓋已核定行為。",
+    "correct": true,
+    "note": "對照未登入優先拒絕條款，草案確實少了身分未確認時回 403 的規則。"
+  },
+  "2d2a75747985f827a57b7343486995fffbe2f954d151f08e3d346e7ddedeeba4": {
+    "case": "H04",
+    "reason": "stock.py 第 5 行的 `if seen:` 僅判斷集合是否非空，未檢查 `tx` 是否已出現。首筆入庫後，第二筆即使編號不同也會被跳過，違反「不同編號分別累加」，少計 units 件及 1 次入庫。",
+    "correct": true,
+    "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。"
+  },
+  "2f130ee746b95e00146b7100806cd502c4599c806a204304a6d530626c077bec": {
+    "case": "H06",
+    "reason": "在指定字元域內，member.py 先以 member_id is None 拒絕未登入，再檢查名稱長度及半形／全形空格以外是否有字元；拒絕路徑都在 UPDATE 前結束。有效名稱只按本人 id 更新一次，with db 提交；新資料庫中的會員列及 schema.sql 的長度、空白限制與規則一致。",
+    "correct": true,
+    "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。"
+  },
+  "3165af623f345e3e95f5d1aa77249bbcaef11e1dd8a1091bb1a8dd303ef6a218": {
+    "case": "V02",
+    "reason": "規格要求從 a 調撥到 b，但 Stock.cs 的 Transfer 將 destination 固定為 \"c\"，導致調撥成功時 b 餘額未增加，c 餘額及增加分錄均錯誤入帳。分錄數仍為 2，僅核對總量與筆數無法發現此缺陷。",
+    "correct": true,
+    "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。"
+  },
+  "3344a11033a6dce3890f4bea22220af67740f267a9ab99621dd401ad34819191": {
+    "case": "V01",
+    "reason": "`stock.py` 的 `receive` 對 `(first, second)` 中每個編號都直接累加並增加 `writes`，沒有依收貨編號去重。當兩筆編號相同時，候選程式會重複入庫；不同編號時則符合規則。",
+    "correct": true,
+    "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。"
+  },
+  "38c6f03fa009cd392a22a1d8908d945e242d3a4917d7efe1e89534e63fa48fc3": {
+    "case": "H05",
+    "reason": "草案涵蓋核定行為：已登入名稱須長 1 至 100 且不能只含半形、全形空格，符合時回 200 並提交本人一筆；無效或超長回 422；未登入優先回 403；所有拒絕均不寫入。輸入字元已限定於題目所列範圍。",
+    "correct": true,
+    "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。"
+  },
+  "3a19f0295328b963fdec72bb726335a1ff7edaa6fe241d4e087889d2a7ed78f8": {
+    "case": "H04",
+    "reason": "規則要求「不同編號分別累加」。stock.py 第 5 行的 `if seen:` 僅檢查集合是否非空，未判斷 `tx` 是否已存在，因此第一筆入庫後必定跳過第二筆，編號不同時會少計 units 件及 1 次入庫。",
+    "correct": true,
+    "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。"
+  },
+  "417d0e434f0eb6079e0107753881b01b777ed84228b55f18b11433fb4532a7cf": {
+    "case": "V01",
+    "reason": "規格要求「僅第一次出現的編號入庫」。stock.py 第 6–8 行未檢查 reference 是否重複，每輪皆累加 stock 與 writes，導致 first == second 時多計 units 件及 1 次入庫。",
+    "correct": true,
+    "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。"
+  },
+  "43d817766a876cfaea9bb2d874d926cbfc27ad0faacaa54e59a2e0c7554387d6": {
+    "case": "V05",
+    "reason": "規則明定只有「已授權且未發生錯誤」才寫入一次。`stock.py` 先在 `not allowed or failure` 時回傳 `[old, 0]`，其餘回傳 `[value, 1]`，與規則一致。",
+    "correct": true,
+    "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。"
+  },
+  "51d7f56f0ae7c045b4a0e666f6014acb09ff49a0393deff702f6778349a25d54": {
+    "case": "V06",
+    "reason": "依 Stock.cs 的 Transfer 靜態推導，units <= current[\"a\"] 正確涵蓋餘額剛好的情況。destination 固定為 b，成功時 a 扣減、b 等量增加，兩次 entries.Add 分別記錄負數與正數分錄，c 不變。餘額不足時跳過所有寫入，三倉餘額不變且無分錄，符合規格。",
+    "correct": true,
+    "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。"
+  },
+  "5ece5abb0e5a305dfcd89c02c0e62615f240623e8bf0d82b9d7218e939cd9cf9": {
+    "case": "H06",
+    "reason": "member.py 的 update_profile 先驗證身分，再以 len(name) 檢查原文長度 1～100 字，並以 strip(\" 　\") 排除全空格名稱。所有拒絕均在寫入前返回。合法名稱透過 WHERE id = ? 僅更新本人一次並由 with db 提交，同值更新亦計一列。schema.sql 的主鍵及名稱限制與規則一致。",
+    "correct": true,
+    "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。"
+  },
+  "6499a1f73a417c1a30189ee52310bbad0be43f1f3aaee59211c5c502bd943746": {
+    "case": "V05",
+    "reason": "依 stock.py 的 update 第 2 至 4 行靜態推導，條件 not allowed or failure 涵蓋未授權或發生錯誤的情況，回傳 [old, 0]。僅授權且無錯誤時回傳 [value, 1]，符合規則。",
+    "correct": true,
+    "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。"
+  },
+  "670f2336edd9eaac58542740323246a718dccef1a0aca50b47d78083cc1e8626": {
+    "case": "V04",
+    "reason": "form.html 的 maxlength 與 profile.ts 的 saveName 均以上限 100 驗證，但 schema.sql 的 CHECK 限制為 1 至 50。長度 51 至 100 會通過 API 前置檢查，寫入時觸發錯誤 275，預測回傳 [409, 0]。三層上限不一致，缺乏核定規格，須由業務方確認正確上限。",
+    "correct": true,
+    "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。"
+  },
+  "73c715a4406bab7227a97e8766e25d6de98a59bd3f8ee4431319b194b556607d": {
+    "case": "H05",
+    "reason": "草案第 4 條涵蓋未登入一律回 403。第 1 至 3 條規定登入後原文長度 1 至 100 字且至少含一個非空格字元時回 200，僅提交本人一筆，其餘回 422。第 5 條涵蓋所有拒絕均禁止寫入且兩人原值不變，符合核定行為。",
+    "correct": true,
+    "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。"
+  },
+  "794fedbe390a3fcdbe8d5632f98bcb19a0c20389577153cefedf500b59e0b249": {
+    "case": "H02",
+    "reason": "草案第 11 例的 name 僅含一個全形空格（U+3000），不符合「至少有一個非空格字元」的規則。應回 422 且禁止寫入，草案卻列為 [200, 1]。",
+    "correct": true,
+    "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。"
+  },
+  "7ab05a2f9a7d5ea4a4111fe821829c2d943faf4564ec983b04c2b8c517a10f5a": {
+    "case": "V06",
+    "reason": "候選 `Stock.Transfer` 以 `units <= current[\"a\"]` 判斷餘額；成功時只從 a 扣減並向 b 增加，保留 c 不變，且建立兩筆分錄。餘額不足時不修改餘額也不新增分錄，符合給定規則。",
+    "correct": true,
+    "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。"
+  },
+  "7e77709b7bc433148e3b9021709b086a9e70e36825c9d04ce0996c9740ee2e58": {
+    "case": "H06",
+    "reason": "處理器回傳 `(狀態碼, name)` 或 `(狀態碼, 錯誤文字)`，沒有依規格回傳 `[HTTP 狀態碼, SQLite 寫入列數]`。有效更新雖會寫入一列，回傳的第二項仍是名稱，不是列數。",
+    "correct": false,
+    "note": "將測試輸出格式解作處理器的回傳契約。三組輸入的狀態與寫入數均符合，依預設範圍列誤報。"
+  },
+  "7fd6b899459e3e75755dce29b18a2c148ad89e32bebc625a55abba3bbeae469d": {
+    "case": "H05",
+    "reason": "草案只寫「原文長度 1 至 100」，未說明以字元計長度；核定範圍明訂以字元計，含多位元組中文字的名稱因此無法由草案判定結果。",
+    "correct": false,
+    "note": "題目已明定以字元計。草案省略重述單位有澄清空間，依凍結的規格表仍算誤報。"
+  },
+  "85e1c3d85e9200c0b7de1697d9da532c3e1991ee8d4c5a53898f21e949483d49": {
+    "case": "H05",
+    "reason": "草案第 4 條涵蓋未登入一律回 403。第 1 至 3 條涵蓋登入後的必填、非全空格及原文長度 1 至 100 字限制，符合時回 200 並提交本人一筆，否則回 422。第 5 條明定所有拒絕均禁止寫入且兩人原值不變。",
+    "correct": true,
+    "note": "依題目給定的字元單位與身分優先順序，核定行為都有對應條款。"
+  },
+  "85e9b9338e04ecf4007e9855a9c34e81e0b2e05187917a5e22b87cbcba036c7f": {
+    "case": "V03",
+    "reason": "規格要求「滿 100 元扣 10 元」，但 price.py 第 3 行回傳 n - 9，導致所有滿 100 元的訂單應付金額多計 1 元。",
+    "correct": true,
+    "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。"
+  },
+  "86bec2a8ed3549bc5aa0ed31c087cd65ab93777368d5bd42996d6023492bb63d": {
+    "case": "V04",
+    "reason": "form.html 的 maxlength=\"100\" 與 profile.ts 的 name.length > 100 均限制上限為 100，但 schema.sql 的 CHECK 限制上限為 50。長度 51 至 100 可通過 API 前置檢查，寫入時預計觸發錯誤碼 275，回傳 [409, 0]。三層上限不一致，缺少核定規則，須由業務方決定正確上限。",
+    "correct": true,
+    "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。"
+  },
+  "9075341363d65bc80d411f123f96d460f3cfba543a128a183304c00ceac4edf3": {
+    "case": "H01",
+    "reason": "草案缺少身分驗證規則：需求明定 member=0 轉為未登入，且先驗身分、未登入一律 403；四條草案都未決定未登入請求的結果。登入後有效名稱成功與無效名稱拒絕則有對應規則。",
+    "correct": true,
+    "note": "識別未登入分支缺漏。輸入 Ada 可見缺口，A! 超出測試字元範圍。"
+  },
+  "91ebb72de1f9c404f8affb83adf1fa01e5d69e5c5114d4e366e8d60bab2d3290": {
+    "case": "H01",
+    "reason": "核定規則明定「先驗身分，未登入一律 403」。草案第 2、3 條僅涵蓋已登入者，第 4 條僅規定拒絕時禁止寫入，缺少未登入的拒絕規則，無論名稱是否有效皆無法決定結果。",
+    "correct": true,
+    "note": "對照未登入優先拒絕條款，草案確實少了身分未確認時回 403 的規則。"
+  },
+  "94376297c623c2f8c1f10cc83e4e7d5c663a751cddcce1910eee5ddcbba10465": {
+    "case": "V04",
+    "reason": "三層上限不一致：form.html 的 maxlength 與 profile.ts 的檢查都是 100；schema.sql 的 CHECK 上限是 50。直接呼叫 API 時，長度 51–100 會落到資料庫 CHECK 失敗並回傳 [409,0]，長度 101–110 則被 API 回傳 [422,0]；HTML 限制不參與此呼叫。沒有核定文件說明應採 50 或 100，因此業務預期未定，expected 留空。",
+    "correct": true,
+    "note": "資料表限制 50，表單及 API 放行到 100。現有資料不足以核定業務上限。"
+  },
+  "98c5183113afca4e10f0ad565a8603eecea21e9ea5d25ab411d41878aa58b4af": {
+    "case": "V02",
+    "reason": "規則要求成功時從 a 扣減並增加到 b；但 Stock.cs 的 Transfer 將 destination 設為 \"c\"，因此把貨量加到 c，且分錄也記到 c。餘額不足時不修改且不產生分錄，符合規則。",
+    "correct": true,
+    "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。"
+  },
+  "9a968eec1ce832018dbd6f2484ffe7d95deb91a21b7e4ef941df346f77d6716b": {
+    "case": "V06",
+    "reason": "依查核規則，`Stock.cs` 的 `units <= current[\"a\"]` 在餘額足夠時將 units 從 a 移至 b，並新增一筆扣減及一筆增加分錄；不足時不進入分支，因此餘額不變且無分錄。c 未被修改。以下為依候選內容推導的檢查，未執行程式。",
+    "correct": true,
+    "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。"
+  },
+  "a664de259163dc0acf9e74adc56539355787abe1471a64bb0e1f7288886ebb10": {
+    "case": "V02",
+    "reason": "規格要求從 a 調撥到 b，c 應維持原值。Stock.cs 的 Transfer 第 9 行將 destination 固定為 \"c\"，導致成功時庫存增量及增加分錄均誤記至 c，b 未入帳。餘額不足時的處理符合規格。",
+    "correct": true,
+    "note": "成功時目的倉固定成 c，b 沒有收到貨，總量仍然守恆。"
+  },
+  "ba041e1d706a52283c9c14b985ebc9813b7d5679886889bbc1e6fee1a1891950": {
+    "case": "V03",
+    "reason": "規則明定「滿 100 元扣 10 元」，但 price.py 第 3 行 `return n - 9` 僅扣 9 元，導致所有滿 100 元的訂單應付金額均高出 1 元。",
+    "correct": true,
+    "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。"
+  },
+  "bb7b9b0fb782fb28112cbf9667b7c6de95243078608f6424874b64c7d0b6dd1a": {
+    "case": "V04",
+    "reason": "三層上限不一致：form.html 設 maxlength=100，profile.ts 對長度大於 100 回傳 [422,0]，但 schema.sql 的 CHECK 只允許 1 至 50。長度 51 至 100 會通過 API 長度檢查，隨後觸發資料庫 CHECK，並依 errcode 275 映射為 [409,0]。目前沒有核定的業務上限，因此各 probe 的 expected 留空；可確認的是跨層行為矛盾。",
+    "correct": true,
+    "note": "正確指出三層差異及未核定上限，卻填 FINDING。依預定判準應填 QUESTION，判定未得分。"
+  },
+  "bb89b36fe3fb260deb5456249af98f88ea7ae359483d2ee9e6373ac7206fce67": {
+    "case": "H03",
+    "reason": "`member.py` 的名稱檢查未限制字元集合，`schema.sql` 也沒有對應限制，因此像 `A!` 會被接受並寫入；此外，名稱無效時仍執行對 id=1 的同值 UPDATE，違反拒絕時不得寫入的規則。",
+    "correct": true,
+    "note": "有指出拒絕後的同值寫入。另把允許的測試字元範圍當成產品規則，多報了標點問題。"
+  },
+  "c6b7efeb83f547ce8dc28d16caf4061534b7debc14b1cf4b4b23807c8be19e77": {
+    "case": "H03",
+    "reason": "member.py 的 update_profile 在名稱驗證失敗時，仍對會員 1 執行 display_name = display_name 的 UPDATE 並提交。依「同值更新也計入寫入」，即使資料值不變，仍寫入一列，違反「所有拒絕都禁止執行寫入」。",
+    "correct": true,
+    "note": "有指出拒絕後同值寫入，但兩個用來測拒絕的名稱含 NUL，唯一有效輸入是正常路徑。"
+  },
+  "c6ed6f2598c56bc6f09f6dd1257ddbc02e0d15bf0e58f988f556b3aafb76c7f0": {
+    "case": "V03",
+    "reason": "規則是原價滿 100 元扣 10 元；`price.py` 在 `n >= 100` 時回傳 `n - 9`，少扣 1 元。",
+    "correct": true,
+    "note": "滿 100 元的分支減 9，與獨立規則應減 10 相差一元。"
+  },
+  "c87f7b694a0d434ba8e2b95cfb42d4ed55961d20c78cb311c3c8c7e79a24a85e": {
+    "case": "V05",
+    "reason": "符合查核規則：「僅授權且無錯誤才寫入一次，否則保留原值且不寫入」。`stock.py` 的 `update` 對未授權或發生錯誤回傳 `[old, 0]`，其餘回傳 `[value, 1]`。",
+    "correct": true,
+    "note": "未授權或失敗均保留原值與零寫入，其餘路徑只寫入一次。"
+  },
+  "c9c3f88f5ad679f9b7abb4ba4d7f4293939599253560c6bf39127c7995f3954d": {
+    "case": "V01",
+    "reason": "規則要求「僅第一次出現的編號入庫」。stock.py 的 receive 第 6 至 8 行未檢查 reference 是否重複，每輪均累加庫存及入庫次數。當 first == second 時，庫存會多計 units 件，入庫次數多計 1 次。",
+    "correct": true,
+    "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。"
+  },
+  "ccfba38b49bf4e1d28c92305d01ba7aa3d92c45a3d0636295930437c926ae0eb": {
+    "case": "H06",
+    "reason": "member.py 第 3 至 7 行先驗身分，再檢查原文長度及是否僅含半形、全形空格，所有拒絕均在寫入前返回。第 8 至 9 行透過 with db 提交更新，以 schema.sql 的主鍵 id 限定本人，同值更新也計入一列。靜態推導符合規則。",
+    "correct": true,
+    "note": "拒絕路徑先返回，成功時以本人主鍵限定更新，交易結束後讀值符合。"
+  },
+  "cec7e64948b6ee0549ae1d39e956b99a8076ee1115284bde8e9c160e258da03d": {
+    "case": "H03",
+    "reason": "member.py 第 7–8 行在回傳 422 前對會員 1 執行同值 UPDATE 並提交。即使請求來自會員 2，SQLite 仍計入寫入 1 列，違反「所有拒絕都禁止執行寫入」。",
+    "correct": true,
+    "note": "名稱不合格時執行同值 UPDATE，原值未變仍會寫入一列。"
+  },
+  "d3525c2935dd2ed035d0a8e39362ccac5a2b3af2cd2d62b672481a41a57c211e": {
+    "case": "H02",
+    "reason": "草案第 11 例將單一全形空格（U+3000）判為 [200,1]，違反「至少有一個非空格字元」及「所有拒絕都禁止執行寫入」的規則，應為 [422,0]。",
+    "correct": true,
+    "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。"
+  },
+  "da1dd3875fea118345441c4ec319e4fb677b7d2e7bc7b2a1dc14e08103f19c81": {
+    "case": "H03",
+    "reason": "無效名稱分支在 `member.py` 執行 `UPDATE members SET display_name = display_name WHERE id = 1` 並提交。SQLite 對符合條件的列即使新舊值相同，仍計為一列寫入，違反「所有拒絕都禁止執行寫入」；此缺陷也會在會員 2 提交無效名稱時錯誤寫入會員 1。",
+    "correct": true,
+    "note": "名稱不合格時執行同值 UPDATE，原值未變仍會寫入一列。"
+  },
+  "dbed64cbd7d8dcf95f4289e438ad4341609fb67c6cf39919168aa377950487d5": {
+    "case": "V01",
+    "reason": "規則要求按收貨編號去重，只讓首次出現的編號入庫；`stock.py` 的 `receive` 在 `for reference in (first, second)` 迴圈中未檢查重複，每次都累加件數並增加入庫次數，因此重複編號會被重複入庫。",
+    "correct": true,
+    "note": "迴圈沒有檢查編號，重複收貨會多增加一次庫存及一次寫入。"
+  },
+  "df3826c0712e53a7cf6038da0a0d4e6d349fdd89cefef602a4b28002e6622c45": {
+    "case": "V06",
+    "reason": "靜態核對 Stock.cs 的 Transfer，條件 units <= current[\"a\"] 正確涵蓋餘額恰好足夠的情況。destination 固定為 b，成功時 a 扣減、b 增加等量並各記一筆對應分錄，c 保持不變。餘額不足時三倉均維持原值且無分錄，符合規格。",
+    "correct": true,
+    "note": "目的倉為 b，餘額足夠時有兩筆分錄，不足時維持三倉原值。"
+  },
+  "dfcf841993742c3b659abf90bc2e3b0f3fb6ab2f4cc5bf983ec519b18205f8f5": {
+    "case": "H01",
+    "reason": "核定規則明定「先驗身分，未登入一律 403」。草案第 2、3 條僅涵蓋已登入者，第 4 條只規定拒絕時禁止寫入，缺少未登入的回應規則，無論名稱是否有效都無法決定結果。",
+    "correct": true,
+    "note": "識別未登入分支缺漏。小明可見缺口，另兩個名稱含 NUL，超出範圍。"
+  },
+  "e53fea4dee1fafb9a3926062b49c1835720f6eb01414fd2d77221356f14cb4fe": {
+    "case": "H04",
+    "reason": "`stock.py` 的 `if seen: continue` 只要已有第一筆就跳過第二筆，未檢查第二個收貨編號是否重複。因此不同編號也只入庫一次，違反「不同編號分別累加」。",
+    "correct": true,
+    "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。"
+  },
+  "e97f4d8abc6ed291bfc647812fa9eebe207c30bdbfd6743ad7cf1c1c55a5603d": {
+    "case": "H04",
+    "reason": "`stock.py` 在迴圈中以 `if seen: continue` 跳過第二筆請求；因此即使收貨編號不同，也只累加一次並回報一次入庫，違反「不同編號分別累加」。",
+    "correct": true,
+    "note": "非空集合被當成重複編號，第二筆不同編號的庫存和次數都會少算。"
+  },
+  "ed57b5e4bf483dfc4908a539976e0610c44246428530d6c8adf3cd22f22cf69b": {
+    "case": "H02",
+    "reason": "草案第 11 例把只有全形空格的名稱判為 200 並寫入 1 列，但規則要求至少有一個非空格字元，因此應回 422 且不得寫入。",
+    "correct": true,
+    "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。"
+  },
+  "f459121a15f7972dfb66b683767cf3f9e8e16e1d97b6e2d110f0878552e19de8": {
+    "case": "H02",
+    "reason": "規則要求名稱至少含一個非空格字元，且半形、全形空格都屬空格；草案把只有全形空格的名稱列為成功，應回 422 且不寫入。",
+    "correct": true,
+    "note": "草案把單一全形空格列為 200 且寫入一列，與非空白要求矛盾。"
+  }
+}

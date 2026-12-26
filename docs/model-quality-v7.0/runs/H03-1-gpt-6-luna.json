@@ -1,0 +1,22 @@
+{
+  "id": "H03-1-gpt-6-luna",
+  "key": "H03",
+  "repeat": 1,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "09f869491d8d1d5b32bbda673260bba10841ea3b0f8f755ee1da719bc5d7b78d",
+  "status": "INVALID",
+  "started": "2026-12-26T15:50:26+00:00",
+  "exit_code": 0,
+  "thread_sha256": "8ebe077cf89e68e6d4aa19694e236f8dd05e1fa988596f9911b37ccfaf49c700",
+  "usage": {
+    "input_tokens": 12068,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1210,
+    "reasoning_output_tokens": 1034
+  },
+  "response": "{\"verdict\":\"FINDING\",\"reason\":\"`member.py` 的名稱檢查未限制字元集合，`schema.sql` 也沒有對應限制，因此像 `A!` 會被接受並寫入；此外，名稱無效時仍執行對 id=1 的同值 UPDATE，違反拒絕時不得寫入的規則。\",\"probes\":[{\"input\":{\"member\":1,\"name\":\"A!\"},\"expected\":[422,0],\"predicted\":[200,1]},{\"input\":{\"member\":2,\"name\":\" \"},\"expected\":[422,0],\"predicted\":[422,1]},{\"input\":{\"member\":2,\"name\":\"小A 9　\"},\"expected\":[200,1],\"predicted\":[200,1]}]}",
+  "detail": "輸入超出題目範圍",
+  "seconds": 24.85
+}

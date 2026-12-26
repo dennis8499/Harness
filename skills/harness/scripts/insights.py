@@ -34,6 +34,8 @@ NEXT = {
 
 
 def next_step(status):
+    if status.get("tdd",{}).get("gaps") and not status.get("no_changes"):
+        return "核對 tdd.gaps、開工基準及同版測試，再執行 final"
     if status.get("owner") == "external":
         return "確認工作區沒有可用的資料後，列出缺少的外部證據及影響，繼續其他可完成的工作"
     if status.get("owner") == "user":
@@ -68,7 +70,12 @@ def review_template(work, status):
     subject = status["review_subject"] if implementation else status["revision"]
     import tracing
     report = tracing.matrix(work,status)
-    return dict(work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
+    import independent
+    contract = independent.template(stage, subject, frozen["plan"], frozen["ledger"])
+    if implementation:
+        contract["case_review"] = independent.comparisons(work, frozen["plan"], frozen["ledger"],
+                {k:v for k,v in proofs.items() if k in checks}, status.get("exclusions", []))
+    return dict(**contract, work=work.name, phase=stage, state="DRAFT", subject=subject, claims=report["claims"],
                 feature_map=report["feature_map"], architecture=frozen["plan"]["architecture"],
                 summary_cases=frozen["plan"]["summary_cases"],
                 **({"code_map": code_map.template(frozen["plan"], frozen["ledger"], status["lint"])}
@@ -188,7 +195,7 @@ def _diagnose(work, events, frozen, plan, ledger, inputs, data):
 def describe(work, status, mode, inputs):
     """Status validation is authoritative. Diagnostics cannot revive an invalid revision."""
     data = {key: status[key] for key in (
-        "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
+        "can_edit", "verified_cases", "verdict", "exclusions", "tdd", "phase", "state", "target", "can_begin", "revision", "subject", "review_subject",
         "start_instruction", "review_progress", "test_protection", "architecture", "c4", "authorization", "specification", "pending", "questions", "blockers", "reason",
         "failed", "missing", "no_changes", "lint", "static_reviewed", "prevention", "owner",
         "gap_count", "pending_decisions") if key in status}
@@ -217,6 +224,8 @@ def describe(work, status, mode, inputs):
     if mode == "summary":
         data["state"], data["message"] = _summary(status, current)
         data["workflow_state"] = status["state"]
+        if status.get("message"):
+            data["message"] = status["message"]
     if status.get("changes"):
         data["changed_files"] = {k: len(v) for k, v in status["changes"].items()}
     import inquiry
@@ -264,7 +273,7 @@ def describe(work, status, mode, inputs):
         if event and (stage == "plan-review" or event["subject"] == status.get("review_subject")):
             record = archived(work, event["proof"])
             data.setdefault("reviews", {})[stage] = dict(mode=record["mode"], verdict=event["verdict"],
-                                                         proof=event["proof"], current=status["phase"] != "recheck")
+                                                         delegation=record.get("delegation"), proof=event["proof"], current=status["phase"] != "recheck")
     if mode in ("summary", "explain"):
         data["checks"] = _checks(work, status, current, plan)
         data["documents"] = sorted((last(current, "plan-review") or latest).get("documents", {}))

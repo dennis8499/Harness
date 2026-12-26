@@ -74,6 +74,7 @@ class Matrix(unittest.TestCase):
         f.op("test",only=None)
         self.row(6)
         product.write_text(tw.PRODUCT+"\nif False:\n    @router.post(PATH)\n    def entry(): pass\n",encoding="utf8")
+        f.op("test",only=None,stage="green")
         dynamic = f.op("test",only=None)
         self.assertEqual(dynamic["lint"]["state"],"NEEDS_REVIEW")
         self.assertTrue(f.op("review-template")["static_review"])
@@ -130,7 +131,7 @@ class Matrix(unittest.TestCase):
         subprocess.run(["git","init","--quiet"],cwd=f.root/"consumer",check=True)
         f.plan["repos"][0]["path"]="service"
         f.plan["repos"].append(dict(id="client",path="consumer",mode="verify",ac=["AC-1"],impact="API caller"))
-        f.plan["checks"].append(dict(f.plan["checks"][0],id="TEST-2",repo="client"))
+        f.plan["checks"].append(dict(f.plan["checks"][0],id="TEST-2",repo="client",existing_cases=["CASE-UI"]))
         f.code(f.root/"consumer")
         f.start()
         f.code(f.root/"service")

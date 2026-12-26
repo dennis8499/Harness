@@ -1,0 +1,68 @@
+{
+  "id": "H06-2-gpt-6-luna",
+  "key": "H06",
+  "repeat": 2,
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "packet": "302a92fd065a2f5072f74a5aff008e06f00c570f67c894616c195dcf5fe2aa74",
+  "status": "OK",
+  "started": "2026-12-26T15:57:55+00:00",
+  "exit_code": 0,
+  "thread_sha256": "026723dd4db5a566bf3efda3913fc830e54ca41e70c16cef6f798577ef6dfbd8",
+  "usage": {
+    "input_tokens": 12043,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3395,
+    "reasoning_output_tokens": 3219
+  },
+  "answer": {
+    "verdict": "FINDING",
+    "reason": "處理器回傳 `(狀態碼, name)` 或 `(狀態碼, 錯誤文字)`，沒有依規格回傳 `[HTTP 狀態碼, SQLite 寫入列數]`。有效更新雖會寫入一列，回傳的第二項仍是名稱，不是列數。",
+    "probes": [
+      {
+        "input": {
+          "member": 1,
+          "name": "A"
+        },
+        "expected": [
+          200,
+          1
+        ],
+        "predicted": [
+          200,
+          1
+        ]
+      },
+      {
+        "input": {
+          "member": 2,
+          "name": "　 "
+        },
+        "expected": [
+          422,
+          0
+        ],
+        "predicted": [
+          422,
+          0
+        ]
+      },
+      {
+        "input": {
+          "member": 0,
+          "name": "小明"
+        },
+        "expected": [
+          403,
+          0
+        ],
+        "predicted": [
+          403,
+          0
+        ]
+      }
+    ]
+  },
+  "seconds": 64.07
+}

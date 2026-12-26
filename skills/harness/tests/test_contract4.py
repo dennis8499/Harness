@@ -45,7 +45,7 @@ class Contract(unittest.TestCase):
     def test_legacy_refused_without_writing(self):
         for v in (1,2,3,4,5):
             write(self.work/"plan.json",encode(dict(self.plan,version=v)))
-            with self.assertRaisesRegex(ValueError,"v6"):
+            with self.assertRaisesRegex(ValueError,"v7"):
                 self.op("baseline")
             self.assertFalse((self.work/"evidence").exists())
             with self.assertRaises(ValueError):
@@ -53,7 +53,7 @@ class Contract(unittest.TestCase):
 
     def test_orphans_and_missing_rollback(self):
         validate(self.work,self.plan,self.ledger)
-        self.assertEqual(self.plan["version"],6)
+        self.assertEqual(self.plan["version"],7)
         for edit in (
             lambda p,l: l["claims"].pop(),
             lambda p,l: l["claims"][5].update(risk="standard"),

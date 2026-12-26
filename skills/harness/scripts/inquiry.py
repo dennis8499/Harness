@@ -183,8 +183,10 @@ def current(work):
     return scan(work,plan,ledger)
 
 
-def check(work, ledger, checks):
-    info=scan(work,read_json(child(work,"plan.json")),ledger,checks)
+def check(work, ledger, checks, *, requirements_only=False):
+    plan = read_json(child(work,"plan.json"))
+    plan["_requirements_only"] = requirements_only
+    info=scan(work,plan,ledger,checks)
     gaps=info["gaps"]
     return dict(id="semantics",engine="semantics",status="FAILED" if gaps else "PASS",
                 detail="、".join(gaps) if gaps else f"核對 {len(ledger['rules'])} 條規則，{len(info['probes'])} 組固定探索",
@@ -237,16 +239,16 @@ def follow_up(work, info):
             issued[q["id"]] = _identity(q)
     path=child(work,"FOLLOW-UP.md")
     body=render(info)
-    data=f"<!-- harness-v6 {digest(body)} -->\n".encode()+body
+    data=f"<!-- harness-v7 {digest(body)} -->\n".encode()+body
     if path.exists():
         old=path.read_bytes().replace(b"\r\n",b"\n")
         header,_,before=old.partition(b"\n")
-        if header!=f"<!-- harness-v6 {digest(before)} -->".encode():
+        if header!=f"<!-- harness-v7 {digest(before)} -->".encode():
             info["preserved"]=path.name
             path=child(work,"FOLLOW-UP.pending.md")
             if path.exists():
                 first,_,rest=path.read_bytes().replace(b"\r\n",b"\n").partition(b"\n")
-                require(first==f"<!-- harness-v6 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
+                require(first==f"<!-- harness-v7 {digest(rest)} -->".encode(),"請先合併清單中的人工編輯")
     if not path.exists() or path.read_bytes()!=data:
         write(path,data)
     if issued and issued != _issued(work):
@@ -276,7 +278,7 @@ def resolve(work, filename):
         require(issued and issued==info["language"]["questions"], "詞彙清單已變動，請核對本版題目")
         quote=batch.get("quote")
         require(text(quote) and re.fullmatch(
-            rf"(?:-\s*)?(?:是[，,]\s*)?{len(issued)}\s*項(?:業務詞彙)?全部核定\s*A[。.]?",quote.strip()),
+            rf"(?:-\s*)?(?:是[，,]\s*)?{len(issued)}\s*項(?:(?:業務詞彙)?全部核定\s*A|(?:業務詞彙|業務用語|詞彙)(?:與別名)?(?:全部|都)(?:核定|同意|確認通過))[。.]?",quote.strip()),
             "請核對已展示的詞彙總數與整批核定原文")
         requested=[dict(id=q["id"],source="reply",choice="A",quote=quote) for q in issued]
     else:

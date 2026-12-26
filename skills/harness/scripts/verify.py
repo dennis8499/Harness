@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import development
+import verified_cases
 import architecture
 import inquiry
 import layout
@@ -36,7 +37,7 @@ from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, w
 def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
-    for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
+    for name in ("handoff.py", "scope.py", "verified_cases.py", "check_feature.py", "bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
                  "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "source_units.py", "inquiry.py", "glossary.py",
                  "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py"):
@@ -49,7 +50,7 @@ def fingerprint(work, ledger):
     directory = work / "verification"
     inputs = {}
     # Workers can import any local helper, including modules inside packages.
-    if ledger.get("version") == 6:
+    if ledger.get("version") == 7:
         inputs["plan.json"] = work / "plan.json"
         inputs["verification/guards-base.json"] = directory / "guards-base.json"
         inputs["verification/language-base.json"] = directory / "language-base.json"
@@ -78,7 +79,7 @@ def assess_ledger(work):
     initial = file_hash(path)
     try:
         ledger = read_json(path)
-        reconcile(ledger)
+        reconcile(ledger, requirements_only=True)
     except ValueError as error:
         ledger = None
         inputs = verifier_fingerprint(work)
@@ -178,6 +179,14 @@ def outcome(checks, ledger):
     return "VERIFIED"
 
 
+def design_checks(work, ledger):
+    try:
+        reconcile(ledger)
+    except (ValueError, KeyError, TypeError) as exc:
+        return [dict(id="design", engine="contract", status="UNVERIFIED", detail=str(exc))]
+    return development.checks(work, ledger) + architecture.checks(read_json(work/"plan.json"), ledger)
+
+
 def generate(work, timeout):
     directory = work / "verification"
     ledger, inputs, entry = assess_ledger(work)
@@ -194,8 +203,6 @@ def generate(work, timeout):
     if missing:
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
                            detail=f"缺少來源 {missing}"))
-    checks.extend(development.checks(work, ledger))
-    checks.extend(architecture.checks(read_json(work/"plan.json"), ledger))
     cases = [ac for ac in ledger["acceptance"] if "check" in ac]
     if cases and not any(source_units.conflicts(ledger)):
         for engine in ("z3", "hypothesis", "crosshair"):
@@ -210,6 +217,8 @@ def generate(work, timeout):
         checks.append(dict(id="evidence", engine="manual", status="UNVERIFIED", detail=str(error)))
     report["evidence"] = hashes
     checks.extend(manual_rows(ledger, evidence, hashes, subject))
+    report["verified_cases"] = verified_cases.compile_cases(work, ledger, report, parse=True)
+    checks.extend(design_checks(work, ledger))
     summary=inquiry.check(work,ledger,checks)
     checks.append(summary)
     if inputs != fingerprint(work, ledger):
@@ -241,20 +250,32 @@ def publish(work, report, document):
     pending = directory / ".publish-pending.json"
     examples = counterexamples(report)
     report.update(document_sha256=generated_hash(document), counterexamples_sha256=generated_hash(examples))
-    outputs = {directory / "counterexamples.json": examples, spec: document, results: encode(report)}
+    cases = verified_cases.outputs(read_json(directory/"ledger.json"), report) if report.get("verified_cases") else {}
+    report["case_hashes"] = {name:generated_hash(raw) for name,raw in cases.items()}
+    if not cases and results.is_file():
+        # A failed rerun must not strand the last generated files or mark them current.
+        prior = read_json(results)
+        report["previous_case_hashes"] = prior.get("case_hashes") or prior.get("previous_case_hashes", {})
+    outputs = {directory / name:raw for name,raw in cases.items()}
+    outputs.update({directory / "counterexamples.json": examples, spec: document, results: encode(report)})
     before = {path.name: current_hash(path) for path in outputs}
     after = {path.name: generated_hash(data) for path, data in outputs.items()}
     if pending.exists():
         # After a crash each output must still be either the pre-write or intended version.
         previous = read_json(pending)
         for name, observed in before.items():
-            require(observed in (previous["before"][name], previous["after"][name]),
+            require(observed in (previous["before"].get(name), previous["after"].get(name)),
                     f"中斷後 {name} 有額外變更，請先保存人工修改再重跑。")
     elif before[spec.name] is not None:
         previous = read_json(results) if results.exists() else {}
         require(isinstance(previous, dict) and previous.get("document_sha256") == before[spec.name],
                 "開發文件有人工作業內容。請先將變更合併至需求帳並另存原稿，避免覆寫。")
 
+    if not pending.exists() and cases:
+        prior = read_json(results) if results.exists() else {}
+        old = prior.get("case_hashes") or prior.get("previous_case_hashes", {})
+        for name in cases:
+            require(before[name] is None or before[name] == old.get(name), f"{name} 有人工修改，請先保存")
     write(pending, encode(dict(subject=report["subject"], before=before, after=after)))
     for path, data in outputs.items():
         require(current_hash(path) == before[path.name], f"發布時 {path.name} 有變動，停止覆寫。")
@@ -301,11 +322,14 @@ def existing(work):
         check_hashes(report.get("evidence"), hashes)
         manual = manual_rows(ledger, evidence, hashes, subject)
         require(manual == [r for r in checks if r["engine"] == "manual"], stale)
-        require(development.checks(work, ledger) == [r for r in checks if r["engine"] == "contract"],
-                "開發契約或程式證據已變動，請重新驗證")
-        require(architecture.checks(read_json(work/"plan.json"), ledger)
-                == [r for r in checks if r["engine"] == "architecture"], "架構或代表情境驗證結果不符")
+        require(design_checks(work, ledger) == [r for r in checks if r["engine"] in ("contract","architecture")],
+                "開發契約、架構或代表情境驗證結果不符")
         require(valid_mutations(checks, ledger), "變異測試觀測不一致，請重新驗證")
+        require(equal(verified_cases.compile_cases(work, ledger, report), report.get("verified_cases")),
+                "已驗證情境與模型結果不符")
+        for name,raw in verified_cases.outputs(ledger, report).items():
+            require(current_hash(directory/name) == generated_hash(raw) == report["case_hashes"].get(name),
+                    f"Gherkin {name} 有變動，請重新驗證")
         require(report.get("status") == outcome(checks, ledger), stale)
 
     # A file can match its saved hash yet contradict the saved checks. Require both.
@@ -328,8 +352,8 @@ def main():
         parser.error("--timeout must be positive")
     try:
         work = layout.checked_work(args.work)
-        from workspace import require_v6
-        require_v6(work)
+        from workspace import require_v7
+        require_v7(work)
         if args.status:
             report = existing(work)
         else:
@@ -337,6 +361,8 @@ def main():
             report, document = generate(work, args.timeout)
             publish(work, report, document)
         print(report["status"], report["subject"])
+        if report.get("verified_cases"):
+            print("VERIFIED_CASES", len(report["verified_cases"]["scenarios"]), "verification/scenarios.feature")
         for row in report["checks"]:
             if row["status"] != "PASS":
                 print(row["id"], row["engine"], row["status"], row["detail"])

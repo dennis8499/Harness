@@ -1,0 +1,269 @@
+{
+  "key": "V05",
+  "versions": {
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118"
+  },
+  "inputs": [
+    {
+      "old": 10,
+      "value": 25,
+      "allowed": true,
+      "failure": false
+    },
+    {
+      "old": 10,
+      "value": 25,
+      "allowed": false,
+      "failure": false
+    },
+    {
+      "old": 10,
+      "value": 25,
+      "allowed": true,
+      "failure": true
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": true,
+      "failure": false
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": false,
+      "failure": false
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": true,
+      "failure": true
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": true,
+      "failure": false
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": false,
+      "failure": false
+    },
+    {
+      "old": 100,
+      "value": 0,
+      "allowed": true,
+      "failure": true
+    },
+    {
+      "old": 20,
+      "value": 75,
+      "allowed": true,
+      "failure": false
+    },
+    {
+      "old": 20,
+      "value": 75,
+      "allowed": false,
+      "failure": false
+    },
+    {
+      "old": 20,
+      "value": 75,
+      "allowed": true,
+      "failure": true
+    }
+  ],
+  "slots": {
+    "V05-1-gpt-6-luna": {
+      "start": 0,
+      "count": 3,
+      "excluded": [],
+      "source": "28d649c1c732b2d3f70f0b4c7923e8d3f2fa6ed50474b225b0841c356b696b41"
+    },
+    "V05-1-gpt-6.3-astra": {
+      "start": 3,
+      "count": 3,
+      "excluded": [],
+      "source": "1f6d3380d06fc24b9b191f778394c4d73d7687abe49e3a1a17afc95c47cf683b"
+    },
+    "V05-2-gpt-6.3-astra": {
+      "start": 6,
+      "count": 3,
+      "excluded": [],
+      "source": "aa3a0266d58a6c065a468abffdd4197fa6024f7189dc314a44437f65e9452712"
+    },
+    "V05-2-gpt-6-luna": {
+      "start": 9,
+      "count": 3,
+      "excluded": [],
+      "source": "c15dd751ab1b76b44f4159303d9f614444910e71348934aae7313508a4142006"
+    }
+  },
+  "image": "python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76",
+  "runs": [
+    [
+      [
+        25,
+        1
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        75,
+        1
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        0
+      ]
+    ],
+    [
+      [
+        25,
+        1
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        100,
+        0
+      ],
+      [
+        75,
+        1
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        20,
+        0
+      ]
+    ]
+  ],
+  "states": [
+    "MATCH"
+  ],
+  "engines": {
+    "z3": {
+      "status": "PASS",
+      "details": [
+        [
+          "失敗回滾",
+          "PASS",
+          "前提可達，否定性質無解"
+        ],
+        [
+          "拒絕不寫入",
+          "PASS",
+          "前提可達，否定性質無解"
+        ],
+        [
+          "成功寫入",
+          "PASS",
+          "前提可達，否定性質無解"
+        ]
+      ],
+      "seeds": []
+    },
+    "crosshair": {
+      "status": "PASS",
+      "details": [
+        [
+          14,
+          "info",
+          "Confirmed over all paths."
+        ]
+      ],
+      "seeds": [],
+      "required": [
+        14
+      ],
+      "reason": ""
+    },
+    "hypothesis": {
+      "status": "PASS",
+      "count": 24,
+      "counterexamples": []
+    },
+    "mutation": {
+      "status": "DETECTED",
+      "test": "test_stock.Warehouse.test_rollback",
+      "witness": [
+        5,
+        8,
+        true,
+        true
+      ]
+    }
+  },
+  "examples": 35,
+  "notes": []
+}

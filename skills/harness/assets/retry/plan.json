@@ -1,5 +1,7 @@
 {
-  "version": 6,
+  "version": 7,
+  "red_scaffolds": [{"repo":"app","path":"stock.py","sha256":"d088b595af9d808a8b864aafc7b89c437b9c896ed4cf532ddbd7856d352d466e"}],
+  "authors": ["example-author"],
   "request": "入庫後連線中斷可能重送，請依交易編號處理兩次請求。",
   "source_map": [
     {

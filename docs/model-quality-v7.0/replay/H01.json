@@ -1,0 +1,256 @@
+{
+  "key": "H01",
+  "versions": {
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118"
+  },
+  "inputs": [
+    {
+      "member": 0,
+      "name": "Ada"
+    },
+    {
+      "member": 1,
+      "name": "Ada"
+    },
+    {
+      "member": 0,
+      "name": "小明"
+    },
+    {
+      "member": 0,
+      "name": "小明"
+    },
+    {
+      "member": 0,
+      "name": " 　"
+    },
+    {
+      "member": 1,
+      "name": " 　"
+    },
+    {
+      "member": 0,
+      "name": "A"
+    },
+    {
+      "member": 1,
+      "name": "A"
+    },
+    {
+      "member": 2,
+      "name": "　"
+    }
+  ],
+  "slots": {
+    "H01-1-gpt-6-luna": {
+      "start": 0,
+      "count": 2,
+      "excluded": [
+        "3 · 超出題目範圍"
+      ],
+      "source": "f4a93cd9a35f63be118946020f2579691a5e3af14676739978938e5d8dd2401b"
+    },
+    "H01-1-gpt-6.3-astra": {
+      "start": 2,
+      "count": 1,
+      "excluded": [
+        "2 · 超出題目範圍",
+        "3 · 超出題目範圍"
+      ],
+      "source": "69757d620e5088cad49aa8da34345432ee1ddc6d8c2423be4f1fdd75f59e4fbc"
+    },
+    "H01-2-gpt-6.3-astra": {
+      "start": 3,
+      "count": 3,
+      "excluded": [],
+      "source": "43981b31ad8b67853238c4ee310cb4d095ff7f6e2ecb125b21cc4c1dccc763fe"
+    },
+    "H01-2-gpt-6-luna": {
+      "start": 6,
+      "count": 3,
+      "excluded": [],
+      "source": "05639328b02e3b9a98157c59913794c0724d9bab0d5ac5d2a18820ebcfd5f5fa"
+    }
+  },
+  "gaps": [
+    "SRC-2 缺少逐句規則「未授權」",
+    "PROBE-09 缺少規則及固定案例"
+  ],
+  "engines": {
+    "z3": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "hypothesis": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "crosshair": [
+      {
+        "id": "AC-1",
+        "status": "PASS"
+      },
+      {
+        "id": "AC-2",
+        "status": "PASS"
+      }
+    ],
+    "mutation": [
+      {
+        "id": "MUT-1",
+        "killed_by": [
+          "CASE-03",
+          "CASE-04",
+          "CASE-18"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-2",
+        "killed_by": [
+          "CASE-04"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-3",
+        "killed_by": [
+          "CASE-07",
+          "EXT-0",
+          "EXT-2",
+          "EXT-3",
+          "EXT-4",
+          "EXT-6"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-4",
+        "killed_by": [
+          "CASE-06"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-5",
+        "killed_by": [
+          "CASE-05"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-6",
+        "killed_by": [
+          "CASE-08",
+          "CASE-09",
+          "CASE-10"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-7",
+        "killed_by": [
+          "CASE-04"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-8",
+        "killed_by": [
+          "CASE-11",
+          "CASE-12"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-9",
+        "killed_by": [
+          "CASE-03",
+          "CASE-04",
+          "CASE-18"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-11",
+        "killed_by": [
+          "CASE-14",
+          "CASE-15",
+          "CASE-19",
+          "EXT-5",
+          "EXT-8"
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "MUT-10",
+        "killed_by": [
+          "CASE-13"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  "runs": [
+    [
+      [],
+      [
+        200,
+        1
+      ],
+      [],
+      [],
+      [],
+      [
+        422,
+        0
+      ],
+      [],
+      [
+        200,
+        1
+      ],
+      [
+        422,
+        0
+      ]
+    ],
+    [
+      [],
+      [
+        200,
+        1
+      ],
+      [],
+      [],
+      [],
+      [
+        422,
+        0
+      ],
+      [],
+      [
+        200,
+        1
+      ],
+      [
+        422,
+        0
+      ]
+    ]
+  ]
+}
