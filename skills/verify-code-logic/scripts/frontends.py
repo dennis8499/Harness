@@ -68,7 +68,9 @@ def typescript():
     tgz = CACHE / "typescript-5.9.3.tgz"
     if not tgz.is_file():
         require(os.getenv("UV_OFFLINE") != "1", "缺 TypeScript 5.9.3 離線快取")
-        with urlopen("https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz", timeout=35) as result:
+        with urlopen(
+            "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz", timeout=35
+        ) as result:
             payload = result.read(10_000_000)
         require(
             base64.b64encode(hashlib.sha512(payload).digest()).decode() == TS_HASH, "TypeScript checksum"
@@ -98,7 +100,9 @@ def worker(lang):
     folder.mkdir(parents=True, exist_ok=True)
     if lang == "java":
         if not (folder / "Index.class").is_file():
-            process([compiler, "-proc:none", "-encoding", "UTF-8", "-d", str(folder), str(src)], cwd=folder)
+            process(
+                [compiler, "-proc:none", "-encoding", "UTF-8", "-d", str(folder), str(src)], cwd=folder
+            )
         return [tool("java"), "-cp", str(folder), "Index"]
     dll = folder / "bin/Release/net10.0/Index.dll"
     if not dll.is_file():
@@ -114,7 +118,9 @@ def worker(lang):
 </ItemGroup></Project>""",
         )
         shutil.copyfile(src, folder / src.name)
-        process([compiler, "build", "Index.csproj", "-c", "Release", "--disable-build-servers"], cwd=folder)
+        process(
+            [compiler, "build", "Index.csproj", "-c", "Release", "--disable-build-servers"], cwd=folder
+        )
     return [compiler, str(dll)]
 
 
@@ -141,9 +147,8 @@ def unicode_offsets(src, nodes):
         mapping.extend([i] * (1 + (ord(c) > 65535)))
     mapping.append(len(src))
     for row in nodes:
-        for span in [row.get(k) for k in ("r", "body", "test", "yes", "no", "value", "fin")] + row.get(
-            "arms", []
-        ):
+        spans = [row.get(k) for k in ("r", "body", "test", "yes", "no", "value", "fin", "arrow", "semicolon")]
+        for span in spans + row.get("arms", []) + row.get("labels", []):
             if span:
                 span[:] = [mapping[i] for i in span]
 
@@ -172,6 +177,94 @@ def python_tree(src):
 
     nodes = []
     parents = {kid: node for node in ast.walk(tree) for kid in ast.iter_child_nodes(node)}
+    functions = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+
+    def receiver(n):
+        """Follow captured self/cls into a closure, but not past a shadowing argument."""
+        while n in parents:
+            if isinstance(n, functions):
+                args = [*n.args.posonlyargs, *n.args.args]
+                outer = parents[n]
+                if isinstance(outer, ast.ClassDef):
+                    if args and args[0].arg in ("self", "cls"):
+                        return outer.name
+                    break
+                if any(a.arg in ("self", "cls") for a in args + n.args.kwonlyargs):
+                    break
+            n = parents[n]
+        return ""
+
+    def field_defaults(owner):
+        """Only infer a constructor from an actual assignment, never an expression substring."""
+        fields = {}
+        for stmt in ast.walk(owner):
+            if not isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+                continue
+            for target in stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]:
+                if not (
+                    isinstance(target, ast.Attribute)
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id == "self"
+                ):
+                    continue
+                expr = stmt.value
+                injected = isinstance(expr, ast.BoolOp) and isinstance(expr.op, ast.Or)
+                if injected:
+                    expr = expr.values[-1]
+                if isinstance(expr, ast.Dict) and target.attr not in fields and isinstance(parents.get(stmt), ast.FunctionDef) and parents[stmt].name == "__init__":
+                    fields[target.attr] = ["dict", False]
+                    continue
+                if (
+                    target.attr in fields
+                    or not isinstance(expr, ast.Call)
+                    or not isinstance(expr.func, ast.Name)
+                    or not isinstance(parents.get(stmt), ast.FunctionDef)
+                    or parents[stmt].name != "__init__"
+                ):
+                    fields[target.attr] = None
+                else:
+                    fields[target.attr] = [expr.func.id, injected]
+        return {k: v for k, v in fields.items() if v}
+
+    def stub(n, owner):
+        bases = [text(b).split("[")[0].split(".")[-1] for b in owner.bases]
+        abstract = any(text(dec).split(".")[-1] == "abstractmethod" for dec in n.decorator_list)
+        return ("Protocol" in bases or abstract) and all(
+            isinstance(s, ast.Pass)
+            or isinstance(s, ast.Expr)
+            and isinstance(s.value, ast.Constant)
+            and (s.value.value is Ellipsis or isinstance(s.value.value, str))
+            for s in n.body
+        )
+
+    def defaults(n, ps):
+        vals = {}
+        for arg, value in zip(reversed(ps), reversed(n.args.defaults)):
+            try:
+                v = ast.literal_eval(value)
+                if type(v) in (str, int, bool, float, type(None), list, dict):
+                    vals[arg.arg] = json.loads(json.dumps(v, allow_nan=False))
+            except (TypeError, ValueError, RecursionError):
+                pass
+        return vals
+
+    def pure_init(n):
+        for x in n.body:
+            if isinstance(x, ast.Pass) or isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant):
+                continue
+            if not isinstance(x, (ast.Assign, ast.AnnAssign)) or not isinstance(
+                x.value, (ast.Name, ast.Constant)
+            ):
+                return False
+            for t in x.targets if isinstance(x, ast.Assign) else [x.target]:
+                if not (
+                    isinstance(t, ast.Attribute)
+                    and isinstance(t.value, ast.Name)
+                    and t.value.id == "self"
+                ):
+                    return False
+        return True
+
     for n in ast.walk(tree):
 
         def add(kind, **fields):
@@ -179,7 +272,7 @@ def python_tree(src):
 
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             owner = parents[n]
-            instance = isinstance(owner, ast.ClassDef)
+            instance = isinstance(owner, ast.ClassDef) and not isinstance(n, ast.Lambda)
             ps = [*n.args.posonlyargs, *n.args.args]
             if instance and ps and ps[0].arg in ("self", "cls"):
                 ps = ps[1:]
@@ -189,9 +282,25 @@ def python_tree(src):
                 body=span(n.body),
                 block=isinstance(n.body, list),
                 owner=owner.name if instance else "",
+                receiver=receiver(n),
+                defaults=defaults(n, ps),
+                simple_init=instance and n.name == "__init__" and pure_init(n) and not n.args.kwonlyargs,
+                decorated=not isinstance(n, ast.Lambda) and bool(n.decorator_list),
+                varargs=bool(n.args.vararg),
+                keywords=[a.arg for a in n.args.kwonlyargs],
+                fields=field_defaults(owner) if instance and n.name == "__init__" else {},
+                declaration=instance and stub(n, owner),
+                bases=[text(b).split("[")[0].split(".")[-1] for b in owner.bases] if instance else [],
+                needs_args=instance
+                and n.name == "__init__"
+                and (len(ps) > len(n.args.defaults) or None in n.args.kw_defaults),
+                static=instance
+                and any(text(dec) in ("staticmethod", "classmethod") for dec in n.decorator_list),
                 instance=instance,
-                direct=isinstance(owner, (ast.Module, ast.ClassDef)) and not isinstance(n, ast.Lambda),
-                p=[[p.arg, text(p.annotation)] for p in ps],
+                direct=isinstance(owner, (ast.Module, ast.ClassDef))
+                and not isinstance(n, ast.Lambda)
+                and not (instance and stub(n, owner)),
+                p=[[p.arg, text(p.annotation)] for p in ps] + ([[n.args.vararg.arg, "list"]] if n.args.vararg else []),
             )
         elif isinstance(n, (ast.If, ast.IfExp, ast.While, ast.Assert)):
             add(
@@ -204,7 +313,11 @@ def python_tree(src):
             add("each", test=span(n.iter), yes=span(n.body), no=span(n.orelse))
         elif isinstance(n, ast.BoolOp):
             for i, x in enumerate(n.values[:-1]):
-                add("and" if isinstance(n.op, ast.And) else "or", test=span(x), yes=span(n.values[i + 1 :]))
+                add(
+                    "and" if isinstance(n.op, ast.And) else "or",
+                    test=span(x),
+                    yes=span(n.values[i + 1 :]),
+                )
                 nodes[-1]["r"] = span(n.values[i:])
         elif isinstance(n, (ast.Try, ast.TryStar)):
             add(

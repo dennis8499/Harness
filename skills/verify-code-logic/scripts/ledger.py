@@ -34,8 +34,9 @@ def reference(root, index, ref, roles):
     quote = ref["quote"]
     require(text(quote) and "\n" not in quote, f"請提供單行來源引文 {name}")
     lines = local(root, name).read_text("utf-8-sig").splitlines()
-    hits = [n for n, line in enumerate(lines, 1) if quote in line and ref.get("line", n) == n]
-    require(len(hits) == 1, f"引文缺漏或重複，請核對行號 {name} {quote}")
+    matches = [n for n, line in enumerate(lines, 1) if quote in line]
+    hits = [n for n in matches if ref.get("line", n) == n]
+    require(len(hits) == 1, f"引文缺漏或重複，請核對行號 {name} {quote}，候選行 {matches[:12]}")
     ref["line"] = hits[0]
     return lines[hits[0]-1]
 

@@ -93,7 +93,11 @@ def synthesize(fn, budget):
             choices = list(dict.fromkeys(numbers))
             if k == "number":
                 choices.extend([0.01, -0.01, 1.005, 0.1])
-            if t.lower() == "int" and fn["lang"] != "py" and not any(n["k"] in LOOPS for n in fn["steps"]):
+            if (
+                t.lower() == "int"
+                and fn["lang"] != "py"
+                and not any(n["k"] in LOOPS for n in fn["steps"])
+            ):
                 choices.extend([-2147483648, 2147483647])
         levels.append(choices)
     if not levels:
@@ -225,9 +229,10 @@ class Solver:
             if not z.is_bool(value) and type(value) != bool:
                 return
             self.solver.add(value if int(choice) else z.Not(value))
+        constraint = self.solver.sexpr() if exact else None
         verdict = self.solver.check()
         if verdict == z.unsat and exact:
-            row.update(state="UNREACHABLE", constraint=self.solver.sexpr())
+            row.update(state="UNREACHABLE", constraint=constraint)
         if verdict != z.sat:
             if verdict == z.unknown:
                 row["unknown"] = self.solver.reason_unknown()
@@ -261,9 +266,10 @@ class Solver:
                 if sort(value) != sort(expected) or sort(value) == "unsupported":
                     continue
                 self.solver.add(value != expected)
+                assertion = self.solver.sexpr()
                 outcome = self.solver.check()
                 if outcome == z.unsat:
-                    row["proofs"].append(dict(rule=i, constraint=self.solver.sexpr(), scope="typed path"))
+                    row["proofs"].append(dict(rule=i, constraint=assertion, scope="typed path"))
                 elif outcome == z.sat:
                     row["seeds"].append(self.witness())
             finally:

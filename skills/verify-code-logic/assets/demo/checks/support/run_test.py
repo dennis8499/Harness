@@ -4,12 +4,22 @@ import sys
 import unittest
 from test_stock import Warehouse
 
+
+class Result(unittest.TestResult):
+    message = ""
+
+    def addFailure(self, test, err):
+        if isinstance(err[1], AssertionError):
+            self.message = str(err[1])
+        super().addFailure(test, err)
+
+
 test = Warehouse(sys.argv[1])
-result = unittest.TestResult()
+result = Result()
 test.run(result)
 row = {"name": test.id(), "outcome": "Error"}
-if len(result.failures) == 1:
-    row.update(outcome="Failed", failure_kind="assertion", message=result.failures[0][1].splitlines()[-1])
+if len(result.failures) == 1 and not result.errors and result.message.strip():
+    row.update(outcome="Failed", failure_kind="assertion", message=result.message)
 elif result.testsRun == 1 and result.wasSuccessful() and not result.skipped:
     row.update(outcome="Passed")
 print(json.dumps(row))

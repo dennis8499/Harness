@@ -9,12 +9,18 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from contextvars import ContextVar
+
+RUNTIME = ContextVar("vlc_runtime", default={})
+ENVIRONMENT = ContextVar("vlc_environment", default={})
 from collections import defaultdict
 from pathlib import Path
 
-from catalog import digest, local, require, save, strict
+from catalog import signature, digest, local, require, save, strict
+from dotnet_bundle import WINDOWS_DESKTOP, assembly_for, checked_bytes
 from frontends import EXT, native, tool
 from instrument import CS_TRACE, JAVA_TRACE, JS_TRACE, PY_TRACE, trace_source
+from ledger import same
 from loopback import linked
 
 IMAGES = {
@@ -23,11 +29,14 @@ IMAGES = {
     "java": "eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
     "js": "node@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20",
 }
+CS_BUILD = "dotnet build vlc.csproj --disable-build-servers --nologo -v:q"
+CS_COMPARISON = (("vlc_original_run", "original"), ("vlc_trace_run", "traced"))
+CS_CASE_DIRECTORY = "vlc_case_run"
 SHELL = {
     "py": "python -I -B -X utf8 vlc_driver.py",
     "js": "node vlc_driver.cjs",
     "java": "javac -proc:none -encoding UTF-8 -d out @vlc_sources && java -cp out vlctrace.VLogic",
-    "cs": "dotnet build vlc.csproj --disable-build-servers --nologo -v:q && dotnet out/vlc.dll",
+    "cs": CS_BUILD + " && dotnet out/vlc.dll",
 }
 CSPROJ = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
 <TargetFramework>net10.0</TargetFramework><StartupObject>VLogic</StartupObject>
@@ -71,6 +80,10 @@ def docker_prefix(folder, network=None):
 
 
 def invoke(lang, folder, mode, timeout, test=False, network=None):
+    replicas = []
+    if lang == "cs" and not test and (folder / CS_COMPARISON[0][0]).is_dir():
+        versions = CS_COMPARISON if (folder / "vlc_dotnet_trace").is_dir() else ((CS_COMPARISON[0][0], ""),)
+        replicas = [(name, f"dotnet ../out/vlc.dll {variant}".rstrip()) for name, variant in versions]
     command = (
         {
             "py": "python -I -B -X utf8 vlc_tests.py",
@@ -90,6 +103,18 @@ def invoke(lang, folder, mode, timeout, test=False, network=None):
         "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
     }
     if mode == "docker":
+        if replicas:
+            # Run separate copies at the same path so product-resolved absolute paths compare.
+            command = " && ".join(
+                [
+                    CS_BUILD,
+                    *(
+                        f"mv {name} {CS_CASE_DIRECTORY} && (cd {CS_CASE_DIRECTORY} && {cmd})"
+                        f" && mv {CS_CASE_DIRECTORY} {name}"
+                        for name, cmd in replicas
+                    ),
+                ]
+            )
         prefix, name = docker_prefix(folder, network)
         for k, v in envextra.items():
             prefix += ["-e", k + "=" + v]
@@ -99,7 +124,9 @@ def invoke(lang, folder, mode, timeout, test=False, network=None):
                     *prefix,
                     "--entrypoint",
                     "/bin/sh",
-                    IMAGES[lang],
+                    (RUNTIME.get().get("image") or ENVIRONMENT.get().get("image", IMAGES["py"]))
+                    if lang == "py"
+                    else IMAGES[lang],
                     "-ec",
                     "cd /tmp && mkdir work && cd work && cp -R /src/. . && " + command,
                 ],
@@ -135,22 +162,40 @@ def invoke(lang, folder, mode, timeout, test=False, network=None):
             )
         }
         env.update(envextra, HOME=str(folder), DOTNET_CLI_HOME=str(folder))
-        for cmd in command.split(" && "):
+        steps = [(None, CS_BUILD), *replicas] if replicas else [(None, cmd) for cmd in command.split(" && ")]
+        combined = []
+        for name, cmd in steps:
             app, *args = cmd.split()
-            proc = subprocess.run(
-                [sys.executable if app == "python" else tool(app), *args],
-                cwd=folder,
-                env=env,
-                timeout=timeout,
-                capture_output=True,
-                encoding="utf8",
-                errors="replace",
-            )
+            origin = local(folder, name) if name else None
+            cwd = local(folder, CS_CASE_DIRECTORY) if origin else folder
+            if origin:
+                require(not cwd.exists(), "C# 執行目錄已存在")
+                origin.rename(cwd)
+            try:
+                proc = subprocess.run(
+                    [sys.executable if app == "python" else tool(app), *args],
+                    cwd=cwd,
+                    env=env,
+                    timeout=timeout,
+                    capture_output=True,
+                    encoding="utf8",
+                    errors="replace",
+                )
+            finally:
+                if origin:
+                    cwd.rename(origin)
+            combined.append(proc.stdout)
             if proc.returncode:
                 break
+        if replicas and not proc.returncode:
+            proc.stdout = "\n".join(combined)
     if test:
         return proc.returncode, proc.stdout, proc.stderr
-    require(proc.returncode == 0, (proc.stderr or proc.stdout or "執行失敗")[:420])
+    if proc.returncode:
+        compiler_error = ""
+        if lang == "cs":
+            compiler_error = next((line for line in proc.stdout.splitlines() if ": error " in line), "")
+        raise ValueError((compiler_error or proc.stderr or proc.stdout or "執行失敗")[:420])
     return proc.stdout
 
 
@@ -179,7 +224,14 @@ def driver_java(fn, key, args):
     )
 
 
-def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
+_sources = {}
+
+
+def stage(folder, root, index, funcs, cases, lang, trace, mutation=None, case_timeout=0):
+    bundle = ENVIRONMENT.get().get("dotnet_bundle") if lang == "cs" else None
+    profile = bundle.get("trace") if bundle and trace else None
+    replicas = CS_COMPARISON if profile else CS_COMPARISON[:1] if bundle and "trace" in bundle else ()
+    require(not bundle or mutation is None, "原生 .NET 組件的變異需要獨立重建")
     files = defaultdict(list)
     for f in funcs.values():
         if f["lang"] == lang:
@@ -190,14 +242,25 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
         ext = Path(path).suffix.lower()
         if info["role"] != "product" or (EXT.get(ext) != lang and ext not in (".sql", ".html")):
             continue
+        if bundle and ext == ".cs":
+            continue
         raw = local(root, path).read_bytes()
         require(digest(raw) == info["sha256"], "產品來源已變動")
-        src = raw.decode("utf-8-sig")
+        src = (
+            raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+            if ext == ".py"
+            else raw.decode("utf-8-sig")
+        )
         if mutation and path == mutation[0]:
             _, a, b, replacement = mutation
             src = src[:a] + replacement + src[b:]
         if trace and files.get(path):
-            src = trace_source(src, files[path], lang)
+            cache_key = (info["sha256"], tuple(f["id"] for f in files[path]), mutation)
+            if cache_key not in _sources:
+                if len(_sources) >= 128:
+                    _sources.clear()
+                _sources[cache_key] = trace_source(src, files[path], lang)
+            src = _sources[cache_key]
         if lang == "js" and ext in EXT:
             entries = []
             for f in files[path]:
@@ -208,10 +271,19 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
                 entries.append(
                     '"' + f["id"] + '":(...a)=>' + (expr + "." if owner else "") + f["name"] + "(...a)"
                 )
+            if ext == ".mjs":
+                names[path] = path
+                save(
+                    local(folder, path),
+                    src + "\nexport const __vlc_dispatch__={" + ",".join(entries) + "};\n",
+                )
+                continue
             js[path] = src + "\n;module.exports.__vlc_dispatch__={" + ",".join(entries) + "};\n"
             names[path] = str(Path(path).with_suffix(".js").as_posix())
         else:
             save(local(folder, path), src)
+            for cwd, _ in replicas:
+                save(local(folder, cwd + "/" + path), src)
 
     def write(name, data):
         dest = local(folder, name)
@@ -222,24 +294,66 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
     for key, args in cases.items():
         f = funcs[key.split("/")[0]]
         if lang == "py":
-            rows.append([f["path"][:-3].replace("/", "."), f["owner"], f["name"], key, args])
+            name = f["path"][:-3]
+            if name.startswith("src/") and "src/__init__.py" not in index["files"]:
+                name = name[4:]
+            config = {
+                field: f[field]
+                for field in ("constructor", "constructor_kwargs", "module", "main", "kwargs")
+                if field in f
+            }
+            fixture = f.get("fixture", {})
+            variant = next(
+                (
+                    item
+                    for item in fixture.get("inputs", [])
+                    if isinstance(item, dict) and key.endswith("~" + signature(item)[:20])
+                ),
+                {},
+            )
+            for field in ("constructor", "constructor_kwargs", "kwargs"):
+                if field in variant:
+                    config[field] = variant[field]
+            config["varargs"] = f.get("varargs", False)
+            config["observe"] = any("observe" in r for r in f["rules"])
+            rows.append([name.replace("/", "."), f["owner"], f["name"], key, args, config])
         if lang == "js":
             rows.append([names[f["path"]], key, args])
         if lang == "cs":
-            rows.append([f["owner"], f["name"], key, args, [CS_TYPES.get(t, t) for _, t in f["p"]]])
+            row = [f["owner"], f["name"], key, args, [CS_TYPES.get(t, t) for _, t in f["p"]]]
+            if bundle:
+                row.append(assembly_for(bundle, f["path"]))
+            rows.append(row)
         if lang == "java":
             rows.append(driver_java(f, key, args))
     if lang != "java":
         write("vlc_cases.json", rows)
     if lang == "py":
-        write("vlc_driver.py", PY_TRACE)
+        for path in ENVIRONMENT.get().get("support", []):
+            raw = local(root, path).read_bytes()
+            require(digest(raw) == index["files"][path]["sha256"], "支援檔已變更")
+            write(path, raw.decode("utf-8-sig"))
+        write(
+            "vlc_driver.py",
+            re.sub(r"(?m)^CASE_SECONDS\s*=\s*0$", "CASE_SECONDS=" + str(case_timeout), PY_TRACE),
+        )
     if lang == "cs":
         write("vlc.csproj", CSPROJ)
         write("vlc_driver.cs", CS_TRACE)
+        for cwd, _ in replicas:
+            local(folder, cwd).mkdir(exist_ok=True)
+        if replicas:
+            require(not local(folder, CS_CASE_DIRECTORY).exists(), "C# 執行目錄與支援檔路徑衝突")
+        for destination, source in (("vlc_dotnet", bundle), ("vlc_dotnet_trace", profile)):
+            if source:
+                directory = local(folder, destination)
+                directory.mkdir()
+                for name, sha256 in source["files"].items():
+                    local(directory, name).write_bytes(checked_bytes(Path(source["directory"]), name, sha256))
     if lang == "js":
-        for name, text in native("js", js, emit=True).items():
+        for name, text in (native("js", js, emit=True) if js else {}).items():
             text = re.sub(
-                r"""require\((['"])(\.[^'"]+)\.(?:ts|mts|cts|mjs|cjs|tsx|jsx)\1\)""",
+                r"""require\((['"])(\.[^'"]+)\.(?:ts|mts|cts|cjs|tsx|jsx)\1\)""",
                 r"require(\1\2.js\1)",
                 text,
             )
@@ -247,7 +361,8 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
         write("vlc_driver.cjs", JS_TRACE)
     if lang == "java":
         write(
-            "vlctrace/VLogic.java", "package vlctrace;\n" + JAVA_TRACE.replace("/*CASES*/", "\n".join(rows))
+            "vlctrace/VLogic.java",
+            "package vlctrace;\n" + JAVA_TRACE.replace("/*CASES*/", "\n".join(rows)),
         )
         files = [p.relative_to(folder).as_posix() for p in folder.rglob("*.java")]
         require(all(not any(c in path for c in '"\r\n') for path in files), "Java 檔名無效")
@@ -255,30 +370,72 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None):
         (folder / "out").mkdir()
 
 
-def run_cases(root, index, funcs, cases, lang, mode, timeout, trace=True, mutation=None):
+def run_cases(root, index, funcs, cases, lang, mode, timeout, trace=True, mutation=None, case_timeout=0):
+    blocked = {}
+    bundle = ENVIRONMENT.get().get("dotnet_bundle") if lang == "cs" else None
+    if bundle:
+        require(mutation is None, "原生 .NET 組件的變異需要獨立重建")
+        runnable = {}
+        for key, args in cases.items():
+            assembly = assembly_for(bundle, funcs[key.split("/")[0]]["path"])
+            if not assembly:
+                blocked[key] = dict(args=args, trace=[], error="MissingProjectAssembly", stage="binding")
+            elif assembly == WINDOWS_DESKTOP:
+                blocked[key] = dict(args=args, trace=[], error="WindowsDesktopRequired", stage="platform")
+            else:
+                runnable[key] = args
+        cases = runnable
+        if not cases:
+            return blocked
     with tempfile.TemporaryDirectory(prefix="vlc-full-") as tmp:
         folder = Path(tmp).resolve()
-        stage(folder, root, index, funcs, cases, lang, trace, mutation)
+        stage(folder, root, index, funcs, cases, lang, trace, mutation, case_timeout)
         if lang == "js":
             with linked(
-                (root, index, funcs), folder, trace, mode, timeout, stage, docker_prefix, IMAGES["py"]
+                (root, index, funcs),
+                folder,
+                trace,
+                mode,
+                timeout,
+                stage,
+                docker_prefix,
+                RUNTIME.get().get("image") or ENVIRONMENT.get().get("image", IMAGES["py"]),
             ) as network:
                 output = invoke(lang, folder, mode, timeout, network=network)
         else:
             output = invoke(lang, folder, mode, timeout)
-        rows = {}
-        for line in output.splitlines():
-            if line.startswith("__VLC__"):
-                key, events, result = strict(line[7:])
-                require(
-                    key in cases
-                    and key not in rows
-                    and isinstance(events, list)
-                    and all(isinstance(e, str) for e in events)
-                    and isinstance(result, dict)
-                    and set(result) in ({"error"}, {"actual"}),
-                    "產品回報格式有誤",
-                )
-                rows[key] = dict(args=cases[key], trace=events, **result)
-        require(set(rows) == set(cases), "產品未回報完整案例")
-        return rows
+        rows = parse_output(output, cases, "__VLC__")
+        if bundle and trace and bundle.get("trace"):
+            originals = parse_output(output, cases, "__VLCBASE__")
+            for key, candidate in rows.items():
+                original = originals[key]
+                if not same({**candidate, "trace": []}, original):
+                    instrumented = {
+                        name: value for name, value in candidate.items() if name not in ("args", "trace")
+                    }
+                    rows[key] = dict(
+                        original, instrumented=instrumented, unverified="C# 插樁版與原版觀測不同"
+                    )
+        return {**rows, **blocked}
+
+
+def parse_output(output, cases, prefix):
+    rows = {}
+    for line in output.splitlines():
+        if line.startswith(prefix):
+            key, events, result = strict(line[len(prefix) :])
+            require(
+                key in cases
+                and key not in rows
+                and isinstance(events, list)
+                and all(isinstance(e, str) for e in events)
+                and isinstance(result, dict)
+                and (("error" in result) != ("actual" in result))
+                and set(result)
+                <= {"actual", "error", "stage", "calls", "effects", "observation_error", "code"}
+                and isinstance(result.get("calls", []), list),
+                "產品回報格式有誤",
+            )
+            rows[key] = dict(args=cases[key], trace=events, **result)
+    require(set(rows) == set(cases), "產品未回報完整案例")
+    return rows

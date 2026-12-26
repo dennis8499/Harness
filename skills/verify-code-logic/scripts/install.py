@@ -1,4 +1,5 @@
 """Install the standalone skill in the user's library or one project."""
+
 import argparse
 import hashlib
 import json
@@ -19,8 +20,11 @@ def manifest(folder):
         relative = path.relative_to(folder)
         if path.resolve() != path:
             raise ValueError(f"套件含連結 {relative}")
-        if ("__pycache__" in relative.parts or path.suffix in (".pyc", ".pyo")
-                or relative.as_posix() == MARKER):
+        if (
+            "__pycache__" in relative.parts
+            or path.suffix in (".pyc", ".pyo")
+            or relative.as_posix() == MARKER
+        ):
             continue
         if path.is_file():
             files[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -29,21 +33,49 @@ def manifest(folder):
 
 def install(target=None, check=False):
     if target is None:
-        home = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").resolve()
-        parent = home/"skills"
+        home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
+        parent = home / "skills"
     else:
         root = target.resolve(strict=True)
         if not root.is_dir():
             raise ValueError("請指定專案根目錄")
-        parent = root/".agents"/"skills"
-    dest = parent/"verify-code-logic"
+        parent = root / ".agents" / "skills"
+    dest = parent / "verify-code-logic"
     if dest.resolve() != dest or dest.is_relative_to(SOURCE) or SOURCE.is_relative_to(dest):
         raise ValueError("安裝路徑含連結或與來源重疊")
     expected = manifest(SOURCE)
-    required = {"SKILL.md", "agents/openai.yaml", "scripts/logic.py", "scripts/requirements.lock",
-                "scripts/engines.py", "references/execution.md", "assets/demo/checks/ledger.json",
-                "scripts/complete.py","scripts/native/Index.cs","scripts/native/Index.java",
-                "scripts/native/index.cjs","references/full.md","assets/full/verify-logic.json"}
+    required = {
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/logic.py",
+        "scripts/requirements.lock",
+        "scripts/engines.py",
+        "references/execution.md",
+        "assets/demo/checks/ledger.json",
+        "scripts/complete.py",
+        "scripts/workflow_cycle.py",
+        "scripts/vocabulary.py",
+        "scripts/supplements.py",
+        "scripts/changes.py",
+        "scripts/targeted.py",
+        "scripts/dotnet_bundle.py",
+        "scripts/csharp_trace.py",
+        "scripts/native/CSharpTrace.cs",
+        "references/cycle.md",
+        "scripts/assessments.py",
+        "scripts/environment.py",
+        "scripts/proofs.py",
+        "scripts/decisions.py",
+        "scripts/native/driver.py",
+        "scripts/native/generated.py",
+        "scripts/scheduler.py",
+        "scripts/languages.py",
+        "scripts/native/Index.cs",
+        "scripts/native/Index.java",
+        "scripts/native/index.cjs",
+        "references/full.md",
+        "assets/full/verify-logic.json",
+    }
     if not required <= expected.keys():
         raise ValueError("套件不完整")
     old = None
@@ -52,7 +84,7 @@ def install(target=None, check=False):
         old = manifest(dest)
         if old == expected:
             action = "current"
-        elif (dest/MARKER).is_file() and json.loads((dest/MARKER).read_text("utf-8")) == old:
+        elif (dest / MARKER).is_file() and json.loads((dest / MARKER).read_text("utf-8")) == old:
             action = "update"
         else:
             raise ValueError(f"已保留自訂安裝，請核對 {dest}")
@@ -61,18 +93,18 @@ def install(target=None, check=False):
         return result
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=parent, prefix=".verify-install-") as temp:
-        staged = Path(temp)/"skill"
+        staged = Path(temp) / "skill"
         for name in expected:
-            target_file = staged/name
+            target_file = staged / name
             target_file.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(SOURCE/name, target_file)
+            shutil.copyfile(SOURCE / name, target_file)
         if manifest(staged) != expected:
             raise ValueError("複製內容不符")
-        (staged/MARKER).write_text(json.dumps(expected), encoding="utf-8")
+        (staged / MARKER).write_text(json.dumps(expected), encoding="utf-8")
         if old is not None:
             if manifest(dest) != old:
                 raise ValueError("安裝期間目的地已變動")
-            backup = parent.parent/"verify-code-logic-backups"/uuid.uuid4().hex
+            backup = parent.parent / "verify-code-logic-backups" / uuid.uuid4().hex
             if backup.resolve() != backup:
                 raise ValueError("備份目錄含連結")
             backup.parent.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -138,7 +137,6 @@ class Reconciliation(Fixture):
 
     def test_product_and_oracle_separate(self):
         import types
-        row = self.data["checks"][0]
         rules, checks, adapters = reconcile(self.root, self.index, self.folder)
         rule = rules["R1"]
         rule["basis"] = None
@@ -180,6 +178,27 @@ class Reconciliation(Fixture):
 
 
 class Execution(Fixture):
+    def test_preflight_checks_baseline_without_publishing(self):
+        self.data.update(rules=self.data["rules"][:1], checks=self.data["checks"][:1])
+        save(self.ledger, self.data)
+        self.assertEqual(self.cli("run", "--preflight")["state"], "READY")
+        self.assertFalse((self.work/"latest.json").exists())
+        runner = self.folder/"support/run_test.py"
+        runner.write_text("print('not json')", encoding="utf8")
+        result = self.cli("run", "--preflight", code=2)
+        self.assertIn("JSON", result["issues"]["receive"])
+        self.assertFalse((self.work/"latest.json").exists())
+
+    def test_preflight_reports_ambiguous_quotes(self):
+        self.data.update(rules=self.data["rules"][:1], checks=self.data["checks"][:1])
+        ref = self.data["checks"][0]["sources"][0]
+        ref.pop("line", None)
+        source = self.root/ref["path"]
+        with source.open("a",encoding="utf-8") as stream:
+            stream.write("\n# " + ref["quote"] + "\n")
+        save(self.ledger, self.data)
+        self.assertIn("候選行", self.cli("run", "--preflight", code=2)["reason"])
+
     def test_real_z3_unicode_and_literal_escape(self):
         env = logic.environment()
         self.assertIn("python", env, env)

@@ -8,50 +8,9 @@ from collections import defaultdict
 
 from flow import DECISIONS, part
 
-PY_TRACE = """
-import json, sys, importlib, inspect, asyncio
-sys.path.insert(0,".")
-class VLogic:
-    events=[]
-    @classmethod
-    def hit(cls, key):
-        if len(cls.events)>=8192: raise RuntimeError("trace limit")
-        cls.events.append(key)
-    @classmethod
-    def test(cls, key, value):
-        cls.hit(key+(".1" if value else ".0"))
-        return value
-    @classmethod
-    def items(cls, key, values):
-        for item in values:
-            cls.hit(key+".1")
-            yield item
-        cls.hit(key+".0")
-    @classmethod
-    def arm(cls,key,number):
-        for i in range(len(cls.events)-1,-1,-1):
-            if cls.events[i]==key+".0":
-                del cls.events[i]
-                break
-        cls.hit(key+"."+str(number))
-import builtins
-builtins.__vlc__=VLogic
-for mod,owner,name,key,args in json.load(open("vlc_cases.json",encoding="utf-8")):
-    VLogic.events=[]
-    try:
-        target=importlib.import_module(mod)
-        if owner:
-            target=getattr(target,owner)()
-        VLogic.events=[]
-        value=getattr(target,name)(*args)
-        if inspect.isawaitable(value):
-            value=asyncio.run(value)
-        out={"actual":value}
-        json.dumps(out,allow_nan=False)
-    except BaseException as e:
-        out={"error":type(e).__name__}
-    print("__VLC__"+json.dumps([key,VLogic.events,out],allow_nan=False))
-"""
+from pathlib import Path
+
+PY_TRACE = (Path(__file__).parent / "native" / "driver.py").read_text(encoding="utf8")
 
 JS_TRACE = """
 globalThis.__vlc__={
@@ -65,20 +24,29 @@ globalThis.__vlc__={
 (async()=>{
 for(const [file,key,args] of require("./vlc_cases.json")){
     __vlc__.events=[];
-    let out;
+    let out,stage="import";
     try{
-        const fn=require("./"+file).__vlc_dispatch__[key.split("/")[0]];
+        const mod=file.endsWith(".mjs") ? await import(require("node:url").pathToFileURL(require("node:path").resolve(file))) : require("./"+file);
+        stage="binding";
+        const fn=mod.__vlc_dispatch__[key.split("/")[0]];
+        if(!fn)throw new Error();
+        stage="call";
         __vlc__.events=[];
         const actual=await fn(...args);
+        stage="encode";
         out={actual:actual===undefined?null:actual};
         JSON.stringify(out,(k,v)=>{if(typeof v==="number"&&!Number.isFinite(v))throw Error();return v});
-    }catch(e){out={error:e?.name||"Error"}}
+    }catch(e){
+        if(e?.name==="ReferenceError" && /^(window|document|chrome|WebView2|navigator) is not defined/.test(e.message))stage="platform";
+        out={error:e?.name||"Error",stage};
+    }
     console.log("__VLC__"+JSON.stringify([key,__vlc__.events,out]));
 }
 })();
 """
 
 CS_TRACE = """using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 public static class VLogic {
     static readonly List<string> events=new();
@@ -89,26 +57,76 @@ public static class VLogic {
     public static IEnumerable<T> items<T>(string k,IEnumerable<T> xs){
         foreach(var x in xs){hit(k+".1");yield return x;}hit(k+".0");
     }
-    public static async Task Main(){
-        foreach(var row in JsonDocument.Parse(File.ReadAllText("vlc_cases.json")).RootElement.EnumerateArray()){
+    public static async Task Main(string[] options){
+        var input=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,".."));
+        var bundle=Path.Combine(input,"vlc_dotnet");
+        var variant=options.SingleOrDefault();
+        var traced=variant=="traced"?Path.Combine(input,"vlc_dotnet_trace"):null;
+        var prefix=variant=="original"?"__VLCBASE__":"__VLC__";
+        string AssemblyPath(string name){
+            var instrumented=traced==null?null:Path.Combine(traced,name);
+            return File.Exists(instrumented)?instrumented!:Path.Combine(bundle,name);
+        }
+        if(Directory.Exists(bundle)){
+            AssemblyLoadContext.Default.Resolving+=(context,reference)=>{
+                var name=reference.Name+".dll";
+                if(Path.GetFileName(name)!=name)return null;
+                var path=AssemblyPath(name);
+                return File.Exists(path)?context.LoadFromAssemblyPath(path):null;
+            };
+        }
+        Action? start=null;
+        Func<string[]>? stop=null;
+        if(traced!=null){
+            var probe=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(traced,"VerifyCodeLogic.CSharpTrace.dll"))
+                .GetType("VerifyCodeLogic.CSharpTrace",true)!;
+            start=probe.GetMethod("Start")!.CreateDelegate<Action>();
+            stop=probe.GetMethod("Stop")!.CreateDelegate<Func<string[]>>();
+        }
+        using var document=JsonDocument.Parse(File.ReadAllText(Path.Combine(input,"vlc_cases.json")));
+        foreach(var row in document.RootElement.EnumerateArray()){
             events.Clear();
-            object outcome;
+            string[]? trace=null;
+            JsonElement outcome;
+            var compiled=row.GetArrayLength()==6;
+            var stage="binding";
             try {
-                var t=Assembly.GetExecutingAssembly().GetType(row[0].GetString()!,true)!;
+                var assembly=compiled
+                    ?AssemblyLoadContext.Default.LoadFromAssemblyPath(AssemblyPath(row[5].GetString()!))
+                    :Assembly.GetExecutingAssembly();
+                var t=assembly.GetType(row[0].GetString()!,true)!;
                 var args=row[3].EnumerateArray().ToArray();
                 var methods=t.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static)
                     .Where(m=>m.Name==row[1].GetString() && m.GetParameters().Length==args.Length).ToArray();
                 var method=methods.Length==1?methods[0]:methods.Single(m=>m.GetParameters()
                     .Select(x=>x.ParameterType.Name).SequenceEqual(row[4].EnumerateArray().Select(x=>x.GetString())));
-                var values=method.GetParameters().Select((p,i)=>args[i].Deserialize(p.ParameterType)).ToArray();
+                var values=method.GetParameters().Select((p,i)=>
+                    p.ParameterType==typeof(System.Threading.CancellationToken) &&
+                    args[i].ValueKind is JsonValueKind.True or JsonValueKind.False
+                    ? (object)new System.Threading.CancellationToken(args[i].GetBoolean())
+                    : args[i].Deserialize(p.ParameterType)).ToArray();
+                stage="constructor";
                 var target=method.IsStatic?null:Activator.CreateInstance(t,true);
                 events.Clear();
-                var actual=method.Invoke(target,values);
-                if(actual is Task task){await task;actual=task.GetType().GetProperty("Result")?.GetValue(task);}
-                outcome=new {actual};
-                JsonSerializer.Serialize(outcome);
-            }catch(Exception e){outcome=new {error=e.GetBaseException().GetType().Name};}
-            Console.WriteLine("__VLC__"+JsonSerializer.Serialize(new object[]{row[2],events,outcome}));
+                stage="call";
+                start?.Invoke();
+                object? actual;
+                try{
+                    actual=method.Invoke(target,values);
+                    if(actual is ValueTask pending){await pending;actual=null;}
+                    if(actual?.GetType() is {IsGenericType:true} type && type.GetGenericTypeDefinition()==typeof(ValueTask<>))
+                        actual=type.GetMethod("AsTask")!.Invoke(actual,null);
+                    if(actual is Task task){await task;actual=task.GetType().GetProperty("Result")?.GetValue(task);}
+                }finally{
+                    trace=stop?.Invoke();
+                }
+                stage="encode";
+                outcome=JsonSerializer.SerializeToElement(new {actual});
+            }catch(Exception e){
+                var error=e.GetBaseException().GetType().Name;
+                outcome=JsonSerializer.SerializeToElement<object>(compiled?new {error,stage}:new {error});
+            }
+            Console.WriteLine(prefix+JsonSerializer.Serialize(new object[]{row[2],trace ?? events.ToArray(),outcome}));
         }
     }
 }"""
@@ -161,6 +179,38 @@ public class VLogic {
 """
 
 
+class Observe(ast.NodeTransformer):
+    """Change only the current scope. Nested functions receive their own probes."""
+
+    def __init__(self, key, is_async):
+        self.key = key
+        self.is_async = is_async
+
+    def visit_FunctionDef(self, n):
+        return n
+
+    visit_AsyncFunctionDef = visit_Lambda = visit_ClassDef = visit_FunctionDef
+
+    def visit_Return(self, n):
+        if n.value is None:
+            return n
+        value = self.visit(n.value)
+        return ast.Return(
+            ast.Call(ast.Attribute(ast.Name("__vlc__", ast.Load()), "returned", ast.Load()), [value], [])
+        )
+
+    def visit_Yield(self, n):
+        if self.is_async:
+            return n
+        return ast.YieldFrom(
+            ast.Call(
+                ast.Attribute(ast.Name("__vlc__", ast.Load()), "suspend", ast.Load()),
+                [ast.Constant(self.key), n.value or ast.Constant(None)],
+                [],
+            )
+        )
+
+
 def python_blocks(src, funcs):
     tree = ast.parse(src)
     anchors = defaultdict(list)
@@ -197,18 +247,32 @@ def python_blocks(src, funcs):
                     h.body.insert(0, ast.parse(f'__vlc__.arm("{tag}",{i})').body[0])
         pos = int(ast.get_docstring(n) is not None)
         body = n.body[pos:] or [ast.Pass()]
+        observe = Observe(key, isinstance(n, ast.AsyncFunctionDef))
+        params = ",".join(f["inputs"])
         n.body[pos:] = [
-            ast.parse(f'__vlc__.hit(">{key}")').body[0],
-            ast.Try(body=body, handlers=[], orelse=[], finalbody=ast.parse(f'__vlc__.hit("<{key}")').body),
+            ast.parse(f'__vlc__.enter("{key}",[{params}])').body[0],
+            ast.Try(
+                body=[observe.visit(stmt) for stmt in body],
+                handlers=[
+                    ast.ExceptHandler(
+                        type=None, name=None, body=ast.parse("__vlc__.failed(); raise").body
+                    )
+                ],
+                orelse=[],
+                finalbody=ast.parse(f'__vlc__.leave("{key}")').body,
+            ),
         ]
     return ast.unparse(ast.fix_missing_locations(tree)) + "\n"
 
 
 def trace_source(src, funcs, lang):
     edits = defaultdict(list)
-    api = {"py": "__vlc__", "js": "globalThis.__vlc__", "java": "vlctrace.VLogic", "cs": "global::VLogic"}[
-        lang
-    ]
+    api = {
+        "py": "__vlc__",
+        "js": "globalThis.__vlc__",
+        "java": "vlctrace.VLogic",
+        "cs": "global::VLogic",
+    }[lang]
 
     def wrap(span, before, after):
         a, b = span
@@ -224,7 +288,9 @@ def trace_source(src, funcs, lang):
     for f in funcs:
         key = f["id"]
         a, b = f["body"]
-        if lang != "py" and f["block"] and src[a] == "{" and f["name"] not in ("<init>", "constructor"):
+        if lang == "py" and f["name"] == "lambda":
+            wrap(f["r"], f'{api}.wrap("{key}",(', "))")
+        elif lang != "py" and f["block"] and src[a] == "{" and f["name"] not in ("<init>", "constructor"):
             wrap([a + 1, b - 1], f'{api}.hit(">{key}");try{{', f'}}finally{{{api}.hit("<{key}");}}')
         elif not f["block"] and lang in ("js", "cs") and f["name"] != "<main>":
             wrap([a, b], f'{api}.expr("{key}",()=>(', "))")
@@ -246,6 +312,11 @@ def trace_source(src, funcs, lang):
                 wrap(n["test"], f'{api}.items("{tag}",(', "))")
             elif k in ("if", "loop", "do", "and", "or") and n["test"]:
                 wrap(n["test"], f'{api}.test("{tag}",(', "))")
-    for pos in sorted(edits, reverse=True):
-        src = src[:pos] + "".join(t[2] for t in sorted(edits[pos], key=lambda e: e[:2])) + src[pos:]
+    parts = []
+    last = 0
+    for pos in sorted(edits):
+        parts.append(src[last:pos])
+        parts.extend(t[2] for t in sorted(edits[pos], key=lambda e: e[:2]))
+        last = pos
+    src = "".join(parts) + src[last:]
     return python_blocks(src, funcs) if lang == "py" else src

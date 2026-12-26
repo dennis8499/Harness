@@ -15,7 +15,7 @@ from instrument import PY_TRACE
 
 # Execute the original callable; no synthetic return values or inserted expected values.
 SERVER = (
-    PY_TRACE.split("for mod,owner,name,key,args")[0]
+    PY_TRACE.split("failed_imports")[0]
     + """
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit,parse_qs

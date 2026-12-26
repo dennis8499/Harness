@@ -7,10 +7,24 @@ using System.Text.Json;
 class Indexer
 {
     static int[]? R(SyntaxNode? x) => x == null ? null : [x.SpanStart, x.Span.End];
+    static int[] R(SyntaxToken x) => [x.SpanStart, x.Span.End];
+
+    static bool BooleanProbe(SyntaxNode? test)
+    {
+        if (test is ParenthesizedExpressionSyntax grouped)
+            return BooleanProbe(grouped.Expression);
+        if (test is PrefixUnaryExpressionSyntax unary && unary.IsKind(SyntaxKind.LogicalNotExpression))
+            return BooleanProbe(unary.Operand);
+        return (test is IsPatternExpressionSyntax || test is BinaryExpressionSyntax b && b.IsKind(SyntaxKind.IsExpression))
+            && !test.DescendantNodesAndSelf().Any(n => n is VariableDesignationSyntax ||
+                n is ArgumentSyntax a && a.RefKindKeyword.IsKind(SyntaxKind.OutKeyword));
+    }
+
     static object? Visit(SyntaxNode n)
     {
         object Branch(string k, SyntaxNode? test, SyntaxNode yes, SyntaxNode? no = null)
-            => new { k, r = R(n), test = R(test), yes = R(yes), no = R(no) };
+            => new { k, r = R(n), test = R(test), yes = R(yes), no = R(no),
+                syntax = n.Kind().ToString(), boolean_probe = BooleanProbe(test) };
         object Fn(string name, SyntaxNode body, IEnumerable<ParameterSyntax> ps, bool direct = true)
         {
             var owner = string.Join(".", n.Ancestors().Reverse().Select(a => a switch {
@@ -18,7 +32,14 @@ class Indexer
                 BaseTypeDeclarationSyntax c => c.Identifier.ValueText,
                 _ => null
             }).Where(x => x != null));
+            var expression = n as MethodDeclarationSyntax;
+            var arrow = expression?.ExpressionBody != null && expression.ReturnType is not RefTypeSyntax &&
+                !expression.Modifiers.Any(SyntaxKind.AsyncKeyword) ? expression.ExpressionBody : null;
+            var statement = body is ThrowExpressionSyntax || expression?.ReturnType is PredefinedTypeSyntax t &&
+                t.Keyword.IsKind(SyntaxKind.VoidKeyword);
             return new { k = "fn", r = R(n), name, owner, body = R(body), block = body is BlockSyntax,
+                arrow = arrow == null ? null : R(arrow.ArrowToken),
+                semicolon = arrow == null ? null : R(expression!.SemicolonToken), statement,
                 direct, p = ps.Select(p => new[] {p.Identifier.ValueText, p.Type?.ToString() ?? ""}) };
         }
         switch(n)
@@ -50,7 +71,8 @@ class Indexer
             case BinaryExpressionSyntax e when e.IsKind(SyntaxKind.CoalesceExpression):
                 return Branch("coalesce",e.Left,e.Right);
             case SwitchStatementSyntax s: return new {k="switch",r=R(n),test=R(s.Expression),
-                arms=s.Sections.Select(x=> R(x)), fallback=s.Sections.Any(x=>x.Labels.Any(l=>l is DefaultSwitchLabelSyntax))};
+                arms=s.Sections.Select(x=> R(x)), fallback=s.Sections.Any(x=>x.Labels.Any(l=>l is DefaultSwitchLabelSyntax)),
+                labels=s.Sections.Select(x=>R(x.Labels.Last().ColonToken))};
             case SwitchExpressionSyntax s: return new {k="switch",r=R(n),test=R(s.GoverningExpression),
                 arms=s.Arms.Select(x=> R(x.Expression)), fallback=s.Arms.Any(x=>x.Pattern is DiscardPatternSyntax)};
             case TryStatementSyntax t: return new {k="try",r=R(n),yes=R(t.Block),arms=t.Catches.Select(c=>R(c.Block)),fin=R(t.Finally?.Block)};
@@ -59,7 +81,8 @@ class Indexer
             case ThrowStatementSyntax or ThrowExpressionSyntax: return new {k="throw",r=R(n)};
             case BreakStatementSyntax: return new {k="break",r=R(n)};
             case ContinueStatementSyntax: return new {k="continue",r=R(n)};
-            case GotoStatementSyntax or YieldStatementSyntax or ConditionalAccessExpressionSyntax: return new {k="opaque",r=R(n)};
+            case GotoStatementSyntax or YieldStatementSyntax or ConditionalAccessExpressionSyntax:
+                return new {k="opaque",r=R(n),syntax=n.Kind().ToString()};
         }
         return null;
     }

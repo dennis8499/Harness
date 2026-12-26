@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import subprocess
 from collections import defaultdict
@@ -65,6 +66,7 @@ def describe(fn, src, items):
         head,
     )
     fn.update(
+        body_digest=signature(ftext),
         line=src.count("\n", 0, a) + 1,
         last_line=src.count("\n", 0, b) + 1,
         steps=items,
@@ -92,7 +94,9 @@ def describe(fn, src, items):
         fn["unsafe_semantics"] = True
     fn["assignments"] = [
         dict(
-            name=m[1], expression=m[2][:200], depends_on=sorted(set(re.findall(r"\b[A-Za-z_]\w*\b", m[2])))
+            name=m[1],
+            expression=m[2][:200],
+            depends_on=sorted(set(re.findall(r"\b[A-Za-z_]\w*\b", m[2]))),
         )
         for m in re.finditer(r"(\b\w+(?:\.\w+)*)\s*[+\-*/]?=(?!=|>)\s*([^;\n]+)", ftext)
     ]
@@ -119,6 +123,15 @@ def describe(fn, src, items):
                 numeric = re.fullmatch(r"range\(\s*(\d+)\s*\)", n["expr"]) if k == "each" else None
                 if numeric:
                     n["fixed"] = int(numeric[1])
+            if k == "each":
+                try:
+                    iterable = ast.parse(n["expr"], mode="eval").body
+                    if isinstance(iterable, (ast.Tuple, ast.List)) and all(
+                        not isinstance(item, ast.Starred) for item in iterable.elts
+                    ):
+                        n["fixed"] = len(iterable.elts)
+                except SyntaxError:
+                    pass
             if k == "coalesce" or (k in LOOPS and not n.get("test")):
                 fn["gaps"].append(f"L{n['line']} conditional trace unsupported")
         if k == "opaque":
@@ -150,7 +163,23 @@ def describe(fn, src, items):
     return fn
 
 
-def parse_files(index, root):
+def inert_module(src):
+    for stmt in ast.parse(src).body:
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+            continue
+        if (
+            isinstance(stmt, ast.Assign)
+            and isinstance(stmt.value, ast.Constant)
+            and all(isinstance(t, ast.Name) for t in stmt.targets)
+        ):
+            continue
+        if isinstance(stmt, ast.Pass):
+            continue
+        return False
+    return True
+
+
+def parse_files(index, root, include_modules=False):
     files = defaultdict(dict)
     gaps = []
     for path, info in index["files"].items():
@@ -169,7 +198,11 @@ def parse_files(index, root):
             continue
         raw = local(root, path).read_bytes()
         require(digest(raw) == info["sha256"], "source changed")
-        files[EXT[ext]][path] = raw.decode("utf-8-sig")
+        files[EXT[ext]][path] = (
+            raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+            if ext == ".py"
+            else raw.decode("utf-8-sig")
+        )
     funcs = {}
     for lang, batch in files.items():
         if lang != "py":
@@ -190,6 +223,7 @@ def parse_files(index, root):
                     [n for n in nodes if n["k"] == "fn"], key=lambda n: n["r"][1] - n["r"][0]
                 )
                 assigned = defaultdict(list)
+                module = []
                 for n in nodes:
                     if n["k"] == "fn":
                         continue
@@ -197,15 +231,34 @@ def parse_files(index, root):
                     if f is not None:
                         assigned[id(f)].append(n)
                     elif n["k"] in DECISIONS | {"call", "throw", "opaque"}:
-                        gaps.append(
-                            [path, f"module-level {n['k']} L{src.count(chr(10), 0, n['r'][0]) + 1}"]
-                        )
+                        if lang == "py" and include_modules:
+                            module.append(n)
+                        else:
+                            gaps.append(
+                                [path, f"module-level {n['k']} L{src.count(chr(10), 0, n['r'][0]) + 1}"]
+                            )
+                if include_modules and lang == "py" and (module or not definitions and not inert_module(src)):
+                    entry = dict(
+                        k="fn",
+                        name="<module>",
+                        owner="",
+                        p=[],
+                        r=[0, len(src)],
+                        body=[0, len(src)],
+                        block=True,
+                        module=True,
+                        main=path.endswith("__main__.py") or "__main__" in src,
+                        instance=False,
+                        direct=True,
+                    )
+                    definitions.append(entry)
+                    assigned[id(entry)] = module
                 for fn in definitions:
                     key = signature([lang, path, fn["owner"], fn["name"], fn["r"][0], fn["p"]])[:16]
                     fn.update(id=key, path=path, lang=lang)
                     require(key not in funcs, "duplicate function")
                     funcs[key] = describe(fn, src, assigned[id(fn)])
-                if not definitions:
+                if not definitions and not (lang == "py" and inert_module(src)):
                     gaps.append([path, "no executable function identified"])
             except FAILURES as e:
                 gaps.append([path, f"{type(e).__name__} {str(e)[:200]}"])
@@ -216,18 +269,62 @@ def parse_files(index, root):
 def link(funcs):
     by_name = defaultdict(list)
     endpoints = defaultdict(list)
+    constructors = {}
+    subclasses = defaultdict(set)
     for f in funcs.values():
+        if f.get("declaration"):
+            f["gaps"].append("介面宣告，沒有可獨立驗證的實作")
+            continue
+        if f["lang"] == "py" and f["owner"]:
+            if f["name"] == "__init__":
+                constructors[f["path"], f["owner"]] = f
+            for base in f["bases"]:
+                subclasses[base].add(f["owner"])
         by_name[f["lang"], f["name"], len(f["p"])].append(f)
         for r in f["routes"] + f["events"]:
             endpoints[r].append(f["id"])
     for f in funcs.values():
+        owner = f.get("receiver", f["owner"])
+        init = constructors.get((f["path"], owner), {})
+        if f.get("declaration"):
+            implementations = [g["id"] for g in by_name[f["lang"], f["name"], len(f["p"])] if g["owner"]]
+            if implementations:
+                f["implementations"] = implementations
+        if init.get("needs_args") and f["direct"] and not f.get("static"):
+            values = {"str": "fixture", "int": 1, "bool": False, "float": 1.0}
+            required = [t for n, t in init["p"] if n not in init.get("defaults", {})]
+            if init.get("simple_init") and required and all(t in values for t in required):
+                f["constructor"] = [values[t] for t in required]
+            else:
+                f["direct"] = False
+                f["gaps"].append("建構子需參數，須由呼叫端或專用介面觀測")
         for n in f["steps"]:
             if n["k"] != "call":
                 continue
             short = n["name"].split(".")[-1]
             targets = by_name[f["lang"], short, n["arity"]]
-            same = [g for g in targets if g["path"] == f["path"] and g["owner"] == f["owner"]]
-            if same and "." not in n["name"]:
+            receiver = n["name"].rpartition(".")[0]
+            same = [g for g in targets if g["path"] == f["path"] and g["owner"] == owner]
+            if same and receiver in ("self", "cls", "this") and owner:
+                candidates = {owner}
+                todo = [owner]
+                while todo:
+                    extra = subclasses[todo.pop()] - candidates
+                    candidates.update(extra)
+                    todo.extend(extra)
+                targets = [g for g in targets if g in same or g["owner"] in candidates - {owner}]
+            elif receiver.startswith("self.") and receiver[5:] in init.get("fields", {}):
+                concrete, injected = init["fields"][receiver[5:]]
+                narrowed = [g for g in targets if g["owner"] == concrete]
+                if concrete in ("dict", "list", "tuple", "set"):
+                    targets = []
+                    n["builtin_receiver"] = concrete
+                elif narrowed:
+                    if injected:
+                        n["dynamic_targets"] = [g["id"] for g in targets if g not in narrowed]
+                        f["gaps"].append(f"L{n['line']} {receiver} 可注入替代實作，圖僅含預設目標")
+                    targets = narrowed
+            elif same and not receiver:
                 targets = same
             n["targets"] = [g["id"] for g in targets]
             if n["effect"] in ("http", "event"):
@@ -238,6 +335,7 @@ def link(funcs):
                 f["gaps"].append(f"L{n['line']} ambiguous dispatch")
             elif (
                 not targets
+                and not n.get("builtin_receiver")
                 and not n["effect"]
                 and n["name"]
                 not in {

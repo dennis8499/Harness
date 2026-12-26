@@ -8,22 +8,94 @@ from collections import defaultdict
 from pathlib import Path
 
 from catalog import digest, local, require, save, strict
-from executor import JAVA_TRACE, driver_java, invoke, run_cases, stage
+from executor import ENVIRONMENT, JAVA_TRACE, driver_java, invoke, run_cases, stage
 from flow import FAILURES, part
 from frontends import EXT, native
+from measure import compare, outcome
 from ledger import same
+from proofs import prove
 from paths import save_task
 
-TEST_PY = """
-import sys,json,unittest
-sys.path.insert(0,".")
+TEST_PY = r"""
+import sys,json,unittest,os,inspect
+sys.path[:0]=[".", "src"]
 suite=unittest.TestSuite()
-for name in json.load(open("vlc_tests.json",encoding="utf8")):
+spec=json.load(open("vlc_tests.json",encoding="utf8"))
+for name in spec["tests"]:
     suite.addTests(unittest.defaultTestLoader.loadTestsFromName(name))
-r=unittest.TestResult()
+def norm(s):
+    return os.path.normcase(os.path.abspath(s))
+products={}
+for p,line,name,key,decorated in spec["map"]:
+    runtime_name="<lambda>" if name=="lambda" else name
+    lines=range(max(1,line-5),line+1) if decorated else (line,)
+    for start in lines:
+        identity=(norm(p),start,runtime_name)
+        bucket=products.setdefault(identity,[])
+        if key not in bucket:bucket.append(key)
+sources={norm(p):(p,lines) for p,lines in spec["lines"].items()}
+seen={}
+locations={}
+passed=set()
+called={}
+class Observed(unittest.TestResult):
+    def startTest(self,test):
+        super().startTest(test)
+        self.active=test.id()
+        called[self.active]=set()
+        sys.setprofile(self.trace)
+    def trace(self,frame,event,arg):
+        if event!="call":return
+        c=frame.f_code
+        keys=products.get((norm(c.co_filename),c.co_firstlineno,c.co_name))
+        if not keys:return
+        called.setdefault(self.active,set()).update(keys)
+        caller=frame.f_back
+        while caller:
+            location=sources.get(norm(caller.f_code.co_filename))
+            if location and caller.f_lineno in location[1]:
+                hit=[self.active,location[0],caller.f_lineno]
+                for key in keys:
+                    bucket=seen.setdefault(key,[])
+                    if hit not in bucket:bucket.append(hit)
+                break
+            caller=caller.f_back
+    def stopTest(self,test):
+        sys.setprofile(None)
+        super().stopTest(test)
+    def addSuccess(self,test):
+        passed.add(test.id())
+        super().addSuccess(test)
+    def addFailure(self,test,err):
+        tb=err[2]
+        while tb:
+            source=sources.get(norm(tb.tb_frame.f_code.co_filename))
+            if source and tb.tb_lineno in source[1]:
+                locations[test.id()]=[source[0],tb.tb_lineno]
+                hit=[test.id(),source[0],tb.tb_lineno]
+                for key in called.get(test.id(),()):
+                    bucket=seen.setdefault(key,[])
+                    if hit not in bucket:bucket.append(hit)
+            tb=tb.tb_next
+        super().addFailure(test,err)
+    def addError(self,test,err):
+        tb=err[2]
+        while tb:
+            source=sources.get(norm(tb.tb_frame.f_code.co_filename))
+            if source and tb.tb_lineno in source[1]:
+                locations[test.id()]=[source[0],tb.tb_lineno]
+                hit=[test.id(),source[0],tb.tb_lineno]
+                for key in called.get(test.id(),()):
+                    bucket=seen.setdefault(key,[])
+                    if hit not in bucket:bucket.append(hit)
+            tb=tb.tb_next
+        super().addError(test,err)
+r=Observed()
 suite.run(r)
-print(json.dumps(dict(ran=r.testsRun,errors=len(r.errors),skipped=len(r.skipped),
-    failures=[t.id() for t,e in r.failures if "AssertionError" in e],failed=len(r.failures))))
+print(json.dumps(dict(ran=r.testsRun,errors=len(r.errors),skipped=len(r.skipped),seen=seen,locations=locations,
+    passed=sorted(passed),failures=[t.id() for t,e in r.failures if "AssertionError" in e],
+    error_tests=[t.id() for t,e in r.errors],called={k:sorted(v) for k,v in called.items()},
+    failed=len(r.failures))))
 """
 FLIP = {
     ">=": ">",
@@ -37,6 +109,13 @@ FLIP = {
     "+": "-",
     "-": "+",
 }
+
+
+def _test_module(path, lang):
+    if lang != "py":
+        return True
+    name = Path(path).name.casefold()
+    return name.startswith("test") and name.endswith(".py")
 
 
 def change(f, src):
@@ -54,14 +133,34 @@ def change(f, src):
     return None
 
 
-def suite(ctx, lang, tests, edit=None):
+def suite(ctx, lang, tests, edit=None, evidence=None, selected=None):
     root, index, funcs, opts = ctx
+    tests = {p: src for p, src in tests.items() if _test_module(p, lang)}
     with tempfile.TemporaryDirectory(prefix="vlc-tests-") as tmp:
         folder = Path(tmp).resolve()
         stage(folder, root, index, funcs, {}, lang, False, edit)
+        for path, info in index["files"].items() if lang == "py" else ():
+            dest = local(folder, path)
+            if dest.exists():
+                continue
+            raw = local(root, path).read_bytes()
+            require(digest(raw) == info["sha256"], "測試副本來源已變動")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
         if lang == "py":
             save(folder / "vlc_tests.py", TEST_PY)
-            save(folder / "vlc_tests.json", [p[:-3].replace("/", ".") for p in tests])
+            save(
+                folder / "vlc_tests.json",
+                dict(
+                    tests=sorted(set(selected)) if selected else [p[:-3].replace("/", ".") for p in tests],
+                    map=[
+                        [f["path"], f["line"], f["name"], k, bool(f.get("decorated"))]
+                        for k, f in funcs.items()
+                        if f["lang"] == "py"
+                    ],
+                    lines={p: index["files"][p]["assertions"] for p in tests},
+                ),
+            )
             for p, src in tests.items():
                 save(local(folder, p), src)
         elif lang == "js":
@@ -117,10 +216,13 @@ def suite(ctx, lang, tests, edit=None):
                     return "FAIL", failures
         if lang == "py" and code == 0:
             r = strict(out.strip().splitlines()[-1])
+            if evidence is not None:
+                evidence.update(r)
             if r["ran"] > r["skipped"] and not r["errors"] and not r["failed"]:
                 return "PASS", []
-            if not r["errors"] and r["failures"]:
-                return "FAIL", r["failures"]
+            failures = [*r["failures"], *r.get("error_tests", [])]
+            if failures:
+                return "FAIL", failures
         if lang == "js":
             if code == 0 and re.search(r"(?m)^# pass [1-9]", out):
                 return "PASS", []
@@ -129,35 +231,114 @@ def suite(ctx, lang, tests, edit=None):
         return "UNVERIFIED", []
 
 
-def measure(ctx, db):
+def measure(ctx, db, control, z=None):
     root, index, funcs, opts = ctx
     tests = defaultdict(dict)
     for path, info in index["files"].items():
         if info["role"] != "test":
             continue
+        if not _test_module(path, EXT.get(Path(path).suffix.lower(), "")):
+            continue
         raw = local(root, path).read_bytes()
         require(digest(raw) == info["sha256"], "測試已變動")
         tests[EXT.get(Path(path).suffix.lower())][path] = raw.decode("utf-8-sig")
+    tokens = {p: set(re.findall(r"\w+", src)) for group in tests.values() for p, src in group.items()}
+    sources = {}
     baseline = {}
+    case_baselines = {}
+    trace = {}
+    if tests["py"] and any(
+        f["lang"] == "py" and f["rules"] and not f.get("mutation") for f in funcs.values()
+    ):
+        if control.stopping():
+            return False
+        control.start("tests")
+        try:
+            baseline["py"] = suite(ctx, "py", tests["py"], evidence=trace)[0]
+        except FAILURES:
+            baseline["py"] = "UNVERIFIED"
     for key, f in funcs.items():
-        lang = f["lang"]
         if "mutation" in f:
             continue
+        if control.stopping():
+            return False
+        control.start("mutation", key)
+        lang = f["lang"]
         relevant = [
-            p for p, src in tests[lang].items() if re.search(r"\b" + re.escape(f["name"]) + r"\b", src)
+            p
+            for p, src in tests[lang].items()
+            if (
+                f["name"] in tokens[p]
+                if re.fullmatch(r"\w+", f["name"])
+                else re.search(r"\b" + re.escape(f["name"]) + r"\b", src)
+            )
         ]
+        passed = set(trace.get("passed", []))
+        assertions = [a for a in trace.get("seen", {}).get(key, []) if a[0] in passed]
+        case_baseline = None
+        selected = None
+        if lang == "py" and assertions:
+            relevant = sorted({a[1] for a in assertions})
+            selected = sorted({a[0] for a in assertions})
+            case_key = tuple(selected)
+            if case_key not in case_baselines:
+                selected_tests = {p: tests[lang][p] for p in relevant}
+                try:
+                    case_baselines[case_key] = suite(ctx, lang, selected_tests, selected=selected)[0]
+                except FAILURES:
+                    case_baselines[case_key] = "UNVERIFIED"
+            case_baseline = case_baselines[case_key]
+            if case_baseline != "PASS":
+                f["test_sources"] = relevant
+                f["test_evidence"] = []
+                f["mutation"] = dict(state="UNVERIFIED", reason="對應測試案例無法重驗綠燈基準")
+                save_task(db, f)
+                control.commit(db)
+                continue
+        elif lang == "py" and f["rules"] and relevant and baseline.get("py") != "PASS":
+            f["test_sources"] = relevant
+            f["test_evidence"] = []
+            f["mutation"] = dict(state="UNVERIFIED", reason="候選測試的綠燈基準未能完整驗證")
+            save_task(db, f)
+            control.commit(db)
+            continue
+        if lang == "py" and f["rules"] and not assertions:
+            relevant = []
         f["test_sources"] = relevant
-        edit = change(f, local(root, f["path"]).read_text("utf-8-sig"))
+        f["test_evidence"] = assertions
+        if relevant and f["path"] not in sources:
+            source = local(root, f["path"]).read_bytes().decode("utf-8-sig")
+            sources[f["path"]] = (
+                source.replace("\r\n", "\n").replace("\r", "\n") if f["lang"] == "py" else source
+            )
+        edit = change(f, sources[f["path"]]) if relevant else None
         if not relevant or not edit:
-            f["mutation"] = dict(state="NO_TEST" if not relevant else "NO_OPERATOR")
-            save_task(db, f, True)
+            f["mutation"] = (
+                dict(state="NO_TEST", reason="無可歸屬的實測斷言")
+                if not relevant
+                else dict(
+                    state="NO_OPERATOR",
+                    reason="條件與回傳式沒有支援的可替換運算子",
+                    assertions=assertions,
+                    baseline=case_baseline or baseline.get(lang),
+                )
+            )
+            save_task(db, f)
+            control.commit(db)
             continue
         f["mutation"] = dict(state="UNVERIFIED", edit=edit)
         try:
             require(f["rules"], "缺少獨立預期，無法判斷變異是否有效")
-            if lang not in baseline:
+            require(
+                lang != "cs" or not ENVIRONMENT.get().get("dotnet_bundle"), "原生 .NET 組件的變異需要獨立重建"
+            )
+            if lang == "py":
+                require(case_baseline == "PASS", "對應測試案例沒有可用的綠燈基準")
+            elif lang not in baseline:
                 baseline[lang] = suite(ctx, lang, tests[lang])[0]
-            require(baseline[lang] == "PASS", "沒有可用的綠燈原生測試")
+            if lang != "py":
+                require(baseline[lang] == "PASS", "沒有可用的綠燈原生測試")
+            f["mutation"].update(baseline=case_baseline or baseline.get(lang), assertions=assertions)
             samples = {
                 k: strict(row)
                 for k, row in db.execute(
@@ -167,29 +348,64 @@ def measure(ctx, db):
             candidates = {
                 k: v["args"]
                 for k, v in samples.items()
-                if "actual" in v
+                if ("actual" in v or "exception" in v)
+                and not v.get("conflict")
                 and not v.get("unverified")
-                and any(check["match"] for check in v.get("checks", []))
+                and v.get("checks")
+                and all(check["match"] for check in v["checks"])
             }
             require(candidates, "無可核對的正確基準")
             mutant = run_cases(
-                root, index, funcs, candidates, lang, opts["executor"], opts["timeout"], False, edit
+                root,
+                index,
+                funcs,
+                candidates,
+                lang,
+                opts["executor"],
+                opts["timeout"],
+                False,
+                edit,
+                opts.get("case_timeout", 0),
             )
             witness = next(
                 (
                     k
                     for k, v in mutant.items()
-                    if "actual" in v and not same(v["actual"], samples[k]["actual"])
+                    if ("actual" in v or v.get("stage") == "call" and v.get("error") != "VLC_CASE_TIMEOUT")
+                    and not same(outcome(v), outcome(samples[k]))
+                    and any(not c["match"] for c in compare(f, v))
+                    and not v.get("unverified")
+                    and not v.get("conflict")
                 ),
                 None,
             )
+            if not witness and f.get("certificate"):
+                certificate = prove(ctx, key, z, edit=edit)
+                if certificate:
+                    f["mutation"].update(state="EQUIVALENT", proof=certificate)
+                    save_task(db, f)
+                    control.commit(db)
+                    continue
             require(witness, "未觀測到有效變異")
-            result, failures = suite(ctx, lang, tests[lang], edit)
+            evidence = {}
+            selected_tests = {p: tests[lang][p] for p in relevant} if selected else tests[lang]
+            result, failures = suite(ctx, lang, selected_tests, edit, evidence, selected)
+            if lang == "py" and failures:
+                require(
+                    any(
+                        [name, *evidence["locations"].get(name, [])] in assertions
+                        and key in evidence.get("called", {}).get(name, [])
+                        for name in failures
+                    ),
+                    "無對應斷言",
+                )
+            f["mutation"].update(original=outcome(samples[witness]), mutated=outcome(mutant[witness]))
             require(result == "PASS" or bool(failures), "非指定斷言失敗")
             f["mutation"].update(
                 state="GAP" if result == "PASS" else "DETECTED", witness=witness, tests=failures
             )
         except FAILURES as e:
             f["mutation"]["reason"] = str(e)[:160]
-        save_task(db, f, True)
-        db.commit()
+        save_task(db, f)
+        control.commit(db)
+    return True

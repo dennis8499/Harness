@@ -1,12 +1,30 @@
-# Verify Code Logic 2.0.0
+# Verify Code Logic 2.3.0
 
 用現行程式碼、測試斷言和已生效的規則做雙向對帳。適合剛接手缺少規格的專案，也能檢查既有測試遺漏的行為。可獨立使用，無須安裝 Harness、VS Code 擴充功能或建立開發計畫。
 
-[2.0 獨立安裝包](../dist/verify-code-logic-2.0.0.zip) · [SHA-256](../dist/verify-code-logic-2.0.0.sha256) · [全案驗證指南](../skills/verify-code-logic/references/full.md) · [Skill 原始碼](../skills/verify-code-logic/SKILL.md) · [指定流程的檢查格式](../skills/verify-code-logic/references/execution.md)
+[2.3 獨立安裝包](../dist/verify-code-logic-2.3.0.zip) · [SHA-256](../dist/verify-code-logic-2.3.0.sha256) · [迭代驗證與決議](../skills/verify-code-logic/references/cycle.md) · [驗收紀錄](verify-code-logic-v2.3-verification.md)
 
-## 2.0 全案驗證
+## 先對齊語言，再逐批驗證
 
-[2.0 驗證紀錄](verify-code-logic-v2-verification.md)整理四組語言的實測、三個模型與 CLI 的比較，以及可重跑的驗收命令。
+在載入新版技能的專案說「用 `$verify-code-logic` 驗證這個專案」。預設持續驗證原範圍。只要報告時加上「只診斷」。對話代理人負責建模、溝通與修改，命令列驗證器負責實跑、保存證據及決定下一步。
+
+1. 盤點產品、測試及原始範圍，核對 Ubiquitous Language。現有 Harness v6 詞彙表可沿用。新詞與變更先確認，核定只儲存在本次工作中。
+2. 分建規格帳與實作帳，雙向核對規則、前後狀態、實際寫入與測試斷言。每個可建模業務流程用 Python、Z3、Hypothesis 和 CrossHair 檢查，將固定輸入與反例送回受測程式。
+3. 同一根因合為一批，列觸發實例、獨立規則、預期、兩次乾淨副本實測與檔案影響。使用者可以核准該批修正、改規則或暫緩。核定規則不授權改程式。
+4. 先建立能重現問題的回歸測試。核准範圍內修正後，用 `cycle --targeted` 重放原反例及控制組。回報後自動 `cycle --resume` 增量重驗原全案。明說只重跑指定案例才限縮。
+5. `cycle` 的 `COMPLETED` 需要執行完整性、結構完整性、商業邏輯和測試防護都通過，原範圍非空且所有必要證據齊備。無法前進時保存缺口、解法和續跑條件。結果受版本、規則、資料域與迴圈、遞迴界限限制。
+
+## 引擎與舊版工作
+
+[2.2 獨立安裝包](../dist/verify-code-logic-2.2.0.zip) · [SHA-256](../dist/verify-code-logic-2.2.0.sha256) · [全案驗證指南](../skills/verify-code-logic/references/full.md) · [Skill 原始碼](../skills/verify-code-logic/SKILL.md) · [指定流程的檢查格式](../skills/verify-code-logic/references/execution.md)
+
+### 2.2 全案驗證
+
+[2.2 驗收紀錄](verify-code-logic-v2.2-verification.md)對照固定輸入與兩種單筆逾時。先用 `prepare` 讀取離線依賴狀態。用 `coverage --blockers` 檢視執行、結構、商業邏輯及測試四項判定，分開核對實測及可重驗的證明。排程完成只表示已處理本輪工作。核定前以 `resolve --file answers.json --preview` 列出目標及衝突。
+
+保留 [2.1 獨立安裝包](../dist/verify-code-logic-2.1.0.zip)及[校驗碼](../dist/verify-code-logic-2.1.0.sha256)。
+
+[2.1 驗證紀錄](verify-code-logic-v2.1-verification.md)包含 1,225 個函式的壓力測試、實際專案、四組語言、三個模型和安裝包驗收。查閱舊結果請保留 [2.0 安裝包](../dist/verify-code-logic-2.0.0.zip)、[校驗碼](../dist/verify-code-logic-2.0.0.sha256)和[驗證紀錄](verify-code-logic-v2-verification.md)。
 
 輸入 `$verify-code-logic 請完整驗證目前工作區的商業邏輯`。整個工作區會先產生函式與分支清單，再批次列舉有界路徑，核對跨函式呼叫順序與實際輸入輸出。未提供規格時，工具會整理假設、已觀測行為和待確認清單。
 
@@ -20,7 +38,15 @@ python -I -B -X utf8 scripts/logic.py replay --full --root assets/full --check d
 
 查看 REPORT.md 與 COVERAGE.md。範例在滿百折十的門檻故意少折 1 元，應分別從折扣函式及結帳入口重現。任一項變異、模型或結構覆蓋都無法單獨證明整個專案正確。各項覆蓋率、未解析檔案、缺少的商業依據和執行界限需合併判讀。
 
-初次診斷使用 `full`，中途中止使用 `full --resume`，變更後使用 `full --incremental`。依使用者的實際決策執行 `resolve --file answers.json`。各命令共用相同的專案與工作目錄。只有明確選擇 `--executor local` 才將全案實跑移到本機副本。
+單獨查驗全案引擎時，初次使用 `full`，中途中止使用 `full --resume`，變更後使用 `full --incremental`。依使用者的實際決策執行 `resolve --file answers.json`。各命令共用相同的專案與工作目錄。只有明確選擇 `--executor local` 才將全案實跑移到本機副本。
+
+### 大型專案的進度與查證
+
+完整子目錄使用 `full --root shared/renderer`，後續命令沿用同一個根目錄。預設每函式輪流處理 128 筆或 5 秒，先有輸入的函式可先實測。大型路徑集合以可重建的圖保存，原始觀測、反例與證明逐筆留存。使用 `paths --check 函式識別碼 --group flow --limit 20` 分頁展開，下一頁帶入回傳的 `next_cursor` 作為 `--cursor`。
+
+用 `coverage --hotspots` 區分當前工作與上次提交。要中途離開時用 `pause`，等到 `PAUSED`。若看到 `INTERRUPTED`，核對輸入後以同一組分析設定續跑。暫停快照與同一次全案共用資料庫。舊版工作可用 `coverage --legacy` 唯讀查閱。新版預設另存於專案代號下的 `v2.3` 目錄。
+
+報告的 `observed` 計算取得回傳值的輸入。函式及分支覆蓋按實際追蹤另計。無法確定分母時保留空值。整體能否判定符合，還須核對缺少的規則、逾時、例外以及未觀測路徑。
 
 [逐階段實測](dialogue-eval-20261222/index.html#V01/flow/roles)可以比較三個模型的開場交付物、轉場措辭、各階段分工及診斷結果。當規則尚未決定時，[待確認案例](dialogue-eval-20261222/index.html#V-ask/solo/roles)展示如何分開說明已觀測的事實與各選項的預期影響。[轉交重跑](dialogue-eval-20261222/index.html#V-transfer/solo/roles)則展示如何區分先前由誰操作、目前由誰重跑，以及誰判讀結果。
 
@@ -50,6 +76,7 @@ python -I -B -X utf8 verify-code-logic/scripts/install.py
 ~~~powershell
 $demo = @('--root', 'assets/demo/project', '--checks', 'assets/demo/checks')
 python -I -B -X utf8 scripts/logic.py scan @demo
+python -I -B -X utf8 scripts/logic.py run --preflight @demo
 python -I -B -X utf8 scripts/logic.py run @demo
 python -I -B -X utf8 scripts/logic.py status @demo
 python -I -B -X utf8 scripts/logic.py replay @demo
@@ -67,7 +94,7 @@ run 與 status 預期退出 1，表示確認合成案例中的錯誤。replay �
 ## 指定流程的使用限制
 
 - 模型可以檢查被表達的性質。盤點線索及測試名稱仍須查證，完整性取決於獨立規則、選定輸入與實際觀測。
-- 掃描與查詢不啟動受測程式。執行與重放會呼叫檢閱過的本機程式，暫存副本無法隔離網路或作業系統。請使用合成資料與可重置的測試環境。
+- 掃描與查詢不啟動受測程式。全案產品實測預設使用斷網容器。純模型和傳統 run 會呼叫檢閱過的本機程式，單靠暫存副本無法隔離網路或作業系統。請使用合成資料與可重置的測試環境。
 - 支援無副作用的單檔 Python 實作直接驗證。其他語言由 Python 模型配合原生程式實測，依專案準備 JSON 轉接介面。
 
 ## 維護與封裝

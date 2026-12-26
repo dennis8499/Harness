@@ -23,7 +23,7 @@ def inputs(root, index, folder):
             if p.is_file():
                 files[p.relative_to(base).as_posix()] = digest(p.read_bytes())
         return files
-    return signature(dict(root=str(root), product=index["revision"], checks=manifest(folder),
+    return signature(dict(root=str(root), product=index["revision"], checks=manifest(folder) if folder is not None else None,
                           scripts=manifest(Path(__file__).resolve().parent)))
 
 
@@ -99,7 +99,7 @@ def markdown(report):
     return "\n".join(lines) + "\n"
 
 
-def publish(work, index, subject, rows, versions, options):
+def publish(work, index, subject, rows, versions, options, folder=None):
     selected = {loc["path"] for row in rows for key in ("sources", "tests", "layers")
                 for loc in row["check"].get(key, [])}
     unselected = sorted(p for p, f in index["files"].items() if
@@ -117,12 +117,16 @@ def publish(work, index, subject, rows, versions, options):
     save(target/"counterexamples.json",
          [{"check": row["check"]["id"], **s} for row in rows for s in row["samples"]
           if "reason" in s or "model_error" in s or not same(s.get("model"), s["expected"])])
-    save(work/"latest.json", dict(run=run_id, files={p.name: digest(p.read_bytes()) for p in target.iterdir()}))
+    pointer = dict(run=run_id, files={p.name: digest(p.read_bytes()) for p in target.iterdir()})
+    if folder:
+        save(local(work, "by-checks/" + signature(str(folder)) + ".json"), pointer)
+    save(work / "latest.json", pointer)
     return target, report
 
 
-def previous(work, subject):
-    pointer = read(local(work, "latest.json"))
+def previous(work, subject, folder=None):
+    path = local(work, "by-checks/" + signature(str(folder)) + ".json") if folder else None
+    pointer = read(path if path and path.exists() else local(work, "latest.json"))
     target = local(work, "runs/" + pointer["run"])
     for name in ("results.json", "inventory.json", "counterexamples.json", "REPORT.md"):
         require(digest(local(target, name).read_bytes()) == pointer["files"][name], f"{name} 已變動，請重新 run")

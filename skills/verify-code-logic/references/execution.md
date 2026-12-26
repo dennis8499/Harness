@@ -12,6 +12,12 @@ python -I -B -X utf8 scripts/logic.py status --root assets/demo/project --checks
 python -I -B -X utf8 scripts/logic.py replay --root assets/demo/project --checks assets/demo/checks --check receive
 ~~~
 
+## 補驗前先核對介面
+
+每個 `--checks` 絕對路徑都有獨立的最新報告索引。將不同組放在相鄰目錄，`run`、`status` 與 `replay` 使用同一組路徑。使用 --evidence 指定的補驗清單及其引用檔案納入全案版本指紋。其餘獨立診斷的目錄不影響全案。
+
+初次建立或修正介面時，檢閱程式及命令後先執行 `run --preflight --checks 檢查目錄`。此命令在本機暫存副本跑每組第一個固定輸入及指定變異的基準測試，檢查斷言行號、輸入與 JSON 回報格式。`READY` 僅表示介面可用，不覆寫報告。重複引文依候選行補上 line，斷言引用以 AST 呼叫起始行為準。測試診斷寫 stderr，stdout 僅輸出結構化結果。遇到 traceback 結尾空行時，擷取實際 AssertionError 訊息。
+
 ## checks/ledger.json
 
 - `version` 為 1。每個來源位置填 `{"path":"相對專案根目錄的檔名","quote":"檔內一行的原文片段"}`，重複時加從 1 起算的 line。使用 / 分隔路徑。可用來源及角色見 inventory.json。

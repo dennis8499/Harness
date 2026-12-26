@@ -50,8 +50,14 @@ def evaluate(expr, values, z=None):
                     "invalid multiplication",
                 )
             return OPS[type(n.op)](a, b)
-        if t is ast.Compare and len(n.ops) == 1 and type(n.ops[0]) in OPS:
-            return OPS[type(n.ops[0])](walk(n.left), walk(n.comparators[0]))
+        if t is ast.Compare and len(n.ops) == 1:
+            left, right, op = walk(n.left), walk(n.comparators[0]), n.ops[0]
+            if isinstance(op, ast.In):
+                return left in right
+            if isinstance(op, ast.NotIn):
+                return left not in right
+            if type(op) in OPS:
+                return OPS[type(op)](left, right)
         if t is ast.BoolOp:
             if z:
                 return (z.And if isinstance(n.op, ast.And) else z.Or)(*[walk(a) for a in n.values])
@@ -83,10 +89,34 @@ def validate(rule, fn):
         "缺少規則文字",
     )
     require(
-        rule.get("cases") or rule.get("expect") or rule.get("assert") or rule.get("template") in OPTIONS,
+        rule.get("cases")
+        or rule.get("raises")
+        or rule.get("expect")
+        or rule.get("assert")
+        or rule.get("template") in OPTIONS,
         "缺少預期",
     )
-    require(sum(key in rule for key in ("assert", "expect", "template")) <= 1, "規則只能使用一種預期定義")
+    require(
+        sum(key in rule for key in ("assert", "expect", "template", "raises")) <= 1,
+        "規則只能使用一種預期定義",
+    )
+    if "raises" in rule:
+        require(
+            isinstance(rule["raises"], str) and rule["raises"].isidentifier() and not rule.get("cases"),
+            "例外類型無效",
+        )
+        require("code" not in rule or type(rule["code"]) in (str, int), "例外代碼無效")
+    if "observe" in rule:
+        effects = rule["observe"]
+        require(
+            isinstance(effects, dict) and effects and set(effects) <= {"calls", "before", "after"},
+            "觀測欄位無效",
+        )
+        require(
+            isinstance(effects.get("calls", {}), dict)
+            and all(type(v) == int and v >= 0 for v in effects.get("calls", {}).values()),
+            "非負寫入次數",
+        )
     template = rule.get("template")
     arity = {"transfer": 2, "transition": 2, "before": 2, "idempotent": 4, "rollback": 4}
     if template in arity:
@@ -132,6 +162,8 @@ def validate(rule, fn):
                         ast.USub,
                         ast.BinOp,
                         ast.Compare,
+                        ast.In,
+                        ast.NotIn,
                         ast.BoolOp,
                         ast.And,
                         ast.Or,
@@ -187,6 +219,7 @@ def discover(root, index, funcs, decisions):
     gaps = []
     hints = []
     approved = []
+    fixtures = []
     limits = []
     documents = []
     for path, info in index["files"].items():
@@ -205,13 +238,17 @@ def discover(root, index, funcs, decisions):
         src = local(root, path).read_text("utf-8-sig")
         if Path(path).name == "verify-logic.json":
             try:
-                for rule in strict(src)["rules"]:
+                manifest = strict(src)
+                fixtures.extend(manifest.get("fixtures", []))
+                for rule in manifest.get("rules", []):
                     approved.append((path, rule))
             except (ValueError, KeyError, TypeError):
                 gaps.append([path, "invalid rule manifest"])
+            continue
         for line, s in enumerate(src.splitlines(), 1):
             if info["role"] == "doc" and re.search(
-                r"(?i)回滾|轉到|編號|交易|roll\s*back|from .* to|same (?:request|transaction|reference)", s
+                r"(?i)回滾|轉到|編號|交易|roll\s*back|from .* to|same (?:request|transaction|reference)",
+                s,
             ):
                 documents.append((path, line, s[:240]))
             if info["role"] == "doc" and s.strip().startswith("@verify "):
@@ -222,7 +259,15 @@ def discover(root, index, funcs, decisions):
             if info["role"] in ("doc", "test", "config"):
                 for kind, pattern in TEMPLATES.items():
                     if re.search(pattern, s) and (info["role"] != "test" or line in info["assertions"]):
-                        hints.append(dict(source=path, line=line, template=kind, role=info["role"]))
+                        hints.append(
+                            dict(
+                                source=path,
+                                line=line,
+                                template=kind,
+                                role=info["role"],
+                                content=signature(s.strip()),
+                            )
+                        )
             for m in re.finditer(
                 r"""(?i)(?:maxlength["']?|max_length|stringlength|varchar|\.length\s*>|between\s+\d+\s+and)\s*[:=(]?\s*["']?(\d+)""",
                 s,
@@ -238,16 +283,76 @@ def discover(root, index, funcs, decisions):
                         field=next((x for x in field.groups() if x), "") if field else "",
                     )
                 )
+    for fixture in fixtures:
+        try:
+            matches = [
+                f
+                for f in funcs.values()
+                if fixture["target"]
+                in (f["id"], f["path"] + "::" + (f["owner"] + "." if f["owner"] else "") + f["name"])
+            ]
+            require(len(matches) == 1, "替身目標不唯一")
+            fn = matches[0]
+            require(
+                fn["lang"] == "py" and not fn.get("declaration") and (fn["direct"] or fn["owner"]),
+                "沒有可用入口",
+            )
+            allowed = {"target", "constructor", "constructor_kwargs", "kwargs", "inputs"}
+            require(set(fixture) <= allowed, "替身欄位無效")
+            require(
+                isinstance(fixture.get("constructor", []), list)
+                and isinstance(fixture.get("constructor_kwargs", {}), dict)
+                and isinstance(fixture.get("kwargs", {}), dict),
+                "建構與關鍵字參數無效",
+            )
+            require(set(fixture.get("kwargs", {})) <= set(fn.get("keywords", [])), "未知關鍵字參數")
+            require(
+                isinstance(fixture.get("inputs", []), list)
+                and all(
+                    isinstance(row, list)
+                    and len(row) == len(fn["p"])
+                    or isinstance(row, dict)
+                    and set(row) <= {"args", "constructor", "constructor_kwargs", "kwargs"}
+                    and isinstance(row.get("args"), list)
+                    and len(row["args"]) == len(fn["p"])
+                    and isinstance(row.get("constructor", fixture.get("constructor", [])), list)
+                    and isinstance(row.get("constructor_kwargs", fixture.get("constructor_kwargs", {})), dict)
+                    and isinstance(row.get("kwargs", fixture.get("kwargs", {})), dict)
+                    and set(row.get("kwargs", fixture.get("kwargs", {}))) <= set(fn.get("keywords", []))
+                    for row in fixture.get("inputs", [])
+                ),
+                "替身輸入參數不符",
+            )
+            fn["fixture"] = fixture
+            if "constructor" in fixture:
+                fn.update(constructor=fixture["constructor"], direct=True)
+                fn["gaps"] = [g for g in fn["gaps"] if not g.startswith("建構子需參數")]
+            if "constructor_kwargs" in fixture:
+                fn["constructor_kwargs"] = fixture["constructor_kwargs"]
+            fn["kwargs"] = fixture.get("kwargs", {})
+        except MATH_ERRORS as err:
+            gaps.append(["fixtures", str(err)])
     for f in funcs.values():
         f["rules"] = []
         f["suggestions"] = list(infer_from_docs(f, documents))
         f["basis"] = signature(
             [
                 f["id"],
-                index["files"][f["path"]]["sha256"],
+                f.get("fixture"),
+                [
+                    (p.split("#")[0], r)
+                    for p, r in approved
+                    if r.get("target")
+                    in (
+                        f["id"],
+                        f["path"] + "::" + f["name"],
+                        f["path"] + "::" + f["owner"] + "." + f["name"],
+                    )
+                ],
+                f.get("body_digest", index["files"][f["path"]]["sha256"]),
                 f["p"],
                 [
-                    (x["source"], index["files"][x["source"]]["sha256"])
+                    (x["source"], x["content"])
                     for x in hints
                     if x["template"] in f["templates"] and x["role"] != "test"
                 ],
@@ -260,7 +365,11 @@ def discover(root, index, funcs, decisions):
                 f
                 for f in funcs.values()
                 if rule["target"]
-                in (f["id"], f["path"] + "::" + f["name"], f["path"] + "::" + f["owner"] + "." + f["name"])
+                in (
+                    f["id"],
+                    f["path"] + "::" + f["name"],
+                    f["path"] + "::" + f["owner"] + "." + f["name"],
+                )
             ]
             require(len(hits) == 1, "找不到唯一函式 " + str(rule["target"]))
             f = hits[0]
@@ -270,7 +379,7 @@ def discover(root, index, funcs, decisions):
     for f in funcs.values():
         q = f["question"]
         if q in decisions:
-            f["rules"] = [dict(validate(d, f), source=q) for d in decisions[q]]
+            f["rules"] = [dict(validate(d, f), source=d.get("source", q), decision=q) for d in decisions[q]]
         f["limits"] = [l["limit"] for l in limits if l["path"] == f["path"] or l["field"] in f["inputs"]]
     conflicts = layer_conflicts(limits)
     for conflict in conflicts:
@@ -318,4 +427,19 @@ def follow_up(funcs, info, results):
                     conflict=row.get("conflict", False),
                 )
             )
-    return questions
+    for q in questions:
+        refs = [x for x in q["references"] if x["role"] == "doc"]
+        source = refs[0]["source"] if refs else q["target"].split("::")[0]
+        topic = next(iter(q["templates"]), "回傳值")
+        observed_difference = any(
+            not item["match"] for s in q["observations"] for item in s.get("hypotheses", [])
+        )
+        q["priority"] = (
+            1
+            if q["conflict"] or observed_difference or q["contracts"]
+            else 2
+            if q["effects"] or q["suggestions"]
+            else 3
+        )
+        q["group"] = f"{topic} · {source}"
+    return sorted(questions, key=lambda q: (q["priority"], q["group"], q["target"], q["line"]))
