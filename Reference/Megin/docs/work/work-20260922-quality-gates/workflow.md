@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260922-quality-gates
-- repository: C:\Users\denni\OneDrive\Desktop\新增資料夾\Megin
+- repository: Megin
 - base_commit: 0ed737bb4cc3c9e1bb04f820f14694ee9ed7324c
 - branch: main
 - base_branch: main

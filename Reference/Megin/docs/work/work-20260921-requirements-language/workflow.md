@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260921-requirements-language
-- repository: C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin
+- repository: Megin
 - base_commit: db669c7db35af31ab6fc22c63d4f0eca8c60da63
 - branch: main
 - route: large

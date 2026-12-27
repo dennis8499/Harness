@@ -7,7 +7,7 @@
 - base_branch: `main`
 - base_commit: `44e29147209099368d8eed8cc773582148c26eaa`
 - feature_branch: `feature/work-20260921-feature-branch-delivery`
-- workspace: `C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`
+- workspace: `Megin`
 - merge_strategy: `--no-ff`
 - delivery_target: `base_branch`（本機 `main`）
 

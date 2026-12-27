@@ -9,6 +9,7 @@ SPECS = f"{HARNESS}/specs"
 CATALOG = f"{HARNESS}/ubiquitous-language.json"
 BACKUPS = f"{HARNESS}/backups"
 CACHE = f"{HARNESS}/cache"
+SCRATCH_MARK = ".harness-hypothesis"
 LEGACY_SPECS = "docs/specs"
 LEGACY_MESSAGE = (f"{LEGACY_SPECS} 的舊工作已保留。請用原版續作，"
                   f"或在 {SPECS} 另建新代號並重新驗證 v7 工作。")

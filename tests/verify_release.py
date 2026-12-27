@@ -25,23 +25,36 @@ def snapshot(folder):
 
 def check_archives():
     files = {p.name:p for p in DIST.glob("harness-*") if p.suffix in (".vsix",".zip")}
+    required = {f"harness-{kind}-{VERSION}.zip" for kind in ("skill", "example")}
+    required.add(f"harness-workflow-{VERSION}.vsix")
+    assert required <= files.keys(), f"Missing release files: {sorted(required - files.keys())}"
     sums = (DIST/"SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
-    assert sums == [f"{hashlib.sha256(files[n].read_bytes()).hexdigest()}  {n}" for n in sorted(files)]
+    expected = [f"{hashlib.sha256(files[n].read_bytes()).hexdigest()}  {n}" for n in sorted(files)]
+    assert sums == expected, f"SHA256SUMS.txt differs: {sorted(set(sums) ^ set(expected))}"
     gate = ROOT/f"docs/ci-gate-v{SERIES}.yml"
-    if gate.is_file():
-        match = re.search(r"expected = '([0-9a-f]{64})'", gate.read_text("utf-8"))
-        assert match and match.group(1) == hashlib.sha256(files[f"harness-skill-{VERSION}.zip"].read_bytes()).hexdigest()
+    match = re.search(r"expected = '([0-9a-f]{64})'", gate.read_text("utf-8"))
+    assert match and match.group(1) == hashlib.sha256(files[f"harness-skill-{VERSION}.zip"].read_bytes()).hexdigest(), gate
     for file in files.values():
         with ZipFile(file) as z:
             assert not z.testzip() and len(set(z.namelist())) == len(z.namelist()),file
     with ZipFile(DIST/f"harness-skill-{VERSION}.zip") as z, ZipFile(DIST/f"harness-workflow-{VERSION}.vsix") as ext:
         source = {p.relative_to(ROOT).as_posix() for p in SKILL.rglob("*") if p.is_file()
                   and "__pycache__" not in p.parts and p.suffix != ".pyc" and p.name != ".harness-install.json"}
-        assert source == set(z.namelist()) == {p[10:] for p in ext.namelist() if p.startswith("extension/skills/")}
+        assert source == set(z.namelist()), sorted(source ^ set(z.namelist()))
         for path in source:
-            assert z.read(path) == ext.read("extension/"+path) == (ROOT/path).read_bytes(),path
-        for name in ("package.json","extension.js","runner.js","README.md"):
-            assert ext.read("extension/"+name.lower()) == (ROOT/"vscode-extension"/name).read_bytes(),name
+            assert z.read(path) == (ROOT/path).read_bytes(), path
+        # Mirror the VSIX staging layout, including the Webview and icon.
+        extension = ROOT/"vscode-extension"
+        payload = {"extension/"+p: ROOT/p for p in source}
+        for name in ("package.json", "extension.js", "runner.js", "README.md"):
+            payload["extension/"+name.lower()] = extension/name
+        for media in (extension/"media").rglob("*"):
+            if media.is_file():
+                payload["extension/"+media.relative_to(extension).as_posix()] = media
+        members = set(payload) | {"extension.vsixmanifest", "[Content_Types].xml"}
+        assert members == set(ext.namelist()), sorted(members ^ set(ext.namelist()))
+        for name, path in payload.items():
+            assert ext.read(name) == path.read_bytes(), name
     print(f"{len(files)} artifacts verified, {len(source)} identical Skill files",flush=True)
 
 

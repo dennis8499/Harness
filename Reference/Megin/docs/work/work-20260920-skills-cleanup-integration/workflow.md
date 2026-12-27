@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260920-skills-cleanup-integration
-- repository: C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin
+- repository: Megin
 - base_commit: 1834c921b87462ef0ff5109de299d2d7f42fae52
 - branch: main
 - route: large

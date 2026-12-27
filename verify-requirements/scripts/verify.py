@@ -29,7 +29,7 @@ from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, w
 def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
-    for name in ("bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py",
+    for name in ("bootstrap.py", "uv-bootstrap.lock", "verify.py", "verify.py.lock", "reconcile.py",
                  "engines.py", "check_model.py", "report.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}

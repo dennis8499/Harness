@@ -46,8 +46,23 @@ def files():
     return paths
 
 
-def checksum():
-    return hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() + "  " + ARCHIVE.name + "\n"
+def checksum(archive):
+    return hashlib.sha256(archive.read_bytes()).hexdigest() + "  " + archive.name + "\n"
+
+
+def check_history(directory):
+    """Verify older ZIPs against their own sidecars, not today's source tree."""
+    archives = set(directory.glob(f"{NAME}-*.zip")) - {directory / ARCHIVE.name}
+    sums = set(directory.glob(f"{NAME}-*.sha256")) - {directory / SUM.name}
+    unmatched = {p.with_suffix(".sha256") for p in archives} ^ sums
+    check(not unmatched, f"unpaired archives/checksums: {sorted(p.name for p in unmatched)}")
+    for archive in sorted(archives):
+        check(archive.with_suffix(".sha256").read_text("ascii") == checksum(archive),
+              f"checksum mismatch: {archive.name}")
+        with ZipFile(archive) as z:
+            check(len(z.namelist()) == len(set(z.namelist())) and z.testzip() is None,
+                  f"invalid ZIP: {archive.name}")
+    print(f"{len(archives)} historical archives verified", flush=True)
 
 
 def build():
@@ -56,7 +71,7 @@ def build():
     with ZipFile(ARCHIVE, "w") as z:
         for name, data in contents.items():
             z.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
-    SUM.write_text(checksum(), encoding="ascii", newline="\n")
+    SUM.write_text(checksum(ARCHIVE), encoding="ascii", newline="\n")
 
 
 def upgrade_smoke(base: Path):
@@ -103,12 +118,14 @@ def upgrade_smoke(base: Path):
 
 def verify(smoke):
     expected = files()
-    check(SUM.read_text("ascii") == checksum(), "checksum mismatch")
+    receipt = checksum(ARCHIVE)
+    check(SUM.read_text("ascii") == receipt, "checksum mismatch")
     with ZipFile(ARCHIVE) as z:
-        check(z.namelist() == list(expected) and z.testzip() is None, "zip mismatch")
+        # Path ordering differs by OS. Sort strings on both sides, retaining duplicates.
+        check(sorted(z.namelist()) == sorted(expected) and z.testzip() is None, "zip mismatch")
         for name, data in expected.items():
             check(z.read(name) == data, f"changed file {name}")
-        print(checksum().strip(), flush=True)
+        print(receipt.strip(), flush=True)
         if not smoke:
             return
         with tempfile.TemporaryDirectory(prefix="verify-standalone-") as tmp:
@@ -210,6 +227,8 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     arguments = parser.parse_args()
-    if not arguments.check:
+    if arguments.check:
+        check_history(ARCHIVE.parent)
+    else:
         build()
     verify(arguments.smoke)

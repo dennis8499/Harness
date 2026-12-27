@@ -33,10 +33,14 @@ def binary(raw):
         return True
 
 
+def cache_directory(work):
+    base = Path(os.getenv("LOCALAPPDATA") or os.getenv("XDG_CACHE_HOME") or Path.home()/".cache").resolve()
+    return child(base, "Harness/v7/"+digest(str(work).encode()))
+
+
 def cache_file(work, sha):
     require(re.fullmatch("[a-f0-9]{64}", sha), "原始指紋錯誤")
-    base = Path(os.getenv("LOCALAPPDATA") or os.getenv("XDG_CACHE_HOME") or Path.home()/".cache").resolve()
-    return child(base, "Harness/v7/"+digest(str(work).encode())+"/"+sha)
+    return child(cache_directory(work), sha)
 
 
 def git(root, *args):

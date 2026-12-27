@@ -24,7 +24,7 @@
 使用者於 2026-10-02 11:24:49 UTC 以 `ACCEPTED work-20261002-group-workspace-hardening acceptance-1` 明確接受此快照及驗收畫面列出的四項結果；完整回覆紀錄見 `evidence/acceptance.md`（SHA-256 `51569766ac077c6a3a42a680d1df1857a54131e81037f86d7321c5f5ee1dc5aa`）。
 
 - Group root: 不適用；這是 Megin 原始碼維護工作，沿用核准的 v1 例外。
-- Repo path: `.` (`C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`)
+- Repo path: `.` (`Megin`)
 - Remote: `origin` — `https://github.com/dennis8499/Megin.git`
 - `base_branch`: `main`; `base_commit`: `10716d90c367cc00c0c23815c017390783c84f85`
 - `feature_branch`: `feature/work-20261002-group-workspace-hardening`

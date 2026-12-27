@@ -54,7 +54,7 @@ Output: current branch is `feature/work-20260921-feature-branch-delivery`; HEAD,
 
 Command: git worktree list --porcelain
 Exit status: 0
-Output: one repository root worktree at `C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`, HEAD `44e29147209099368d8eed8cc773582148c26eaa`, branch `feature/work-20260921-feature-branch-delivery`.
+Output: one repository root worktree at `Megin`, HEAD `44e29147209099368d8eed8cc773582148c26eaa`, branch `feature/work-20260921-feature-branch-delivery`.
 
 Fresh verification-2 commands after writing the acceptance handoff:
 Command: python -X utf8 -B .agents/skills/megin/scripts/validate_skills.py --archive megin-skills.zip

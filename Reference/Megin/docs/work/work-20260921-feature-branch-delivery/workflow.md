@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260921-feature-branch-delivery
-- repository: C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin
+- repository: Megin
 - base_commit: 44e29147209099368d8eed8cc773582148c26eaa
 - branch: main
 - base_branch: main

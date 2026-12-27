@@ -7,6 +7,33 @@ const os = require('node:os');
 const fs = require('node:fs/promises');
 const vm = require('node:vm');
 
+test('restricted workspaces block every workflow command before running Python or writing files',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'Harness restricted '));
+  t.after(async()=>fs.rmdir(root));
+  const base=process.env.HARNESS_INSTALLED || path.resolve(__dirname,'..');
+  const handlers=new Map(), errors=[], calls=[];
+  const vscode={
+    workspace:{isTrusted:false,workspaceFolders:[{uri:{fsPath:root}}]},
+    window:{createOutputChannel:()=>({appendLine(){}}),registerTreeDataProvider:()=>({}),
+      showErrorMessage:s=>errors.push(s)},
+    EventEmitter:class {},commands:{registerCommand:(name,cb)=>handlers.set(name,cb)}
+  };
+  const runner={...require(path.join(base,'runner.js')),run:(...args)=>calls.push(args)};
+  const scope={module:{exports:{}},process,__dirname:base,require:n=>n==='vscode'?vscode:
+    n==='./runner'?runner:require(n)};
+  vm.runInNewContext(await fs.readFile(path.join(base,'extension.js'),'utf8'),scope);
+  scope.module.exports.activate({subscriptions:[],extensionPath:base});
+  const manifest=JSON.parse(await fs.readFile(path.join(base,'package.json'),'utf8'));
+  assert.equal(manifest.capabilities.untrustedWorkspaces.supported,false);
+  for(const {command} of manifest.contributes.commands){
+    if(command==='harness.refresh') continue; // Only fires the tree refresh event.
+    assert.equal(await handlers.get(command)({root,id:'example'}),undefined,command);
+    assert.match(errors.shift(),/工作區可信任/,command);
+  }
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(await fs.readdir(root),[]);
+});
+
 test('specification command: cancel, run, retain historical work and fail closed at preflight',
      {timeout:600000},async t=>{
   const root = await fs.mkdtemp(path.join(os.tmpdir(),'Harness commands '));
@@ -196,6 +223,16 @@ test('intake panel previews multiple sources, rejects stale content and hands of
   assert.doesNotMatch(sent.at(-1).request,/ignoreMe/);
   assert.doesNotMatch(sent.at(-1).request,/CREATE TABLE|opaque reference/);
   assert.deepEqual(Array.from(sent.at(-1).references),['table.sql','template.xlsx']);
+  vscode.workspace.isTrusted=false;
+  await act('create');
+  assert.match(sent.at(-1).error,/工作區可信任/);
+  await act('preview');
+  assert.match(sent.at(-1).error,/工作區可信任/);
+  await assert.rejects(fs.access(path.join(root,'.harness')));
+  vscode.workspace.isTrusted=true;
+  await act('create');
+  assert.match(sent.at(-1).error,/先預覽/);
+  await act('preview');
   await fs.writeFile(files[0].fsPath,'上限 120');
   await act('create');
   assert.match(sent.at(-1).error,/重新預覽/);

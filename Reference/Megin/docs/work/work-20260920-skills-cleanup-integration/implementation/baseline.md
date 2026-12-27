@@ -1,7 +1,7 @@
 # Baseline and cleanup manifest
 
 - captured: 2026-09-20
-- repository: `C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`
+- repository: `Megin`
 - branch: `feat/work-20260919-installation-fix`
 - base_commit: `1834c921b87462ef0ff5109de299d2d7f42fae52`
 - worktrees: one registered worktree at the repository root

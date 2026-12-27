@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 VERIFY = HERE / "verify.py"
 LOCK = HERE / "verify.py.lock"
 UV_VERSION = "0.13.1"
+UV_LOCK = HERE / "uv-bootstrap.lock"
+UV_LOCK_SHA256 = "00a907403b55eb5f7f60c96604256acdf426f49f19afa323b1a7df051d0b771e"
 OWNER = ".harness-environment-v2"
 PY_FLAGS = ("-I", "-B", "-X", "utf8")
 INSPECT = """
@@ -84,7 +86,8 @@ def environment_directory(project):
     # A changed lock or Python installation gets a separate environment.
     base_python = Path(getattr(sys, "_base_executable", None) or sys.executable).resolve()
     identity = "\0".join((os.path.normcase(str(project)), str(base_python),
-                          str(sys.version_info[:2]), hashlib.sha256(LOCK.read_bytes()).hexdigest()))
+                          str(sys.version_info[:2]), UV_LOCK_SHA256,
+                          hashlib.sha256(LOCK.read_bytes()).hexdigest()))
     return root / hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
@@ -156,6 +159,8 @@ def ensure_uv(python, packages):
             raise SetupError(f"uv 路徑指向專用環境之外，請檢查 {uv}")
         return uv.is_file()
 
+    if not UV_LOCK.is_file() or hashlib.sha256(UV_LOCK.read_bytes()).hexdigest() != UV_LOCK_SHA256:
+        raise SetupError("uv-bootstrap.lock 缺失或 SHA-256 不符，請重新取得完整套件")
     expected = [b"uv", UV_VERSION.encode()]
     if local_executable() and packages.get("uv") == UV_VERSION:
         try:
@@ -166,7 +171,8 @@ def ensure_uv(python, packages):
     if "pip" not in packages:
         run("恢復虛擬環境內的 pip", python, *PY_FLAGS, "-m", "ensurepip", "--upgrade")
     run("安裝虛擬環境內的 uv", python, *PY_FLAGS, "-m", "pip", "install", "--no-input",
-        "--disable-pip-version-check", "--no-user", "--force-reinstall", f"uv=={UV_VERSION}",
+        "--disable-pip-version-check", "--no-user", "--force-reinstall",
+        "--only-binary=:all:", "--no-deps", "--require-hashes", "-r", UV_LOCK,
         disable_pip_config=True)
     if not local_executable():
         raise SetupError(f"安裝後找不到專用環境的 uv　{uv}")

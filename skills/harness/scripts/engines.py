@@ -104,6 +104,9 @@ def run_engine(engine, directory, cases, timeout):
             cache.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="verify-req-") as cwd, \
                 tempfile.TemporaryDirectory(dir=cache or cwd, prefix="hypothesis-") as storage:
+            if cache is not None:
+                # Identify interrupted runs without claiming old or user-created directories.
+                (Path(storage) / layout.SCRATCH_MARK).write_bytes(Path(storage).name.encode("ascii"))
             # -B alone still permits loading a stale timestamp-based .pyc.
             python = [sys.executable, "-I", "-B", "-X", "utf8", "-X", f"pycache_prefix={cwd}"]
             proc = subprocess.run(python + args, cwd=cwd, encoding="utf-8", errors="replace",

@@ -1,14 +1,14 @@
 # Test2: Kafka full-flow replay
 
 - Context: `/root/replay_test2_kafka` (fresh, read-only)
-- Source: `C:\Users\denni\OneDrive\Desktop\新增資料夾\Test2`
+- Source: `Test2`
 - Verdict: SCN-009 full flow unverified
 
 ## Raw reviewer result
 
 SCN-009’s full flow is **unverified**. The recorded Kafka container test failed before startup because Docker was unavailable. Even if it passed, it would prove only raw Confluent publish, consume, and direct commit; it never runs the service’s inbox, Quartz scheduling, HTTP execution, or commit ordering.
 
-Passing coverage uses in-memory stores, a recording scheduler, configuration checks, and an API test with the subscription disabled. It does not prove broker redelivery, retry, or end-to-end idempotency. A further code concern is that HTTP failure sets the inbox to `Failed`, while redelivery reopens `Failed` for scheduling, contrary to the [plan’s duplicate-consume rule](</C:/Users/denni/OneDrive/Desktop/新增資料夾/Test2/docs/work/work-20260922-quartz-service/plan.md:148>). See [coordinator](</C:/Users/denni/OneDrive/Desktop/新增資料夾/Test2/src/QuartzSchedulerService/Kafka/KafkaEventCoordinator.cs:48>), [SQL transition](</C:/Users/denni/OneDrive/Desktop/新增資料夾/Test2/src/QuartzSchedulerService/Persistence/Kafka/SqlKafkaStores.cs:275>), and [HTTP failure state](</C:/Users/denni/OneDrive/Desktop/新增資料夾/Test2/src/QuartzSchedulerService/Jobs/HttpEndpointJob.cs:90>).
+Passing coverage uses in-memory stores, a recording scheduler, configuration checks, and an API test with the subscription disabled. It does not prove broker redelivery, retry, or end-to-end idempotency. A further code concern is that HTTP failure sets the inbox to `Failed`, while redelivery reopens `Failed` for scheduling, contrary to the plan’s duplicate-consume rule (`Test2/docs/work/work-20260922-quartz-service/plan.md:148`). See coordinator (`Test2/src/QuartzSchedulerService/Kafka/KafkaEventCoordinator.cs:48`), SQL transition (`Test2/src/QuartzSchedulerService/Persistence/Kafka/SqlKafkaStores.cs:275`), and HTTP failure state (`Test2/src/QuartzSchedulerService/Jobs/HttpEndpointJob.cs:90`).
 
 ## Evidence locations from reviewer notes
 

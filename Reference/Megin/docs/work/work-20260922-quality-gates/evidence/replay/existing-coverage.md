@@ -6,9 +6,9 @@
 
 ## Raw reviewer result
 
-唯讀重播確認：base commit `0ed737bb` 的 [test_materials.py](C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin/tests/requirements-discovery/test_materials.py:73) 與目前版本位元組相同。其未知來源反例會把案例指向 `SRC-NOT-FOUND`，並斷言 [check_materials.py](C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin/tests/requirements-discovery/check_materials.py:210) 回報錯誤。執行核准命令通過（exit 0）。
+唯讀重播確認：base commit `0ed737bb` 的 `Megin/tests/requirements-discovery/test_materials.py:73` 與目前版本位元組相同。其未知來源反例會把案例指向 `SRC-NOT-FOUND`，並斷言 `Megin/tests/requirements-discovery/check_materials.py:210` 回報錯誤。執行核准命令通過（exit 0）。
 
-這驗證的是未變更的需求探索材料檢查行為；[quality-gates.md](C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin/.agents/skills/megin/references/quality-gates.md:7) 明許重用有意義的既有覆蓋，無須製造 Red。它不證明新品質關卡的行為。
+這驗證的是未變更的需求探索材料檢查行為；[quality-gates.md](../../../../../.agents/skills/megin/references/quality-gates.md#L7) 明許重用有意義的既有覆蓋，無須製造 Red。它不證明新品質關卡的行為。
 
 ## Count limitation observed by reviewer
 

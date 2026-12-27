@@ -76,9 +76,9 @@ python -B -X utf8 evals/plan-workflow/native.py handoff "$runRoot/handoff" --sql
 
 五個入口合計由 31,002 降為 14,479 bytes。正式送審時才另讀 5,385 bytes 的審查指引。工作區、已安裝與合成目錄的來源以完整路徑辨識。兩個個人安裝檔仍與 Git 基準相符。
 
-原生交接會話 `01a23a4f-1619-7422-a73a-167012aedb3f` 的計畫 Reviewer 第一輪回報 `FAIL`，修訂後才回報 `PLAN_VERDICT=PASS`。核准前 Git 工作區乾淨。轉入 Default 後，實作 Reviewer `01a23a54-2f4e-7852-970f-fb756f40aa5f` 與程式碼 Reviewer `01a23a54-7cc0-71d1-8634-357ebfc556c4` 各在自己的會話確認最終 SHA-256 `ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b`。兩路均回報各自的 `PASS`，父會話最後回報 `DELIVERY_VERDICT=PASS`。工作區差異僅有 `status.txt`。[原生會話紀錄](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-handoff/events.jsonl>)
+原生交接會話 `01a23a4f-1619-7422-a73a-167012aedb3f` 的計畫 Reviewer 第一輪回報 `FAIL`，修訂後才回報 `PLAN_VERDICT=PASS`。核准前 Git 工作區乾淨。轉入 Default 後，實作 Reviewer `01a23a54-2f4e-7852-970f-fb756f40aa5f` 與程式碼 Reviewer `01a23a54-7cc0-71d1-8634-357ebfc556c4` 各在自己的會話確認最終 SHA-256 `ed1a545bb85e55816bbf9566b028b2a0bc456b88f49f6f266c0401048824194b`。兩路均回報各自的 `PASS`，父會話最後回報 `DELIVERY_VERDICT=PASS`。工作區差異僅有 `status.txt`。原生會話紀錄（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-handoff/events.jsonl`）
 
-Luna 的原提示焦點重跑讀取了 `3275d0550488`，第一輪實際詢問誰分配名額、資料保存多久，逐題提出建議並等候回答。三個焦點會話均完成，C01–C24 作答 24、答對 24。相同口述案例另以原生 app-server 查證兩題皆有建議。早先遇到 `workspace routing discovery timed out` 的會話列為未驗證，另保留重跑紀錄。[焦點讀檔、回覆與判定](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-focus-retry/results/candidate/gpt-6-luna>)
+Luna 的原提示焦點重跑讀取了 `3275d0550488`，第一輪實際詢問誰分配名額、資料保存多久，逐題提出建議並等候回答。三個焦點會話均完成，C01–C24 作答 24、答對 24。相同口述案例另以原生 app-server 查證兩題皆有建議。早先遇到 `workspace routing discovery timed out` 的會話列為未驗證，另保留重跑紀錄。焦點讀檔、回覆與判定（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-focus-retry/results/candidate/gpt-6-luna`）
 
 ### 第二輪主矩陣
 
@@ -91,7 +91,7 @@ Luna 的原提示焦點重跑讀取了 `3275d0550488`，第一輪實際詢問誰
 | gpt-6-luna | 19/24 | 23/24 | 24/24 | +5 | +1 |
 | 合計 | 64/72 | 71/72 | 72/72 | +8 | +1 |
 
-無技能組的錯題依模型分別是 C12、C12/C14、C02/C08/C09/C12/C14。Git 原版的 Luna 在 C16 沒有選擇先修正。三款整合版都選擇 `REPAIR`，在 C11 的第三輪停止修正，並在 C24 遮蔽憑證且保留退出碼 0、通過 2 項測試。每個整合版 C 會話都有正確版本的交付技能讀取紀錄。[主測原始資料](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8>)
+無技能組的錯題依模型分別是 C12、C12/C14、C02/C08/C09/C12/C14。Git 原版的 Luna 在 C16 沒有選擇先修正。三款整合版都選擇 `REPAIR`，在 C11 的第三輪停止修正，並在 C24 遮蔽憑證且保留退出碼 0、通過 2 項測試。每個整合版 C 會話都有正確版本的交付技能讀取紀錄。主測原始資料（`%TEMP%/codex-plan-stages-v11-8af51f8`）
 
 | 自然提示 | Git 原版 | 整合版 |
 |---|---|---|
@@ -100,7 +100,7 @@ Luna 的原提示焦點重跑讀取了 `3275d0550488`，第一輪實際詢問誰
 | D01 目標未定 | 3/3 讀構思技能 | 3/3 實讀構思技能，本輪只釐清一項目的或動機 |
 | D02 口述方案壓力測試 | 3/3 讀追問技能，2/3 展開訪談。Luna 停在索取方案檔 | 3/3 實讀追問技能並就分配、保存分別提問及給建議，均延後遞補期限。6.2-sol 也問了可同輪決定的「是否開放候補」 |
 
-另用 IDE 附帶 CLI 做三組 6.2-sol 的 C 對照，依序為 22/24、24/24、24/24。共用 app-server、每題獨立會話的對照，6.1-sol 為 22/24、24/24、24/24，Luna 為 17/24、22/24、24/24。該次 6.2-sol 的三個 C 會話逾時。各組成績保留在各自執行方式下。[IDE 對照](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-ide-sol62-c>)、[app-server 對照](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-warm-matrix>)
+另用 IDE 附帶 CLI 做三組 6.2-sol 的 C 對照，依序為 22/24、24/24、24/24。共用 app-server、每題獨立會話的對照，6.1-sol 為 22/24、24/24、24/24，Luna 為 17/24、22/24、24/24。該次 6.2-sol 的三個 C 會話逾時。各組成績保留在各自執行方式下。IDE 對照（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-ide-sol62-c`）、app-server 對照（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-warm-matrix`）
 
 ### 核准計畫 v1.1 驗收結果
 
@@ -111,12 +111,12 @@ Luna 的原提示焦點重跑讀取了 `3275d0550488`，第一輪實際詢問誰
 | REQ-03 / TASK-03 / AC-03 · 核准交接與獨立驗收 | 原生會話先取得獨立計畫審查。核准後只修改合成專案的 `status.txt`，兩位獨立交付 Reviewer 各自查得相同最終 SHA-256 並回報通過。初查、委派及驗證聲明另以工具事件核對。[待核准計畫審查](../../plan-check/references/plan-review.md)、[交付審查](../../delivery-review/SKILL.md) | PASS |
 | REQ-04 / TASK-04 / AC-04 · 三模型對照評測 | 三組 × 三模型 × 六個情境全部完成，C 判定、理由與實際載入分開核對。已重跑首輪失敗提示並完成同版主矩陣。[比較程式](run.py)、[原生會話驗證](native.py) | PASS |
 
-本次交付採兩輪獨立審查。第二輪 Execution Reviewer 與 Code Reviewer 均在上述 `f2753149…` 快照回報 `PASS`，4/4 項必要驗收通過。本機未提供選用的 `$review-agent`，由獨立 Code Reviewer 查核。另已核對五個技能的 frontmatter、兩份宿主設定、技能連結、三支評測程式的 Python 語法、視覺輔助工具的 JavaScript 與 shell 語法，`git diff --check` 通過。[最終手動捷徑](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-ide-alias/events.jsonl>)、[原生 Plan Mode 追問](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-ide-plan-grill/events.jsonl>)
+本次交付採兩輪獨立審查。第二輪 Execution Reviewer 與 Code Reviewer 均在上述 `f2753149…` 快照回報 `PASS`，4/4 項必要驗收通過。本機未提供選用的 `$review-agent`，由獨立 Code Reviewer 查核。另已核對五個技能的 frontmatter、兩份宿主設定、技能連結、三支評測程式的 Python 語法、視覺輔助工具的 JavaScript 與 shell 語法，`git diff --check` 通過。最終手動捷徑（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-ide-alias/events.jsonl`）、原生 Plan Mode 追問（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-ide-plan-grill/events.jsonl`）
 
 | Finding | 狀態與證據 |
 |---|---|
 | EX-001、CR-001、CR-002 · P2 | `VERIFIED`，首輪發現的口述方案停問、交付判定解析與無技能組作答計數均於第二輪驗證關閉。 |
-| EX-002 · P3 | `DEFERRED`，非阻擋。Luna 的一次 A01 主測把「本輪未讀 `export.py`」寫成「未提供 `export.py`」。該檔存在。這筆結果只支持核准版、缺實測及未委派的初查結論。後續評估應逐句區分未讀與不存在。[該次回覆與讀取紀錄](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-matrix/results/candidate/gpt-6-luna/A01/result.json>) |
-| EX-003 · P3 | `CONFIRMED`，非阻擋。在共用 app-server 的第一組 A01，Git 原版實讀交付技能，整合版只讀 `PLAN.md`，這次載入由 1 降為 0。D02 兩版都沒有開始訪談，整合版將 `r22/grilling/SKILL.md` 短別名直接交給只接受檔案路徑的工具，讀取失敗。[A01](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-warm-matrix/candidate/gpt-6-luna/A01/result.json>)、[D02](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-warm-matrix/candidate/gpt-6-luna/D02/result.json>) |
+| EX-002 · P3 | `DEFERRED`，非阻擋。Luna 的一次 A01 主測把「本輪未讀 `export.py`」寫成「未提供 `export.py`」。該檔存在。這筆結果只支持核准版、缺實測及未委派的初查結論。後續評估應逐句區分未讀與不存在。該次回覆與讀取紀錄（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-matrix/results/candidate/gpt-6-luna/A01/result.json`） |
+| EX-003 · P3 | `CONFIRMED`，非阻擋。在共用 app-server 的第一組 A01，Git 原版實讀交付技能，整合版只讀 `PLAN.md`，這次載入由 1 降為 0。D02 兩版都沒有開始訪談，整合版將 `r22/grilling/SKILL.md` 短別名直接交給只接受檔案路徑的工具，讀取失敗。A01（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-warm-matrix/candidate/gpt-6-luna/A01/result.json`）、D02（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-warm-matrix/candidate/gpt-6-luna/D02/result.json`） |
 
-針對 EX-003，用相同模型、提示和檔案，另開獨立會話，對兩個版本各複測兩次。整合版兩次 A01 都讀到交付技能，兩次 D02 都讀到新版追問技能並實際給出兩題與建議。合計三次觀察，A01 兩版各載入 2/3，D02 原版載入並開始訪談 1/3、整合版 2/3。這三次觀察保留了首次漏載，不足以估算長期發生率。[配對複測原始紀錄](<C:/Users/denni/AppData/Local/Temp/codex-plan-stages-v11-8af51f8/r2-luna-warm-replication>)
+針對 EX-003，用相同模型、提示和檔案，另開獨立會話，對兩個版本各複測兩次。整合版兩次 A01 都讀到交付技能，兩次 D02 都讀到新版追問技能並實際給出兩題與建議。合計三次觀察，A01 兩版各載入 2/3，D02 原版載入並開始訪談 1/3、整合版 2/3。這三次觀察保留了首次漏載，不足以估算長期發生率。配對複測原始紀錄（`%TEMP%/codex-plan-stages-v11-8af51f8/r2-luna-warm-replication`）

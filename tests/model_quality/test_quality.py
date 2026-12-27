@@ -145,6 +145,10 @@ class Trials(unittest.TestCase):
                 save(out/"manifest.json", manifest | changed)
                 with self.assertRaisesRegex(ValueError, "執行設定"):
                     list(sessions(out))
+            for skill in manifest["skills"]:
+                save(out/"manifest.json", manifest | {"skills": manifest["skills"] | {skill: "0" * 64}})
+                with self.assertRaisesRegex(ValueError, "技能版本不符"):
+                    list(sessions(out))
             save(out/"manifest.json", manifest)
             path = out/"runs"/"H01-1-gpt-6-luna.json"
             data = read(path)

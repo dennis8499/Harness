@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -37,7 +38,8 @@ def install(target, check=False):
     if not root.is_dir() or dest.resolve() != dest or dest == SOURCE or dest.is_relative_to(SOURCE):
         raise ValueError("請選取有效專案根目錄，目的地不可為連結或來源本身")
     stamp = manifest(SOURCE)
-    if not {"SKILL.md", "scripts/workflow.py", "scripts/verify.py.lock", "agents/openai.yaml"} <= stamp.keys():
+    if not {"SKILL.md", "scripts/workflow.py", "scripts/verify.py.lock",
+            "scripts/uv-bootstrap.lock", "agents/openai.yaml"} <= stamp.keys():
         raise ValueError("套件不完整")
     action = "install"
     if dest.exists():
@@ -75,6 +77,9 @@ def install(target, check=False):
             dest.rename(backup)
             result["backup"] = str(backup)
         try:
+            if backup:
+                # A rename preserves the original install date. Retain from backup time.
+                os.utime(backup, None)
             staging.rename(dest)
         except OSError:
             if backup:

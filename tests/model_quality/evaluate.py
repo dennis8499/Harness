@@ -6,12 +6,36 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 import sys
+from unittest.mock import patch
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fixtures
 from benchmark import FLAGS, TIMEOUT, schedule, sha
 from fixtures import GOLD, HERE, MODELS, ROOT, SKILLS, TITLES, candidates, digest, packet, read, save
 from replay import answers, project_value, select
 from rubric import grade, outlines, RUBRIC
+
+
+def expected_packets(skills, data):
+    """Reproduce the original prompts without changing the sealed fixture generator."""
+    packets = {}
+    for prefix, name in SKILLS.items():
+        keys = [key for key in GOLD if key.startswith(prefix)]
+        path = f"skills/{name}/SKILL.md"
+        if sha(ROOT / path) == skills[name]:
+            packets.update({key: packet(key, data[key]) for key in keys})
+            continue
+        if name != "harness":
+            raise ValueError("技能版本不符")
+        # The 7.0 trial used the first release. Read only its Markdown, never run archived code.
+        with zipfile.ZipFile(ROOT / "dist/harness-skill-7.0.0.zip") as archive:
+            original = zipfile.Path(archive)
+            if sha(original / path) != skills[name]:
+                raise ValueError("技能版本不符")
+            with patch.object(fixtures, "ROOT", original):
+                packets.update({key: packet(key, data[key]) for key in keys})
+    return packets
 
 
 def sessions(out):
@@ -32,11 +56,10 @@ def sessions(out):
     data, inputs = candidates(), read(out/"inputs.json")
     if set(inputs) != set(GOLD):
         raise ValueError("題目清單不符")
+    expected = expected_packets(manifest["skills"], data)
     for key in GOLD:
-        if inputs[key] != packet(key, data[key]) or digest(inputs[key]) != manifest["inputs"][key]:
+        if inputs[key] != expected[key] or digest(inputs[key]) != manifest["inputs"][key]:
             raise ValueError(f"{key} 輸入不符")
-    if any(sha(ROOT/"skills"/name/"SKILL.md") != manifest["skills"][name] for name in SKILLS.values()):
-        raise ValueError("技能版本不符")
     threads = set()
     for name, key, repeat, model in jobs:
         item = read(out/"runs"/(name+".json"))

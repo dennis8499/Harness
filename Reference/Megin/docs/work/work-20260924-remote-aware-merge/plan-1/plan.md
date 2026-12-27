@@ -8,7 +8,7 @@
 - base_branch: `main`
 - base_commit: `86c727916d03835ea4821d0f34a69ba0d0433fe1`
 - feature_branch: `feature/work-20260924-remote-aware-merge`
-- workspace: `C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`
+- workspace: `Megin`
 - merge_strategy: `--no-ff`
 - delivery_target: 單 Repo 本機整合；本次 Megin 原始碼工作依使用者驗收後在本機 `main` 整合
 

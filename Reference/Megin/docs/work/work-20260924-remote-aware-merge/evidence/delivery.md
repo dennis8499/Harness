@@ -8,7 +8,7 @@
 
 ## Repo ???
 
-- repo_path: `C:/Users/denni/OneDrive/Desktop/?????/Megin`
+- repo_path: `Megin`
 - remote: `origin`
 - base_branch: `main`
 - confirmed_base_commit: `86c727916d03835ea4821d0f34a69ba0d0433fe1`

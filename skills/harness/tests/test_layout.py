@@ -130,7 +130,9 @@ class ProjectLayout(unittest.TestCase):
             storage = Path(opts["env"]["HYPOTHESIS_STORAGE_DIRECTORY"])
             self.assertEqual(storage.parent, self.folder / "cache")
             self.assertFalse(Path(opts["cwd"]).is_relative_to(self.root))
-            self.assertEqual(list(storage.iterdir()), [])
+            marker = storage / layout.SCRATCH_MARK
+            self.assertEqual(list(storage.iterdir()), [marker])
+            self.assertEqual(marker.read_bytes(), storage.name.encode("ascii"))
             (storage / "marker").touch()
             locations.append(storage)
             return subprocess.CompletedProcess(args, 0, stdout="[]", stderr="")

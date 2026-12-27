@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -114,8 +115,25 @@ class Setup(unittest.TestCase):
         installer, version = run.call_args_list
         self.assertEqual(installer.args[1], self.python)
         self.assertIn("pip", installer.args)
-        self.assertIn(f"uv=={boot.UV_VERSION}", installer.args)
+        for flag in ("--only-binary=:all:", "--no-deps", "--require-hashes"):
+            self.assertIn(flag, installer.args)
+        self.assertEqual(installer.args[-2:], ("-r", boot.UV_LOCK))
+        lock = boot.UV_LOCK.read_bytes()
+        self.assertEqual(hashlib.sha256(lock).hexdigest(), boot.UV_LOCK_SHA256)
+        self.assertIn(f"uv=={boot.UV_VERSION} ".encode(), lock)
+        self.assertIn(b"--hash=sha256:", lock)
         self.assertEqual(version.args[1:], (self.uv, "--version"))
+
+    def test_missing_or_changed_uv_lock_stops_before_executing_installers(self):
+        lock = self.project / "uv-bootstrap.lock"
+        changed = boot.UV_LOCK.read_bytes() + b"\n"
+        with patch.object(boot, "UV_LOCK", lock), patch.object(boot, "run") as run:
+            for content in (None, changed):
+                if content:
+                    lock.write_bytes(content)
+                with self.assertRaisesRegex(boot.SetupError, "uv-bootstrap.lock"):
+                    boot.ensure_uv(self.python, {})
+            run.assert_not_called()
 
     def test_uv_pip_config_is_disabled_only_for_install(self):
         self.bin.mkdir(parents=True)

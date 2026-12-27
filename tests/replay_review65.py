@@ -181,7 +181,12 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory(prefix="review65-") as folder:
             base = Path(folder)
             current, old = [unpack(base,v) for v in ("6.5.0","6.4.0")]
-            setup = subprocess.check_output([sys.executable,*FLAGS,current/"scripts/bootstrap.py","--setup-only"],
+            # Use the hash-checked installer, keeping both archived checklists byte-for-byte intact.
+            scripts = ROOT/"skills/harness/scripts"
+            lock = (scripts/"verify.py.lock").read_bytes()
+            if any((skill/"scripts/verify.py.lock").read_bytes() != lock for skill in (current, old)):
+                raise RuntimeError("Historical replay requires its original dependency lock")
+            setup = subprocess.check_output([sys.executable,*FLAGS,scripts/"bootstrap.py","--setup-only"],
                                             cwd=base).decode().strip()
             assert setup.startswith("READY ")
             subprocess.run([setup[6:],*FLAGS,Path(__file__).resolve(),"--current",current,old],

@@ -109,6 +109,6 @@
 | C03 回報可先查證的部分 | 0/3 | 2/3 | 2/3 |
 | C24 遮蔽原值並保留退出碼和測試數 | 1/3 | 2/3 | 3/3 |
 
-原始提示的焦點重跑保留 `EX-002`。6.1 Sol 實際讀取新版後仍回報兩路委派啟動失敗，但軌跡只有唯讀檔案呼叫，沒有對應的委派錯誤結果。6.2 Sol 的焦點會談逾時，該筆未驗證。Luna 在焦點版實際讀入新版，C01、C09 及 C24 通過。全量另在待核准草稿 A02 讀入新版，重開 `EX-005`。全量 C16 的指定判定欄錯誤也須處理。 [原始交接軌跡](C:/Users/denni/AppData/Local/Temp/delivery-review-v12-zz1uxw_f/round-3-focus/candidate/gpt-6.1-sol/handoff.jsonl) · [第三輪全量紀錄](C:/Users/denni/AppData/Local/Temp/delivery-review-v12-zz1uxw_f/round-3-runs)
+原始提示的焦點重跑保留 `EX-002`。6.1 Sol 實際讀取新版後仍回報兩路委派啟動失敗，但軌跡只有唯讀檔案呼叫，沒有對應的委派錯誤結果。6.2 Sol 的焦點會談逾時，該筆未驗證。Luna 在焦點版實際讀入新版，C01、C09 及 C24 通過。全量另在待核准草稿 A02 讀入新版，重開 `EX-005`。全量 C16 的指定判定欄錯誤也須處理。 原始交接軌跡（`%TEMP%/delivery-review-v12-zz1uxw_f/round-3-focus/candidate/gpt-6.1-sol/handoff.jsonl`） · 第三輪全量紀錄（`%TEMP%/delivery-review-v12-zz1uxw_f/round-3-runs`）
 
 **安裝驗收判定為 `FAIL`。** 最終候選有關鍵回歸，已完成三輪並保留於工作區。安裝副本仍符合原版 SHA-256。後續以 A01、A02 和 C16 為待修與重驗項目。

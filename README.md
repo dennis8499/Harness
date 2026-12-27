@@ -1,8 +1,8 @@
-# Harness 7.0.0
+# Harness 7.0.1
 
 從使用者原話與需求書探索規則，核定業務詞彙並雙向對帳。先用實跑的驗證案例產生 Gherkin，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。
 
-**下載 7.0.0**　[VSIX](dist/harness-workflow-7.0.0.vsix) · [獨立 Skill](dist/harness-skill-7.0.0.zip) · [五組練習與參考實作](dist/harness-example-7.0.0.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v7.0.md)
+**下載 7.0.1**　[VSIX](dist/harness-workflow-7.0.1.vsix) · [獨立 Skill](dist/harness-skill-7.0.1.zip) · [五組練習與參考實作](dist/harness-example-7.0.1.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v7.0.1.md)
 
 [情境與架構規格](skills/harness/references/architecture.md) · [會員改名導讀](docs/architecture-example.md) · [完整計畫](docs/example-v7.0/PLAN.md) · [C4 追溯報告](docs/example-v7.0/TRACEABILITY.md)
 
@@ -53,6 +53,8 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py init order-retry
 | `.harness/backups/`、`.harness/cache/` | 更新 Skill 前保存的舊安裝及驗證暫存資料 | 忽略 |
 
 首次建立工作或備份時，Harness 會在 `.harness/.gitignore` 排除備份、快取、回歸規則鎖檔與詞彙鎖檔，保留專案根目錄的 Git 設定。產品快照排除 `.harness/`。Skill 仍安裝在 `.agents/skills/harness/`，Python 環境和開工原始碼快取留在專案外。
+
+在專案根目錄執行 `python -I -B -X utf8 .agents/skills/harness/scripts/maintenance.py` 可[預覽儲存用量與清理清單](skills/harness/references/maintenance.md)。所有工作證據和開工原始碼均保留。首次安裝 `uv` 時，兩套啟動程式都依[鎖定檔](skills/harness/scripts/uv-bootstrap.lock)核對下載內容。維護者可參閱[更新與複核步驟](docs/security-review-follow-up.md)。
 
 **升級前保留舊版工具與證據。** 7.0 可唯讀辨識 `.harness/specs` 內的 v6 工作，不沿用舊版通過狀態。並用舊版時請分開工作區。
 
@@ -178,6 +180,17 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
+[發行 CI](.github/workflows/harness-70.yml) 在 PR、指定路徑推送至 `main` 或 `release/7.0.*`，以及手動觸發時，檢查 Reference 個人路徑、Actions 提交、兩套安裝程式、工作區信任、清理保護、Harness 完整發行內容及 Verify Code Logic 獨立封裝。發行分支與手動執行還會在兩項工作通過後啟動 Windows、Linux 測試矩陣。
+
+提交前可在根目錄執行以下檢查。第一行檢查 Git 暫存區，移除 `--staged` 可檢查工作樹的追蹤檔案。封裝核對直接讀取現有發行檔，請保留 `--check` 以免重建獨立 ZIP。
+
+~~~sh
+python -I -B -X utf8 tests/check_reference_paths.py --staged
+python -I -B -X utf8 tests/test_release_integrity.py -v
+python -I -B -X utf8 tests/verify_release.py
+python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check
+~~~
+
 在獨立的發行工作區根目錄準備驗證環境，再使用 `READY` 顯示的使用者環境直譯器執行測試。以下為 PowerShell 範例，其他平台可直接使用 `READY` 顯示的路徑。
 
 ~~~powershell
@@ -198,6 +211,8 @@ python -B -X utf8 vscode-extension/build.py
 if ($LASTEXITCODE -ne 0) { throw '打包失敗' }
 & $python -I -B -X utf8 vscode-extension/test/smoke.py
 if ($LASTEXITCODE -ne 0) { throw 'VSIX 測試失敗' }
+& $python -I -B -X utf8 vscode-extension/test/smoke.py --restricted
+if ($LASTEXITCODE -ne 0) { throw 'VSIX 未信任工作區測試失敗' }
 & $python -I -B -X utf8 tests/release_examples.py
 if ($LASTEXITCODE -ne 0) { throw '練習打包失敗' }
 & $python -I -B -X utf8 tests/check_gate_example.py
@@ -208,7 +223,7 @@ python -I -B -X utf8 tests/verify_release.py
 if ($LASTEXITCODE -ne 0) { throw '發行核對失敗' }
 ~~~
 
-打包需 Node.js、npm 及 @vscode/vsce 3.6.2。可用 VSCE_JS 指定本機已安裝的 vsce 入口。[實測紀錄](docs/evidence-v7.0.json)對應本次封裝，重建後的檔案時間和摘要可能不同。CI 範例固定核對對應版本的 Skill ZIP 摘要，公開下載網址需等同版 GitHub Release 上線後才可使用。自行打包時，請在測試副本改用新 ZIP 的 SHA-256。打包程式重新建立暫存目錄，逐檔比對封裝內容，再輸出 VSIX、獨立 Skill ZIP 及 SHA-256。測試樣本和版本紀錄僅供對照，不能當成其他專案的驗收證據。
+打包需 Node.js、npm 及 @vscode/vsce 3.6.2。可用 VSCE_JS 指定本機已安裝的 vsce 入口。[7.0.0 實測紀錄](docs/evidence-v7.0.json)對應原版封裝，重建後的檔案時間和摘要可能不同。CI 範例固定核對對應版本的 Skill ZIP 摘要，公開下載網址需等同版 GitHub Release 上線後才可使用。自行打包時，請在測試副本改用新 ZIP 的 SHA-256。打包程式重新建立暫存目錄，逐檔比對封裝內容，再輸出 VSIX、獨立 Skill ZIP 及 SHA-256。測試樣本和版本紀錄僅供對照，不能當成其他專案的驗收證據。
 
 命令整合測試會在空白專案安裝驗證套件。實機測試使用獨立 VS Code 設定檔和合成工作區。比較三個模型在無 Skill、6.4 與 6.5 的情境判斷，可執行 `python -I -B -X utf8 tests/benchmark_planning_recovery.py --live`。這項選用評測會消耗九次模型呼叫，只送出合成題目和對應的入口文字。需要評估自然語言觸發時，可在已登入的 Codex CLI 環境執行 `python -B -X utf8 tests/activation.py`，這會送出合成測試提示並使用模型額度。
 

@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20261002-group-workspace-hardening
-- repository: C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin
+- repository: Megin
 - base_commit: 10716d90c367cc00c0c23815c017390783c84f85
 - branch: feature/work-20261002-group-workspace-hardening
 - base_branch: main

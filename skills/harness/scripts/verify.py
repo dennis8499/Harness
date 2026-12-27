@@ -37,7 +37,7 @@ from report import TEMPLATE, digest, encode, file_hash, render, rerun_command, w
 def verifier_fingerprint(work):
     """Available even when ledger.json cannot be parsed."""
     inputs = {"ledger.json": work / "verification" / "ledger.json", "template": TEMPLATE}
-    for name in ("handoff.py", "scope.py", "verified_cases.py", "check_feature.py", "bootstrap.py", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
+    for name in ("handoff.py", "scope.py", "verified_cases.py", "check_feature.py", "bootstrap.py", "uv-bootstrap.lock", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
                  "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "source_units.py", "inquiry.py", "glossary.py",
                  "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py"):

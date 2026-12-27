@@ -11,7 +11,7 @@
 
 ## Repo 與遠端基線
 
-- repo_path: `.` (`C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin`)
+- repo_path: `.` (`Megin`)
 - remote: `origin` (`https://github.com/dennis8499/Megin.git`)
 - base_branch: `main`
 - confirmed_base_commit: `10716d90c367cc00c0c23815c017390783c84f85`

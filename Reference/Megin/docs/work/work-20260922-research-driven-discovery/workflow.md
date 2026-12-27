@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260922-research-driven-discovery
-- repository: C:\Users\denni\OneDrive\Desktop\新增資料夾\Megin
+- repository: Megin
 - base_commit: 6afd0e817bb22894aac8d801df60a81cfdd7ff4c
 - branch: main
 - base_branch: main

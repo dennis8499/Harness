@@ -4,7 +4,7 @@
   "repositories": [
     {
       "name": "Test",
-      "source_root": "C:\\Users\\denni\\OneDrive\\Desktop\\新增資料夾\\Test",
+      "source_root": "Test",
       "head": "71540d80eb7aa37e5f52989a4f007793d01bb4a9",
       "files": [
         {
@@ -71,7 +71,7 @@
     },
     {
       "name": "Test2",
-      "source_root": "C:\\Users\\denni\\OneDrive\\Desktop\\新增資料夾\\Test2",
+      "source_root": "Test2",
       "head": "3f53fbc07ea91a3e71395981129592cbceef333b",
       "files": [
         {

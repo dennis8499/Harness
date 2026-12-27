@@ -20,11 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.14'
       - name: Verify release and check the requested milestone
@@ -36,8 +36,8 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys, tempfile, urllib.request, zipfile
           work, target = os.environ['WORK_ID'], os.environ['MILESTONE']
           runner = pathlib.Path(os.environ['RUNNER_TEMP'])
-          url = 'https://github.com/dennis8499/Harness/releases/download/v7.0.0/harness-skill-7.0.0.zip'
-          expected = '68bd2db7d66b0c1f43d157d2e97d30c11843bd46c00d310cefd70fcc6282818d'
+          url = 'https://github.com/dennis8499/Harness/releases/download/v7.0.1/harness-skill-7.0.1.zip'
+          expected = '130e48c018ca2211a47c93489578ce8b525b44c74d3c792c50029d412e228dc8'
           with tempfile.TemporaryDirectory(dir=runner) as folder:
               archive = pathlib.Path(folder) / 'skill.zip'
               urllib.request.urlretrieve(url, archive)

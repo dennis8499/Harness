@@ -1,29 +1,70 @@
-name: Harness 7.0.0 acceptance
+name: Harness 7.0.1 acceptance
 on:
   workflow_dispatch:
+  pull_request:
   push:
-    branches: [release/7.0.0]
+    branches: [main, 'release/7.0.*']
     paths:
+      - '.gitattributes'
+      - 'Reference/**'
+      - 'dist/**'
+      - 'docs/**'
       - 'skills/harness/**'
-      - 'dist/harness-*-7.0.0.*'
-      - 'tests/ci_62.py'
-      - 'tests/verify_release.py'
-      - 'docs/example-v7.0/**'
+      - 'skills/verify-code-logic/**'
+      - 'tests/**'
+      - 'verify-requirements/**'
       - 'vscode-extension/**'
-      - 'dist/SHA256SUMS.txt'
-      - 'tests/replay_review65.py'
-      - 'tests/member_review.py'
-      - 'tests/release_examples.py'
-      - 'tests/check_gate_example.py'
-      - 'tests/replay_planning_recovery.py'
-      - 'tests/benchmark_planning_recovery.py'
       - 'README.md'
-      - 'docs/ci-gate-v7.0.yml'
-      - '.github/workflows/harness-70.yml'
+      - '.github/workflows/**'
 permissions:
   contents: read
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UV_OFFLINE: '1'
+      PIP_NO_INDEX: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14'
+      - name: Check Reference for personal paths
+        run: python -I -B -X utf8 tests/check_reference_paths.py
+      - name: Test release checks against disposable files
+        run: python -I -B -X utf8 tests/test_release_integrity.py -v
+      - name: Recheck historical evaluation inputs and results offline
+        run: python -I -B -X utf8 tests/model_quality/test_quality.py -v
+      - name: Check both bootstrap installers and retention safeguards
+        run: |
+          python -I -B -X utf8 -m unittest discover -s skills/harness/tests -p test_bootstrap.py -v
+          python -I -B -X utf8 -m unittest discover -s verify-requirements/tests -p test_bootstrap.py -v
+          python -I -B -X utf8 -m unittest discover -s skills/harness/tests -p test_maintenance.py -v
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Check restricted workspaces and trust changes during intake
+        run: node --test --test-name-pattern='restricted workspaces|intake panel' vscode-extension/test/commands.test.js
+      - name: Verify Harness archives, examples, upgrades and links
+        run: python -I -B -X utf8 tests/verify_release.py
+  verify-code-logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14'
+      - name: Verify standalone release and historical checksums without rebuilding
+        run: python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check
   packaged:
+    needs: [release, verify-code-logic]
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/7.0.')
     strategy:
       fail-fast: false
       matrix:
@@ -32,17 +73,17 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python }}
           architecture: x64
       - name: Check locked environments, syntax and packaged workflow
         run: python -I -B -X utf8 tests/ci_62.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: matrix.python == '3.14'
         with:
           node-version: '24'

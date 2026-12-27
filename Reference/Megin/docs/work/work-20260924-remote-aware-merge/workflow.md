@@ -2,7 +2,7 @@
 
 - schema: megin-skills-workflow/v1
 - work_id: work-20260924-remote-aware-merge
-- repository: C:/Users/denni/OneDrive/Desktop/新增資料夾/Megin
+- repository: Megin
 - base_commit: 86c727916d03835ea4821d0f34a69ba0d0433fe1
 - branch: feature/work-20260924-remote-aware-merge
 - base_branch: main

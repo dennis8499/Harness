@@ -24,7 +24,7 @@
   "sources": [
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/locator-red.log",
-      "sha256": "0a9239b694d571fcee8cbd358ad5462afe34d283eb88e08bee54d376fa919d91"
+      "sha256": "312fea584e6b7a6bb141068f6948ab6c84ec4b14e8a69ae6d758eae9eae47340"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/locator-green.log",
@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-fixes-red.log",
-      "sha256": "9b4dc232a7cb20176b7d845c854ad2cf09822f70500f36ea8ec1c5dbdc7c1936"
+      "sha256": "8fbb20a390afb968e9aad5d14c4d98a9216c08794a3dd8d7d22261a2425b78d6"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-fixes-green.log",
@@ -48,7 +48,7 @@
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-1.md",
-      "sha256": "4ea59449900661795cd770402bde521cfc5c96f2bf528c778b42be457d71547f"
+      "sha256": "cff499c2b810715175550ba53e6bd09d771ce54f17d818272e22e07abe735a59"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-2.md",
@@ -56,7 +56,7 @@
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-2-fixes-red.log",
-      "sha256": "d14bd6e74b86c16cb53b92c46b4d5c391b0ca6272a19698f6b5d7e0f1a9268f0"
+      "sha256": "8068c345eee0849f7f6ec882a604e71d11b471584c105dbb2b5514c6d8759f61"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/review-2-fixes-green.log",
@@ -68,31 +68,31 @@
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/test-independent-review.md",
-      "sha256": "8c21c2ba0a28ad65615f045b000112f993c332150f134314a14d88a0dcdd6a68"
+      "sha256": "2d260832f6d811175436d8d8928b9cc3d6a5c4b5cdbda90daa89a6db6f0a8e1b"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/test-red.md",
-      "sha256": "75253a004e63916895fe8ce3ea08c6e3f2d4ac1edafff8ac776110fe5d513732"
+      "sha256": "bb5a3330a61f16168b44e90aa19e1b7f039741901cc4f0ec7c2c6126399447f7"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/test2-recovery.md",
-      "sha256": "8bc8ab0f3a3d0661fa70b28a7feee7296e20b94815c2ed3d470d72adc329605e"
+      "sha256": "f3adce83aca6254d8e6029d70c4062c2dc3dd083931e5e731af508fdc2f86983"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/test2-kafka.md",
-      "sha256": "3a22ab7a13a48ef4769ca13a650855795af0fb3f07b3b407d4174d2b563fdf85"
+      "sha256": "242b823da3d3a903fe8ee37a7f4df82d076e574dd8b26ef386ca67343723d221"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/test-narrow-pass.md",
-      "sha256": "8faa85e52268f0a26d3d150909a85069fcf7f431a9a5ffaad2b0e9f591bfa956"
+      "sha256": "00b863639074fe7338dd89857af798a4ae97e86744ed603dcd483dd47a4ee240"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/existing-coverage.md",
-      "sha256": "162fbc73895cab148160e8600bbf2d563548ffee3e4f9abe84eda18b3ee3de67"
+      "sha256": "f2a5e070c4e8005637a9d04890a9d1261be7f096e4e3dabbef3b92145565db6c"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/replay/source-manifest.json",
-      "sha256": "9c54938eb35c62bba4e1ff1c6997b135a4ab2b61f29e4d94f5f16f9f5f2b6d62"
+      "sha256": "e1a4c82b635e31e38934b2375683f7da55a18a30cd20af33645eca55962f2a4e"
     },
     {
       "path": "docs/work/work-20260922-quality-gates/evidence/verification.md",
