@@ -40,7 +40,7 @@ python -I -B -X utf8 scripts/logic.py replay --full --root assets/full --check d
 | full | 建立新紀錄。逐函式列舉、產生輸入、實測、根據未覆蓋路徑補測、比對規則及抽查變異 |
 | full --max-batches 20 | 限本次調度批次，包含列舉、實測、輸入傳遞、補測與變異。預設跑到沒有可推進的項目 |
 | full --resume | 使用相同版本、決議、環境及界限接續最近一次暫停或中斷的工作 |
-| full --incremental | 重建清單，沿用未受影響且有同版證據的函式，重算跨函式觀測 |
+| full --incremental | 重建清單，沿用未受影響且有同版證據的函式，重算跨函式觀測。Python 會追蹤直接與間接匯入、套件初始化與常數來源 |
 | coverage 或 status --full | 唯讀核對來源、證據指紋與上次全案報告 |
 | coverage --blockers | 已發布的報告依四項條件列出缺口、目標、樣本索引及補驗方式，可並用 --hotspots |
 | coverage --hotspots | 顯示耗時最高的 15 個列舉任務及最近提交，另列當前執行位置與長時間計數時的呼叫鏈 |
@@ -141,6 +141,7 @@ raises 比對例外類型名稱，可選 code 比對例外的穩定屬性。未�
 - HIT 是實測，UNREACHABLE 是不可達，PROVEN 是實測外由完整契約證明涵蓋的候選，OPEN 仍待查。未知分母保留 null。大型集合的逐項狀態透過 paths 查回。proofs.json 記錄純函式集合證明，局部約束在 SQLite 的 path.detail。兩者分開計算。
 - 集合證明限於封閉 Python 模組、明確 int 或 bool 的純函式、整數算術、布林條件、回傳與可解析的同檔呼叫。先展開子函式本體，逐項證明契約覆蓋與回傳相等。遞迴受剩餘深度限制，遇到可達的未證明層、動態派送、狀態相依、實測矛盾或求解未知，保留未解範圍。
 - generated.json 及 generated_tests.py 保存核定規則對應的直接案例，包含邊界、例外與反例。執行 `python -I -B -X utf8 工作目錄/full/識別碼/generated_tests.py --scripts 技能目錄/scripts --root 專案`。測試讀取同目錄的函式與案例，在暫存副本上重新比較。只有整合至專案、重跑原生測試後才能補上測試缺口。Python unittest 額外記錄斷言所在行的實際呼叫。無運算子仍需相關斷言。只有原版與變異都證明符合相同完整契約，才標示 EQUIVALENT。
+- Python 測試將呼叫結果存入區域變數時，追蹤該變數在斷言中的實際讀取，也追蹤輔助函式直接回傳給外層斷言的變數。未執行的分支、短路略過的運算元及標準斷言的訊息參數不計入。只觀測替身呼叫次數時，不要求替身物件本身能轉成 JSON。
 
 
 記錄在 ~/.verify-code-logic/projects/ 下。每次驗證獨立保存 REPORT.md、COVERAGE.md、coverage.json、functions.json、contracts.json、環境版本、問題、反例、逐筆結果及 paths.sqlite3。SQLite 的 language 表保存共享分支、順序、呼叫與出口。跨函式計數按遞迴剩餘深度區分狀態。每個函式各組最多 256 條時保留逐筆 SQL 列，超過時以圖為準，path 表僅保存求解探測及命中等實體列。應使用 paths 按序號查驗，直接計算 SQL 列數會低估分母。執行中的實測先提交到 sample，路徑狀態在補測前及暫停時核對。大型函式內路徑依 --examples 選擇分散的求解位置，未求解的候選保持 OPEN。計數達 10 的 600 次方時，摘要標記分母未知，仍保留圖供查詢。不可達項目保留求解約束。函式下的 steps、targets、remote、assignments、effects 分別記錄程式區段、候選呼叫、遠端關聯、資料異動與副作用線索。

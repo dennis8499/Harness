@@ -8,11 +8,36 @@ import re
 import subprocess
 import tomllib
 import uuid
+from pathlib import Path
 
 from catalog import local, read, require, save, signature
 from executor import IMAGES
-from frontends import tool
+from frontends import EXT, tool
 from setup_env import HOME
+
+
+def public_package(package):
+    """Only default-index wheels can be reproduced with a bare name and version."""
+    source = package.get("source", {})
+    if not isinstance(source, dict) or set(source) - {"registry"}:
+        return False
+    if any(field in package for field in ("vcs", "directory", "archive", "url", "path")):
+        return False
+    # pylock and uv may specify the actual distribution separately from the index.
+    wheels = package.get("wheels", [])
+    if not isinstance(wheels, list):
+        return False
+    artifacts = wheels + ([package["sdist"]] if "sdist" in package else [])
+    for item in artifacts:
+        if not isinstance(item, dict) or "path" in item:
+            return False
+        url = item.get("url")
+        if not isinstance(url, str) or not url.startswith("https://files.pythonhosted.org/"):
+            return False
+    return all(
+        url in ("https://pypi.org/simple", "https://pypi.org/simple/")
+        for url in (source.get("registry", "https://pypi.org/simple"), package.get("index", "https://pypi.org/simple"))
+    )
 
 
 def requirements(root, index):
@@ -50,7 +75,11 @@ def requirements(root, index):
                 if line:
                     append(line)
         elif "pyproject.toml" in files:
-            project = tomllib.loads(body("pyproject.toml")).get("project", {})
+            config = tomllib.loads(body("pyproject.toml"))
+            project = config.get("project", {})
+            uv = config.get("tool", {}).get("uv", {})
+            if uv.get("sources") or uv.get("index") or uv.get("index-url") or uv.get("extra-index-url"):
+                issues.append("不支援自訂 uv 套件來源")
             for spec in project.get("dependencies", []):
                 append(spec)
             if "dependencies" in project.get("dynamic", []):
@@ -63,7 +92,10 @@ def requirements(root, index):
                 if not packages:
                     issues.append("未辨識鎖定格式")
                 for p in packages:
-                    if "virtual" in p.get("source", {}) or "editable" in p.get("source", {}):
+                    if p.get("source") in ({"virtual": "."}, {"editable": "."}):
+                        continue
+                    if not public_package(p):
+                        issues.append("鎖定檔包含無法從預設索引重現的套件來源")
                         continue
                     append(p["name"] + "==" + p["version"])
     except (ValueError, TypeError, KeyError, AttributeError) as err:
@@ -123,9 +155,8 @@ def install(lines):
     return []
 errors=install(specs)
 if errors:
-    if any('--hash=' in s for s in specs):
-        failures=errors
-    else:
+    failures.extend(errors)
+    if not any('--hash=' in s for s in specs):
         for line in specs:
             for error in install([line]):failures.append(line+' '+error)
 check=subprocess.run([sys.executable,'-m','pip','check'],capture_output=True,text=True)
@@ -230,7 +261,7 @@ def runtime(env, mode):
 
 def plan(root, index, fetch=False, check=False, tk=False, dotnet_bundle=None):
     files, specs, issues = requirements(root, index)
-    key = signature([files, specs, IMAGES["py"]])
+    key = signature([files, specs, IMAGES["py"], INSTALL])
     lock = local(HOME, "prepared/" + key + ".json")
     out = dict(
         base=IMAGES["py"],
@@ -252,7 +283,7 @@ def plan(root, index, fetch=False, check=False, tk=False, dotnet_bundle=None):
             if entry and entry.get("image"):
                 try:
                     docker("image", "inspect", entry["image"], "--format", "{{.Id}}")
-                except (ValueError, subprocess.SubprocessError):
+                except (OSError, ValueError, subprocess.SubprocessError):
                     entry = {}
             if not entry or entry.get("failures"):
                 built = build(specs) if specs else dict(packages={}, failures=[])
@@ -281,12 +312,16 @@ def plan(root, index, fetch=False, check=False, tk=False, dotnet_bundle=None):
             issues.append("尚未備妥離線套件，使用 prepare --fetch")
     if check:
         out["requirements_by_runtime"] = inspect_runtimes(root, index, out)
+        extensions = {**EXT, ".csproj": "cs"}
+        languages = {extensions.get(Path(p).suffix.lower()) for p in index["files"]}
+        for lang in sorted(languages - {None}):
+            image = out.get("image", IMAGES["py"]) if lang == "py" else IMAGES[lang]
+            try:
+                docker("image", "inspect", image, "--format", "{{.Id}}")
+            except (OSError, ValueError, subprocess.SubprocessError):
+                issues.append(f"{lang} 映像快取失效，請重新準備")
     if check and any(p.endswith(".py") for p in index["files"]):
         image = out.get("image", IMAGES["py"])
-        try:
-            docker("image", "inspect", image, "--format", "{{.Id}}")
-        except (OSError, ValueError, subprocess.SubprocessError):
-            issues.append("映像快取失效，請重新準備")
         if any(
             i["role"] == "product"
             and p.endswith(".py")
@@ -313,7 +348,6 @@ def plan(root, index, fetch=False, check=False, tk=False, dotnet_bundle=None):
 def inspect_runtimes(root, index, out):
     """Report deployment needs without importing build targets or executing repository commands."""
     from xml.etree import ElementTree
-    from pathlib import Path
 
     requirements = {}
     projects = {}

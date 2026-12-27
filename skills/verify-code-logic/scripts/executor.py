@@ -227,6 +227,34 @@ def driver_java(fn, key, args):
 _sources = {}
 
 
+def python_config(f, variant=None):
+    config = {
+        field: f[field]
+        for field in ("constructor", "constructor_kwargs", "module", "main", "kwargs")
+        if field in f
+    }
+    if variant:
+        overrides = [
+            item for item in f.get("fixture", {}).get("inputs", [])
+            if isinstance(item, dict) and signature(item)[:20] == variant
+        ]
+        require(overrides, "原替身已改變")
+        for field in ("constructor", "constructor_kwargs", "kwargs"):
+            if field in overrides[0]:
+                config[field] = overrides[0][field]
+    config["varargs"] = f.get("varargs", False)
+    return config
+
+
+def emitted_js(text):
+    # Native .mjs modules keep their original paths in the execution copy.
+    return re.sub(
+        r"""require\((['"])(\.[^'"]+)\.(?:ts|mts|cts|cjs|tsx|jsx)\1\)""",
+        r"require(\1\2.js\1)",
+        text,
+    )
+
+
 def stage(folder, root, index, funcs, cases, lang, trace, mutation=None, case_timeout=0):
     bundle = ENVIRONMENT.get().get("dotnet_bundle") if lang == "cs" else None
     profile = bundle.get("trace") if bundle and trace else None
@@ -297,25 +325,10 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None, case_ti
             name = f["path"][:-3]
             if name.startswith("src/") and "src/__init__.py" not in index["files"]:
                 name = name[4:]
-            config = {
-                field: f[field]
-                for field in ("constructor", "constructor_kwargs", "module", "main", "kwargs")
-                if field in f
-            }
-            fixture = f.get("fixture", {})
-            variant = next(
-                (
-                    item
-                    for item in fixture.get("inputs", [])
-                    if isinstance(item, dict) and key.endswith("~" + signature(item)[:20])
-                ),
-                {},
-            )
-            for field in ("constructor", "constructor_kwargs", "kwargs"):
-                if field in variant:
-                    config[field] = variant[field]
-            config["varargs"] = f.get("varargs", False)
-            config["observe"] = any("observe" in r for r in f["rules"])
+            config = python_config(f, key.partition("~")[2])
+            observations = [r["observe"] for r in f["rules"] if "observe" in r]
+            config["observe"] = bool(observations)
+            config["observe_values"] = any("before" in obs or "after" in obs for obs in observations)
             rows.append([name.replace("/", "."), f["owner"], f["name"], key, args, config])
         if lang == "js":
             rows.append([names[f["path"]], key, args])
@@ -352,12 +365,7 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None, case_ti
                     local(directory, name).write_bytes(checked_bytes(Path(source["directory"]), name, sha256))
     if lang == "js":
         for name, text in (native("js", js, emit=True) if js else {}).items():
-            text = re.sub(
-                r"""require\((['"])(\.[^'"]+)\.(?:ts|mts|cts|cjs|tsx|jsx)\1\)""",
-                r"require(\1\2.js\1)",
-                text,
-            )
-            write(names[name], text)
+            write(names[name], emitted_js(text))
         write("vlc_driver.cjs", JS_TRACE)
     if lang == "java":
         write(

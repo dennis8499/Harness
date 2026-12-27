@@ -238,6 +238,11 @@ def markdown(c):
 def publish(db, target, complete, reused, metadata):
     c, rows, questions, examples = summarize(db, complete, reused)
     c.update(metadata)
+    if c.get("snapshot"):
+        # Pauses have their own reports but share the run's database and environment.
+        base = Path(*(".." for _ in Path(c["snapshot"]).parts))
+        for key in ("paths", "environment"):
+            c["evidence_index"][key] = (base / c["evidence_index"][key]).as_posix()
     supplement = get(db, "supplements")
     save(target / "supplements.json", supplement)
     if supplement:

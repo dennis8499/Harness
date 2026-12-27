@@ -56,7 +56,13 @@
 {"action":"approve","revision":"當輪版本","id":"FIX-代號","quote":"使用者原話","scope":["price.py","test_price.py"]}
 ```
 
-- 暫緩採 `action=defer`。改規則用 `resolve` 的 `changes` 陣列，逐項填 `id`、`operation`（replace 或 revoke）、`previous`（當版 decision_stamp）和新 `rules`（撤銷時省略）。保留先前證據，避免覆寫原 run。先做 `--preview`。
+- 暫緩採 `action=defer`。要重新核准，從本輪的 `deferred` 選出批次 ID，使用當輪 `revision`、`action=approve`、核准原文和逐檔範圍。已變更或處理完的批次需重新核對。
+- 同名多載須以 `functions.json` 的 `target_key` 指定目標。定向重播會核對原先的參數、建構子、替身與預期。無法重現原條件時會標記為未驗證。
+- 從 2.3.0 升級時保留 `iteration.sqlite3` 與原先的 `full/` 目錄。系統會從首次登錄範圍的報告找出原有的所有多載，再從各檢查首次出現的紀錄還原對應。原始紀錄缺失時保留 `RESTORE_SCOPE`，避免漏掉已刪除的多載。
+- 依核准紀錄逐筆還原反例與控制組的呼叫設定及預期。缺少原始證據或無法唯一對應的案例維持未驗證，同批其他案例仍會執行。補回證據後可重試。單純增加輸入案例、將省略的選用參數集合改為空集合，都不會改變原先的呼叫。
+- 工具版本、已準備的套件映像或映像可用狀態改變時，`cycle --resume` 會啟動新一輪並重驗原核准案例。使用 `replay --full` 時，`--executor` 須與原執行一致。
+- 同一路徑的 `--inputs` 清單變更後會建立新一輪。中斷後若輸入、決議或執行設定已變，`cycle --resume` 會保留中斷紀錄並從新的執行目錄開始。
+- 改規則用 `resolve` 的 `changes` 陣列，逐項填 `id`、`operation`（replace 或 revoke）、`previous`（當版 decision_stamp）和新 `rules`（撤銷時省略）。保留先前證據，避免覆寫原 run。先做 `--preview`。
 - 使用 `cycle --targeted` 先重放核准批次的原反例與可用控制組，保留兩份乾淨副本觀測。定向重驗後立即回報相同輸入的舊實測、新實測和控制組。再執行 `cycle --resume`，用 `coverage --evidence evidence.json --delta --blockers` 核對原範圍結果。若使用者只指定重跑單案，僅回報該案及全案尚未重驗的事實。
 - 沒有進展先更換可行的輸入、入口或隔離方法。仍受阻以 `{"action":"blocked","revision":"…","key":"next.key","quote":"嘗試及證據","solution":"解除方式"}` 登錄並推進其他工作。解除後用 `action=retry` 和當輪 revision。排程依序處理核准後重驗、已確認差異、執行環境、適用規則、路徑、測試防護及待決事項。
 - 交付全案報告、反例及 delta.json。標示舊版候選、實測、證明和未測的部分。移除函式或縮限界限不能消除未解缺口。

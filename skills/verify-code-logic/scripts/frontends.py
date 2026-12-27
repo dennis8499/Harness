@@ -153,8 +153,8 @@ def unicode_offsets(src, nodes):
                 span[:] = [mapping[i] for i in span]
 
 
-def python_tree(src):
-    tree = ast.parse(src)
+def python_tree(src, tree=None):
+    tree = tree if tree is not None else ast.parse(src)
     lines = src.splitlines(keepends=True)
     offsets = [0]
     for line in lines:

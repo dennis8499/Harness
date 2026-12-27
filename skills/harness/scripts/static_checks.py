@@ -111,15 +111,20 @@ def legacy(ext, source):
         yield "symbol",m[0],*point(m)
 
 
+def csharp_nodes(project, texts, *options):
+    python = bootstrap.existing_python(project, bootstrap.CS_LOCK)
+    require(python, "請執行 bootstrap.py --setup-csharp")
+    proc = subprocess.run([python,*bootstrap.PY_FLAGS,Path(__file__).with_name("csharp.py"),*options],
+                          input=json.dumps(texts).encode(),capture_output=True,timeout=30)
+    require(proc.returncode == 0, "C# 無法解析，請檢查語法與解析器")
+    results = json.loads(proc.stdout)
+    require(isinstance(results,list) and len(results)==len(texts), "C# 解析結果不完整")
+    return results
+
+
 def parse(project, ext, texts):
     if ext == ".cs":
-        python = bootstrap.existing_python(project, bootstrap.CS_LOCK)
-        require(python, "請執行 bootstrap.py --setup-csharp")
-        proc = subprocess.run([python,*bootstrap.PY_FLAGS,Path(__file__).with_name("csharp.py")],
-                              input=json.dumps(texts).encode(),capture_output=True,timeout=30)
-        require(proc.returncode == 0, "C# 無法解析，請檢查語法與解析器")
-        results = json.loads(proc.stdout)
-        require(isinstance(results,list) and len(results)==len(texts), "C# 解析結果不完整")
+        results = csharp_nodes(project, texts)
         for rows in results:
             require(isinstance(rows,list), "C# 節點格式無效")
             for role,value,line,col in rows:

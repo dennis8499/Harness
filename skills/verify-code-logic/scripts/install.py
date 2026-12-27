@@ -58,6 +58,7 @@ def install(target=None, check=False):
         "scripts/supplements.py",
         "scripts/changes.py",
         "scripts/targeted.py",
+        "scripts/python_links.py",
         "scripts/dotnet_bundle.py",
         "scripts/csharp_trace.py",
         "scripts/native/CSharpTrace.cs",

@@ -21,22 +21,22 @@ def locate(source, label, path, quote, method=None):
         if path.endswith(".py"):
             try:
                 nodes = ast.walk(ast.parse(source))
-                ranges = [(n.lineno, n.end_lineno) for n in nodes if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))
+                lines = source.splitlines(keepends=True)
+                ranges = [(len("".join(lines[:n.lineno-1])), len("".join(lines[:n.end_lineno])))
+                          for n in nodes if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))
                           and n.name == method]
             except SyntaxError:
                 ranges = []
         elif path.endswith(".cs"):
-            from test_protection import CSHARP
-            matches = list(CSHARP.finditer(source))
-            ranges = [(source.count("\n",0,m.start())+1,
-                       source.count("\n",0,matches[i+1].start()) if i+1<len(matches) else len(source.splitlines()))
-                      for i,m in enumerate(matches) if m[1] == method]
+            from static_checks import csharp_nodes
+            [methods] = csharp_nodes(Path.cwd(), [source], "--methods")
+            raw = source.encode("utf8")
+            ranges = [(len(raw[:a].decode("utf8")), len(raw[:b].decode("utf8")))
+                      for name,a,b in methods if name == method]
         else:
             ranges = []
         require(len(ranges)==1, f"{label} {path} 找不到唯一方法 {method}，請使用唯一引文")
-        first, last = ranges[0]
-        lines = source.splitlines(keepends=True)
-        start, end = len("".join(lines[:first-1])), len("".join(lines[:last]))
+        start, end = ranges[0]
     count = source.count(quote,start,end)
     require(count == 1, f"{label} {path} 找到 {count} 處斷言，請指定唯一引文或方法")
     return source[:source.index(quote,start,end)].count("\n")+1

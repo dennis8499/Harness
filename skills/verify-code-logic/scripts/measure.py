@@ -21,6 +21,16 @@ def outcome(row):
     }
 
 
+def product_outcome(row):
+    """Only product returns and exceptions from the call can satisfy a rule."""
+    return (
+        ("actual" in row or "error" in row)
+        and row.get("stage") in (None, "call")
+        and row.get("error") not in ("VLC_CASE_TIMEOUT", "WindowsDesktopRequired")
+        and not any(row.get(k) for k in ("unverified", "conflict", "observation_error"))
+    )
+
+
 def compare(f, row):
     results = []
     expected_effects = {}

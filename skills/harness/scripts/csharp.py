@@ -38,7 +38,7 @@ def literal(args):
     return value[1:-1] if re.fullmatch(r'"[^"\\\n]*"', value) else None
 
 
-def parse(text):
+def parse(text, *, methods=False):
     root = parser.parse(text.encode()).root_node
     if root.has_error:
         raise ValueError("C# 語法不完整")
@@ -64,6 +64,14 @@ def parse(text):
             items.append([role, value, row + 1, column + 1])
 
         kind = node.type
+        if methods:
+            if kind in ("method_declaration", "local_function_statement"):
+                body = node.child_by_field_name("body")
+                if body:
+                    # The closing semicolon belongs to the declaration, outside the arrow clause.
+                    end = node.end_byte if body.type == "arrow_expression_clause" else body.end_byte
+                    items.append([source(node.child_by_field_name("name")), body.start_byte, end])
+            continue
         if kind.startswith("preproc_if"):
             add("dynamic", "conditional")
             if children:
@@ -115,4 +123,4 @@ def parse(text):
 
 
 if __name__ == "__main__":
-    json.dump([parse(text) for text in json.load(sys.stdin.buffer)], sys.stdout)
+    json.dump([parse(text, methods="--methods" in sys.argv) for text in json.load(sys.stdin.buffer)], sys.stdout)

@@ -1,8 +1,8 @@
-# Harness 7.0.1
+# Harness 7.0.2
 
 從使用者原話與需求書探索規則，核定業務詞彙並雙向對帳。先用實跑的驗證案例產生 Gherkin，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。
 
-**下載 7.0.1**　[VSIX](dist/harness-workflow-7.0.1.vsix) · [獨立 Skill](dist/harness-skill-7.0.1.zip) · [五組練習與參考實作](dist/harness-example-7.0.1.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v7.0.1.md)
+**下載 7.0.2**　[VSIX](dist/harness-workflow-7.0.2.vsix) · [獨立 Skill](dist/harness-skill-7.0.2.zip) · [五組練習與參考實作](dist/harness-example-7.0.2.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v7.0.2.md)
 
 [情境與架構規格](skills/harness/references/architecture.md) · [會員改名導讀](docs/architecture-example.md) · [完整計畫](docs/example-v7.0/PLAN.md) · [C4 追溯報告](docs/example-v7.0/TRACEABILITY.md)
 

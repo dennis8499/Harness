@@ -69,6 +69,10 @@ class Pilot(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = HERE.parent / ".harness/specs/harness-seven-layers/scenarios.json"
+        # A clean checkout carries only the pilot's inputs. Runtime receipts
+        # must still use the actual work's scenarios, never the test fixture.
+        if not path.exists() and "HARNESS_RUNTIME" not in os.environ:
+            path = HERE / "fixtures/verification-policy.json"
         cls.cases = {row["id"]: row for row in json.loads(path.read_bytes())["scenarios"]}
         cls.readings = []
 

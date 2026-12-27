@@ -16,7 +16,7 @@ def main():
     from catalog import inspect_tree, read, require
     from executor import ENVIRONMENT, run_cases
     from environment import plan
-    from measure import compare
+    from measure import compare, product_outcome
 
     base = Path(__file__).resolve().parent
     data = read(base / "generated.json")
@@ -52,8 +52,7 @@ def main():
                     for key, row in rows.items():
                         case = group[key]
                         with self.subTest(key=key, args=case["args"]):
-                            self.assertNotIn(row.get("stage"), ("import", "constructor", "encode"))
-                            self.assertNotEqual(row.get("error"), "VLC_CASE_TIMEOUT")
+                            self.assertTrue(product_outcome(row), row)
                             checks = compare(funcs[case["id"]], row)
                             self.assertEqual([r["rule"] for r in checks], case["rules"])
                             self.assertTrue(

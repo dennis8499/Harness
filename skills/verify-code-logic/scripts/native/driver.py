@@ -170,6 +170,7 @@ class Fake:
     def __init__(self, methods, counts):
         self.methods = methods
         self.counts = counts
+        self.positions = {}
 
     def __getattr__(self, name):
         if name not in self.methods:
@@ -179,7 +180,9 @@ class Fake:
             self.counts[name] = self.counts.get(name, 0) + 1
             item = self.methods[name]
             if isinstance(item, dict) and set(item) == {"responses"}:
-                return item["responses"][self.counts[name]-1]
+                position = self.positions.get(name, 0)
+                self.positions[name] = position + 1
+                return item["responses"][position]
             return item
 
         return invoke
@@ -364,7 +367,7 @@ builtins.__vlc__ = VLogic
 failed_imports = {}
 for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", encoding="utf-8")):
     reset()
-    positional = args
+    materialized = args
     stage = "import"
     counts = {}
     before = compact(args) if config.get("observe") else {}
@@ -416,7 +419,8 @@ for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", enco
                     func = getattr(target, name)
                     reset()
                     stage = "binding"
-                    positional = [fixture(a, counts, folder, namespace) for a in args]
+                    materialized = [fixture(a, counts, folder, namespace) for a in args]
+                    positional = materialized.copy()
                     if config.get("varargs"):
                         tail = positional.pop()
                         if not isinstance(tail, list):
@@ -463,9 +467,9 @@ for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", enco
         out["calls"] = VLogic.calls
     if config.get("observe"):
         out["effects"] = {"calls": counts}
-        after = compact(positional if "positional" in locals() and not config.get("varargs") else args)
+        after = compact(materialized)
         if before and after:
             out["effects"].update(before=before["value"], after=after["value"])
-        else:
+        elif config.get("observe_values", True):
             out["observation_error"] = True
     print("__VLC__" + json.dumps([key, VLogic.events, out], allow_nan=False))

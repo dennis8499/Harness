@@ -44,9 +44,10 @@ def toolchain():
     return versions
 
 
-def identity(root, index):
+def identity(root, index, env=None):
     return signature(
-        [inputs(root, index, None), toolchain(), index.get("skipped", {}), IMAGES, ENVIRONMENT.get()]
+        [inputs(root, index, None), toolchain(), index.get("skipped", {}), IMAGES,
+         ENVIRONMENT.get() if env is None else env]
     )
 
 
@@ -151,6 +152,7 @@ def fingerprint(index, funcs, f, opts, tools, support=()):
         visited.add(key)
         fn = funcs[key]
         deps.add(fn["path"])
+        deps.update(fn.get("imports", ()))
         for n in fn["steps"]:
             queue.extend(n.get("targets", []) + n.get("remote", []))
     # If resolution is uncertain, reuse only with a completely unchanged product.
@@ -399,11 +401,11 @@ def selected(args, root, work, index):
         require(not pending.exists(), "請先暫停全案並核對版本")
         target, summary = current(work, subject, decisions)
         report = local(target, summary["snapshot"]) if summary.get("snapshot") else target
+        require(args.executor == summary["options"]["executor"], "重放執行環境不符")
         require(summary["options"].get("runtime", {}) == RUNTIME.get(), "重放環境與原映像不符")
         result, code = replay(args, root, index, report, summary)
         if args.reviewed:
             path, spec, language = args.reviewed
-            require(args.executor == summary["options"]["executor"], "重放執行環境不符")
             funcs = read(report / "functions.json")
             wanted = {k for k, f in funcs.items() if args.check in (k, f["name"])} if args.check else None
             actual = supplements.execute(
@@ -483,6 +485,13 @@ def execute_full(args, root, work, index, subject, decisions, pending, answers):
             opts["runtime"] = RUNTIME.get()
         if fixed is not None:
             opts["input_digest"] = signature(fixed)
+        if resume and pending.exists() and getattr(args, "restart_if_changed", False):
+            # Keep the interrupted folder for inspection if recovery needs a fresh run.
+            resume = (
+                active["subject"] == subject
+                and active["answers"] == signature(decisions)
+                and semantics(active["options"]) == semantics(opts)
+            )
         if resume:
             if pending.exists():
                 require(

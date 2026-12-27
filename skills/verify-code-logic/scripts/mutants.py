@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import ast
+from functools import lru_cache
+import inspect
 import re
 import tempfile
+import unittest
 from collections import defaultdict
 from pathlib import Path
 
 from catalog import digest, local, require, save, strict
-from executor import ENVIRONMENT, JAVA_TRACE, driver_java, invoke, run_cases, stage
+from executor import ENVIRONMENT, JAVA_TRACE, driver_java, emitted_js, invoke, run_cases, stage
 from flow import FAILURES, part
 from frontends import EXT, native
 from measure import compare, outcome
@@ -16,8 +20,60 @@ from ledger import same
 from proofs import prove
 from paths import save_task
 
+
+@lru_cache(maxsize=128)
+def message_position(method):
+    """Exclude the diagnostic argument in both positional and keyword form."""
+    fn = getattr(unittest.TestCase, method, None)
+    if inspect.isfunction(fn):
+        params = list(inspect.signature(fn).parameters)[1:]
+        if "msg" in params:
+            return params.index("msg")
+    return None
+
+
+def assertion_locals(source):
+    """Identify checked operands, diagnostic arguments and simple result bindings."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return {}
+    lines = defaultdict(dict)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            lines[node.lineno].setdefault("clear", []).append(node.id)
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if len(targets) == 1 and isinstance(targets[0], ast.Name):
+                lines[node.value.lineno]["result"] = targets[0].id
+        if isinstance(node, ast.Return) and isinstance(node.value, ast.Name):
+            lines[node.lineno]["returned"] = node.value.id
+        if isinstance(node, ast.Assert):
+            operands = [(node.test, False)]
+            if node.msg:
+                operands.append((node.msg, True))
+        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "").startswith("assert"):
+            msg = message_position(node.func.attr)
+            operands = [(arg, i == msg) for i, arg in enumerate(node.args)]
+            operands.extend((kw.value, kw.arg == "msg") for kw in node.keywords)
+        else:
+            continue
+        for value, diagnostic in operands:
+            if diagnostic:
+                # A product or a helper can also be called directly to build the message.
+                for line in range(value.lineno, value.end_lineno + 1):
+                    start = value.col_offset if line == value.lineno else 0
+                    end = value.end_col_offset if line == value.end_lineno else None
+                    lines[line].setdefault("messages", []).append((start, end))
+                continue
+            for n in ast.walk(value):
+                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+                    lines[n.lineno].setdefault("reads", []).append((n.id, n.col_offset, node.lineno))
+    return lines if any("result" in v or "messages" in v for v in lines.values()) else {}
+
+
 TEST_PY = r"""
-import sys,json,unittest,os,inspect
+import sys,json,unittest,os,inspect,dis
 sys.path[:0]=[".", "src"]
 suite=unittest.TestSuite()
 spec=json.load(open("vlc_tests.json",encoding="utf8"))
@@ -34,34 +90,97 @@ for p,line,name,key,decorated in spec["map"]:
         bucket=products.setdefault(identity,[])
         if key not in bucket:bucket.append(key)
 sources={norm(p):(p,lines) for p,lines in spec["lines"].items()}
+bindings={norm(p):{int(k):v for k,v in rows.items()} for p,rows in spec["bindings"].items() if rows}
 seen={}
 locations={}
 passed=set()
 called={}
+loads={}
+def assertion_loads(code,lines):
+    # A line event also fires for a false guard or a short-circuit. Match the
+    # actual variable load at the source position of a checked operand.
+    if code not in loads:
+        sites={}
+        for ins in dis.get_instructions(code):
+            if "LOAD_FAST" not in ins.opname and ins.opname not in ("LOAD_NAME","LOAD_DEREF"):
+                continue
+            pos=ins.positions
+            reads=lines.get(pos.lineno,{}).get("reads",())
+            names=ins.argval if isinstance(ins.argval,tuple) else (ins.argval,)
+            for i,name in enumerate(names):
+                for var,col,line in reads:
+                    if var==name and (col==pos.col_offset or (i and col>pos.col_offset)):
+                        sites.setdefault(ins.offset,[]).append((name,line))
+        loads[code]=sites
+    return loads[code]
 class Observed(unittest.TestResult):
     def startTest(self,test):
         super().startTest(test)
         self.active=test.id()
         called[self.active]=set()
-        sys.setprofile(self.trace)
+        self.locals={}
+        # CPython 3.12 checks for an opcode-enabled frame when installing the trace.
+        if sys.version_info[:2]==(3,12):
+            sys._getframe().f_trace_opcodes=True
+        sys.settrace(self.trace)
+    def record(self,keys,source,line):
+        hit=[self.active,source,line]
+        for key in keys:
+            bucket=seen.setdefault(key,[])
+            if hit not in bucket:bucket.append(hit)
+    def local_line(self,frame,event,arg):
+        path,lines,values,sites=self.locals[frame]
+        if event=="return":
+            self.locals.pop(frame,None)
+            name=lines.get(frame.f_lineno,{}).get("returned")
+            if name in values and frame.f_locals.get(name) is arg:
+                self.propagate(frame.f_back,values[name])
+        elif event=="opcode":
+            for name,line in sites.get(frame.f_lasti,()):
+                self.record(values.get(name,()),path,line)
+        elif event=="line":
+            row=lines.get(frame.f_lineno,{})
+            for name in row.get("clear",()):
+                values.pop(name,None)
+        return self.local_line
     def trace(self,frame,event,arg):
         if event!="call":return
         c=frame.f_code
-        keys=products.get((norm(c.co_filename),c.co_firstlineno,c.co_name))
+        path=norm(c.co_filename)
+        if path in bindings:
+            lines=bindings[path]
+            sites=assertion_loads(c,lines)
+            # Install the local trace before requesting instructions on this frame.
+            frame.f_trace=self.local_line
+            frame.f_trace_opcodes=bool(sites)
+            self.locals[frame]=(sources[path][0],lines,{},sites)
+            return self.local_line
+        keys=products.get((path,c.co_firstlineno,c.co_name))
         if not keys:return
         called.setdefault(self.active,set()).update(keys)
-        caller=frame.f_back
+        self.propagate(frame.f_back,keys)
+    def propagate(self,caller,keys):
         while caller:
-            location=sources.get(norm(caller.f_code.co_filename))
+            path=norm(caller.f_code.co_filename)
+            location=sources.get(path)
+            row=bindings.get(path,{}).get(caller.f_lineno,{})
+            if "messages" in row:
+                col=inspect.getframeinfo(caller,context=0).positions.col_offset
+                if col is None or any(start<=col and (end is None or col<end) for start,end in row["messages"]):
+                    return
             if location and caller.f_lineno in location[1]:
-                hit=[self.active,location[0],caller.f_lineno]
-                for key in keys:
-                    bucket=seen.setdefault(key,[])
-                    if hit not in bucket:bucket.append(hit)
+                self.record(keys,location[0],caller.f_lineno)
                 break
+            if caller in self.locals:
+                _,_,values,_=self.locals[caller]
+                name=row.get("result")
+                if name:
+                    values.setdefault(name,set()).update(keys)
+                    break
             caller=caller.f_back
     def stopTest(self,test):
-        sys.setprofile(None)
+        sys.settrace(None)
+        self.locals.clear()
         super().stopTest(test)
     def addSuccess(self,test):
         passed.add(test.id())
@@ -111,13 +230,6 @@ FLIP = {
 }
 
 
-def _test_module(path, lang):
-    if lang != "py":
-        return True
-    name = Path(path).name.casefold()
-    return name.startswith("test") and name.endswith(".py")
-
-
 def change(f, src):
     for n in f["steps"]:
         span = n.get("test") or n.get("value")
@@ -135,7 +247,6 @@ def change(f, src):
 
 def suite(ctx, lang, tests, edit=None, evidence=None, selected=None):
     root, index, funcs, opts = ctx
-    tests = {p: src for p, src in tests.items() if _test_module(p, lang)}
     with tempfile.TemporaryDirectory(prefix="vlc-tests-") as tmp:
         folder = Path(tmp).resolve()
         stage(folder, root, index, funcs, {}, lang, False, edit)
@@ -159,19 +270,17 @@ def suite(ctx, lang, tests, edit=None, evidence=None, selected=None):
                         if f["lang"] == "py"
                     ],
                     lines={p: index["files"][p]["assertions"] for p in tests},
+                    bindings={p: assertion_locals(source) for p, source in tests.items()},
                 ),
             )
             for p, src in tests.items():
                 save(local(folder, p), src)
         elif lang == "js":
-            for i, src in enumerate(native(lang, tests, emit=True).values()):
-                p = list(tests)[i]
-                text = re.sub(
-                    r"""require\((['"])(\.[^'"]+)\.(?:ts|mts|cts|mjs|cjs|tsx|jsx)\1\)""",
-                    r"require(\1\2.js\1)",
-                    src,
-                )
-                save(local(folder, Path(p).with_suffix(".js").as_posix()), text)
+            for p, src in native(lang, tests, emit=True).items():
+                if Path(p).suffix.lower() == ".mjs":
+                    save(local(folder, p), tests[p])
+                else:
+                    save(local(folder, Path(p).with_suffix(".js").as_posix()), emitted_js(src))
         elif lang in ("cs", "java"):
             cases = []
             for path, data in native(lang, tests).items():
@@ -236,8 +345,6 @@ def measure(ctx, db, control, z=None):
     tests = defaultdict(dict)
     for path, info in index["files"].items():
         if info["role"] != "test":
-            continue
-        if not _test_module(path, EXT.get(Path(path).suffix.lower(), "")):
             continue
         raw = local(root, path).read_bytes()
         require(digest(raw) == info["sha256"], "測試已變動")

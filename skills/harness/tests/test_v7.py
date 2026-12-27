@@ -1,13 +1,16 @@
 """Seven release regressions. All dispatch records are local synthetic fixtures."""
 import unittest
+from unittest.mock import patch
 
 import test_workflow as tw
+import challenges
 import check_feature
 import intake
 import gate
 import independent
 import product_results
 import test_protection
+import verify
 from review_fixtures import dispatch
 
 
@@ -67,6 +70,11 @@ class Contract(unittest.TestCase):
         self.assertEqual(f.op("gate", target="accept")["verdict"], "PASS")
 
     def test_nullable_is_not_a_question_or_permission(self):
+        for example in ("`請開始實作` 是開工口令範例，尚未授權。", "`please fix` is an example of a fix request."):
+            with self.assertRaises(ValueError):
+                intake.implementation_instruction(self.f.work, "reply", example)
+        request = "請修正 `x?.value` 的取值"
+        self.assertEqual(intake.implementation_instruction(self.f.work, "reply", request), request)
         code = "\n```cs\npublic T? Get(string? key) => default;\n```"
         quote = "請開始實作" + code
         self.assertEqual(intake.implementation_instruction(self.f.work, "reply", quote), quote)
@@ -75,6 +83,45 @@ class Contract(unittest.TestCase):
         for invalid in ("請修正 `草稿`", "請修正 `規格`", "請修正 `PLAN.md`", "請修正 `需求規格`", "請修正`計畫書`", "請`修正`", quote + "\n要先確認嗎？", code.replace("public", "請開始實作"), quote + "\n請勿實作"):
             with self.assertRaises(ValueError):
                 intake.implementation_instruction(self.f.work, "reply", invalid)
+
+    def test_estimates_and_discussion_do_not_authorize_work(self):
+        for prefix in ("", "已切換到執行模式，", "$harness 已切換到執行模式，"):
+            for request in ("請依規格估算實作工時", "請依照需求評估實作成本", "請根據需求分析重構風險",
+                            "請按照需求討論實作方式", "請依規格評估需求後進行實作"):
+                with self.subTest(prefix=prefix, request=request), self.assertRaises(ValueError):
+                    intake.implementation_instruction(self.f.work, "reply", prefix + request)
+            for request in ("請依這版計畫進行實作", "請根據上面兩項建議修正程式", "請實作成本估算功能"):
+                quote = prefix + request
+                self.assertEqual(intake.implementation_instruction(self.f.work, "reply", quote), quote)
+
+    def test_discussion_of_implementation_is_not_a_grant(self):
+        for prefix in ("請", "已切換到執行模式，請", "請使用 @skills/harness/ "):
+            for request in ("針對需求實作方式進行討論", "針對這個問題修復所需的工時進行估算",
+                            "針對這份設計實作方式提出建議", "針對本次需求實作成本做個評估",
+                            "針對這個問題修正前後的差異進行分析", "針對需求實作方式進行討論並說明原因"):
+                with self.subTest(prefix=prefix, request=request), self.assertRaises(ValueError):
+                    intake.implementation_instruction(self.f.work, "reply", prefix + request)
+
+    def test_reference_is_data_and_action_must_be_prose(self):
+        for quote in ("請根據 `PLAN.md` 實作", "請依照附件實作", "請使用 `@skills/harness/` 實作",
+                      "請依照 `docs/需求.md` 進行實作", "請依照下列步驟修正", "請針對需求實作成本估算功能"):
+            with self.subTest(quote=quote):
+                self.assertEqual(intake.implementation_instruction(self.f.work, "reply", quote), quote)
+        for quote in ("請根據 `PLAN.md` `實作`", "請使用 `@skills/harness-old/` 實作",
+                      "請依照附件評估實作成本", "請根據 `PLAN.md` 實作嗎？", "請修正 `PLAN.md`"):
+            with self.subTest(quote=quote), self.assertRaises(ValueError):
+                intake.implementation_instruction(self.f.work, "reply", quote)
+
+    def test_csharp_expression_body_includes_terminator(self):
+        source = """class Tests {
+    [Fact] public void First() => Assert.True(ok);
+    [Fact] public void Second() => Assert.True(ok);
+    public void Other() => Assert.False(ok);
+}"""
+        for quote in ("Assert.True(ok);", "Assert.True(ok)"):
+            self.assertEqual(challenges.locate(source, "case", "A.cs", quote, "Second"), 3)
+        with self.assertRaises(ValueError):
+            challenges.locate(source, "case", "A.cs", "Assert.False(ok);", "Second")
 
     def test_shouldly_loss_among_other_assertions(self):
         src = b'public void A() { Assert.True(ok); value.ShouldBe(3); }'
@@ -85,6 +132,8 @@ class Contract(unittest.TestCase):
     def test_gherkin_before_architecture(self):
         f = self.f
         f.plan.pop("architecture")
+        f.ledger.pop("development")
+        f.ledger.pop("design")
         f.plan.update(tasks=[], checks=[])
         f.ledger["acceptance"][0]["examples"][0]["steps"] = ["送出請求", "確認餘額"]
         tw.write(f.work/"plan.json", tw.encode(f.plan))
@@ -240,6 +289,51 @@ class Contract(unittest.TestCase):
         f.op("test", only=None, stage="green")
         self.assertTrue(f.op("test", only=None)["tdd"]["gaps"])
 
+    def test_changed_input_withdraws_generated_cases(self):
+        f = self.f
+        design = verify.design_checks
+
+        def change_input(work, ledger):
+            rows = design(work, ledger)
+            with (f.v/"ledger.json").open("ab") as src:
+                src.write(b"\n")
+            return rows
+
+        with patch.object(verify, "design_checks", change_input):
+            report, doc = tw.generate(f.work, 90)
+        self.assertEqual(report["status"], "UNVERIFIED")
+        self.assertEqual(report["checks"][-1]["engine"], "snapshot")
+        self.assertFalse(report.get("verified_cases"))
+        tw.publish(f.work, report, doc)
+        self.assertFalse((f.v/"scenarios.feature").exists())
+
+    def test_recover_interrupted_publish_with_changed_output_set(self):
+        f = self.f
+        report, doc = tw.generate(f.work, 90)
+        tw.publish(f.work, report, doc)
+        failure = dict(report, status="FAILED", verified_cases=None)
+
+        def interrupt(data):
+            def crash(path, raw):
+                if path.name == "counterexamples.json":
+                    raise OSError("disk full")
+                tw.write(path, raw)
+            with patch.object(verify, "write", crash), self.assertRaisesRegex(OSError, "disk full"):
+                tw.publish(f.work, data, doc)
+
+        interrupt(failure)
+        tw.publish(f.work, report, doc)
+        changed = dict(report, verified_cases=dict(report["verified_cases"], subject="new"))
+        interrupt(changed)
+        interrupt(failure)
+        tw.publish(f.work, failure, doc)
+        tw.publish(f.work, report, doc)
+        interrupt(failure)
+        with (f.v/"scenarios.feature").open("ab") as feature:
+            feature.write(b"# changed")
+        with self.assertRaisesRegex(ValueError, "人工修改|額外變更"):
+            tw.publish(f.work, report, doc)
+
     def test_republish_after_failed_run_protects_manual_edits(self):
         f = self.f
         report, doc = tw.generate(f.work, 90)
@@ -280,13 +374,16 @@ class Contract(unittest.TestCase):
                 f.op(op,**opts)
 
     def test_precheck_and_model_coverage(self):
-        import challenges
         import tdd
         f = self.f
         checks = f.plan["checks"]
         self.assertGreaterEqual(len(challenges.precheck(checks, {"app":f.root})), 6)
         cs = "public void First() { value.ShouldBe(1); }\npublic void Last() { value.ShouldBe(1); }"
         self.assertEqual(challenges.locate(cs, "case", "A.cs", "value.ShouldBe(1)", "Last"), 2)
+        helper = 'class Tests { public void TestFirst() { var text = "}"; } private bool Validate() { Assert.True(x); return x; } }'
+        with self.assertRaises(ValueError):
+            challenges.locate(helper, "case", "A.cs", "Assert.True(x)", "TestFirst")
+        self.assertEqual(challenges.locate(helper, "case", "A.cs", "Assert.True(x)", "Validate"), 1)
         with self.assertRaises(ValueError):
             challenges.locate(cs, "case", "A.cs", "value.ShouldBe(1)")
         checks[0]["kind"] = "human"

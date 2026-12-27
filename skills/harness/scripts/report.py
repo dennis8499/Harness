@@ -88,6 +88,7 @@ def render(ledger, report):
         "UNVERIFIED": "補齊未驗證項目的證據或排除執行障礙後重跑，暫不定稿。",
     }[status]
     fields = dict(ledger)
+    fields.setdefault("design", "尚待完成設計")
     fields.update(
         kind={"feature": "新功能", "refactor": "重構", "bugfix": "Bug 修正"}[ledger["kind"]],
         release="正式版" if status == "VERIFIED" else "草稿",

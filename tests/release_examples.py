@@ -43,7 +43,7 @@ solutions/transfer 和 solutions/retry 分別對應各自的根目錄。參考�
 """
 
 
-def exercise(project, name):
+def exercise(project, name, *, walkthrough=False):
     sys.path[:0] = [str(project/".agents/skills/harness"/part) for part in ("scripts","tests")]
     from argparse import Namespace
     from reconcile import read_json
@@ -205,7 +205,7 @@ def exercise(project, name):
     assert len(proof["fault_results"]) == (8 if member else 2 if retry else 3)
     print(json.dumps(dict(project=name, state=trace["state"], tests=proof["passed"],
                           metrics=trace["metrics"], revision=trace["revision"], subject=trace["subject"])))
-    if member:
+    if member and not walkthrough:
         shutil.copytree(work,project.parent/"completed",ignore=shutil.ignore_patterns("fixture.json","__pycache__"))
 
         # Negative controls run only after the published sample has been captured.
@@ -350,9 +350,9 @@ def build():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--fixture"]:
+    if sys.argv[1:2] in (["--fixture"], ["--walkthrough"]):
         project = Path.cwd().resolve()
         assert project.parent.name.startswith("harness6-examples-") and project.name == sys.argv[2]
-        exercise(project,sys.argv[2])
+        exercise(project, sys.argv[2], walkthrough=sys.argv[1] == "--walkthrough")
     else:
         build()

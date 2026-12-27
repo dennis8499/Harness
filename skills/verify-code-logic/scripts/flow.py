@@ -10,6 +10,7 @@ from pathlib import Path
 
 from catalog import digest, local, require, signature
 from frontends import EXT, native, python_tree, unicode_offsets
+from python_links import PythonLinks
 
 DECISIONS = {"if", "and", "or", "loop", "do", "each", "switch", "try", "coalesce"}
 LOOPS = {"loop", "do", "each"}
@@ -204,6 +205,7 @@ def parse_files(index, root, include_modules=False):
             else raw.decode("utf-8-sig")
         )
     funcs = {}
+    python = PythonLinks(files.get("py", {}))
     for lang, batch in files.items():
         if lang != "py":
             try:
@@ -213,7 +215,12 @@ def parse_files(index, root, include_modules=False):
                 continue
         for path, src in batch.items():
             try:
-                result = python_tree(src) if lang == "py" else output[path]
+                if lang == "py":
+                    tree = ast.parse(src)
+                    python.scan(path, tree)
+                    result = python_tree(src, tree)
+                else:
+                    result = output[path]
                 nodes = result["nodes"]
                 if result["errors"]:
                     gaps.append([path, "parse: " + str(result["errors"])])
@@ -262,11 +269,15 @@ def parse_files(index, root, include_modules=False):
                     gaps.append([path, "no executable function identified"])
             except FAILURES as e:
                 gaps.append([path, f"{type(e).__name__} {str(e)[:200]}"])
-    link(funcs)
+    dependencies = {path: python.dependencies(path) for path in files.get("py", {})}
+    for f in funcs.values():
+        if dependencies.get(f["path"]):
+            f["imports"] = dependencies[f["path"]]
+    link(funcs, python)
     return funcs, gaps
 
 
-def link(funcs):
+def link(funcs, python):
     by_name = defaultdict(list)
     endpoints = defaultdict(list)
     constructors = {}
@@ -287,7 +298,10 @@ def link(funcs):
         owner = f.get("receiver", f["owner"])
         init = constructors.get((f["path"], owner), {})
         if f.get("declaration"):
-            implementations = [g["id"] for g in by_name[f["lang"], f["name"], len(f["p"])] if g["owner"]]
+            implementations = [
+                g["id"] for g in by_name[f["lang"], f["name"], len(f["p"])]
+                if g["owner"] and python.implements(f, g)
+            ]
             if implementations:
                 f["implementations"] = implementations
         if init.get("needs_args") and f["direct"] and not f.get("static"):

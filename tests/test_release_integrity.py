@@ -94,7 +94,7 @@ class ReleaseIntegrity(unittest.TestCase):
     def test_retained_releases_survive_checksum_regeneration(self):
         # Baseline at 40730d9. A rebuilt index alone cannot detect a removed archive.
         harness = ("1.0.0 2.0.0 3.0.0 3.1.0 3.2.0 4.0.0 5.0.0 6.0.0 "
-                   "6.1.0 6.2.0 6.2.1 6.3.0 6.4.0 6.5.0 7.0.0").split()
+                   "6.1.0 6.2.0 6.2.1 6.3.0 6.4.0 6.5.0 7.0.0 7.0.1").split()
         required = set()
         for version in harness:
             required.add(f"harness-skill-{version}.zip")

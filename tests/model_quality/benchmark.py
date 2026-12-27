@@ -11,8 +11,11 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fixtures
 from fixtures import GOLD, HERE, MODELS, ROOT, SKILLS, candidates, digest, encode, packet, read, save, skill_text
 from live_skill_dialogue import cli_path
 from rubric import RUBRIC, outlines
@@ -33,6 +36,27 @@ def schedule():
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def expected_packets(skills, data):
+    """Reproduce the original prompts without changing the sealed fixture generator."""
+    packets = {}
+    for prefix, name in SKILLS.items():
+        keys = [key for key in GOLD if key.startswith(prefix)]
+        path = f"skills/{name}/SKILL.md"
+        if sha(ROOT / path) == skills[name]:
+            packets.update({key: packet(key, data[key]) for key in keys})
+            continue
+        if name != "harness":
+            raise ValueError("技能版本不符")
+        # The 7.0 trial used the first release. Read only its Markdown, never run archived code.
+        with zipfile.ZipFile(ROOT / "dist/harness-skill-7.0.0.zip") as archive:
+            original = zipfile.Path(archive)
+            if sha(original / path) != skills[name]:
+                raise ValueError("技能版本不符")
+            with patch.object(fixtures, "ROOT", original):
+                packets.update({key: packet(key, data[key]) for key in keys})
+    return packets
 
 
 def freeze(out, tasks, cli):

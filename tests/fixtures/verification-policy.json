@@ -1,0 +1,20 @@
+{
+  "scenarios": [
+    {"id": "CASE-01", "ac": "AC-1", "args": [0, 2, 0, true]},
+    {"id": "CASE-02", "ac": "AC-1", "args": [1, 1, 0, true]},
+    {"id": "CASE-03", "ac": "AC-1", "args": [0, 2, 1, true]},
+    {"id": "CASE-04", "ac": "AC-1", "args": [0, 2, 0, false]},
+    {"id": "CASE-05", "ac": "AC-2", "args": [true, 16, 0, true]},
+    {"id": "CASE-06", "ac": "AC-2", "args": [false, 16, 0, true]},
+    {"id": "CASE-07", "ac": "AC-2", "args": [true, 15, 0, true]},
+    {"id": "CASE-08", "ac": "AC-2", "args": [true, 16, 1, true]},
+    {"id": "CASE-09", "ac": "AC-2", "args": [true, 16, 0, false]},
+    {"id": "CASE-10", "ac": "AC-2", "args": [true, 17, 0, true]},
+    {"id": "CASE-11", "ac": "AC-3", "args": [true, true, true, 0, 0]},
+    {"id": "CASE-12", "ac": "AC-3", "args": [false, true, true, 0, 0]},
+    {"id": "CASE-13", "ac": "AC-3", "args": [true, false, true, 0, 0]},
+    {"id": "CASE-14", "ac": "AC-3", "args": [true, true, false, 0, 0]},
+    {"id": "CASE-15", "ac": "AC-3", "args": [true, true, true, 1, 0]},
+    {"id": "CASE-16", "ac": "AC-3", "args": [true, true, true, 0, 1]}
+  ]
+}

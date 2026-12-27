@@ -332,5 +332,23 @@ test('explicit grant, replan preview and product test stages stay separate',asyn
     await cmd('test');
     assert.deepEqual(calls.at(-1),['test','demo','--stage',stage]);
   }
+  const checks=[{kind:'human',id:'UI'},{kind:'auto',id:'NEW'},{kind:'auto',id:'OLD'}];
+  await fs.writeFile(path.join(work,'plan.json'),JSON.stringify({version:7,guard_version:1,checks}));
+  for(const [selection,stage,only] of [['記錄紅燈','red','NEW'],['記錄既有行為','baseline','OLD'],['記錄綠燈','green','NEW']]) {
+    choice=selection;
+    vscode.window.showQuickPick=async rows=>{
+      assert.deepEqual([...rows],['NEW','OLD']);
+      return only;
+    };
+    await cmd('test');
+    assert.deepEqual(calls.at(-1),['test','demo','--stage',stage,'--only',only]);
+  }
+  vscode.window.showQuickPick=async()=>undefined;
+  const count=calls.length;
+  await cmd('test');
+  assert.equal(calls.length,count);
+  choice='執行';
+  await cmd('test');
+  assert.deepEqual(calls.at(-1),['test','demo','--stage','final']);
   assert.equal(calls.some(args=>args[0]==='begin'),false);
 });

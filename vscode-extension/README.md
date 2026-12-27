@@ -1,4 +1,4 @@
-# Harness 7.0.1｜從需求情境到程式碼追溯
+# Harness 7.0.2｜從需求情境到程式碼追溯
 
 產生計畫書預設完成第 06 階段審查。接續工作時可在工作區執行 `workflow.py status <id> --compact` 及 `workflow.py doctor <id> --compact`，依各類缺口補齊規格。`scaffold <id> --write` 僅另存比對草案。詞彙可同批逐項回覆，核定後只追蹤變更及未答項。舊版工作升級前請保留原始證據，用新版重新驗證後再審查。
 

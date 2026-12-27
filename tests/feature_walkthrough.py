@@ -100,12 +100,11 @@ def export(folder, out, name, channel):
     project = folder / name
     project.mkdir()
     subprocess.run([*PY, SCRIPTS / "install.py", "--target", project], check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([*PY, HERE / "release_examples.py", "--fixture", name], cwd=project, check=True)
+    # Export the accepted run before the release-only negative controls change
+    # its journal. Restoring one source file cannot restore the receipt history.
+    subprocess.run([*PY, HERE / "release_examples.py", "--walkthrough", name], cwd=project, check=True)
     key = name + "-demo"
     work = project / ".harness/specs" / key
-    if name == "member":
-        # The release fixture ends with a negative control. Restore its measured candidate in this temp tree.
-        shutil.copyfile(folder / "completed/sample/member.py", work / "sample/member.py")
 
     def trace():
         return json.loads(subprocess.check_output([*PY, project / ".agents/skills/harness/scripts/workflow.py",

@@ -17,9 +17,9 @@ def identify(funcs):
 
 
 def dependencies(index, support):
-    files = index["files"]
+    # The test runner can read any file staged by mutants.suite, including data fixtures.
     return dict(
-        tests=signature([(p, i["sha256"]) for p, i in files.items() if i["role"] == "test"]),
+        tests=signature(index["files"]),
         support=set(support),
     )
 

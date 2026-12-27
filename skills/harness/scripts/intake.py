@@ -319,26 +319,41 @@ def implementation_instruction(work, source, quote):
     # Only complete code spans are data. Preserve the original text in the grant.
     quote = re.sub(r"(?ms)^[ \t]{0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$", "", quote)
     inline = r"(?<!\x60)\x60([^\x60\n]+)\x60(?!\x60)"
-    prose = re.sub(inline, " ", quote).strip()
+    # Code spans may identify the skill or a document, never supply a verb.
+    def reference(match):
+        value = match[1].strip()
+        if re.fullmatch(r"@skills[\\/]harness[\\/]?", value, re.I):
+            return value
+        if re.fullmatch(r"[\w./\\-]+\.[a-zA-Z0-9]{1,10}", value):
+            return "文件"
+        return " "
+
+    prose = re.sub(inline, reference, quote).strip()
     quote = re.sub(inline, lambda m:m[1].replace("?","").replace("？",""), quote).strip()
     # Conservative language guard. The CLI cannot authenticate the speaker.
     polite = r"請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
     action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
+    # A reference can qualify a command, but cannot swallow the actual request verb.
+    topic = (r"(?:(?:依|按|照|根據|針對)(?:(?!估算|預估|評估|分析|討論|規劃|說明|研究|檢視|審查)"
+             r"[\w \t-]){0,76}?(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)[ \t]*"
+             r"(?:進行|開始|直接|幫我)?\s*)?")
     direct = re.match(
-        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}(?:(?:依|按|照|根據)[^，。！？\n]{{1,80}})?{action}|"
-        r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", quote, re.I)
+        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}{topic}{action}|"
+        r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", prose, re.I)
     # Match a complete skill token before the command. Keep the original
     # quote for the veto below and for the authorization journal.
     if not direct:
         path = r"@skills[\\/]harness[\\/]?(?:[ \t]*[，,][ \t]*|[ \t]+)"
-        topic = r"(?:(?:依|按|照|根據|針對)[\w \t-]{0,76}(?:計畫書?|規格|建議|需求|問題)(?:進行)?)?"
         direct = re.match(
             rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){topic}{action}",
-            quote, re.I)
+            prose, re.I)
     if direct:
         # Distinguish 「實作前的評估」 from objects such as 「前端」 and 「前四項」.
-        tail = quote[direct.end():].lstrip()
-        purpose = re.match(r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
+        tail = prose[direct.end():].lstrip()
+        # A request to discuss how to implement, or estimate the work, is still planning.
+        purpose = re.match(r"[^，,。！？\n]{0,80}?(?:進行|做個?|提出|給出|提供)(?:相關|具體)?"
+                           r"(?:估算|預估|評估|分析|討論|規劃|說明|研究|檢視|審查|建議)(?:[，,。！\s]|並|後|再|$)|"
+                           r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
                            r"的?(?:計[畫劃]|規劃|評估|可行性|分析)|"
                            r"[^，,。！？\n]{0,80}前(?:置|的)?(?:進行|做)?(?:風險|可行性)?(?:評估|分析|規劃)", tail)
         hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
@@ -348,7 +363,7 @@ def implementation_instruction(work, source, quote):
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
                          r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
                          r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
-    require(direct and not deferred and re.search(action + r"|\b(?:implement|fix|refactor)\b", prose, re.I), "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
+    require(direct and not deferred, "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
     return original
 
 

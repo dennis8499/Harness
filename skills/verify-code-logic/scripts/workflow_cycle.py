@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import sqlite3
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
@@ -13,8 +14,8 @@ import vocabulary
 import targeted
 from catalog import local, read, require, save, signature
 from changes import label
-from report import inputs
-from complete import current, full_command
+from complete import current, full_command, identity
+from environment import plan, runtime
 from ledger import same
 from product import ERRORS
 
@@ -55,13 +56,15 @@ def batches(folder, funcs, spec):
     groups = {}
     for x in read(folder / "counterexamples.json"):
         f = funcs[x["id"]]
-        cause = spec.get("causes", {}).get(label(f), x.get("cause", label(f)))
+        causes = spec.get("causes", {})
+        cause = causes.get(f["target_key"], causes.get(label(f), x.get("cause", label(f))))
         require(isinstance(cause, str) and cause.strip(), "缺少根因分組")
         group = groups.setdefault(cause, dict(priority=1, cause=cause, files=[], witnesses=[]))
         if x["source"] not in group["files"]:
             group["files"].append(x["source"])
         item = dict(
             target=label(f),
+            target_key=f["target_key"],
             **evidence_key(x),
             actual=x.get("actual", x.get("error")),
             repeat=x.get("repeat"),
@@ -77,10 +80,10 @@ def batches(folder, funcs, spec):
 
 
 def matched(w, funcs, rows, links):
-    ids = [k for k, f in funcs.items() if label(f) == w["target"]]
-    if len(ids) != 1:
+    try:
+        k = supplements.unique(funcs, w.get("target_key", w["target"]))
+    except ValueError:
         return False
-    k = ids[0]
     if w["linked"]:
         return any(
             same(s["args"], w["args"])
@@ -112,11 +115,17 @@ def plan_cycle(record, folder, c, spec, revision):
     links = read(folder / "supplements.json").get("links", [])
     groups = batches(folder, funcs, spec)
     queue = []
-    active = {label(f) for k, f in funcs.items() if rows[k].get("classification") != "declaration"}
-    original = record.setdefault("original", sorted(active))
-    missing = sorted(set(original) - active)
-    checks = {(x["suite"], x["check"]["id"], label(funcs[x["target"]])) for x in links}
-    required = {tuple(x) for x in record.get("checks", [])}
+    keys = {k: f["target_key"] for k, f in funcs.items()}
+    names = {keys[k]: label(f) for k, f in funcs.items()}
+    counts = Counter(names.values())
+    display = record.setdefault("target_names", {})
+    display.update({k: name if counts[name] == 1 else f"{name} [{k}]" for k, name in names.items()})
+    active = {keys[k] for k in funcs if rows[k].get("classification") != "declaration"}
+    original = set(record.get("original", active))
+    record["original"] = sorted(original)
+    missing = sorted(display.get(t, t) for t in original - active)
+    checks = {(x["suite"], x["check"]["id"], keys[x["target"]]) for x in links}
+    required = {tuple(check) for check in record.get("checks", [])}
     if required - checks:
         queue.append(
             dict(
@@ -134,18 +143,18 @@ def plan_cycle(record, folder, c, spec, revision):
             )
         )
     verified = {
-        label(funcs[x["target"]])
+        keys[x["target"]]
         for x in links
         if x["states"] == ["MATCH"]
         and all(x["engines"].get(engine, {}).get("status") == "PASS" for engine in ENGINES)
         and any("actual" in s for s in x["samples"])
     }
-    technical = spec.get("technical", {})
+    technical = {keys[supplements.unique(funcs, name)]: reason for name, reason in spec.get("technical", {}).items()}
     require(
         all(t in active and isinstance(v, str) and v.strip() for t, v in technical.items()),
         "技術目標需有分類依據",
     )
-    uncovered = sorted(active - verified - set(technical))
+    uncovered = sorted(display[t] for t in active - verified - set(technical))
     for receipt in record["decisions"]:
         if receipt["action"] != "approve":
             continue
@@ -177,11 +186,10 @@ def plan_cycle(record, folder, c, spec, revision):
                     priority=0, action="REPLAY_ORIGINAL", group=old, reason="保留原反例、預期與回歸測試後重驗"
                 )
             )
+    latest = {r["id"]: r for r in record["decisions"] if "id" in r}
     for group in groups:
-        if any(
-            r.get("id") == group["id"] and (r["action"] == "defer" or r["revision"] == revision)
-            for r in record["decisions"]
-        ):
+        decision = latest.get(group["id"])
+        if decision and (decision["action"] == "defer" or decision["revision"] == revision):
             continue
         queue.append(dict(priority=1, action="REQUEST_APPROVAL", group=group))
     for b in c["blockers"]:
@@ -273,11 +281,15 @@ def apply(record, response, revision, root):
         require(item["key"] == response["key"] and response["solution"].strip(), "請列出阻擋項目與解法")
         event.update(key=item["key"], solution=response["solution"])
     else:
-        require(
-            item.get("action") == "REQUEST_APPROVAL" and response["id"] == item["group"]["id"],
-            "批次不符或已處理",
-        )
-        group = item["group"]
+        if action == "approve" and response["id"] in record["result"].get("deferred", []):
+            group = next((g for g in record["groups"] if g["id"] == response["id"]), None)
+            require(group, "暫緩批次已變更")
+        else:
+            require(
+                item.get("action") == "REQUEST_APPROVAL" and response["id"] == item["group"]["id"],
+                "批次不符或已處理",
+            )
+            group = item["group"]
         event.update(group=group, id=group["id"])
         if action == "approve":
             scope = response["scope"]
@@ -334,6 +346,102 @@ def report(work, record, db, result):
     return result, 0 if result.get("complete") else 3 if result["state"].startswith("WAITING") else 2
 
 
+def upgrade_scope(db, work, record):
+    """Resolve old labels against the first run that recorded each scope or check."""
+    original = set(record.get("original", []))
+    checks = {tuple(item) for item in record.get("checks", [])}
+    labels = {t for t in original if "::" in t}
+    mappings = {item for item in checks if "::" in item[2]}
+    if not labels and not mappings:
+        return
+    for (doc,) in db.execute("select doc from history order by id"):
+        snapshot = json.loads(doc)
+        result = snapshot.get("result", {})
+        if not result.get("run") or snapshot.get("root") != record["root"]:
+            continue
+        targets = labels.intersection(snapshot.get("original", []))
+        entries = mappings.intersection(tuple(item) for item in snapshot.get("checks", []))
+        if not targets and not entries:
+            continue
+        # Never infer the original overloads from a later, possibly narrowed project.
+        labels -= targets
+        mappings -= entries
+        try:
+            folder = local(work, "full/" + result["run"])
+            if result.get("report"):
+                parent = Path(result["report"]).parent
+                if parent != folder:
+                    folder = local(folder, parent.relative_to(folder).as_posix())
+            coverage = read(folder / "coverage.json")
+            require(coverage["run"] == result["run"] and coverage["revision"] == result["project"],
+                    "原範圍報告版本不符")
+            funcs = read(folder / "functions.json")
+            rows = read(folder / "results.json")
+            for name in targets:
+                keys = {f["target_key"] for k, f in funcs.items()
+                        if label(f) == name and rows[k].get("classification") != "declaration"}
+                if keys:
+                    original.remove(name)
+                    original.update(keys)
+            if entries:
+                links = read(folder / "supplements.json").get("links", [])
+                for link in links:
+                    f = funcs[link["target"]]
+                    item = (link["suite"], link["check"]["id"], label(f))
+                    if item in entries:
+                        checks.discard(item)
+                        checks.add((*item[:2], f["target_key"]))
+        except ERRORS:
+            # Leave unresolved labels visible as RESTORE_SCOPE until evidence is restored.
+            continue
+        if not labels and not mappings:
+            break
+    record.update(original=sorted(original), checks=sorted(checks))
+
+
+def upgrade_approvals(db, work, record):
+    """Locate the original completed run for each pre-binding approval in the journal."""
+    upgrade_scope(db, work, record)
+    pending = [
+        d for d in record["decisions"] if d["action"] == "approve"
+        and any(not w["linked"] and "binding" not in w and "target_key" not in w
+                for w in d["group"]["witnesses"] + d["group"].get("controls", []))
+    ]
+    if not pending:
+        return
+    for (doc,) in db.execute("select doc from history order by id"):
+        snapshot = json.loads(doc)
+        result = snapshot.get("result", {})
+        if not result.get("run") or snapshot.get("root") != record["root"]:
+            continue
+        for d in pending.copy():
+            original = d.get("legacy_group", d["group"])
+            if result.get("revision") != d["revision"] or original not in snapshot.get("groups", []):
+                continue
+            try:
+                group = copy.deepcopy(original)
+                expected = "FIX-" + signature([group["cause"], group["files"], group["witnesses"]])[:18]
+                require(expected == d["id"] == group["id"], "原核准批次識別碼不符")
+                folder = local(work, "full/" + result["run"])
+                coverage = read(folder / "coverage.json")
+                require(coverage["complete"] and coverage["run"] == result["run"]
+                        and coverage["revision"] == result["project"], "原核准報告版本不符")
+                complete = targeted.restore_bindings(folder, group)
+            except ERRORS:
+                # Leave the approval unverified if its historical evidence cannot be recovered.
+                continue
+            if not same(group, d["group"]):
+                d.update(group=group, restored_from=result["run"])
+                d.pop("targeted", None)
+            if complete:
+                d.pop("legacy_group", None)
+            else:
+                d["legacy_group"] = original
+            pending.remove(d)
+        if not pending:
+            break
+
+
 def command(args, root, index, work):
     work.mkdir(exist_ok=True, parents=True)
     answers_path = local(work, "language-answers.json")
@@ -388,13 +496,17 @@ def command(args, root, index, work):
             record.setdefault("scope", opts) == opts, "原範圍、環境或界限已改變，請沿用原參數或另開工作目錄"
         )
         decisions = local(work, "decisions.json")
+        input_digest = signature(read(args.inputs)) if args.inputs else None
+        env = plan(root, index, dotnet_bundle=args.dotnet_bundle)
         version = signature(
             [
-                inputs(root, index, None),
+                identity(root, index, env),
+                runtime(env, args.executor),
                 stamp,
                 opts,
+                args.timeout,
+                input_digest,
                 read(decisions) if decisions.exists() else {},
-                index["skipped"],
             ]
         )
         previous = record.get("result", {})
@@ -404,9 +516,16 @@ def command(args, root, index, work):
         call.command = "full"
         call.work = work
         call.incremental = True
+        call.restart_if_changed = True
         call.resume = pending.exists()
+        require(not (args.file and call.resume), "請先完成中斷的工作")
         if marker.exists() and not call.resume:
-            if read(marker).get("snapshot") and record.get("version") == version:
+            latest = read(marker)
+            if (
+                latest.get("snapshot")
+                and record.get("version") == version
+                and latest["id"] == record.get("run", previous.get("run"))
+            ):
                 call.resume = True
             if args.file:
                 require(not call.resume, "請先完成中斷的工作")
@@ -417,6 +536,7 @@ def command(args, root, index, work):
         response = read(args.file) if args.file else {}
         if response:
             apply(record, response, version, root)
+        upgrade_approvals(db, work, record)
         rechecks = []
         for d in record["decisions"]:
             if d["action"] != "approve" or d["revision"] == version and not args.targeted:
@@ -449,7 +569,7 @@ def command(args, root, index, work):
             probe.command = "coverage"
             try:
                 summary, _ = full_command(probe, root, work, index)
-                reuse = summary["complete"]
+                reuse = summary["complete"] and summary["run"] == previous["run"]
             except ValueError:
                 pass
         record["version"] = version
@@ -467,6 +587,17 @@ def command(args, root, index, work):
                     ),
                 )
         target, c = current(work)
+        require(
+            c["options"].get("input_digest") == input_digest
+            and (not args.inputs or signature(read(args.inputs)) == input_digest)
+            and all(c["options"][key] == opts[key] for key in (
+                "loop_bound", "recursion_bound", "executor", "examples", "case_timeout"
+            ))
+            and c["options"]["timeout"] == args.timeout
+            and (not reuse or c["run"] == previous["run"]),
+            "輸入或全案報告已更新，請重新執行 cycle",
+        )
+        record["run"] = c["run"]
         folder = local(target, c["snapshot"]) if c.get("snapshot") else target
         result = plan_cycle(record, folder, c, spec, version)
         return report(work, record, db, result)

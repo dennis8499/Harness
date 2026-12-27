@@ -105,6 +105,14 @@ class Trials(unittest.TestCase):
         with self.assertRaises(ValueError):
             summary(actual["rows"][:1])
 
+    def test_replay_accepts_the_original_sealed_prompts(self):
+        import replay
+        folder = ROOT/"docs/model-quality-v7.0"
+        with patch.object(sys, "argv", ["replay", "--out", str(folder)]), \
+                patch.object(replay, "replay", return_value={"inputs": []}) as run, patch.object(replay, "save"):
+            replay.main()
+        self.assertEqual([c.args[0] for c in run.call_args_list], list(GOLD))
+
     def test_deterministic_observations_and_exclusions(self):
         folder = ROOT/"docs/model-quality-v7.0"
         inputs, excluded = Counter(), Counter()

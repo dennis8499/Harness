@@ -15,7 +15,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "verify-code-logic"
 SKILL = ROOT / "skills" / NAME
-ARCHIVE = ROOT / "dist" / f"{NAME}-2.3.0.zip"
+ARCHIVE = ROOT / "dist" / f"{NAME}-2.3.1.zip"
 SUM = ARCHIVE.with_suffix(".sha256")
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 sys.path.insert(0, str(SKILL / "scripts"))

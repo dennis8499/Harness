@@ -168,6 +168,15 @@ def constraints_fee():
         self.put("README.md", "Subtract ten at or above one hundred.\nnew scope")
         self.assertIn("reason", self.reply(old))
 
+    def test_explicit_approval_can_reopen_deferred_group(self):
+        self.setup_price(True)
+        old = self.cycle()
+        self.assertTrue(self.reply(old, "defer")["deferred"])
+        result = self.reply(old, "approve")
+        self.assertEqual(result["next"]["action"], "FIX_APPROVED", result)
+        self.assertFalse(result["deferred"])
+        self.assertIn("reason", self.reply(old, "approve"))
+
     def test_glossary_preview_stale_and_alias(self):
         self.setup_price()
         lang = self.spec["language"] = dict(

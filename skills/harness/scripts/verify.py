@@ -172,9 +172,12 @@ def outcome(checks, ledger):
         return "FAILED"
     if any(r.get("pending") for r in checks if r["engine"]=="semantics"):
         return "WAITING_DECISION"
+    # A draft may have no design layers yet. Only enumerate them after validation.
+    if states != {"PASS"}:
+        return "UNVERIFIED"
     required = required_checks(ledger)
     actual = {(row["id"], row["engine"]) for row in checks if text(row["detail"])}
-    if states != {"PASS"} or actual != required or len(checks) != len(required):
+    if actual != required or len(checks) != len(required):
         return "UNVERIFIED"
     return "VERIFIED"
 
@@ -222,6 +225,7 @@ def generate(work, timeout):
     summary=inquiry.check(work,ledger,checks)
     checks.append(summary)
     if inputs != fingerprint(work, ledger):
+        report["verified_cases"] = None
         checks.append(dict(id="inputs", engine="snapshot", status="UNVERIFIED",
                            detail="驗證期間輸入有變動，請重跑"))
     report["questions"] = summary["questions"]
@@ -252,31 +256,43 @@ def publish(work, report, document):
     report.update(document_sha256=generated_hash(document), counterexamples_sha256=generated_hash(examples))
     cases = verified_cases.outputs(read_json(directory/"ledger.json"), report) if report.get("verified_cases") else {}
     report["case_hashes"] = {name:generated_hash(raw) for name,raw in cases.items()}
-    if not cases and results.is_file():
-        # A failed rerun must not strand the last generated files or mark them current.
-        prior = read_json(results)
-        report["previous_case_hashes"] = prior.get("case_hashes") or prior.get("previous_case_hashes", {})
+    prior = read_json(results) if results.is_file() else {}
+    require(isinstance(prior, dict), "驗證紀錄格式錯誤，請先保存原稿")
+    old = dict(prior.get("case_hashes") or prior.get("previous_case_hashes", {}))
+    recovering = pending.exists()
+    if recovering:
+        previous = read_json(pending)
+        require(isinstance(previous, dict), "發布中斷紀錄格式錯誤")
+        old.update(previous.get("retained", {}))
+        # A retry may publish a different set of files. Only adopt case bytes
+        # already authenticated by the interrupted publication.
+        for name in ("scenarios.json", "scenarios.feature"):
+            if name in previous["after"]:
+                observed = current_hash(directory/name)
+                require(observed in (previous["before"][name], previous["after"][name]),
+                        f"中斷後 {name} 有額外變更，請先保存人工修改再重跑。")
+                old[name] = observed
+    if not cases and old:
+        report["previous_case_hashes"] = old
     outputs = {directory / name:raw for name,raw in cases.items()}
     outputs.update({directory / "counterexamples.json": examples, spec: document, results: encode(report)})
     before = {path.name: current_hash(path) for path in outputs}
     after = {path.name: generated_hash(data) for path, data in outputs.items()}
-    if pending.exists():
+    if recovering:
         # After a crash each output must still be either the pre-write or intended version.
-        previous = read_json(pending)
         for name, observed in before.items():
+            if name in cases and name not in previous["after"]:
+                continue
             require(observed in (previous["before"].get(name), previous["after"].get(name)),
                     f"中斷後 {name} 有額外變更，請先保存人工修改再重跑。")
     elif before[spec.name] is not None:
-        previous = read_json(results) if results.exists() else {}
-        require(isinstance(previous, dict) and previous.get("document_sha256") == before[spec.name],
+        require(prior.get("document_sha256") == before[spec.name],
                 "開發文件有人工作業內容。請先將變更合併至需求帳並另存原稿，避免覆寫。")
 
-    if not pending.exists() and cases:
-        prior = read_json(results) if results.exists() else {}
-        old = prior.get("case_hashes") or prior.get("previous_case_hashes", {})
-        for name in cases:
-            require(before[name] is None or before[name] == old.get(name), f"{name} 有人工修改，請先保存")
-    write(pending, encode(dict(subject=report["subject"], before=before, after=after)))
+    for name in cases:
+        require(before[name] is None or before[name] == old.get(name), f"{name} 有人工修改，請先保存")
+    write(pending, encode(dict(subject=report["subject"], before=before, after=after,
+                               retained=old if not cases else {})))
     for path, data in outputs.items():
         require(current_hash(path) == before[path.name], f"發布時 {path.name} 有變動，停止覆寫。")
         write(path, data)

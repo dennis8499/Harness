@@ -15,7 +15,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fixtures import (DEMO, GOLD, HERE, KINDS, TRIALS, candidates, digest, encode, packet, read, save)
+from fixtures import (DEMO, GOLD, HERE, KINDS, TRIALS, candidates, digest, encode, read, save)
+from benchmark import expected_packets
 from rubric import expected, outlines, valid_input
 from seeded_tasks import ASSETS, make_trials, semantics
 from engines import run_engine
@@ -210,8 +211,9 @@ def main():
     args = parser.parse_args()
     out, tasks = args.out, candidates()
     manifest = read(out/"manifest.json")
+    packets = expected_packets(manifest["skills"], tasks)
     for key in args.only or GOLD:
-        form = digest(packet(key, tasks[key]))
+        form = digest(packets[key])
         items = [read(out/"runs"/(j+".json")) for j in manifest["schedule"] if j.startswith(key+"-")]
         if (form != manifest["inputs"][key] or len(items) != 4
                 or any(r["packet"] != form or r["status"] == "STARTED" for r in items)):

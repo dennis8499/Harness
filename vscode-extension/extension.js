@@ -48,7 +48,8 @@ async function cases(root) {
         if(data.version!==7 || data.guard_version!==1) continue;
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
-        ids.push({id:e.name,version:data.version});
+        const automatic=(data.checks || []).filter(c=>c.kind==='auto').map(c=>c.id);
+        ids.push({id:e.name,version:data.version,automatic});
       } catch { /* Only complete Harness input sets appear here. */ }
     }
     return ids.sort((a,b)=>a.id.localeCompare(b.id));
@@ -165,7 +166,7 @@ function activate(ctx) {
       (process.platform==='win32'?'python':'python3');
     const invoke = (file,...args)=>run(python,root,scripts,file,args,line=>out.appendLine(line));
     if (busy.has(root)) throw Error('本專案仍有 Harness 工作執行中。');
-    let id;
+    let id,automatic;
     if (op==='create') {
       const kind=await vscode.window.showQuickPick(['feature','bugfix','refactor'],{title:'選擇工作類型'});
       if (!kind) return;
@@ -207,6 +208,7 @@ function activate(ctx) {
       if (!id) return;
       workId(id);
       if (!ids.includes(id)) throw Error('找不到 .harness/specs 下的 v7 工作。'+legacyHint);
+      automatic=available.find(job=>job.id===id).automatic;
     }
     if (Object.hasOwn(designs,op)) {
       const state=await invoke('workflow','status',id);
@@ -231,7 +233,7 @@ function activate(ctx) {
       void vscode.window.showInformationMessage('已複製，請貼至目標專案的 Codex 對話。');
       return;
     }
-    let stage='final';
+    let stage='final',only;
     if (['test','verify','verifyCases','baseline'].includes(op)) {
       const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
         ['verify','verifyCases'].includes(op)?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
@@ -242,6 +244,10 @@ function activate(ctx) {
       if(selected==='記錄既有行為') stage='baseline';
       if(selected==='記錄紅燈') stage='red';
       if(selected==='記錄綠燈') stage='green';
+      if(stage!=='final' && automatic.length>1) {
+        only=await vscode.window.showQuickPick(automatic,{title:id+'　'+selected+'　選擇自動檢查'});
+        if(!only) return;
+      }
     }
     if (busy.has(root)) throw Error('請等待現有驗證結束。');
     busy.add(root);
@@ -353,7 +359,7 @@ function activate(ctx) {
           if(trace.metrics) await open(path.join(directory(root,id),'TRACEABILITY.md'),true);
           return trace;
         }
-        if(op==='test') return invoke('workflow','test',id,'--stage',stage);
+        if(op==='test') return invoke('workflow','test',id,'--stage',stage,...(only?['--only',only]:[]));
         if(op==='reviewGroups') {
           const index=await invoke('workflow','review-template',id,'--groups');
           const selection=await vscode.window.showQuickPick(Object.entries(index.groups).map(([key,row])=>({
