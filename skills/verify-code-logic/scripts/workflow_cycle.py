@@ -92,12 +92,18 @@ def matched(w, funcs, rows, links):
             and same(s["expected"], w["expected"])
             for link in links
             if link["target"] == k and link["states"] == ["MATCH"]
+            and [link["suite"], link["check"]["id"]] == w.get("adapter")
+            and all(link["engines"].get(engine, {}).get("status") == "PASS" for engine in ENGINES)
             for s in link["samples"]
         )
+    try:
+        variant = targeted.replay_variant(funcs[k], w)
+    except ERRORS:
+        return False
     for sample in rows[k]["samples"]:
         if sample.get("unverified") or sample.get("conflict") or not same(sample["args"], w["args"]):
             continue
-        if sample.get("variant") != w.get("variant"):
+        if sample.get("variant") != variant:
             continue
         valid = [
             {key: v for key, v in c.items() if key in ("expected", "observe")}
@@ -187,6 +193,15 @@ def plan_cycle(record, folder, c, spec, revision):
                 )
             )
     latest = {r["id"]: r for r in record["decisions"] if "id" in r}
+    # Narrower sampling can hide a deferred difference. Keep the original group
+    # available for approval until the same checks actually cover its witnesses.
+    present = {g["id"] for g in groups}
+    for decision in latest.values():
+        if decision["action"] != "defer":
+            continue
+        old = decision["group"]
+        if old["id"] not in present and not all(matched(w, funcs, rows, links) for w in old["witnesses"]):
+            groups.append(old)
     for group in groups:
         decision = latest.get(group["id"])
         if decision and (decision["action"] == "defer" or decision["revision"] == revision):

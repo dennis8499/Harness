@@ -1,0 +1,720 @@
+{
+  "subject": "5b2b1c902eefa0d8c0f203eed7f883eb787f429d1b0d5ebad491351279dbc4df",
+  "by": "/root/plan_review",
+  "mode": "independent",
+  "delegation": {
+    "stage": "plan-review",
+    "subject": "5b2b1c902eefa0d8c0f203eed7f883eb787f429d1b0d5ebad491351279dbc4df",
+    "dispatch_id": "/root/plan_review",
+    "agent_id": "/root/plan_review",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "unknown",
+    "rationale": "本次修錯涉及開工授權、歷史反例、快取與斷言歸屬，需由未撰寫計畫或產品的審查者交叉核對原始證據與設計。",
+    "limitation": "宿主以繼承設定啟動這次唯讀派工，未揭露實際模型與推理強度。範本建議 xhigh，無法據此確認啟用值。"
+  },
+  "verdict": "PASS",
+  "summary": "十二個可重現缺陷與一個保留對照均有具體產品測試，五項關鍵承諾另設故障注入。模型只確認決策規則。尚待以修補後的產品、回歸及封裝內容查驗實際結果。",
+  "derivation": "我先核對原話、context.md、兩個探針、基準失敗日誌與 8d8121c 原始碼。命令須有執行意圖，舊失敗須用原條件解除，重用及重播需比對實質輸入，測試證據取決於結果用途。獨立手算 5 加兩版費率得 6 與 7，4 加稅額 2 得 6，長度 42 與 67 的邊界各取相鄰三值。再對照需求帳、驗收帳、驗證輸出、三層契約及兩套測試。",
+  "challenges": "反向比較開工與討論、只改檢查或案例名、刪除失敗輸入、只改匯入檔或 README、同列棄值與跨列用值、錯誤來源例外、複合變體及不存在的樹根。收據改行後仍能命中同文斷言，必須核對原定位。另在隔離工具實測帶逗號的討論與成本分析功能，以提醒實作避免過窄或過寬的語法。",
+  "limits": "原話以「這12個問題」回指先前掃描，本次可讀的逐項依據為 context.md、兩套探針與基準日誌。六個三布林模型只覆蓋資格判定，無法驗證自然語句、AST、執行器、資料庫或檔案上的轉換。此階段核對計畫與修改前證據，未驗收產品。僅同版完整實測才可認定修正。 已另讀 .harness/cache/review12-js-before.log，確認主執行者補跑增量第二輪重用一項、五個數值均不合新費率。此為補充觀察，原 test_module_dependency 只直接比對兩版計算及鍵。",
+  "coverage": {
+    "SRC-1": {
+      "evidence": {
+        "file": "request.json",
+        "quote": "請幫我透過 @harness來修正這12個問題"
+      },
+      "judgment": "唯一文字來自使用者，對應快照 L1。逐項內容須從上次問題的基準重建，第十三列保留原本可用的命令，沒有新增第十三項缺陷。"
+    },
+    "RULE-01": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "使用者說「請針對需求實作方式提出三點建議」或要求詳細討論"
+      },
+      "judgment": "「實作方式」是要討論的對象。規則拒絕這種句子，同時保留本次確切的修正指令，能辨識相同詞語在句中作用不同。"
+    },
+    "RULE-02": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW"
+      },
+      "judgment": "人工失敗隨同一檢查保留。案例編號不同不能用來排除該次實測義務，獨立新增的檢查不受牽連。"
+    },
+    "RULE-03": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "費用 99 實測 8，暫緩後只留輸入 0"
+      },
+      "judgment": "只有 0 的成功樣本不能解除 99 的差異。舊反例要保留到同一項重驗符合為止。"
+    },
+    "RULE-04": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "fee.mjs 匯入 rates.mjs 的 RATE，1 改為 2"
+      },
+      "judgment": "匯入的值不經函式呼叫也會改變金額。即使 fee.mjs 不動，rates.mjs 的變化仍要使舊鍵失效。"
+    },
+    "RULE-05": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "total 丟棄 fee(n) 並回傳常數"
+      },
+      "judgment": "外層回傳 1 與 fee 的值無關，判定 total 的測試通過不能讓 fee 取得斷言證據。"
+    },
+    "RULE-06": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "README 的 name 上限從 42 更新為 67"
+      },
+      "judgment": "限制值是選樣條件。新文件要求的相鄰值和端點都要重新跑，單改限制欄位會漏掉實際樣本。"
+    },
+    "RULE-07": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "兩個方法有相同斷言，已定位第二個方法"
+      },
+      "judgment": "同文斷言有歧義，首次須定位第二個方法。離線查核仍要綁定同版定位，不能接受第一個命中。"
+    },
+    "RULE-08": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "斷言呼叫跨行或用 assertRaises 區塊"
+      },
+      "judgment": "斷言的有效範圍可跨行，捕捉例外時還須辨認引起該例外的呼叫。正常返回之後另行拋錯不能算該呼叫的證據。"
+    },
+    "RULE-09": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "僅用 constructor_kwargs 指定 tax=2"
+      },
+      "judgment": "明示的 tax 應只出現一次。對一般參數與僅限關鍵字的參數，均不能用自動位置值取代明示值。"
+    },
+    "RULE-10": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "案例 5 加 2 只有多了空白建構關鍵字集合"
+      },
+      "judgment": "空集合不影響本例的有效綁定。當集合清空了原本有值的設定，仍屬實質改變，不能僅憑欄位為空跳過檢查。"
+    },
+    "RULE-11": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "日期 2026-11-01 由替身建立"
+      },
+      "judgment": "函式不修改日期，前後皆應以實體日期的 ISO 表示比較。直接以替身描述當前值會產生假差異。"
+    },
+    "RULE-12": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "建構子建立 src，item.txt 內含 test"
+      },
+      "judgment": "建構到方法呼叫屬同一次案例，方法可沿用樹根 src。其他根目錄沒有相同身分，應在綁定時失敗。"
+    },
+    "RULE-13": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "使用者直接要求「請開始實作」"
+      },
+      "judgment": "既有明確命令在修正語法後仍須被接受。把全部「實作」字樣一律拒絕會破壞這個對照。"
+    },
+    "TECH-1": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/intake.py function implementation_instruction"
+      },
+      "judgment": "核對 intake.py 的原話入口，request 與 reply 最後走同一個語句判斷，附件篩選仍在入口。此名稱屬解析函式。"
+    },
+    "TECH-2": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/scope.py function remaining"
+      },
+      "judgment": "remaining 處理已符合人工排除條件的項目與歷次收據。它與建立候選項的 eligible 分工不同，變更落點正確。"
+    },
+    "TECH-3": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "workflow_cycle.py function plan_cycle"
+      },
+      "judgment": "plan_cycle 讀取歷史 decisions 及本輪反例再決定 complete，適合追查暫緩義務是否消失。"
+    },
+    "TECH-4": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "complete.py function fingerprint"
+      },
+      "judgment": "定位到 init_db 在 reuse 前求鍵的函式，與每次執行的識別碼及測試狀態標記可區分。"
+    },
+    "TECH-5": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "mutants.py function assertion_locals"
+      },
+      "judgment": "此函式整理 AST 變數、訊息及值的用途。判定是否真的執行還要結合同檔 TEST_PY 的追蹤器，不能僅看靜態清單。"
+    },
+    "TECH-6": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "challenges.py function anchors"
+      },
+      "judgment": "anchors 產生斷言位置及檔案摘要，confirm 在收據複查階段消費該記錄。兩者的介面是離線驗證的關鍵。"
+    },
+    "TECH-7": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "contracts.py function discover"
+      },
+      "judgment": "discover 寫入目標 fixture 與建構參數，可在既有入口推論後處理覆蓋次序，並保留其他驗證。"
+    },
+    "TECH-8": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "targeted.py function direct"
+      },
+      "judgment": "指定的是直接重播用的函式，同名的 direct 布林欄位只表示可呼叫性，無法判斷核准變體等價。"
+    },
+    "TECH-9": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "native/driver.py function reset"
+      },
+      "judgment": "原驅動在案例開始及建構後兩次清除狀態。此處可分開清理追蹤資料與樹根，快照則在同檔呼叫迴圈產生。"
+    },
+    "REQ-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "拒絕名詞化的實作討論。拒絕開工"
+      },
+      "judgment": "重現時原實作放行帶「三點」的建議，且不識本次 @harness 指令。需求的兩個方向都要在實際解析器比對原文。"
+    },
+    "REQ-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "記住失敗的人工檢查。同一檢查或既有案例仍須實測"
+      },
+      "judgment": "舊版 remaining 只記錄 CASE，能解釋同一 TEST 改名後獲准排除。需求保留任一識別仍相同時的實測責任。"
+    },
+    "REQ-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留未結反例。未重驗不得完成"
+      },
+      "judgment": "本輪狀態即便為 MATCH，也必須找回原定檢查及其失敗輸入，否則縮減採樣就可能提早完成。"
+    },
+    "REQ-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "原生模組相依失效。結果由 6 變 7"
+      },
+      "judgment": "兩版直接運算可分別得到 6 與 7，原鍵卻相同。將結果與鍵都列為成功條件才能抓到增量重用錯誤。"
+    },
+    "REQ-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只追蹤斷言採用的結果。fee 為 NO_TEST"
+      },
+      "judgment": "未使用的被呼叫者沒有可歸屬測試，與有斷言但無可用變異運算子的 NO_OPERATOR 必須分開。"
+    },
+    "REQ-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "重新取樣文件限制。前輪含 41、42、43"
+      },
+      "judgment": "要驗的是已執行的兩輪邊界長度。其餘合成樣本可保留，包含關係能避免過度限定取樣器。"
+    },
+    "REQ-7": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "離線查驗 C# 方法收據。接受同版收據"
+      },
+      "judgment": "少了解析器只影響重新定位，不能讓已固定的有效收據失效。檔案、測試或行號不一致仍須擋下。"
+    },
+    "REQ-8": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "辨認跨行及捕捉例外的斷言。跨行可偵測變異"
+      },
+      "judgment": "換行及 with 使執行位置異於斷言首行。列入來源例外及無關呼叫的對照，能避免整塊區域無條件歸功。"
+    },
+    "REQ-9": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留明示的關鍵字建構值。兩種皆回傳 6"
+      },
+      "judgment": "關鍵字專用簽名原本可能沒有入口，一般簽名則可能重複給 tax。兩種都需直接取得計算值。"
+    },
+    "REQ-10": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "按有效參數重播。等效設定 MATCH"
+      },
+      "judgment": "要保留已核准的輸入及實際參數。僅改空白欄位可重播，改稅額或輸入皆不應更新原核准。"
+    },
+    "REQ-11": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "前後快照採用一致編碼。前後均為相同 ISO 日期字串"
+      },
+      "judgment": "只判斷兩側相等會放過兩側同時編錯，因此需求也明定日期的表示形式。"
+    },
+    "REQ-12": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留同次呼叫的目錄識別。確認父目錄、文字及相對路徑"
+      },
+      "judgment": "路徑字面相同不保證相同實體樹。核對父目錄、檔案內容與回傳的相對路徑可確認建構與方法共用來源。"
+    },
+    "REQ-13": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "既有明確指令。明確指令及成本估算功能可開工"
+      },
+      "judgment": "保留對照同時含單純開工、帶估算字樣的功能開發及建議。這能分別防止解析器過寬與過嚴。"
+    },
+    "AC-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "模型參數依序為 direct planning veto"
+      },
+      "judgment": "有命令外形、實為規劃且無額外否定時，應回傳 false。三個布林量可驗決策順序，句子如何分類仍由 test_planning 負責。"
+    },
+    "AC-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "歷史未結項須有同項且成功的重驗才可解除"
+      },
+      "judgment": "有待查項時，需同時重驗與吻合。兩個案例都缺重驗，但人工排除清單和自動完成旗標的讀值不同，應各自實測。"
+    },
+    "AC-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "產品、相依與取樣規格必須全數相同才能重用"
+      },
+      "judgment": "任一條件改變都要失效。匯入變更和長度變更分開取值，能分辨兩個彼此獨立的失效原因。"
+    },
+    "AC-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "斷言需實際消費執行結果或指定例外，行號本身不能作證"
+      },
+      "judgment": "called 與 used 同真才可採計，same_line 不應改變判定。是否真正使用須查執行過的運算元或實際拋出的例外。"
+    },
+    "AC-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "依呼叫或收據的實質條件比對，表示形式及非必要工具可不同"
+      },
+      "judgment": "五例共用「實質符合、形式有別、無內容改動」的判定。布林驗證不足以證明 6、ISO 日期、樹根等實值，所列五個具名測試可分開觀察。"
+    },
+    "AC-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留明確開工且無否定的既有行為"
+      },
+      "judgment": "與拒絕規劃共用語意，但保留案例須在改前即通過。原日誌 test_direct 為 ok，適合作為混合檢查的保留項。"
+    },
+    "MUT-1": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "忽略規劃語意，辨認案例 CASE-01"
+      },
+      "judgment": "拿掉 planning 的否決，指示外形就會變成授權。該變異回傳 true，與建議句應拒絕相反。"
+    },
+    "MUT-2": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把缺少重驗視為清除，辨認案例 CASE-02, CASE-03"
+      },
+      "judgment": "錯誤版本把未重驗當成功，改案名與少一筆費用都會由 false 變 true，確實重現義務消失的共同後果。"
+    },
+    "MUT-3": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "只看本檔，辨認案例 CASE-04, CASE-06"
+      },
+      "judgment": "只看主檔的版本會允許兩次重用。即使新規則只漏文件條件，第二個算例仍可將其區分。"
+    },
+    "MUT-4": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "只看同一行或上層斷言，辨認案例 CASE-05, CASE-08"
+      },
+      "judgment": "依行號採計時，棄值誤認為有測試，跨行取值則被漏掉。兩次變異觀測分別為 true、false，方向與預期相反。"
+    },
+    "MUT-5": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "要求表面形式或舊環境相同，辨認案例 CASE-07, CASE-09, CASE-10, CASE-11, CASE-12"
+      },
+      "judgment": "以形式一致取代實質相符會讓五個固定向量均誤拒。這只辨識通用決策的錯誤，五種轉換各自的反例須由產品測試補足。"
+    },
+    "MUT-6": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把所有直接動詞都列為討論，辨認案例 CASE-13"
+      },
+      "judgment": "wrong_explicit 錯將 planning 設為必要條件，對沒有規劃語意的開工句回傳 false，可檢出過度攔截。"
+    },
+    "CASE-01": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 使用者說「請針對需求實作方式提出三點建議」或要求詳細討論"
+      },
+      "judgment": "我在原版直接試了「提出三點建議」與「進行詳細討論」，兩句都被放行。固定向量 true、true、false 的模型已回 false，產品仍須確認問句和暫緩。"
+    },
+    "CASE-02": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW"
+      },
+      "judgment": "舊觀測重疊且檢查相同，CASE-NEW 不可列入可排除項。另換檢查但保留原案例亦需攔阻，全新 TEST-B 則可獨立列出。"
+    },
+    "CASE-03": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 費用 99 實測 8，暫緩後只留輸入 0"
+      },
+      "judgment": "第一次保存差異，第二次只剩 0 時 complete 應為假且批次仍在，第三次同項 99 實得 99 後才可完成，能防止永久卡住。"
+    },
+    "CASE-04": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Then 結果由 6 變 7，兩次快取鍵必須不同"
+      },
+      "judgment": "5 加 1 得 6，5 加 2 得 7。探針直接運算正確而兩次鍵相等，另讀增量舊版日誌，第二輪輸入 0 仍為 1，應為 2。"
+    },
+    "CASE-05": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 斷言 total(5) 等於 1"
+      },
+      "judgment": "當 total 不使用內層結果時，fee 舊觀測 NO_OPERATOR 應改為 NO_TEST。改成 return fee(n) 並斷言等於 5 後才有證據。"
+    },
+    "CASE-06": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Then 前輪含 41、42、43，後輪含 66、67、68"
+      },
+      "judgment": "探針從 results.json 的實際輸出取長度，原版只通過第一輪。依上限減一、本值及加一重算，兩組預期皆正確。"
+    },
+    "CASE-07": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 無解析器時查驗相同檔案的收據"
+      },
+      "judgment": "第一次解析確認 B 在第三行，第二次無解析器仍可接受。把行號調至 A 的第二行將命中相同引文，正好驗證位置約束。"
+    },
+    "CASE-08": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 斷言呼叫跨行或用 assertRaises 區塊"
+      },
+      "judgment": "n+1 改成 n-1 時，輸入 1 由 2 變 0，跨行斷言應回 DETECTED。fee 本身拋錯與測試另行拋錯則分別應為 NO_OPERATOR、NO_TEST。"
+    },
+    "CASE-09": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 以兩種建構子計算 4 加稅額"
+      },
+      "judgment": "同一 tax=2 套用有星號及一般建構子，應同得 6。原始紀錄兩個結果均缺值，單驗其中一種會漏掉另一個入口。"
+    },
+    "CASE-10": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 重播原核准輸入"
+      },
+      "judgment": "輸入 5、tax=2 的期望為 7，原反例是 9。只補空 constructor_kwargs 應重播得 MATCH，換 tax=3 或輸入 9 則應 UNVERIFIED。"
+    },
+    "CASE-11": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 日期 2026-11-01 由替身建立"
+      },
+      "judgment": "原始 before 是含 date 的物件，after 是字串。呼叫無修改，兩側陣列均應只含 2026-11-01 字串以排除假變更。"
+    },
+    "CASE-12": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 建構子建立 src，item.txt 內含 test"
+      },
+      "judgment": "預期父目錄相同、讀到 test 且序列化為 src 及 item.txt。替換為 other 後要看到 binding 階段拒絕。"
+    },
+    "CASE-13": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 使用者直接要求「請開始實作」"
+      },
+      "judgment": "舊版原話回傳一致，模型 true、false、false 得 true。與 test_direct 的明確成本估算功能及拒絕建議兩句共同保留。"
+    },
+    "CLAIM-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_gate.GateEvidence.test_planning"
+      },
+      "judgment": "此檢查逐句經過 implementation_instruction，群組內任何一項意外獲准都應失敗。正向核對本次原話不變，也能防止為了拒絕規劃而移除修正入口。"
+    },
+    "CLAIM-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_gate.GateEvidence.test_renamed_case"
+      },
+      "judgment": "事件保留 TEST-UI，收據保留 CASE-UI。查核兩者任一相符都不可出現在排除清單，若只記 CASE 就會把原失敗遮蔽。"
+    },
+    "CLAIM-3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_deferred"
+      },
+      "judgment": "把同一輪 MATCH 直接視為完成會忽略暫緩批次。具名測試檢查批次身分與完成旗標，再以原值重測解除，屬可觀察的結案條件。"
+    },
+    "CLAIM-4": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_module_dependency"
+      },
+      "judgment": "費率由匯入的物件屬性讀出，沒有函式呼叫邊可供追蹤。計畫要求數值和指紋同時更新，能擋下舊費率結果在新版本被採計。"
+    },
+    "CLAIM-5": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_discarded"
+      },
+      "judgment": "只看堆疊上方有斷言會算進 total 丟掉的 fee。探針還含同列但無關的常數比較和直接回傳鏈，能抓到誤計與全面停用傳遞。"
+    },
+    "CLAIM-6": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_document_limits"
+      },
+      "judgment": "只有包含 actual 的樣本才列入長度集合。新文件必須產生新的三點實測，避免只更新 hints 文字。"
+    },
+    "CLAIM-7": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_gate.GateEvidence.test_portable_receipt"
+      },
+      "judgment": "原測試先模擬成功解析，再隔離解析器，逐一檢查改行、改雜湊、改測試及改檔，保留查驗能力與拒絕邊界。"
+    },
+    "CLAIM-8": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_spanning"
+      },
+      "judgment": "測試內將跨行變異檢出、真正 ValueError 與無關 ValueError 分開斷言，能防止只把所有 with 內呼叫標記為命中。"
+    },
+    "CLAIM-9": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_constructor"
+      },
+      "judgment": "觀測兩次 actual 均為 6，缺入口和重複傳值只要發生其一便無法通過，足以區分成功執行與僅讀到設定。"
+    },
+    "CLAIM-10": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_variant"
+      },
+      "judgment": "重播的證據是舊規則和實參下的 MATCH。兩個負向輸入各改一項，驗證實參或關鍵字有別時保持未驗證。"
+    },
+    "CLAIM-11": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_materialized"
+      },
+      "judgment": "比較 effects 的前後值並核對日期字串，可揭露未實體化的 before。仍應以既有可變容器回歸確保真修改能被看見。"
+    },
+    "CLAIM-12": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_flow.EvidenceFlow.test_fixture_root"
+      },
+      "judgment": "回傳三項資料同時定位內容與根目錄，未知根必須在進入函式前被拒絕。實作應保留案例間隔離。"
+    },
+    "CLAIM-13": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_evidence_gate.GateEvidence.test_direct"
+      },
+      "judgment": "這項是開工語法的保留承諾，初次檢查也要通過。與規劃失敗案例同一組執行，無法以全拒絕方法矇混。"
+    },
+    "FE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "僅變更本機驗證命令的內部判定，沒有畫面元件或前端資料欄位。"
+      },
+      "judgment": "追到輸入為命令文字、檢查事件和測試替身。VSIX 項目只規劃版本與封裝更新，無表單、頁面或傳輸欄位要調整。"
+    },
+    "BE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "辨認明確動詞並排除規劃語意，容許完整 @harness 指定詞。"
+      },
+      "judgment": "授權的解析點能同時處理直接指令與規劃否決。要保留完整 token、問句與否定檢查，還須防止標點分隔的建議句誤通過。"
+    },
+    "BE-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "以既有 CASE、檢查與聲明關聯保留歷史實測義務。"
+      },
+      "judgment": "remaining 能從事件取得檢查、從收據取得舊案例與聲明。兩個識別任一沿用即需保留實測，只有獨立的新項目能繼續列為排除候選。"
+    },
+    "BE-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "按歷史決議保留待查反例，核對實際輸入、期望值及檢查身分才可解除。"
+      },
+      "judgment": "plan_cycle 有舊 group 的 witnesses、當前 links 與實測 rows。可對照 suite、check、目標、輸入及期望，防止其他檢查碰巧回傳同值代為結案。"
+    },
+    "BE-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將 JS 模組圖、文件取樣條件與推論納入快取鍵，無法精確追蹤時保守失效。"
+      },
+      "judgment": "fingerprint 在 discover 後、讀舊任務前執行，可納入新 limits 與相依摘要。無法完整解析 JS 時保守重算符合正確性，代價是部分無關變更也失效。"
+    },
+    "BE-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "依實際執行的運算元、呼叫結果用途及例外歸屬採計測試。"
+      },
+      "judgment": "AST 定位可提供跨行運算元，執行期須排除丟棄值、診斷訊息與短路未讀值，並核對拋錯位置。測試與追蹤器都在任務範圍。"
+    },
+    "BE-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "產生證據時解析 C#，查驗時使用同一測試及原始碼雜湊、方法、引文與行號。"
+      },
+      "judgment": "首次定位仍靠語法分析，確認同版收據時可用已固定的位置與檔案身分。檔案摘要相同仍可能換成同文的另一個方法，須保留方法與行號綁定。"
+    },
+    "BE-7": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "明示建構關鍵字時，避免採用衝突的推導位置參數。"
+      },
+      "judgment": "discover 可在 flow.link 推論後清掉衝突的自動參數並恢復可呼叫入口。使用者明示的其他位置值仍要交由實際簽名驗證。"
+    },
+    "BE-8": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "比對有效引數、原始輸入與核定替身，只有語意等價時可換用現版識別碼。"
+      },
+      "judgment": "原 python_config 查無舊識別碼會先失敗。direct 可枚舉現有候選、比對實參與完整生效設定，再把當前識別碼交給 run_cases。"
+    },
+    "BE-9": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在建構完成後保留本案例檔案樹，將前後快照套用相同的實體值編碼。"
+      },
+      "judgment": "案例開始時清空根目錄，建構後僅重置追蹤。位置參數在實體化後、方法執行前先編碼保存，返回再獨立編碼，兼顧樹根與日期。"
+    },
+    "DB-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用工作歷史及樣本結構，沒有新增或變更資料表、索引及欄位。"
+      },
+      "judgment": "核對 iteration.sqlite3 的 history.doc 與路徑庫的 task.fingerprint、sample 均已有容納資料的位置。判定與取樣規則調整無須遷移，回退要保留原工作副本。"
+    },
+    "TASK-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "先以原始產品重現，再修復 Harness 及建立本機修補包。"
+      },
+      "judgment": "三個產品檔分別處理授權、人工歷史及收據。獨立新測試可先定位三個失敗和一個保留項，新版檔名保留 7.0.2 以供回退，封裝仍需另驗內容。"
+    },
+    "TASK-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "先以原始產品重現，再修復 Verify Code Logic 及建立本機修補包。"
+      },
+      "judgment": "六個修改檔涵蓋九個缺陷。與 Harness 共用工作庫但不互相調用，兩套初始測試都應在改產品前完成。2.3.2 封裝及校驗檔分開列出，不會覆寫 2.3.1。"
+    },
+    "TEST-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "隔離執行 Harness 具名測試，重驗保留與拒絕條件。"
+      },
+      "judgment": "discover 限定 test_evidence_gate.py。逐一核對 test_planning、test_renamed_case、test_portable_receipt 及 test_direct，預期初次三敗一過，之後四項都要通過且無跳過。"
+    },
+    "TEST-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "隔離執行 Verify Code Logic 具名測試，重驗保留與拒絕條件。"
+      },
+      "judgment": "九個方法各對應指定的不同失敗訊息，實際使用 test_full.Project 在暫存目錄執行。原日誌九項均命中預期斷言，後續應核對每項讀值與原有回歸。"
+    },
+    "FAULT-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "purpose or planning or hold"
+      },
+      "judgment": "獨立移除 planning 否決，保留既有 purpose 與 hold。建議句有額外修飾語，原版兩個條件都未擋住，應觸發 planning was authorized。"
+    },
+    "FAULT-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "item[\\\"check\\\"] not in checks"
+      },
+      "judgment": "以 True 替代檢查身分比對可模擬只按案例名稱判斷的錯誤。TEST-UI 仍相同但案名不同，應命中 failed observation was excluded。"
+    },
+    "FAULT-3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "if decision[\\\"action\\\"] != \\\"defer\\\":"
+      },
+      "judgment": "改成略過 defer 與 approve，應使只剩 0 的那輪遺忘差異並命中 deferred difference vanished。需確認當輪仍有反例時的前置步驟正常執行。"
+    },
+    "FAULT-4": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "if any(funcs[k][\\\"lang\\\"] == \\\"js\\\" for k in visited):"
+      },
+      "judgment": "關閉 JS 相依處理後，rates.mjs 變更不再影響 fee 的鍵。應在鍵差異斷言失敗，若是模組載入失敗則不能算檢出。"
+    },
+    "FAULT-5": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "if discarded(caller):"
+      },
+      "judgment": "略過棄值判斷後，外層 total 的斷言可能誤歸給 fee。探針要求 NO_TEST，預期由 discarded call credited 指定訊息檢出。"
+    },
+    "ARCH-CASES": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "未重驗不得完成，重測原輸入符合才可完成"
+      },
+      "judgment": "代表情境含十二個失敗與直接開工對照，包含延後、縮減取樣、恢復原輸入的狀態轉換。兩份 Gherkin 除版本標頭外相同，具名測試綁定未改動行為。"
+    },
+    "ARCH-C1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "核對開工、測試及交付證據，保留未解差異。"
+      },
+      "judgment": "專案維護者提供原話及驗證資料並取得結果。這些修正都在本機證據處理邊界內，使用合成資料，不需改動外部業務服務。"
+    },
+    "ARCH-C2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "處理分析、變異、重播與型別觀測"
+      },
+      "judgment": "Harness 處理工作及收據關卡，Verify Code Logic 處理分析執行。兩者可獨立測試及回退，樣本庫和歷程均留在原工具內。"
+    },
+    "ARCH-C3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "迭代驗證與增量取樣"
+      },
+      "judgment": "四個元件分別涵蓋工作關卡、取樣、測試及執行觀測，九個適用設計各自有歸屬。圖表以使用者入口呈現，實作核對還需沿 discover 傳給 fingerprint 的條件、direct 到驅動的參數逐段追查。"
+    }
+  },
+  "findings": [
+    {
+      "id": "PC-02",
+      "severity": "Suggestion",
+      "blocking": false,
+      "trigger": "實作時若照用隔離工具的授權判別式",
+      "evidence": "以 reply 直呼暫用工具，『請針對需求實作方式，提出三點建議』會獲准，『請實作成本分析功能』遭拒。原版對後一句授權。",
+      "impact": "臨時工具足以辨識本次原話，但逗號和產品功能名稱可能影響泛化。計畫已區分建議與明確功能指令。",
+      "resolution": "在 test_planning 與 test_direct 原測試中保留指定斷言，補驗標點及功能名稱的對照，產品解析器按動詞用途判讀。"
+    }
+  ]
+}

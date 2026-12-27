@@ -324,8 +324,9 @@ def discover(root, index, funcs, decisions):
                 "替身輸入參數不符",
             )
             fn["fixture"] = fixture
-            if "constructor" in fixture:
-                fn.update(constructor=fixture["constructor"], direct=True)
+            if "constructor" in fixture or fixture.get("constructor_kwargs"):
+                # Explicit keyword arguments replace an inferred positional fixture.
+                fn.update(constructor=fixture.get("constructor", []), direct=True)
                 fn["gaps"] = [g for g in fn["gaps"] if not g.startswith("建構子需參數")]
             if "constructor_kwargs" in fixture:
                 fn["constructor_kwargs"] = fixture["constructor_kwargs"]

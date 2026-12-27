@@ -1,0 +1,17 @@
+{
+  "request": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正",
+  "sources": [
+    {
+      "name": "輸入文字",
+      "kind": "text",
+      "sha256": "02c060a820a3ea6b5c09677d635fbcf01494554b47486abedf9738cef8bae920",
+      "spans": [
+        {
+          "at": "L1",
+          "start": 0,
+          "end": 33
+        }
+      ]
+    }
+  ]
+}

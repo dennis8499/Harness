@@ -53,27 +53,32 @@ def assertion_locals(source):
             if node.msg:
                 operands.append((node.msg, True))
         elif isinstance(node, ast.Call) and getattr(node.func, "attr", "").startswith("assert"):
+            if node.func.attr in ("assertRaises", "assertRaisesRegex"):
+                lines[node.lineno]["raises"] = True
             msg = message_position(node.func.attr)
             operands = [(arg, i == msg) for i, arg in enumerate(node.args)]
             operands.extend((kw.value, kw.arg == "msg") for kw in node.keywords)
         else:
             continue
         for value, diagnostic in operands:
+            # Trace positions use the line of the executed call. Attribute the
+            # call to the assertion header only inside its operand's span.
+            for line in range(value.lineno, value.end_lineno + 1):
+                start = value.col_offset if line == value.lineno else 0
+                end = value.end_col_offset if line == value.end_lineno else None
+                field = "messages" if diagnostic else "operands"
+                lines[line].setdefault(field, []).append((start, end, node.lineno))
             if diagnostic:
-                # A product or a helper can also be called directly to build the message.
-                for line in range(value.lineno, value.end_lineno + 1):
-                    start = value.col_offset if line == value.lineno else 0
-                    end = value.end_col_offset if line == value.end_lineno else None
-                    lines[line].setdefault("messages", []).append((start, end))
                 continue
             for n in ast.walk(value):
                 if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
                     lines[n.lineno].setdefault("reads", []).append((n.id, n.col_offset, node.lineno))
-    return lines if any("result" in v or "messages" in v for v in lines.values()) else {}
+    return lines if any("result" in v or "operands" in v or "raises" in v for v in lines.values()) else {}
 
 
 TEST_PY = r"""
 import sys,json,unittest,os,inspect,dis
+from functools import lru_cache
 sys.path[:0]=[".", "src"]
 suite=unittest.TestSuite()
 spec=json.load(open("vlc_tests.json",encoding="utf8"))
@@ -96,6 +101,17 @@ locations={}
 passed=set()
 called={}
 loads={}
+@lru_cache(maxsize=1024)
+def discard_sites(code):
+    # f_lasti may point at an inline cache following CALL (CPython 3.11+).
+    ops=list(dis.get_instructions(code))
+    return {offset for op,nxt in zip(ops,ops[1:])
+            if op.opname.startswith("CALL") and nxt.opname=="POP_TOP"
+            for offset in range(op.offset,nxt.offset)}
+def discarded(frame):
+    return frame.f_lasti in discard_sites(frame.f_code)
+def product_keys(code):
+    return products.get((norm(code.co_filename),code.co_firstlineno,code.co_name),())
 def assertion_loads(code,lines):
     # A line event also fires for a false guard or a short-circuit. Match the
     # actual variable load at the source position of a checked operand.
@@ -146,6 +162,9 @@ class Observed(unittest.TestResult):
     def trace(self,frame,event,arg):
         if event!="call":return
         c=frame.f_code
+        if c is unittest.case._AssertRaisesContext.__exit__.__code__:
+            self.caught(frame.f_back,frame.f_locals.get("tb"))
+            return
         path=norm(c.co_filename)
         if path in bindings:
             lines=bindings[path]
@@ -155,22 +174,39 @@ class Observed(unittest.TestResult):
             frame.f_trace_opcodes=bool(sites)
             self.locals[frame]=(sources[path][0],lines,{},sites)
             return self.local_line
-        keys=products.get((path,c.co_firstlineno,c.co_name))
+        keys=product_keys(c)
         if not keys:return
         called.setdefault(self.active,set()).update(keys)
         self.propagate(frame.f_back,keys)
+    def caught(self,caller,tb):
+        # Only the exception that reached unittest counts. A successful call
+        # earlier in a with block is absent from this traceback.
+        while caller and caller not in self.locals:
+            caller=caller.f_back
+        if not caller:return
+        path,lines,_,_=self.locals[caller]
+        if not lines.get(caller.f_lineno,{}).get("raises"):return
+        while tb:
+            self.record(product_keys(tb.tb_frame.f_code),path,caller.f_lineno)
+            tb=tb.tb_next
     def propagate(self,caller,keys):
         while caller:
+            if discarded(caller):
+                return
             path=norm(caller.f_code.co_filename)
             location=sources.get(path)
             row=bindings.get(path,{}).get(caller.f_lineno,{})
-            if "messages" in row:
+            if location and ("operands" in row or "messages" in row):
                 col=inspect.getframeinfo(caller,context=0).positions.col_offset
-                if col is None or any(start<=col and (end is None or col<end) for start,end in row["messages"]):
+                def contains(span):
+                    start,end,_=span
+                    return start<=col and (end is None or col<end)
+                if col is None or any(map(contains,row.get("messages",()))):
                     return
-            if location and caller.f_lineno in location[1]:
-                self.record(keys,location[0],caller.f_lineno)
-                break
+                for span in row.get("operands",()):
+                    if contains(span):
+                        self.record(keys,location[0],span[2])
+                        return
             if caller in self.locals:
                 _,_,values,_=self.locals[caller]
                 name=row.get("result")

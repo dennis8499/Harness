@@ -158,7 +158,8 @@ def validate(work,plan,ledger,losses,review,proofs):
     if not losses:
         return
     checks=rows(plan,"checks")
-    decisions=rows(ledger,"decisions")
+    # Replacement tests require no removal decisions. Missing or malformed lists still fail.
+    decisions = {} if ledger.get("decisions") == [] else rows(ledger, "decisions")
     answers={a["id"]:a for h in inquiry._history(work) for a in h["answers"]}
     for key,note in notes.items():
         require(isinstance(note,dict),f"{key} 缺少替代說明")

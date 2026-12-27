@@ -1,0 +1,338 @@
+{
+  "subject": "29fd6bb6b003fe313d4ca2cb99fd643a389cab975c493401936411303cd1aee5",
+  "by": "/root/zh_plan",
+  "mode": "independent",
+  "delegation": {
+    "stage": "plan-review",
+    "subject": "29fd6bb6b003fe313d4ca2cb99fd643a389cab975c493401936411303cd1aee5",
+    "agent_id": "/root/zh_plan",
+    "dispatch_id": "/root/zh_plan",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "xhigh",
+    "rationale": "四項關鍵承諾牽涉實作授權，需分辨新語序的誤拒、相同詞序的誤放及各入口的證據邊界。",
+    "limitation": "依宿主實際派工沿用預設模型，未揭露可核實的模型代號。推理強度依本次派工選定的 xhigh 記錄。"
+  },
+  "verdict": "FAIL",
+  "summary": "兩句原話在正式 7.0.4 的 request 及 reply 都遭誤拒。計畫能驗出這兩條路徑，但把否決條件都當作舊版已符合，漏掉「請把…修好」捷徑已接受計畫書與引文的情況。需補入紅燈與相應的契約。",
+  "derivation": "原話的「請幫我」指明請求，完整 @harness 指明工具，「將…問題」交代對象，「也一起修正」要求執行。對照空決議清單原話，換問題名稱不改意圖。兩句均應從直接輸入及逐字回覆還原，只有更早的十二項指令帶「來」且先說動作。正式 intake.py 與 7.0.4 ZIP 的程式文字相同，舊 via 要求「來」且後接動作或主題，隔離副本才有額外分支。workflow.py 先驗版本與審查，函式須拒絕參考資料和保留語意，通過後才可登錄來源。",
+  "challenges": "三份原始需求及相同文字的 reply 在正式 7.0.4 ZIP 重播，十二項舊例通過，近兩次要求皆誤拒，14 個拒絕對照均被擋下。另在原始碼和正式 ZIP 將「請把問題修好」換成「請把計畫書中的問題修好」及『請把「登入問題修好」列為待討論事項』，函式仍逐字回傳兩句受限文字。只在新分支判斷問題名稱會使既有捷徑繼續誤放。",
+  "limits": "只讀核對 7.0.4 辨識函式與正式 ZIP、已存基準與模型結果、草擬測試、文件及呼叫點。未呼叫 authorize 或 begin，未執行 7.0.5 的產品測試、故障注入或套件重播。布林模型未處理語句切分與發言者身分。",
+  "coverage": {
+    "SRC-1": {
+      "judgment": "核對 L1 的 0 至 32 字元，來源是直接文字，完整保留技能標記及句末的動作。五項分解包含兩個入口和三組既有約束。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正"
+      }
+    },
+    "RULE-01": {
+      "judgment": "直接要求已在需求本文，不能改寫成較短的「請實作」或借用後續回覆取代。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」"
+      }
+    },
+    "RULE-02": {
+      "judgment": "上次實例換成不同問題名稱，仍以「也一起修正」收尾。可用於 reply 重播，已另核對前次原始輸入。",
+      "evidence": {
+        "file": "context.md",
+        "quote": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正"
+      }
+    },
+    "RULE-03": {
+      "judgment": "整句否決須高於動詞比對。報告中的「把…修好」和「將…修正」都能指向計畫書，前者漏測。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制"
+      }
+    },
+    "RULE-04": {
+      "judgment": "來源過濾和技能名稱邊界都必要。完整修正片段若處於待討論引文，也應視作資料。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "借用附件、片段或其他技能的文字授權"
+      }
+    },
+    "RULE-05": {
+      "judgment": "舊例沒有將字，實測 7.0.4 兩入口均接受。新增語序要與帶「來」的前置動詞並存。",
+      "evidence": {
+        "file": "context.md",
+        "quote": "請幫我透過 @harness來修正這12個問題"
+      }
+    },
+    "TECH-1": {
+      "judgment": "核對函式宣告與 workflow.py 的 authorize 呼叫，技術名稱與修改路徑一致。未見需要核定的新業務定義。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/intake.py function implementation_instruction"
+      }
+    },
+    "REQ-1": {
+      "judgment": "request 取自直接輸入片段，另給替代引文必須報錯。舊版 clean 與外圍去空白規則仍適用。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "原始需求保留完整語句。逐字回傳原話"
+      }
+    },
+    "REQ-2": {
+      "judgment": "回覆測試包含大小寫混合的 @Harness、數字與驚嘆號，能辨認錯誤改寫與只比對本次原話的做法。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "後續回覆與相同語序。明確請求可辨識"
+      }
+    },
+    "REQ-3": {
+      "judgment": "只要有明確規劃或保留條件就應拒絕。舊程式會允許「請把待討論的問題修好」，須分清現況與目標。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留意圖限制。拒絕開工"
+      }
+    },
+    "REQ-4": {
+      "judgment": "需分辨直接正文、引用內容與近似技能名稱。現有測試區分附件及相近標記，句中引文仍有缺口。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "隔離來源及標記。上述輸入不產生開工指示"
+      }
+    },
+    "REQ-5": {
+      "judgment": "保護對象是有效舊指令及既有拒絕語句。保留有效「請把問題修好」不需要沿用捷徑全部行為。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "舊句型維持相容。有效指令逐字保留"
+      }
+    },
+    "AC-1": {
+      "judgment": "兩個新入口各自為真且意圖明確，舊值皆假，修正後皆真。四個布林變數的所有組合不能推導真實中文字串，另有測試草案比對原句。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "reproduce 固定算例 2 組，性質測試 16 次"
+      }
+    },
+    "CASE-01": {
+      "judgment": "測試先以 collect 建立需求再以空引文呼叫，期望回傳完整原話，另驗拒絕外加引文。7.0.4 直接讀取本工作資料實測遭拒。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "由 request.json 的直接輸入段落辨識指令"
+      }
+    },
+    "CASE-02": {
+      "judgment": "空決議例作為 reply 的首個輸入應獲原句，舊版實測失敗。另有一併修復、無空白及路徑前綴正例，能防止單字串特判。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "由 reply 傳入完整原句，覆核將或把"
+      }
+    },
+    "MUT-1": {
+      "judgment": "舊句及 reply 都是假，只有 request 成立，省略 request 會回傳假，符合本次原始需求的漏判。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "遺漏直接需求，辨認案例 CASE-01"
+      }
+    },
+    "MUT-2": {
+      "judgment": "把新語序限定為初始輸入會讓後續回覆失效。固定回覆例的錯誤結果為假，和手算相反。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "遺漏後續回覆，辨認案例 CASE-02"
+      }
+    },
+    "AC-2": {
+      "judgment": "手算合格來源、直接動作和無否決才可接受。三個固定值假、假、真一致，但拿 preserve 描述所有把字句的否決，與舊版實測不合。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "preserve 固定算例 3 組，性質測試 8 次"
+      }
+    },
+    "CASE-03": {
+      "judgment": "草案的待討論、計畫書和問句都測到新將字句。若舊捷徑仍優先放行「請把計畫書中的問題修好」，現有測試無從察覺。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "檢查問題名稱、後續文字和整段原始語意"
+      }
+    },
+    "CASE-04": {
+      "judgment": "附件單獨存在或搭配規劃文字都應拒絕，另覆蓋 @harness-old、@harness2 和路徑。引文位於「請把」後時仍缺負例。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "分別檢查正文與引用資料，核對完整技能標記和動詞"
+      }
+    },
+    "CASE-05": {
+      "judgment": "草案把十二項舊例、技能路徑、英文 fix 和僅要求開始執行分開驗證。模型真值只代表有效舊例，拒絕另由測試核對。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "逐句比對既有動詞在前的請求及不明確的反例"
+      }
+    },
+    "MUT-3": {
+      "judgment": "輸入來源和指令皆真，移除否決會誤得真。可辨別漏套限制，尚須在文字層判斷何時有否決。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "略過否決，辨認案例 CASE-03"
+      }
+    },
+    "MUT-4": {
+      "judgment": "含修正詞而來源無效時，若忽略來源就會從假變真。固定值能代表僅附件內有指令的錯誤。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "略過來源，辨認案例 CASE-04"
+      }
+    },
+    "MUT-5": {
+      "judgment": "固定拒絕可以揭露全部有效舊句失效，僅漏某種前綴仍須逐一靠具名相容性斷言攔截。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "完全拒絕舊指令，辨認案例 CASE-05"
+      }
+    },
+    "CLAIM-1": {
+      "judgment": "test_request 比對每句的原文，不能只回傳布林真。再以另一句指示要求覆寫時應拋原始指示錯誤，防止成功後混用來源。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "object-first request lost"
+      }
+    },
+    "CLAIM-2": {
+      "judgment": "test_reply 同時驗兩句原話及其他問題，若把大小寫、分隔或句尾標點正規化後直接回傳，逐字比較會失敗。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "repair reply lost"
+      }
+    },
+    "CLAIM-3": {
+      "judgment": "test_intent 要求原始拒絕訊息且不得回傳字串。只有新路徑被檢驗，舊捷徑的計畫書問題確實能繞過預期否決，見 ZH-PC-1。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "non-command authorized"
+      }
+    },
+    "CLAIM-4": {
+      "judgment": "test_sources 會攔下誤放錯誤技能與用程式碼補動詞，另以實體附件測正文篩選。還需涵蓋把字句內引文被誤解成執行動作。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "invalid source authorized"
+      }
+    },
+    "CLAIM-5": {
+      "judgment": "相容性測試比較舊例的原字串及否決結果。正式版本對十二項的辨識可重現，另有「請開始執行」的負對照。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "legacy instruction lost"
+      }
+    },
+    "FE-1": {
+      "judgment": "輸入已由本機 CLI 交給 Python 判定。擴充套件的版本和說明更新沒有引入新的表單狀態，前端不適用。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沒有畫面元件或前端資料欄位"
+      }
+    },
+    "BE-1": {
+      "judgment": "回傳原文或拋 ValueError 與 authorize 先辨識後登錄的順序相容。須釐清既有「請把…修好」和新分支交集的否決優先序，避免舊匹配先成功。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "動詞在後時限制目標、意圖與句尾"
+      }
+    },
+    "DB-1": {
+      "judgment": "流程沿用來源、引文和版本紀錄，沒有新增持久化欄位。切回舊工具保留現有證據即可，不涉及資料表遷移。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用工作歷史及樣本結構"
+      }
+    },
+    "TASK-1": {
+      "judgment": "單庫先取紅燈再改 intake.py，最後回歸及製作本機 7.0.5 安裝包，路徑含說明及版號。回退安排保留工作紀錄，另需將已見誤放納入改前量測。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "重現兩條指令輸入路徑的漏判，修正辨識、驗證拒絕與相容性"
+      }
+    },
+    "TEST-1": {
+      "judgment": "五個 unittest 方法與斷言逐一相符。基準腳本指定兩個失敗方法及訊息，其他三組要通過。應增加舊版誤放的指定失敗並同步修改基準預期。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "各例符合預期且無跳過"
+      }
+    },
+    "FAULT-1": {
+      "judgment": "移除「將」使 request 首句沒有可辨識的問題分支，應命中 object-first request lost。若仍混用隔離 CLI 補丁就可能失去鑑別力。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "(?:將|把)(?P<issue>"
+      }
+    },
+    "FAULT-2": {
+      "judgment": "只留「一起」時，「請把這兩個問題一併修復。」失去「一併」分支，舊「修好」特例也無法接受，預定回覆斷言可攔截。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "(?:一起|一併)"
+      }
+    },
+    "FAULT-3": {
+      "judgment": "省去 planning_issue 可使問題名稱中的「待討論」誤過。這項故障僅能驗證已有捕捉目標的路徑，不能證明所有舊捷徑都受控。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "direct = not (purpose or planning or planning_issue or hold)"
+      }
+    },
+    "FAULT-4": {
+      "judgment": "吞掉技能尾綴後可把 @harness-old 後方的空格誤作合法分隔。test_sources 應在 invalid source authorized 失敗，還須確認實作中替換點唯一。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "@harness\\\\S*"
+      }
+    },
+    "ARCH-CASES": {
+      "judgment": "五項代表情境涵蓋兩次原話、限制、來源與舊例。驗證版和發布草稿的 Gherkin 步驟一致，JSON 算例的預期值亦一致。另缺舊捷徑由接受改拒絕的代表例。",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」"
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "維護者提出直接要求，開工流程辨別原意。系統與操作者的責任分界仍需保留同版核准，沒有授予附件或其他角色發話權。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "辨識原話或拒絕含糊指令，保留同版審查條件"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "單一本機 Python 容器足以描述工作流程。7.0.4 隔離副本用於操作，產品驗證獨立匯入專案原始碼，封裝檔重播待交付時核查。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "管理本機規劃及驗收憑證"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "CMP-1 對應 BE-1 的 implementation_instruction，LINK-1 覆蓋五項承諾。呼叫端未變，元件應使所有重疊句型在回傳前接受相同否決。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "核對請求、技能名稱與動詞位置，套用整句限制並保留原文"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "ZH-PC-1",
+      "severity": "P1",
+      "blocking": true,
+      "trigger": "直接回覆「請把計畫書中的問題修好」或『請把「登入問題修好」列為待討論事項』時，問題與動詞的順序和新規則重疊。",
+      "evidence": "7.0.4 skills/harness/scripts/intake.py 的 direct 有獨立「請把…修好」分支，實測 implementation_instruction(None, \"reply\", 原句) 對兩例都回傳整句。BE-1 要拒絕計畫、引文和受限意圖，CASE-03 與 CASE-04 卻僅作 preserve。probes/test_chinese_instruction.py 的否定與引文樣本沒有命中這條捷徑。",
+      "impact": "即使五個測試全綠，使用者要求改計畫書或整理引文仍可能通過辨識，令已通過計畫審查的工作取得非預期開工授權。",
+      "resolution": "把「請把…修好」與新分支重疊的受限問題及引文納入共用限制。以實測舊真、新假另列重現案例、具名紅燈與基準，保留「請把問題修好」正對照。補上相應模型和測試後重驗並重審。"
+    }
+  ],
+  "reference_hashes": {
+    "request.json": "710d5e54a44fdb1c7766d98d533fe5509080255f69b59c6fc922fa45109ec978",
+    "verification/ledger.json": "7a6d8970bb67ccf91ec108899d74bcdc2893076e8b06834a8e7caaa1efd2b49b",
+    "context.md": "158b23c30d51a163eb79f421412a312136c10c5541d6931ee230b203e22a8fb6",
+    "GLOSSARY.md": "d281fcb82d489a45097a13cc084c49c2cc03e5b5ed18c38c2c93580c5ee92830",
+    "verification/results.json": "721d14b1bda2cfe27497adb8aaf039ddf363100d4b8b1ce7a8a1fc758aa2980c",
+    "scenarios.feature": "fd557d8bc72156ff2c6dd55d64d830578b3a741cd378fc0e488420ebda158800",
+    "plan.json": "c8770562259ed97c8463ba151f5fa1444fbb971f58f9ad822787f7462bfed25b",
+    "scenarios.json": "86065fac15d355750079c87b91d4e5e74c5520d5ccdd734fbd4c415b73e36352"
+  }
+}

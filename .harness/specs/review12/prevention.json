@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "source": "plan-review/cfde6f903192a23ee90e37e271ad1f05db1cc30b2426168bbb3e2d83ae788512/PC-02",
+      "id": "REG-INTAKE-PLANNING",
+      "kind": "test",
+      "repo": "app",
+      "paths": [
+        "skills/harness/scripts/intake.py"
+      ],
+      "claim": "CLAIM-1",
+      "case": "CASE-01",
+      "check": "TEST-1",
+      "test": "test_evidence_gate.GateEvidence.test_planning",
+      "fault": "FAULT-1"
+    }
+  ]
+}

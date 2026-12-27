@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "source": "plan-review/dfa1240a03bf65ebc6d7de214f229f84d94e5740b08e48a9560951404f42ff2c/ZH-PC-1",
+      "id": "REG-INTAKE-QUOTED-REPAIR",
+      "kind": "test",
+      "repo": "app",
+      "paths": [
+        "skills/harness/scripts/intake.py"
+      ],
+      "claim": "CLAIM-7",
+      "case": "CASE-07",
+      "check": "TEST-1",
+      "test": "test_chinese_instruction.ChineseInstruction.test_quoted_target",
+      "fault": "FAULT-7"
+    }
+  ]
+}

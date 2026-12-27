@@ -360,20 +360,23 @@ def reset():
     VLogic.events = []
     VLogic.calls = []
     VLogic.frames = {}
-    VLogic.fixture_roots = {}
 
 
 builtins.__vlc__ = VLogic
 failed_imports = {}
 for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", encoding="utf-8")):
     reset()
+    # Named trees belong to this case, including both constructor and method.
+    VLogic.fixture_roots = {}
     materialized = args
     stage = "import"
     counts = {}
-    before = compact(args) if config.get("observe") else {}
+    before = {}
     out = {}
     try:
         if config.get("module"):
+            if config.get("observe"):
+                before = compact(materialized)
             stage = "module"
             if CASE_SECONDS:
                 signal.setitimer(signal.ITIMER_REAL, CASE_SECONDS)
@@ -428,6 +431,8 @@ for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", enco
                         positional.extend(tail)
                     named = {k: fixture(v, counts, folder, namespace) for k, v in config.get("kwargs", {}).items()}
                     inspect.signature(func).bind(*positional, **named)
+                    if config.get("observe"):
+                        before = compact(materialized)
                     stage = "call"
                     value = func(*positional, **named)
                     # Call arguments have already been materialized.

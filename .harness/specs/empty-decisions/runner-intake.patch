@@ -1,0 +1,11 @@
+--- a/scripts/intake.py
++++ b/scripts/intake.py
+@@ -340,6 +340,8 @@
+              r"(?:進行|開始|直接|幫我)?\s*)?")
+     direct = re.match(
+         rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}{via}{topic}{action}|"
++        rf"{polite}透過[ \t]*@harness[ \t]+將(?:(?!評估|分析|討論|規劃|說明|估算|建議)[\w -]){{1,60}}"
++        r"問題(?:也)?(?:一起|一併)?(?:修正|修好|修復)[。！]?$|"
+         r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", prose, re.I)
+     # Match a complete skill token before the command. Keep the original
+     # quote for the veto below and for the authorization journal.

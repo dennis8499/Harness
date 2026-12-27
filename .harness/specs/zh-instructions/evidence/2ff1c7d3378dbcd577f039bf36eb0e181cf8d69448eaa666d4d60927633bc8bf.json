@@ -1,0 +1,222 @@
+{
+  "subject": "1ddfa4739ad0b46b74a7ffd43f33efe77759defaac0fd52a2890a8574800d362",
+  "id": "TEST-1",
+  "stage": "final",
+  "lint": {
+    "work": "zh-instructions",
+    "subject": "1ddfa4739ad0b46b74a7ffd43f33efe77759defaac0fd52a2890a8574800d362",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-1": [
+        305
+      ]
+    },
+    "limits": [
+      "app/.github/workflows/harness-70.yml",
+      "app/README.md",
+      "app/dist/SHA256SUMS.txt",
+      "app/dist/harness-example-7.0.5.zip",
+      "app/dist/harness-skill-7.0.5.zip",
+      "app/dist/harness-workflow-7.0.5.vsix",
+      "app/docs/ci-gate-v7.0.yml",
+      "app/docs/replay-v7.0.json",
+      "app/skills/harness/SKILL.md",
+      "app/skills/harness/agents/openai.yaml",
+      "app/vscode-extension/README.md",
+      "app/vscode-extension/package.json"
+    ],
+    "scope": 14,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "4f408593c298d7398262e79662c0f02ea36d9c5ba1c6feed79fc8104b791a496"
+  },
+  "exit": 0,
+  "output_sha256": "ab64f80b9cb82d2e758585188cd9c458e087c39aa2bea2991bdfe06efe66ddb8",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "skills/harness/tests",
+    "-p",
+    "test_chinese_instruction.py",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 7,
+  "passed": 7,
+  "success_match": true,
+  "report_sha256": "a5e230eae1238865281735616e4ce7c8fcfaca116afb2e6c2f0e476cf79e049e",
+  "case_results": {
+    "CASE-01": {
+      "test_chinese_instruction.ChineseInstruction.test_request": "Passed"
+    },
+    "CASE-02": {
+      "test_chinese_instruction.ChineseInstruction.test_reply": "Passed"
+    },
+    "CASE-03": {
+      "test_chinese_instruction.ChineseInstruction.test_intent": "Passed"
+    },
+    "CASE-04": {
+      "test_chinese_instruction.ChineseInstruction.test_sources": "Passed"
+    },
+    "CASE-05": {
+      "test_chinese_instruction.ChineseInstruction.test_legacy": "Passed"
+    },
+    "CASE-06": {
+      "test_chinese_instruction.ChineseInstruction.test_planning_target": "Passed"
+    },
+    "CASE-07": {
+      "test_chinese_instruction.ChineseInstruction.test_quoted_target": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 38,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "eafb5b7d8e1832101632262ab05e42d001492210764af45717604e92b63a3025",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_request"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 47,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "03ab73e04053d1aa42f09840972cb61be54d5aa442d6879733aac55c8d214950",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_reply"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 57,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "f1d6e98f4bdbd62359333e419c8c85b156c59bc4e1d95410d1c667488416de9e",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_intent"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 64,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "45373cc99271909d68fc5bf921b1ecc96b562cf734e1150c993c5948fadb5f74",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_sources"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 86,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "25a01bd042e1606acf8a0bf727bdfc96f451359d7e3b51ab45bd866d7a4ce2b9",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_legacy"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 75,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "b22b6bae26785f826d79003ecbc665f9d183136d38688caa3f9eb9d7a0e57e3e",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_planning_target"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_chinese_instruction.py",
+      "line": 80,
+      "sha256": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+      "quote_hash": "82d28077830aff9a4ad80d53a59c555f95201a304067f4bc62a4c3a83266116e",
+      "tests": [
+        "test_chinese_instruction.ChineseInstruction.test_quoted_target"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-1": {
+      "claim": "CLAIM-1",
+      "test": "test_chinese_instruction.ChineseInstruction.test_request",
+      "fault": "24c169f039393a96475d4833dbb8b47902cb4799b41ffe4489461743a9e34ca1",
+      "result": "PASS",
+      "report_sha256": "46941a0844ad56ae2acd8c6a630ef12f4530f589589d0986d3c77c379496258f",
+      "output_sha256": "2df84d2599ffbfa6bb528dcaa456700cf464d14811cd1ff3b45c53830d09e884",
+      "exit": 1
+    },
+    "FAULT-2": {
+      "claim": "CLAIM-2",
+      "test": "test_chinese_instruction.ChineseInstruction.test_reply",
+      "fault": "3f6fcc53f41238d1daa9ae9a207aa21d0c609356b6cb65be518308fbdf198b65",
+      "result": "PASS",
+      "report_sha256": "d2ea17d48362a38218c2191462c3bc4afa199ea6a095d5e604abd89ce0c52b8a",
+      "output_sha256": "e3016976fbd181894b83b00937e01986830c8ad4409dc3b156c8c292108365a3",
+      "exit": 1
+    },
+    "FAULT-3": {
+      "claim": "CLAIM-3",
+      "test": "test_chinese_instruction.ChineseInstruction.test_intent",
+      "fault": "4d9d01710005ccabd3cec5e62f5d9d1f92403191ec7d81fcd46d95dd2e81c50e",
+      "result": "PASS",
+      "report_sha256": "1859eeff98472a890f589e8b96c4a48eb8541b1178feb3ba4f4bc5951b526e84",
+      "output_sha256": "27bbdbd25005ae7bd87641392836bd6505ed29b66fc5a1d32a346fc6a6b401f9",
+      "exit": 1
+    },
+    "FAULT-4": {
+      "claim": "CLAIM-4",
+      "test": "test_chinese_instruction.ChineseInstruction.test_sources",
+      "fault": "2327ce55fca3f9a7452545566ebb1c32c49da6dae78d0bbd6a8d4cfd40770ef1",
+      "result": "PASS",
+      "report_sha256": "45fc93c32285962c194a8a3679b88bb490aa19b420c44f07c0eef56990ac6f3e",
+      "output_sha256": "6f396a5383fce175d05f5695bf6f44a6b854f9f2e716afbfacd8948919eec6f7",
+      "exit": 1
+    },
+    "FAULT-6": {
+      "claim": "CLAIM-6",
+      "test": "test_chinese_instruction.ChineseInstruction.test_planning_target",
+      "fault": "16a4fa14525c36a1d7fad05206edfd7a508f620d41a0e45dc303037c1eec7650",
+      "result": "PASS",
+      "report_sha256": "1859eeff98472a890f589e8b96c4a48eb8541b1178feb3ba4f4bc5951b526e84",
+      "output_sha256": "534dc436000d4243b0c17f903b56b2d3353a8aea798254907ac644b251cdae46",
+      "exit": 1
+    },
+    "FAULT-7": {
+      "claim": "CLAIM-7",
+      "test": "test_chinese_instruction.ChineseInstruction.test_quoted_target",
+      "fault": "7da27a4a7518ce7c9baa8ec5b7b2967600e5b3fdf7837a76139f9371f85fe0f7",
+      "result": "PASS",
+      "report_sha256": "4d484b70e96932a2b79de6db213519a03d1cb7303a8ae5839012ad147a0c1dcb",
+      "output_sha256": "6efba830d1acf6b67d72f6b74babfc7cd05ce5798c46557697823486bd5593cc",
+      "exit": 1
+    }
+  },
+  "control_sha256": "a5e230eae1238865281735616e4ce7c8fcfaca116afb2e6c2f0e476cf79e049e"
+}

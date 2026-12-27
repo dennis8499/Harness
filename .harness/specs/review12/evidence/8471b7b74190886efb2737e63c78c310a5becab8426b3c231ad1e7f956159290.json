@@ -1,0 +1,147 @@
+{
+  "subject": "ee2e86861db756e5a279984effbf2de1a6351da9ec0dbc7af15da7c5c0280041",
+  "id": "TEST-1",
+  "stage": "green",
+  "lint": {
+    "work": "review12",
+    "subject": "ee2e86861db756e5a279984effbf2de1a6351da9ec0dbc7af15da7c5c0280041",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-6": [
+        67
+      ],
+      "BE-1": [
+        305
+      ],
+      "BE-2": [
+        37
+      ],
+      "BE-4": [
+        145
+      ],
+      "BE-7": [
+        218
+      ],
+      "BE-5": [
+        35
+      ],
+      "BE-9": [
+        359
+      ],
+      "BE-8": [
+        142
+      ],
+      "BE-3": [
+        118
+      ]
+    },
+    "limits": [
+      "app/.github/workflows/harness-70.yml",
+      "app/README.md",
+      "app/dist/SHA256SUMS.txt",
+      "app/dist/harness-example-7.0.3.zip",
+      "app/dist/harness-skill-7.0.3.zip",
+      "app/dist/harness-workflow-7.0.3.vsix",
+      "app/dist/verify-code-logic-2.3.2.sha256",
+      "app/dist/verify-code-logic-2.3.2.zip",
+      "app/docs/ci-gate-v7.0.yml",
+      "app/docs/replay-v7.0.json",
+      "app/docs/verify-code-logic.md",
+      "app/skills/harness/SKILL.md",
+      "app/skills/harness/agents/openai.yaml",
+      "app/vscode-extension/README.md",
+      "app/vscode-extension/package.json"
+    ],
+    "scope": 27,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "9be88c943eaa660ff43ca86e7bb50aa2ad80f73509fa248487c73cf4c5bcefbb"
+  },
+  "exit": 0,
+  "output_sha256": "de5d2aee84ac996368e830a7a3c3d9f094db6fd6f10bf36f84fbacebae690461",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "skills/harness/tests",
+    "-p",
+    "test_evidence_gate.py",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 4,
+  "passed": 4,
+  "success_match": true,
+  "report_sha256": "d174151f5c47c6cb4a1ba4fe0236df7cc3e92373afc663df5b895b8ca936eac7",
+  "case_results": {
+    "CASE-01": {
+      "test_evidence_gate.GateEvidence.test_planning": "Passed"
+    },
+    "CASE-02": {
+      "test_evidence_gate.GateEvidence.test_renamed_case": "Passed"
+    },
+    "CASE-07": {
+      "test_evidence_gate.GateEvidence.test_portable_receipt": "Passed"
+    },
+    "CASE-13": {
+      "test_evidence_gate.GateEvidence.test_direct": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 33,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "9e374aeebd4b2cd386f443f9a3f1bc069f80f096771a716ff118ddddd700402b",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_planning"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 49,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "65d3154e22602c4103a0ada7b67859e2f8d1aaf97c3156e6f8351928526cb29c",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_renamed_case"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 86,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "906dd63d29a35fee4f9b6884929979977ee6bb2472b1350251362ff27780d368",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_portable_receipt"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 37,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "96d62fb78f3a7e23a45f208faa97ceed44c7b179f4220ab887e37c37cfc09498",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_direct"
+      ],
+      "claims": [
+        "CLAIM-13"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "version": 7,
+  "authors": [
+    "/root"
+  ],
+  "request": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+  "source_map": [
+    {
+      "id": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "req": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3",
+        "REQ-4",
+        "REQ-5",
+        "REQ-6",
+        "REQ-7"
+      ]
+    }
+  ],
+  "audience": "使用 Harness 開工的專案維護者",
+  "outcome": "辨識明確要求將某個問題一起修正的中文指令，正確保留原話及來源。",
+  "non_goals": "不變更審查、開工版本或原話來源的要求。不擴展至任意自然語言、資料表或線上發行。",
+  "interfaces": "沿用 authorize 的 request 與 reply 入口，驗證後寫入原話和既有版本紀錄。",
+  "risks": "過度寬鬆的詞序匹配可能使附件、討論或暫緩指示被誤解為開工。",
+  "rollback": "發現漏判或誤放時停用新安裝包，切回上版工具複核，保留工作紀錄與證據。",
+  "repos": [
+    {
+      "id": "app",
+      "path": ".",
+      "mode": "change",
+      "impact": "中文指令辨識、開工紀錄與安裝包",
+      "baseline": {
+        "kind": "local",
+        "method": "用 7.0.4 的七個具名案例確認兩條明確指令誤拒，兩組受限舊句型誤收，三組對照正常。",
+        "argv": [
+          "{python}",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          ".harness/specs/zh-instructions/probes/baseline.py"
+        ],
+        "count": "Measured (\\d+) cases",
+        "minimum": 7,
+        "success": "with four instruction regressions",
+        "timeout": 60
+      }
+    }
+  ],
+  "summary_cases": [
+    "CASE-01",
+    "CASE-02",
+    "CASE-03",
+    "CASE-04",
+    "CASE-05",
+    "CASE-06",
+    "CASE-07"
+  ],
+  "architecture": {
+    "system": {
+      "name": "Harness 開工流程",
+      "responsibility": "核對來源和原話，接受使用者明確的實作指令。"
+    },
+    "actors": [
+      {
+        "id": "ACT-1",
+        "kind": "person",
+        "name": "專案維護者",
+        "responsibility": "提供指令和驗證規格，查核回報。"
+      }
+    ],
+    "containers": [
+      {
+        "id": "CTR-1",
+        "name": "Harness",
+        "technology": "Python 3.11–3.14",
+        "responsibility": "管理本機規劃及驗收憑證"
+      }
+    ],
+    "components": [
+      {
+        "id": "CMP-1",
+        "container": "CTR-1",
+        "name": "中文指令辨識",
+        "responsibility": "核對請求、技能名稱與動詞位置，套用整句限制並保留原文。",
+        "designs": [
+          "BE-1"
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "LINK-1",
+        "from": "ACT-1",
+        "to": "CMP-1",
+        "label": "輸入直接開工請求",
+        "protocol": "本機 Python 工作流程",
+        "claims": [
+          "CLAIM-1",
+          "CLAIM-2",
+          "CLAIM-3",
+          "CLAIM-4",
+          "CLAIM-5",
+          "CLAIM-6",
+          "CLAIM-7"
+        ],
+        "purpose": "辨識原話或拒絕含糊指令，保留同版審查條件。"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "TASK-1",
+      "repo": "app",
+      "action": "重現兩條指令輸入路徑的漏判，修正辨識、驗證拒絕與相容性，更新說明和安裝包。",
+      "deliverable": "Harness 原始碼、具名回歸及版本化安裝包。",
+      "paths": [
+        "skills/harness/scripts/intake.py",
+        "skills/harness/tests/test_chinese_instruction.py",
+        "vscode-extension/README.md",
+        "vscode-extension/package.json",
+        "README.md",
+        "skills/harness/agents/openai.yaml",
+        "skills/harness/SKILL.md",
+        "docs/ci-gate-v7.0.yml",
+        "docs/replay-v7.0.json",
+        "dist/SHA256SUMS.txt",
+        "dist/harness-workflow-7.0.5.vsix",
+        "dist/harness-skill-7.0.5.zip",
+        "dist/harness-example-7.0.5.zip",
+        ".github/workflows/harness-70.yml"
+      ],
+      "depends": [],
+      "ac": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3",
+        "CLAIM-4",
+        "CLAIM-5",
+        "CLAIM-6",
+        "CLAIM-7"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "TEST-1",
+      "repo": "app",
+      "kind": "auto",
+      "ac": [
+        "AC-1",
+        "AC-2",
+        "AC-3"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07"
+      ],
+      "report": "unittest",
+      "case_tests": {
+        "CASE-01": [
+          "test_chinese_instruction.ChineseInstruction.test_request"
+        ],
+        "CASE-02": [
+          "test_chinese_instruction.ChineseInstruction.test_reply"
+        ],
+        "CASE-03": [
+          "test_chinese_instruction.ChineseInstruction.test_intent"
+        ],
+        "CASE-04": [
+          "test_chinese_instruction.ChineseInstruction.test_sources"
+        ],
+        "CASE-05": [
+          "test_chinese_instruction.ChineseInstruction.test_legacy"
+        ],
+        "CASE-06": [
+          "test_chinese_instruction.ChineseInstruction.test_planning_target"
+        ],
+        "CASE-07": [
+          "test_chinese_instruction.ChineseInstruction.test_quoted_target"
+        ]
+      },
+      "method": "用隔離 Python 執行具名案例，分別檢查兩條輸入路徑的原始引文、授權限制和相容性。",
+      "threshold": "各例符合預期且無跳過",
+      "evidence": "具名 unittest 測試結果、輸出摘要與斷言雜湊",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "skills/harness/tests",
+        "-p",
+        "test_chinese_instruction.py",
+        "-v"
+      ],
+      "count": "Ran (\\d+) tests?",
+      "minimum": 7,
+      "success": "(?m)^OK\\s*$",
+      "timeout": 240,
+      "assertions": [
+        {
+          "claims": [
+            "CLAIM-1"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_request"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertEqual(self.instruction(), text, \"object-first request lost\")",
+          "observe": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+          "failure": "object-first request lost"
+        },
+        {
+          "claims": [
+            "CLAIM-2"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_reply"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertEqual(self.instruction(text), text, \"repair reply lost\")",
+          "observe": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+          "failure": "repair reply lost"
+        },
+        {
+          "claims": [
+            "CLAIM-3"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_intent"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertIsNone(self.instruction(text), \"non-command authorized\")",
+          "observe": "拒絕開工，保留原本的規劃終點",
+          "failure": "non-command authorized"
+        },
+        {
+          "claims": [
+            "CLAIM-4"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_sources"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertIsNone(self.instruction(text), \"invalid source authorized\")",
+          "observe": "上述輸入不產生開工指示",
+          "failure": "invalid source authorized"
+        },
+        {
+          "claims": [
+            "CLAIM-5"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_legacy"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertEqual(self.instruction(text), text, \"legacy instruction lost\")",
+          "observe": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+          "failure": "legacy instruction lost"
+        },
+        {
+          "claims": [
+            "CLAIM-6"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_planning_target"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertIsNone(self.instruction(text), \"planning target authorized\")",
+          "observe": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+          "failure": "planning target authorized"
+        },
+        {
+          "claims": [
+            "CLAIM-7"
+          ],
+          "tests": [
+            "test_chinese_instruction.ChineseInstruction.test_quoted_target"
+          ],
+          "path": "skills/harness/tests/test_chinese_instruction.py",
+          "quote": "self.assertIsNone(self.instruction(text), \"quoted target authorized\")",
+          "observe": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+          "failure": "quoted target authorized"
+        }
+      ],
+      "faults": [
+        {
+          "id": "FAULT-1",
+          "claim": "CLAIM-1",
+          "test": "test_chinese_instruction.ChineseInstruction.test_request",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "(?:將|把)(?P<issue>",
+          "new": "(?:把)(?P<issue>",
+          "message": "object-first request lost"
+        },
+        {
+          "id": "FAULT-2",
+          "claim": "CLAIM-2",
+          "test": "test_chinese_instruction.ChineseInstruction.test_reply",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "(?:一起|一併)",
+          "new": "(?:一起)",
+          "message": "repair reply lost"
+        },
+        {
+          "id": "FAULT-3",
+          "claim": "CLAIM-3",
+          "test": "test_chinese_instruction.ChineseInstruction.test_intent",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "direct = not (purpose or planning or planning_issue or hold)",
+          "new": "direct = not (purpose or planning or hold)",
+          "message": "non-command authorized"
+        },
+        {
+          "id": "FAULT-4",
+          "claim": "CLAIM-4",
+          "test": "test_chinese_instruction.ChineseInstruction.test_sources",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "@harness(?:[ \\t]*來",
+          "new": "@harness\\S*(?:[ \\t]*來",
+          "message": "invalid source authorized"
+        },
+        {
+          "id": "FAULT-6",
+          "claim": "CLAIM-6",
+          "test": "test_chinese_instruction.ChineseInstruction.test_planning_target",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "計[畫劃]|規格|草稿|未確認",
+          "new": "規格|草稿|未確認",
+          "message": "planning target authorized"
+        },
+        {
+          "id": "FAULT-7",
+          "claim": "CLAIM-7",
+          "test": "test_chinese_instruction.ChineseInstruction.test_quoted_target",
+          "path": "skills/harness/scripts/intake.py",
+          "old": "r\"請把(?P<issue>[\\w \\t./\\\\-]{1,80}?)修好(?=[，,。！!]|並|再|然後|之?後|\\Z)\"",
+          "new": "r\"請把(?P<issue>[^，。！？\\n]{1,80})修好\"",
+          "message": "quoted target authorized"
+        }
+      ]
+    }
+  ],
+  "guard_version": 1,
+  "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee"
+}

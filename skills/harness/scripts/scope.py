@@ -39,11 +39,32 @@ def remaining(work, items, events):
     from delivery import archived
     if not items:
         return []
-    seen = set()
+    cases, checks, claims, acceptance = set(), set(), set(), set()
+    frozen = None
+    mappings = {}
+
+    def claim_map(version):
+        if version is None:
+            return {}
+        if version not in mappings:
+            ledger = archived(work, version)["ledger"]
+            mappings[version] = {r["id"]: r["ac"] for r in ledger["claims"]}
+        return mappings[version]
+
     for event in events:
-        if event["event"] == "check" and "stage" not in event:
-            seen.update(r["case"] for r in archived(work,event["proof"])["observations"])
-    return [item for item in items.values() if item["case"] not in seen]
+        if event["event"] == "plan":
+            frozen = event["frozen"]
+        elif event["event"] == "check" and "stage" not in event:
+            checks.add(event["check"])
+            for row in archived(work, event["proof"])["observations"]:
+                cases.add(row["case"])
+                claims.add(row["claim"])
+                acceptance.add(claim_map(frozen).get(row["claim"]))
+    # Either the original acceptance ID or a retained claim can survive a replan.
+    if claims:
+        acceptance.update(ac for key, ac in claim_map(frozen).items() if key in claims)
+    return [item for item in items.values() if item["case"] not in cases
+            and item["check"] not in checks and item["ac"] not in acceptance]
 
 
 def describe(items):

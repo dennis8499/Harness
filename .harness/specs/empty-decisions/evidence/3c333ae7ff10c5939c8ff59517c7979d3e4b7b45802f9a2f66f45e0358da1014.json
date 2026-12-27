@@ -1,0 +1,36 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "用四個具名情境檢查工作區 7.0.3，確認只有合法替代證據被誤拒。",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      ".harness/specs/empty-decisions/probes/baseline.py"
+    ],
+    "count": "Measured (\\d+) cases",
+    "minimum": 4,
+    "success": "with one empty-list regression",
+    "timeout": 60
+  },
+  "revision": "e2929528c62d8c488429b1992cb18569c32ddc06fb7891dd1227a20d5bb5586b",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "c6ee4de924f0540866ec7200789a818eb49fc3006955fdb47f8fc26d57381a92",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    ".harness/specs/empty-decisions/probes/baseline.py"
+  ],
+  "result": "PASS",
+  "count": 4,
+  "success_match": true,
+  "observed": [
+    "with one empty-list regression",
+    "Measured 4 cases"
+  ],
+  "time": "2026-12-27T08:24:34.391309+00:00"
+}

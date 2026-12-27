@@ -1,0 +1,364 @@
+{
+  "version": 7,
+  "kind": "bugfix",
+  "title": "修正空決議清單造成的替代實測誤拒",
+  "goal": "修復空決議清單造成的測試保護誤拒。",
+  "current": "Harness 7.0.3 在核對具名替代證據前呼叫 rows，空清單被拒。",
+  "scope": "只改測試保護的決議索引、新增回歸測試及同步本機 7.0.4 安裝包。",
+  "design": "只有合法空陣列建立空索引，其他輸入沿用原有驗證。",
+  "limits": "布林模型描述驗證規則。收據、回答與欄位型別另用真實檔案和產品驗證。",
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-1",
+        "name": "validate",
+        "role": "function",
+        "owner": "skills/harness/scripts/test_protection.py",
+        "source": "../../../skills/harness/scripts/test_protection.py",
+        "quote": "def validate("
+      }
+    ],
+    "none": "本次修正工作流程內部對清單與審查收據的核對，沒有新增業務名詞、API 或資料欄位。"
+  },
+  "sources": [
+    "request.json",
+    "evidence/baseline-app.json",
+    "context.md",
+    "probes/baseline.py",
+    "probes/test_empty_decisions.py",
+    "runner-intake.patch",
+    "../review12/runner-protection.patch",
+    "../../../skills/harness/scripts/workspace.py",
+    "../../../skills/harness/scripts/test_protection.py"
+  ],
+  "decisions": [],
+  "questions": [],
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "決議為空陣列，具名測試、引文及封存的通過收據一致",
+      "then": "接受有效的替代證據",
+      "forbidden": "在查驗收據前以 decisions 不可空白 拒絕"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "空決議搭配缺少說明、錯測試、錯引文、失敗結果或缺少收據",
+      "then": "每種無效證據都遭拒",
+      "forbidden": "空決議讓無效證據過關"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "沒有決議或決議缺原始回答、引文或正確依據",
+      "then": "未核定或原話不符一律拒絕，正式對應的核定才可移除",
+      "forbidden": "跳過移除授權核對"
+    },
+    {
+      "id": "RULE-04",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將額外發現的空決議清單問題也一起修正",
+      "claims": [
+        "CLAIM-4"
+      ],
+      "when": "決議欄位遺失、空值、格式錯誤、缺少 ID 或編號重複",
+      "then": "拒絕不合法的決議資料，保留非空決議與通用必填檢查",
+      "forbidden": "把錯誤輸入視為合法空陣列"
+    }
+  ],
+  "probes": [],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "容許沒有移除決議的替代實測。接受有效的替代證據",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-2",
+      "text": "缺件仍然拒絕。每種無效證據都遭拒",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-3",
+      "text": "移除仍須有核定。未核定或原話不符一律拒絕，正式對應的核定才可移除",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-4",
+      "text": "錯誤格式不能當成空清單。拒絕不合法的決議資料，保留非空決議與通用必填檢查",
+      "source": "SRC-1"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "replacement",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷replacement",
+      "then": "決議陣列可以是空的，替代證據仍須具名對應且實測通過",
+      "basis": "依原審查情境獨立判斷 決議陣列可以是空的，替代證據仍須具名對應且實測通過。模型參數依序為 has_decision linked passed",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-01",
+          "title": "容許沒有移除決議的替代實測",
+          "given": "決議為空陣列，具名測試、引文及封存的通過收據一致",
+          "when": "審查有測試保護提示的工作",
+          "then": "接受有效的替代證據",
+          "args": [
+            false,
+            true,
+            true
+          ],
+          "expect": true,
+          "risk": "在查驗收據前以 decisions 不可空白 拒絕",
+          "before": false
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "wrong_replacement",
+          "risk": "要求替代測試必須另有移除決議"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-2",
+        "REQ-3",
+        "REQ-4"
+      ],
+      "role": "preserve",
+      "baseline": "evidence/baseline-app.json",
+      "check": "controls",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷controls",
+      "then": "合法清單及所選審查路徑的有效憑證缺一不可",
+      "basis": "依原審查情境獨立判斷 合法清單及所選審查路徑的有效憑證缺一不可。模型參數依序為 valid removal backed",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-02",
+          "title": "缺件仍然拒絕",
+          "given": "空決議搭配缺少說明、錯測試、錯引文、失敗結果或缺少收據",
+          "when": "核對具名替代證據與收據",
+          "then": "每種無效證據都遭拒",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": false,
+          "risk": "空決議讓無效證據過關"
+        },
+        {
+          "id": "CASE-03",
+          "title": "移除仍須有核定",
+          "given": "沒有決議或決議缺原始回答、引文或正確依據",
+          "when": "對照核定回答及 scope 決議",
+          "then": "未核定或原話不符一律拒絕，正式對應的核定才可移除",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": false,
+          "risk": "跳過移除授權核對"
+        },
+        {
+          "id": "CASE-04",
+          "title": "錯誤格式不能當成空清單",
+          "given": "決議欄位遺失、空值、格式錯誤、缺少 ID 或編號重複",
+          "when": "在有測試保護提示時解析決議索引",
+          "then": "拒絕不合法的決議資料，保留非空決議與通用必填檢查",
+          "args": [
+            false,
+            false,
+            true
+          ],
+          "expect": false,
+          "risk": "把錯誤輸入視為合法空陣列"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-2",
+          "function": "wrong_controls",
+          "risk": "只查清單結構而不核對所選路徑"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "決議為空陣列，具名測試、引文及封存的通過收據一致",
+      "then": "接受有效的替代證據",
+      "forbidden": "在查驗收據前以 decisions 不可空白 拒絕",
+      "method": "審查有測試保護提示的工作",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-2",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "空決議搭配缺少說明、錯測試、錯引文、失敗結果或缺少收據",
+      "then": "每種無效證據都遭拒",
+      "forbidden": "空決議讓無效證據過關",
+      "method": "核對具名替代證據與收據",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "沒有決議或決議缺原始回答、引文或正確依據",
+      "then": "未核定或原話不符一律拒絕，正式對應的核定才可移除",
+      "forbidden": "跳過移除授權核對",
+      "method": "對照核定回答及 scope 決議",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-4",
+      "ac": "AC-2",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "決議欄位遺失、空值、格式錯誤、缺少 ID 或編號重複",
+      "then": "拒絕不合法的決議資料，保留非空決議與通用必填檢查",
+      "forbidden": "把錯誤輸入視為合法空陣列",
+      "method": "在有測試保護提示時解析決議索引",
+      "risk": "standard"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "name": "無介面改動",
+        "mode": "na",
+        "reason": "僅變更本機驗證命令的內部判定，沒有畫面元件或前端資料欄位。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "容許沒有移除決議的替代實測",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/test_protection.py",
+        "symbol": "validate",
+        "ac": [
+          "AC-1",
+          "AC-2"
+        ],
+        "reason": "只有明確空陣列可建立空決議索引。非空決議沿用 rows，逐項核對替代實測或已核定移除決議。",
+        "fields": [],
+        "endpoint": "test_protection.py 的 validate",
+        "request": "決議為空陣列，具名測試、引文及封存的通過收據一致，空決議搭配缺少說明、錯測試、錯引文、失敗結果或缺少收據，沒有決議或決議缺原始回答、引文或正確依據，決議欄位遺失、空值、格式錯誤、缺少 ID 或編號重複",
+        "response": "接受有效的替代證據，每種無效證據都遭拒，未核定或原話不符一律拒絕，正式對應的核定才可移除，拒絕不合法的決議資料，保留非空決議與通用必填檢查",
+        "logic": "只有明確空陣列可建立空決議索引。非空決議沿用 rows，逐項核對替代實測或已核定移除決議。",
+        "access": "本機檢查",
+        "errors": "防止在查驗收據前以 decisions 不可空白 拒絕、空決議讓無效證據過關、跳過移除授權核對、把錯誤輸入視為合法空陣列",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "errors": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-1"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "name": "無資料表異動",
+        "mode": "na",
+        "reason": "沿用工作歷史及樣本結構，沒有新增或變更資料表、索引及欄位。"
+      }
+    ]
+  }
+}

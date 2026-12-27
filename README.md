@@ -1,8 +1,8 @@
-# Harness 7.0.2
+# Harness 7.0.5
 
 從使用者原話與需求書探索規則，核定業務詞彙並雙向對帳。先用實跑的驗證案例產生 Gherkin，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。
 
-**下載 7.0.2**　[VSIX](dist/harness-workflow-7.0.2.vsix) · [獨立 Skill](dist/harness-skill-7.0.2.zip) · [五組練習與參考實作](dist/harness-example-7.0.2.zip) · [SHA-256](dist/SHA256SUMS.txt) · [驗證紀錄](docs/verification-v7.0.2.md)
+**下載 7.0.5**　[VSIX](dist/harness-workflow-7.0.5.vsix) · [獨立 Skill](dist/harness-skill-7.0.5.zip) · [五組練習與參考實作](dist/harness-example-7.0.5.zip) · [SHA-256](dist/SHA256SUMS.txt) · [7.0.2 驗證紀錄](docs/verification-v7.0.2.md)
 
 [情境與架構規格](skills/harness/references/architecture.md) · [會員改名導讀](docs/architecture-example.md) · [完整計畫](docs/example-v7.0/PLAN.md) · [C4 追溯報告](docs/example-v7.0/TRACEABILITY.md)
 
@@ -21,6 +21,8 @@
 ## 怎麼使用 7.0
 
 說「幫我產生計畫書」就會以第 06 階段審查通過為終點。Agent 依據現有資料補齊可處理的缺件，只有需要決策或無法取得必要證據才請你介入。業務詞和別名可一次確認，技術名稱由 Agent 查證。既有核定項目在內容不變時沿用。詳見[規劃續作與 UAT 對照](skills/harness/references/planning-recovery.md)。
+
+需要直接修正時，可以說「請幫我透過 @harness 將登入問題也一起修正」或「請幫我透過 @harness 來修正登入問題」。計畫審查通過後，Harness 才能依原話登錄開工指示。問句、暫緩要求和附件中的範例不會授權開工。
 
 7.0 使用 v7 計畫與需求帳。6.x 工作保留原件，請用原版續作，或另建工作重驗。匯入時 SQL 與 XLSX 僅供工作區參考，系統記錄檔案版本，內容另由 Agent 核對。
 

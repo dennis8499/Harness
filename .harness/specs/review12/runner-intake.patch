@@ -1,0 +1,32 @@
+--- a/scripts/intake.py
++++ b/scripts/intake.py
+@@ -332,13 +332,14 @@
+     quote = re.sub(inline, lambda m:m[1].replace("?","").replace("？",""), quote).strip()
+     # Conservative language guard. The CLI cannot authenticate the speaker.
+     polite = r"請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
++    via = r"(?:透過[ \t]*@harness[ \t]*來[ \t]*)?"
+     action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
+     # A reference can qualify a command, but cannot swallow the actual request verb.
+     topic = (r"(?:(?:依|按|照|根據|針對)(?:(?!估算|預估|評估|分析|討論|規劃|說明|研究|檢視|審查)"
+              r"[\w \t-]){0,76}?(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)[ \t]*"
+              r"(?:進行|開始|直接|幫我)?\s*)?")
+     direct = re.match(
+-        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}{topic}{action}|"
++        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}{via}{topic}{action}|"
+         r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", prose, re.I)
+     # Match a complete skill token before the command. Keep the original
+     # quote for the veto below and for the authorization journal.
+@@ -359,7 +360,12 @@
+         hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
+                          r"前[，, \t]*(?:請)?(?:先|評估|分析|檢查|確認|規劃)|"
+                          rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
+-        direct = not (purpose or hold)
++        # A nominalized action or a prerequisite is not itself an instruction.
++        planning = re.match(
++            r"(?:的?(?:方式|方法|做法|策略|方案|成本|工時|所需|可行性|時程|風險)"
++            r"[^，,。！？\n]{0,80}?(?:提出|提供|給出|進行|做|分析|評估|建議|討論|說明)|"
++            r"之?前(?:先|請|列出|提出|提供|給出|進行|做|比較|討論|說明|檢視|審查))", tail)
++        direct = not (purpose or planning or hold)
+     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
+                          r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
+                          r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)

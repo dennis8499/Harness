@@ -332,22 +332,47 @@ def implementation_instruction(work, source, quote):
     quote = re.sub(inline, lambda m:m[1].replace("?","").replace("？",""), quote).strip()
     # Conservative language guard. The CLI cannot authenticate the speaker.
     polite = r"請(?:先|直接|繼續|接著|立即|現在|幫我|協助|開始|進行)*"
+    prefix = r"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?"
+    via = r"(?:透過[ \t]*@harness(?:[ \t]*來[ \t]*|[ \t]*(?=[將把])))?"
     action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
     # A reference can qualify a command, but cannot swallow the actual request verb.
     topic = (r"(?:(?:依|按|照|根據|針對)(?:(?!估算|預估|評估|分析|討論|規劃|說明|研究|檢視|審查)"
              r"[\w \t-]){0,76}?(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)[ \t]*"
              r"(?:進行|開始|直接|幫我)?\s*)?")
+    # In 「將登入問題也一起修正」 the verb ends the instruction. Do not
+    # consume a trailing question, condition or description of the action.
+    repair = (r"(?:將|把)(?P<issue>[\w \t-]{0,76}問題)[ \t]*(?:也[ \t]*)?"
+              r"(?:(?:一起|一併)[ \t]*)?(?:修正|修好|修復)[。！!]?\Z")
+    command = rf"(?:{topic}{action}|{repair})"
     direct = re.match(
-        rf"(?:\$harness\s+)?(?:已切換到執行模式[，,。]\s*)?(?:{polite}{topic}{action}|"
-        r"請把[^，。！？\n]{1,80}修好|please\s+(?:implement|fix|refactor)\b)", prose, re.I)
+        rf"{prefix}(?:{polite}{via}{command}|"
+        r"please\s+(?:implement|fix|refactor)\b)", prose, re.I)
+    if not direct:
+        # Without 「來」 a leading repair verb must introduce a complete issue,
+        # not a longer phrase such as 「修正登入問題的方法列成計畫」.
+        direct = re.match(rf"{prefix}{polite}透過[ \t]*@harness[ \t]+(?:修正|修好|修復)"
+                          r"(?P<issue>[\w \t-]{0,76}問題)[。！!]?\Z", prose, re.I)
     # Match a complete skill token before the command. Keep the original
     # quote for the veto below and for the authorization journal.
     if not direct:
         path = r"@skills[\\/]harness[\\/]?(?:[ \t]*[，,][ \t]*|[ \t]+)"
         direct = re.match(
-            rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){topic}{action}",
+            rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){command}",
             prose, re.I)
+    if not direct:
+        # Keep 「請把這個 bug 修好」 and direct follow-up actions. The verb
+        # must belong to the request, not to quoted text or a longer noun.
+        prose = re.sub(r"修好[ \t]+", "修好", prose)
+        direct = re.match(prefix + r"請把(?P<issue>[\w \t./\\-]{1,80}?)修好(?=[，,。！!]|並|再|然後|之?後|\Z)",
+                          prose, re.I)
     if direct:
+        issue = direct["issue"]
+        approval = r"(?:確認|核准|批准|同意|審核|核可|授權)"
+        planning_issue = issue and (
+            not issue.strip()
+            or re.search(r"估算|預估|評估|分析|討論|規劃|說明|建議|計[畫劃]|規格|草稿|未確認|範例|示例", issue)
+            or re.search(rf"{approval}之?後", issue)
+            or re.search(r"PLAN\.md(?![a-z0-9_])", quote, re.I))
         # Distinguish 「實作前的評估」 from objects such as 「前端」 and 「前四項」.
         tail = prose[direct.end():].lstrip()
         # A request to discuss how to implement, or estimate the work, is still planning.
@@ -356,10 +381,18 @@ def implementation_instruction(work, source, quote):
                            r"之?前(?:的|先|[，,]|準備|評估|分析|規劃)|"
                            r"的?(?:計[畫劃]|規劃|評估|可行性|分析)|"
                            r"[^，,。！？\n]{0,80}前(?:置|的)?(?:進行|做)?(?:風險|可行性)?(?:評估|分析|規劃)", tail)
+        # A later clause can defer the whole request, e.g. 「，等主管同意後再開工」.
         hold = re.search(r"請問|是否|能否|可否|[嗎呢][。！]?$|暫緩|暫不|先不|先別|不要|不必|"
-                         r"前[，, \t]*(?:請)?(?:先|評估|分析|檢查|確認|規劃)|"
+                         rf"(?:等待?|待|需)(?:先)?{approval}|{approval}(?:之?後)?(?:再|才|方)|"
+                         r"(?:先|僅|只)(?:做|進行|要)?(?:評估|討論|規劃|分析|計[畫劃])|"
+                         r"前[，, \t]*(?:請)?(?:先|再?(?:評估|分析|檢查|確認|規劃|討論))|"
                          rf"(?:勿|別|不|不用|無須|不得|未)(?:進行)?{action}", quote)
-        direct = not (purpose or hold)
+        # A nominalized action or a prerequisite is not itself an instruction.
+        planning = re.match(
+            r"(?:的?(?:方式|方法|做法|策略|方案|成本|工時|所需|可行性|時程|風險)"
+            r"[^。！？\n]{0,80}?(?:提出|提供|給出|進行|做個?|列出|(?:分析|評估|建議|討論|說明)(?!功能|模組|工具))|"
+            r"之?後的|之?前(?:先|請|列出|提出|提供|給出|進行|做|比較|討論|說明|檢視|審查))", tail)
+        direct = not (purpose or planning or planning_issue or hold)
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
                          r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
                          r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)

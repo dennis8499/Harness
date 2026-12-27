@@ -1,0 +1,1356 @@
+{
+  "version": 7,
+  "kind": "bugfix",
+  "title": "修正十二項授權與驗證證據錯誤",
+  "goal": "逐項修復已重現的十二處授權、證據及重播錯誤。",
+  "current": "8d8121c 的 13 組基準有 12 個可重現差異，直接指令對照符合預期。",
+  "scope": "Harness 工作關卡及 Verify Code Logic 增量分析、測試、替身與重播。",
+  "design": "從執行者提供的實際輸入建立版本身分，依參數語意及觀測結果驗證。",
+  "limits": "布林模型只驗證資格規則。自然語言、AST、檔案、SQLite 及實際呼叫須以具名產品測試覆核。",
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-1",
+        "name": "implementation_instruction",
+        "role": "function",
+        "owner": "skills/harness/scripts/intake.py",
+        "source": "../../../skills/harness/scripts/intake.py",
+        "quote": "def implementation_instruction("
+      },
+      {
+        "id": "TECH-2",
+        "name": "remaining",
+        "role": "function",
+        "owner": "skills/harness/scripts/scope.py",
+        "source": "../../../skills/harness/scripts/scope.py",
+        "quote": "def remaining("
+      },
+      {
+        "id": "TECH-3",
+        "name": "plan_cycle",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/workflow_cycle.py",
+        "source": "../../../skills/verify-code-logic/scripts/workflow_cycle.py",
+        "quote": "def plan_cycle("
+      },
+      {
+        "id": "TECH-4",
+        "name": "fingerprint",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/complete.py",
+        "source": "../../../skills/verify-code-logic/scripts/complete.py",
+        "quote": "def fingerprint("
+      },
+      {
+        "id": "TECH-5",
+        "name": "assertion_locals",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/mutants.py",
+        "source": "../../../skills/verify-code-logic/scripts/mutants.py",
+        "quote": "def assertion_locals("
+      },
+      {
+        "id": "TECH-6",
+        "name": "anchors",
+        "role": "function",
+        "owner": "skills/harness/scripts/challenges.py",
+        "source": "../../../skills/harness/scripts/challenges.py",
+        "quote": "def anchors("
+      },
+      {
+        "id": "TECH-7",
+        "name": "discover",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/contracts.py",
+        "source": "../../../skills/verify-code-logic/scripts/contracts.py",
+        "quote": "def discover("
+      },
+      {
+        "id": "TECH-8",
+        "name": "direct",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/targeted.py",
+        "source": "../../../skills/verify-code-logic/scripts/targeted.py",
+        "quote": "def direct("
+      },
+      {
+        "id": "TECH-9",
+        "name": "reset",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/native/driver.py",
+        "source": "../../../skills/verify-code-logic/scripts/native/driver.py",
+        "quote": "def reset("
+      }
+    ],
+    "none": "本次工作僅修正工具內部的證據判定與測試替身，不新增業務名詞、API 或持久化欄位。"
+  },
+  "sources": [
+    "request.json",
+    "evidence/baseline-app.json",
+    "context.md",
+    "probes/baseline.py",
+    "probes/test_evidence_flow.py",
+    "probes/test_evidence_gate.py",
+    "../../../skills/harness/scripts/intake.py",
+    "../../../skills/harness/scripts/scope.py",
+    "../../../skills/verify-code-logic/scripts/workflow_cycle.py",
+    "../../../skills/verify-code-logic/scripts/complete.py",
+    "../../../skills/verify-code-logic/scripts/mutants.py",
+    "../../../skills/harness/scripts/challenges.py",
+    "../../../skills/verify-code-logic/scripts/contracts.py",
+    "../../../skills/verify-code-logic/scripts/targeted.py",
+    "../../../skills/verify-code-logic/scripts/native/driver.py"
+  ],
+  "decisions": [],
+  "questions": [],
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "使用者說「請針對需求實作方式提出三點建議」或要求詳細討論",
+      "then": "拒絕開工，明確透過 @harness 來修正的指令仍可接受",
+      "forbidden": "討論被誤作指示"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW",
+      "then": "同一檢查或既有案例仍須實測，新項目可獨立判定",
+      "forbidden": "改名後放行"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "費用 99 實測 8，暫緩後只留輸入 0",
+      "then": "未重驗不得完成，重測原輸入符合才可完成",
+      "forbidden": "縮減樣本後誤結案"
+    },
+    {
+      "id": "RULE-04",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-4"
+      ],
+      "when": "fee.mjs 匯入 rates.mjs 的 RATE，1 改為 2",
+      "then": "結果由 6 變 7，兩次快取鍵必須不同",
+      "forbidden": "重用舊費率"
+    },
+    {
+      "id": "RULE-05",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-5"
+      ],
+      "when": "total 丟棄 fee(n) 並回傳常數",
+      "then": "fee 為 NO_TEST，直接回傳才傳遞證據",
+      "forbidden": "無關斷言被計入"
+    },
+    {
+      "id": "RULE-06",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-6"
+      ],
+      "when": "README 的 name 上限從 42 更新為 67",
+      "then": "前輪含 41、42、43，後輪含 66、67、68",
+      "forbidden": "沿用舊長度"
+    },
+    {
+      "id": "RULE-07",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-7"
+      ],
+      "when": "兩個方法有相同斷言，已定位第二個方法",
+      "then": "接受同版收據，行號、檔案或測試變動仍拒絕",
+      "forbidden": "查驗依賴本機解析器"
+    },
+    {
+      "id": "RULE-08",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-8"
+      ],
+      "when": "斷言呼叫跨行或用 assertRaises 區塊",
+      "then": "跨行可偵測變異，捕捉的來源例外可採信，無關呼叫不採信",
+      "forbidden": "漏失實際證據"
+    },
+    {
+      "id": "RULE-09",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-9"
+      ],
+      "when": "僅用 constructor_kwargs 指定 tax=2",
+      "then": "兩種皆回傳 6，無自動位置參數衝突",
+      "forbidden": "略過或重複傳值"
+    },
+    {
+      "id": "RULE-10",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-10"
+      ],
+      "when": "案例 5 加 2 只有多了空白建構關鍵字集合",
+      "then": "等效設定 MATCH，實質修改或不同輸入仍未驗證",
+      "forbidden": "等效設定被拒絕"
+    },
+    {
+      "id": "RULE-11",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-11"
+      ],
+      "when": "日期 2026-11-01 由替身建立",
+      "then": "前後均為相同 ISO 日期字串",
+      "forbidden": "回報不存在的變更"
+    },
+    {
+      "id": "RULE-12",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-12"
+      ],
+      "when": "建構子建立 src，item.txt 內含 test",
+      "then": "確認父目錄、文字及相對路徑，拒絕未知根目錄",
+      "forbidden": "綁定時遺失根目錄"
+    },
+    {
+      "id": "RULE-13",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness來修正這12個問題",
+      "claims": [
+        "CLAIM-13"
+      ],
+      "when": "使用者直接要求「請開始實作」",
+      "then": "明確指令及成本估算功能可開工，提出建議不可開工",
+      "forbidden": "擴大拒絕範圍"
+    }
+  ],
+  "probes": [],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "拒絕名詞化的實作討論。拒絕開工，明確透過 @harness 來修正的指令仍可接受",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-2",
+      "text": "記住失敗的人工檢查。同一檢查或既有案例仍須實測，新項目可獨立判定",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-3",
+      "text": "保留未結反例。未重驗不得完成，重測原輸入符合才可完成",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-4",
+      "text": "原生模組相依失效。結果由 6 變 7，兩次快取鍵必須不同",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-5",
+      "text": "只追蹤斷言採用的結果。fee 為 NO_TEST，直接回傳才傳遞證據",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-6",
+      "text": "重新取樣文件限制。前輪含 41、42、43，後輪含 66、67、68",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-7",
+      "text": "離線查驗 C# 方法收據。接受同版收據，行號、檔案或測試變動仍拒絕",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-8",
+      "text": "辨認跨行及捕捉例外的斷言。跨行可偵測變異，捕捉的來源例外可採信，無關呼叫不採信",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-9",
+      "text": "保留明示的關鍵字建構值。兩種皆回傳 6，無自動位置參數衝突",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-10",
+      "text": "按有效參數重播。等效設定 MATCH，實質修改或不同輸入仍未驗證",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-11",
+      "text": "前後快照採用一致編碼。前後均為相同 ISO 日期字串",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-12",
+      "text": "保留同次呼叫的目錄識別。確認父目錄、文字及相對路徑，拒絕未知根目錄",
+      "source": "SRC-1"
+    },
+    {
+      "id": "REQ-13",
+      "text": "既有明確指令。明確指令及成本估算功能可開工，提出建議不可開工",
+      "source": "SRC-1"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "authorize",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷authorize",
+      "then": "只有明確動作且沒有規劃語意或暫緩才授權",
+      "basis": "依原審查情境獨立判斷 只有明確動作且沒有規劃語意或暫緩才授權。模型參數依序為 direct planning veto",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-01",
+          "title": "拒絕名詞化的實作討論",
+          "given": "使用者說「請針對需求實作方式提出三點建議」或要求詳細討論",
+          "when": "解析授權原文",
+          "then": "拒絕開工，明確透過 @harness 來修正的指令仍可接受",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": false,
+          "risk": "討論被誤作指示",
+          "before": true
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "wrong_authorize",
+          "risk": "忽略規劃語意"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-2",
+        "REQ-3"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "clear",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷clear",
+      "then": "歷史未結項須有同項且成功的重驗才可解除",
+      "basis": "依原審查情境獨立判斷 歷史未結項須有同項且成功的重驗才可解除。模型參數依序為 unresolved replayed matched",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-02",
+          "title": "記住失敗的人工檢查",
+          "given": "TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW",
+          "when": "重新計算人工排除",
+          "then": "同一檢查或既有案例仍須實測，新項目可獨立判定",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": false,
+          "risk": "改名後放行",
+          "before": true
+        },
+        {
+          "id": "CASE-03",
+          "title": "保留未結反例",
+          "given": "費用 99 實測 8，暫緩後只留輸入 0",
+          "when": "續跑原檢查",
+          "then": "未重驗不得完成，重測原輸入符合才可完成",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": false,
+          "risk": "縮減樣本後誤結案",
+          "before": true
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-2",
+          "function": "wrong_clear",
+          "risk": "把缺少重驗視為清除"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "req": [
+        "REQ-4",
+        "REQ-6"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "reuse",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷reuse",
+      "then": "產品、相依與取樣規格必須全數相同才能重用",
+      "basis": "依原審查情境獨立判斷 產品、相依與取樣規格必須全數相同才能重用。模型參數依序為 source imports limits",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-04",
+          "title": "原生模組相依失效",
+          "given": "fee.mjs 匯入 rates.mjs 的 RATE，1 改為 2",
+          "when": "同一輸入 5 重新驗證",
+          "then": "結果由 6 變 7，兩次快取鍵必須不同",
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expect": false,
+          "risk": "重用舊費率",
+          "before": true
+        },
+        {
+          "id": "CASE-06",
+          "title": "重新取樣文件限制",
+          "given": "README 的 name 上限從 42 更新為 67",
+          "when": "執行兩輪增量掃描",
+          "then": "前輪含 41、42、43，後輪含 66、67、68",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": false,
+          "risk": "沿用舊長度",
+          "before": true
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-3",
+          "function": "wrong_reuse",
+          "risk": "只看本檔"
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "req": [
+        "REQ-5",
+        "REQ-8"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "credit",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷credit",
+      "then": "斷言需實際消費執行結果或指定例外，行號本身不能作證",
+      "basis": "依原審查情境獨立判斷 斷言需實際消費執行結果或指定例外，行號本身不能作證。模型參數依序為 called used same_line",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-05",
+          "title": "只追蹤斷言採用的結果",
+          "given": "total 丟棄 fee(n) 並回傳常數",
+          "when": "斷言 total(5) 等於 1",
+          "then": "fee 為 NO_TEST，直接回傳才傳遞證據",
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expect": false,
+          "risk": "無關斷言被計入",
+          "before": true
+        },
+        {
+          "id": "CASE-08",
+          "title": "辨認跨行及捕捉例外的斷言",
+          "given": "斷言呼叫跨行或用 assertRaises 區塊",
+          "when": "執行 Python 測試並追蹤結果",
+          "then": "跨行可偵測變異，捕捉的來源例外可採信，無關呼叫不採信",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": true,
+          "risk": "漏失實際證據",
+          "before": false
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-4",
+          "function": "wrong_credit",
+          "risk": "只看同一行或上層斷言"
+        }
+      ]
+    },
+    {
+      "id": "AC-5",
+      "req": [
+        "REQ-7",
+        "REQ-9",
+        "REQ-10",
+        "REQ-11",
+        "REQ-12"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "equivalent",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷equivalent",
+      "then": "依呼叫或收據的實質條件比對，表示形式及非必要工具可不同",
+      "basis": "依原審查情境獨立判斷 依呼叫或收據的實質條件比對，表示形式及非必要工具可不同。模型參數依序為 effective nominal changed",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-07",
+          "title": "離線查驗 C# 方法收據",
+          "given": "兩個方法有相同斷言，已定位第二個方法",
+          "when": "無解析器時查驗相同檔案的收據",
+          "then": "接受同版收據，行號、檔案或測試變動仍拒絕",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "查驗依賴本機解析器",
+          "before": false
+        },
+        {
+          "id": "CASE-09",
+          "title": "保留明示的關鍵字建構值",
+          "given": "僅用 constructor_kwargs 指定 tax=2",
+          "when": "以兩種建構子計算 4 加稅額",
+          "then": "兩種皆回傳 6，無自動位置參數衝突",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "略過或重複傳值",
+          "before": false
+        },
+        {
+          "id": "CASE-10",
+          "title": "按有效參數重播",
+          "given": "案例 5 加 2 只有多了空白建構關鍵字集合",
+          "when": "重播原核准輸入",
+          "then": "等效設定 MATCH，實質修改或不同輸入仍未驗證",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "等效設定被拒絕",
+          "before": false
+        },
+        {
+          "id": "CASE-11",
+          "title": "前後快照採用一致編碼",
+          "given": "日期 2026-11-01 由替身建立",
+          "when": "呼叫無修改的函式",
+          "then": "前後均為相同 ISO 日期字串",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "回報不存在的變更",
+          "before": false
+        },
+        {
+          "id": "CASE-12",
+          "title": "保留同次呼叫的目錄識別",
+          "given": "建構子建立 src，item.txt 內含 test",
+          "when": "用 src 引用檔案並回傳路徑",
+          "then": "確認父目錄、文字及相對路徑，拒絕未知根目錄",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "綁定時遺失根目錄",
+          "before": false
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-5",
+          "function": "wrong_equivalent",
+          "risk": "要求表面形式或舊環境相同"
+        }
+      ]
+    },
+    {
+      "id": "AC-6",
+      "req": [
+        "REQ-13"
+      ],
+      "role": "preserve",
+      "baseline": "evidence/baseline-app.json",
+      "check": "explicit",
+      "given": "依對應的各組技術輸入與觀測",
+      "when": "判斷explicit",
+      "then": "保留明確開工且無否定的既有行為",
+      "basis": "依原審查情境獨立判斷 保留明確開工且無否定的既有行為。模型參數依序為 direct planning veto",
+      "transfer": false,
+      "no_fields": "內部驗證判定，不變更外部資料欄位。",
+      "examples": [
+        {
+          "id": "CASE-13",
+          "title": "既有明確指令",
+          "given": "使用者直接要求「請開始實作」",
+          "when": "核對授權與討論的差異",
+          "then": "明確指令及成本估算功能可開工，提出建議不可開工",
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expect": true,
+          "risk": "擴大拒絕範圍"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-6",
+          "function": "wrong_explicit",
+          "risk": "把所有直接動詞都列為討論"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "使用者說「請針對需求實作方式提出三點建議」或要求詳細討論",
+      "then": "拒絕開工，明確透過 @harness 來修正的指令仍可接受",
+      "forbidden": "討論被誤作指示",
+      "method": "解析授權原文",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-2",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW",
+      "then": "同一檢查或既有案例仍須實測，新項目可獨立判定",
+      "forbidden": "改名後放行",
+      "method": "重新計算人工排除",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "費用 99 實測 8，暫緩後只留輸入 0",
+      "then": "未重驗不得完成，重測原輸入符合才可完成",
+      "forbidden": "縮減樣本後誤結案",
+      "method": "續跑原檢查",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-4",
+      "ac": "AC-3",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "fee.mjs 匯入 rates.mjs 的 RATE，1 改為 2",
+      "then": "結果由 6 變 7，兩次快取鍵必須不同",
+      "forbidden": "重用舊費率",
+      "method": "同一輸入 5 重新驗證",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-5",
+      "ac": "AC-4",
+      "req": [
+        "REQ-5"
+      ],
+      "cases": [
+        "CASE-05"
+      ],
+      "when": "total 丟棄 fee(n) 並回傳常數",
+      "then": "fee 為 NO_TEST，直接回傳才傳遞證據",
+      "forbidden": "無關斷言被計入",
+      "method": "斷言 total(5) 等於 1",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-6",
+      "ac": "AC-3",
+      "req": [
+        "REQ-6"
+      ],
+      "cases": [
+        "CASE-06"
+      ],
+      "when": "README 的 name 上限從 42 更新為 67",
+      "then": "前輪含 41、42、43，後輪含 66、67、68",
+      "forbidden": "沿用舊長度",
+      "method": "執行兩輪增量掃描",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-7",
+      "ac": "AC-5",
+      "req": [
+        "REQ-7"
+      ],
+      "cases": [
+        "CASE-07"
+      ],
+      "when": "兩個方法有相同斷言，已定位第二個方法",
+      "then": "接受同版收據，行號、檔案或測試變動仍拒絕",
+      "forbidden": "查驗依賴本機解析器",
+      "method": "無解析器時查驗相同檔案的收據",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-8",
+      "ac": "AC-4",
+      "req": [
+        "REQ-8"
+      ],
+      "cases": [
+        "CASE-08"
+      ],
+      "when": "斷言呼叫跨行或用 assertRaises 區塊",
+      "then": "跨行可偵測變異，捕捉的來源例外可採信，無關呼叫不採信",
+      "forbidden": "漏失實際證據",
+      "method": "執行 Python 測試並追蹤結果",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-9",
+      "ac": "AC-5",
+      "req": [
+        "REQ-9"
+      ],
+      "cases": [
+        "CASE-09"
+      ],
+      "when": "僅用 constructor_kwargs 指定 tax=2",
+      "then": "兩種皆回傳 6，無自動位置參數衝突",
+      "forbidden": "略過或重複傳值",
+      "method": "以兩種建構子計算 4 加稅額",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-10",
+      "ac": "AC-5",
+      "req": [
+        "REQ-10"
+      ],
+      "cases": [
+        "CASE-10"
+      ],
+      "when": "案例 5 加 2 只有多了空白建構關鍵字集合",
+      "then": "等效設定 MATCH，實質修改或不同輸入仍未驗證",
+      "forbidden": "等效設定被拒絕",
+      "method": "重播原核准輸入",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-11",
+      "ac": "AC-5",
+      "req": [
+        "REQ-11"
+      ],
+      "cases": [
+        "CASE-11"
+      ],
+      "when": "日期 2026-11-01 由替身建立",
+      "then": "前後均為相同 ISO 日期字串",
+      "forbidden": "回報不存在的變更",
+      "method": "呼叫無修改的函式",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-12",
+      "ac": "AC-5",
+      "req": [
+        "REQ-12"
+      ],
+      "cases": [
+        "CASE-12"
+      ],
+      "when": "建構子建立 src，item.txt 內含 test",
+      "then": "確認父目錄、文字及相對路徑，拒絕未知根目錄",
+      "forbidden": "綁定時遺失根目錄",
+      "method": "用 src 引用檔案並回傳路徑",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-13",
+      "ac": "AC-6",
+      "req": [
+        "REQ-13"
+      ],
+      "cases": [
+        "CASE-13"
+      ],
+      "when": "使用者直接要求「請開始實作」",
+      "then": "明確指令及成本估算功能可開工，提出建議不可開工",
+      "forbidden": "擴大拒絕範圍",
+      "method": "核對授權與討論的差異",
+      "risk": "standard"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "name": "無介面改動",
+        "mode": "na",
+        "reason": "僅變更本機驗證命令的內部判定，沒有畫面元件或前端資料欄位。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "拒絕名詞化的實作討論",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/intake.py",
+        "symbol": "implementation_instruction",
+        "ac": [
+          "AC-1",
+          "AC-6"
+        ],
+        "reason": "辨認明確動詞並排除規劃語意，容許完整 @harness 指定詞。",
+        "fields": [],
+        "endpoint": "intake.py 的 implementation_instruction",
+        "request": "使用者說「請針對需求實作方式提出三點建議」或要求詳細討論，使用者直接要求「請開始實作」",
+        "response": "拒絕開工，明確透過 @harness 來修正的指令仍可接受，明確指令及成本估算功能可開工，提出建議不可開工",
+        "logic": "辨認明確動詞並排除規劃語意，容許完整 @harness 指定詞。",
+        "access": "本機檢查",
+        "errors": "防止討論被誤作指示、擴大拒絕範圍",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-13"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-13"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-13"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-13"
+          ],
+          "errors": [
+            "CLAIM-1",
+            "CLAIM-13"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-1"
+        ]
+      },
+      {
+        "id": "BE-2",
+        "name": "記住失敗的人工檢查",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/scope.py",
+        "symbol": "remaining",
+        "ac": [
+          "AC-2"
+        ],
+        "reason": "以既有 CASE、檢查與聲明關聯保留歷史實測義務。",
+        "fields": [],
+        "endpoint": "scope.py 的 remaining",
+        "request": "TEST-UI 曾失敗，CASE-UI 改為 CASE-NEW",
+        "response": "同一檢查或既有案例仍須實測，新項目可獨立判定",
+        "logic": "以既有 CASE、檢查與聲明關聯保留歷史實測義務。",
+        "access": "本機檢查",
+        "errors": "防止改名後放行",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-2"
+          ],
+          "request": [
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-2"
+          ],
+          "logic": [
+            "CLAIM-2"
+          ],
+          "errors": [
+            "CLAIM-2"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-2"
+        ]
+      },
+      {
+        "id": "BE-3",
+        "name": "保留未結反例",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/workflow_cycle.py",
+        "symbol": "plan_cycle",
+        "ac": [
+          "AC-2"
+        ],
+        "reason": "按歷史決議保留待查反例，核對實際輸入、期望值及檢查身分才可解除。",
+        "fields": [],
+        "endpoint": "workflow_cycle.py 的 plan_cycle",
+        "request": "費用 99 實測 8，暫緩後只留輸入 0",
+        "response": "未重驗不得完成，重測原輸入符合才可完成",
+        "logic": "按歷史決議保留待查反例，核對實際輸入、期望值及檢查身分才可解除。",
+        "access": "本機檢查",
+        "errors": "防止縮減樣本後誤結案",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-3"
+          ],
+          "request": [
+            "CLAIM-3"
+          ],
+          "response": [
+            "CLAIM-3"
+          ],
+          "logic": [
+            "CLAIM-3"
+          ],
+          "errors": [
+            "CLAIM-3"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-3"
+        ]
+      },
+      {
+        "id": "BE-4",
+        "name": "原生模組相依失效",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/complete.py",
+        "symbol": "fingerprint",
+        "ac": [
+          "AC-3"
+        ],
+        "reason": "將 JS 模組圖、文件取樣條件與推論納入快取鍵，無法精確追蹤時保守失效。",
+        "fields": [],
+        "endpoint": "complete.py 的 fingerprint",
+        "request": "fee.mjs 匯入 rates.mjs 的 RATE，1 改為 2，README 的 name 上限從 42 更新為 67",
+        "response": "結果由 6 變 7，兩次快取鍵必須不同，前輪含 41、42、43，後輪含 66、67、68",
+        "logic": "將 JS 模組圖、文件取樣條件與推論納入快取鍵，無法精確追蹤時保守失效。",
+        "access": "本機檢查",
+        "errors": "防止重用舊費率、沿用舊長度",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-4",
+            "CLAIM-6"
+          ],
+          "request": [
+            "CLAIM-4",
+            "CLAIM-6"
+          ],
+          "response": [
+            "CLAIM-4",
+            "CLAIM-6"
+          ],
+          "logic": [
+            "CLAIM-4",
+            "CLAIM-6"
+          ],
+          "errors": [
+            "CLAIM-4",
+            "CLAIM-6"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-4"
+        ]
+      },
+      {
+        "id": "BE-5",
+        "name": "只追蹤斷言採用的結果",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/mutants.py",
+        "symbol": "assertion_locals",
+        "ac": [
+          "AC-4"
+        ],
+        "reason": "依實際執行的運算元、呼叫結果用途及例外歸屬採計測試。",
+        "fields": [],
+        "endpoint": "mutants.py 的 assertion_locals",
+        "request": "total 丟棄 fee(n) 並回傳常數，斷言呼叫跨行或用 assertRaises 區塊",
+        "response": "fee 為 NO_TEST，直接回傳才傳遞證據，跨行可偵測變異，捕捉的來源例外可採信，無關呼叫不採信",
+        "logic": "依實際執行的運算元、呼叫結果用途及例外歸屬採計測試。",
+        "access": "本機檢查",
+        "errors": "防止無關斷言被計入、漏失實際證據",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-5",
+            "CLAIM-8"
+          ],
+          "request": [
+            "CLAIM-5",
+            "CLAIM-8"
+          ],
+          "response": [
+            "CLAIM-5",
+            "CLAIM-8"
+          ],
+          "logic": [
+            "CLAIM-5",
+            "CLAIM-8"
+          ],
+          "errors": [
+            "CLAIM-5",
+            "CLAIM-8"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-5"
+        ]
+      },
+      {
+        "id": "BE-6",
+        "name": "離線查驗 C# 方法收據",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/challenges.py",
+        "symbol": "anchors",
+        "ac": [
+          "AC-5"
+        ],
+        "reason": "產生證據時解析 C#，查驗時使用同一測試及原始碼雜湊、方法、引文與行號。",
+        "fields": [],
+        "endpoint": "challenges.py 的 anchors",
+        "request": "兩個方法有相同斷言，已定位第二個方法",
+        "response": "接受同版收據，行號、檔案或測試變動仍拒絕",
+        "logic": "產生證據時解析 C#，查驗時使用同一測試及原始碼雜湊、方法、引文與行號。",
+        "access": "本機檢查",
+        "errors": "防止查驗依賴本機解析器",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-7"
+          ],
+          "request": [
+            "CLAIM-7"
+          ],
+          "response": [
+            "CLAIM-7"
+          ],
+          "logic": [
+            "CLAIM-7"
+          ],
+          "errors": [
+            "CLAIM-7"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-6"
+        ]
+      },
+      {
+        "id": "BE-7",
+        "name": "保留明示的關鍵字建構值",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/contracts.py",
+        "symbol": "discover",
+        "ac": [
+          "AC-5"
+        ],
+        "reason": "明示建構關鍵字時，避免採用衝突的推導位置參數。",
+        "fields": [],
+        "endpoint": "contracts.py 的 discover",
+        "request": "僅用 constructor_kwargs 指定 tax=2",
+        "response": "兩種皆回傳 6，無自動位置參數衝突",
+        "logic": "明示建構關鍵字時，避免採用衝突的推導位置參數。",
+        "access": "本機檢查",
+        "errors": "防止略過或重複傳值",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-9"
+          ],
+          "request": [
+            "CLAIM-9"
+          ],
+          "response": [
+            "CLAIM-9"
+          ],
+          "logic": [
+            "CLAIM-9"
+          ],
+          "errors": [
+            "CLAIM-9"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-7"
+        ]
+      },
+      {
+        "id": "BE-8",
+        "name": "按有效參數重播",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/targeted.py",
+        "symbol": "direct",
+        "ac": [
+          "AC-5"
+        ],
+        "reason": "比對有效引數、原始輸入與核定替身，只有語意等價時可換用現版識別碼。",
+        "fields": [],
+        "endpoint": "targeted.py 的 direct",
+        "request": "案例 5 加 2 只有多了空白建構關鍵字集合",
+        "response": "等效設定 MATCH，實質修改或不同輸入仍未驗證",
+        "logic": "比對有效引數、原始輸入與核定替身，只有語意等價時可換用現版識別碼。",
+        "access": "本機檢查",
+        "errors": "防止等效設定被拒絕",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-10"
+          ],
+          "request": [
+            "CLAIM-10"
+          ],
+          "response": [
+            "CLAIM-10"
+          ],
+          "logic": [
+            "CLAIM-10"
+          ],
+          "errors": [
+            "CLAIM-10"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-8"
+        ]
+      },
+      {
+        "id": "BE-9",
+        "name": "前後快照採用一致編碼",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/verify-code-logic/scripts/native/driver.py",
+        "symbol": "reset",
+        "ac": [
+          "AC-5"
+        ],
+        "reason": "在建構完成後保留本案例檔案樹，將前後快照套用相同的實體值編碼。",
+        "fields": [],
+        "endpoint": "native/driver.py 的 reset",
+        "request": "日期 2026-11-01 由替身建立，建構子建立 src，item.txt 內含 test",
+        "response": "前後均為相同 ISO 日期字串，確認父目錄、文字及相對路徑，拒絕未知根目錄",
+        "logic": "在建構完成後保留本案例檔案樹，將前後快照套用相同的實體值編碼。",
+        "access": "本機檢查",
+        "errors": "防止回報不存在的變更、綁定時遺失根目錄",
+        "transaction": "沿用同一版證據界限",
+        "persistence": "不改資料表",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-11",
+            "CLAIM-12"
+          ],
+          "request": [
+            "CLAIM-11",
+            "CLAIM-12"
+          ],
+          "response": [
+            "CLAIM-11",
+            "CLAIM-12"
+          ],
+          "logic": [
+            "CLAIM-11",
+            "CLAIM-12"
+          ],
+          "errors": [
+            "CLAIM-11",
+            "CLAIM-12"
+          ],
+          "access": {
+            "context": "本機工作副本，不改作業系統權限。"
+          },
+          "transaction": {
+            "context": "保持既有命令交易範圍。"
+          },
+          "persistence": {
+            "context": "沿用現有證據儲存格式及檔案路徑。"
+          }
+        },
+        "technical": [
+          "TECH-9"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "name": "無資料表異動",
+        "mode": "na",
+        "reason": "沿用工作歷史及樣本結構，沒有新增或變更資料表、索引及欄位。"
+      }
+    ]
+  }
+}

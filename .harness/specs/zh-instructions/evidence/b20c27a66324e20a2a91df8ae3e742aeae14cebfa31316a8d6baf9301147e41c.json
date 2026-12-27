@@ -1,0 +1,40 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "以目前 7.0.4 工作區驗證原始指令與追加入句均遭誤拒，其餘對照正常。",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      ".harness/specs/zh-instructions/probes/baseline.py"
+    ],
+    "count": "Measured (\\d+) cases",
+    "minimum": 5,
+    "success": "with two instruction regressions",
+    "timeout": 60
+  },
+  "revision": "778feba589ede43a371e374c5028e99fcf2555848c2e5e1cc292ae421432adc0",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "7df73b8fd41055137e26109d1a9c8d4483c78c30f334a2048eeaa526ca9451fd",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    ".harness/specs/zh-instructions/probes/baseline.py"
+  ],
+  "result": "PASS",
+  "count": 5,
+  "success_match": true,
+  "observed": [
+    "with two instruction regressions",
+    "Measured 5 cases"
+  ],
+  "time": "2026-12-27T08:47:47.391395+00:00"
+}

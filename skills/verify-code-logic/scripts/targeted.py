@@ -35,6 +35,23 @@ def binding(f, variant):
     return effective_binding(dict(inputs=f["inputs"], config=config))
 
 
+def replay_variant(f, witness):
+    """Resolve the current dispatch key without relaxing the approved invocation."""
+    variant = witness.get("variant")
+    approved = effective_binding(witness.get("binding"))
+    if variant and f["lang"] == "py":
+        # The raw row hash changes even for an omitted empty override. Resolve
+        # defaults before comparing, and never substitute a different input.
+        for row in f.get("fixture", {}).get("inputs", []):
+            if isinstance(row, dict) and same(row["args"], witness["args"]):
+                current = signature(row)[:20]
+                if same(approved, binding(f, current)):
+                    return current
+        raise ValueError("原替身已改變")
+    require(same(approved, binding(f, variant)), "缺少原始參數對應或替身已改變")
+    return variant
+
+
 def restore_sample(funcs, rows, w, control):
     key = unique(funcs, w["target"])
     f = funcs[key]
@@ -130,9 +147,7 @@ def direct(root, index, funcs, lang, options, group):
         try:
             k = unique(funcs, w.get("target_key", w["target"]))
             f = funcs[k]
-            variant = w.get("variant")
-            require(same(effective_binding(w.get("binding")), binding(f, variant)),
-                    "缺少原始參數對應或替身已改變")
+            variant = replay_variant(f, w)
         except ERRORS as err:
             yield i, dict(state="UNVERIFIED", reason=str(err))
             continue

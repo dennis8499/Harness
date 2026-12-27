@@ -64,16 +64,33 @@ def precheck(checks, roots):
     return errors
 
 
-def anchors(check, root):
+def anchors(check, root, *, saved=None):
+    if saved is not None:
+        require(isinstance(saved, list) and len(saved) == len(check["assertions"])
+                and all(isinstance(row, dict) for row in saved), "斷言收據格式不符")
     result = []
-    for a in check["assertions"]:
+    for index, a in enumerate(check["assertions"]):
         path = child(root,a["path"])
         require(path.is_file(),f"缺少 {a['claims']} 的測試檔 {a['path']}")
         raw = path.read_bytes()
         source = raw.decode("utf-8-sig").replace("\r\n","\n")
-        line = locate(source, a["claims"], a["path"], a["quote"], a.get("method"))
-        result.append(dict(path=a["path"],line=line,sha256=digest(raw),quote_hash=digest(a["quote"].encode()),
-                           tests=a["tests"],claims=a["claims"]))
+        scoped = a.get("method") and a["path"].endswith(".cs")
+        if scoped and saved is not None:
+            # The original, archived run resolved the method. Recheck the exact bytes
+            # and quote position without loading the C# parser on the CI machine.
+            line = saved[index].get("line")
+            require(type(line) is int and 1 <= line <= source.count("\n") + 1, "C# 斷言行號不符")
+            offset = sum(map(len, source.splitlines(keepends=True)[:line-1]))
+            pos = source.find(a["quote"], offset)
+            require(pos >= 0 and "\n" not in source[offset:pos], "C# 斷言引文位置不符")
+        else:
+            line = locate(source, a["claims"], a["path"], a["quote"], a.get("method"))
+        row = dict(path=a["path"], line=line, sha256=digest(raw), quote_hash=digest(a["quote"].encode()),
+                   tests=a["tests"], claims=a["claims"])
+        # Older receipts already bind the plan and source through the journal.
+        if scoped and (saved is None or "method_hash" in saved[index]):
+            row["method_hash"] = hash_object([a["method"], row])
+        result.append(row)
     return result
 
 
@@ -147,7 +164,8 @@ def measure(work, plan, roots, after, check, info):
 
 
 def confirm(check, proof, root):
-    require(proof.get("assertions") == anchors(check,root),"斷言或測試檔案與本版不符")
+    saved = proof.get("assertions")
+    require(saved is not None and saved == anchors(check, root, saved=saved), "斷言或測試檔案與本版不符")
     results = proof.get("fault_results",{})
     require(set(results) == {f["id"] for f in check.get("faults",[])}, "反例證據不完整")
     for f in check.get("faults",[]):

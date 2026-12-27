@@ -1,0 +1,626 @@
+{
+  "version": 7,
+  "revision": "b7d22d4d75eaa700122decf0844e8d252d5a1628ce98531469505f44bc5361de",
+  "subject": "b7d22d4d75eaa700122decf0844e8d252d5a1628ce98531469505f44bc5361de",
+  "scenarios": [
+    {
+      "id": "CASE-01",
+      "terms": [],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ],
+      "development": [],
+      "ac": "AC-1",
+      "risk": "漏判原始指令或改寫原句",
+      "title": "原始需求保留完整語句",
+      "role": "reproduce",
+      "basis": "固定輸入依序為舊句型、直接需求的新句型、後續回覆的新句型、意圖明確。兩句原始要求都是直接修正，兩種來源應同樣生效。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-1"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "由 request.json 的直接輸入段落辨識指令"
+      ],
+      "given": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+      "when": "由 request.json 的直接輸入段落辨識指令",
+      "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+      "args": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "expect": true,
+      "before": false,
+      "model": {
+        "source_args": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "args": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "actual": true
+      }
+    },
+    {
+      "id": "CASE-02",
+      "terms": [],
+      "rules": [
+        "RULE-02"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ],
+      "development": [],
+      "ac": "AC-1",
+      "risk": "只接受一條固定字串或只支援一種來源",
+      "title": "後續回覆與相同語序",
+      "role": "reproduce",
+      "basis": "固定輸入依序為舊句型、直接需求的新句型、後續回覆的新句型、意圖明確。兩句原始要求都是直接修正，兩種來源應同樣生效。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-2"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序"
+      ],
+      "given": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+      "when": "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序",
+      "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+      "args": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expect": true,
+      "before": false,
+      "model": {
+        "source_args": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "args": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "actual": true
+      }
+    },
+    {
+      "id": "CASE-03",
+      "terms": [],
+      "rules": [
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ],
+      "development": [],
+      "ac": "AC-2",
+      "risk": "把問句、前置評估或否定文字當作直接開工指令",
+      "title": "保留意圖限制",
+      "role": "preserve",
+      "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-3"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "檢查問題名稱、後續文字和整段原始語意"
+      ],
+      "given": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+      "when": "檢查問題名稱、後續文字和整段原始語意",
+      "then": "拒絕開工，保留原本的規劃終點",
+      "args": [
+        true,
+        true,
+        true
+      ],
+      "expect": false,
+      "model": {
+        "source_args": [
+          true,
+          true,
+          true
+        ],
+        "args": [
+          true,
+          true,
+          true
+        ],
+        "actual": false
+      }
+    },
+    {
+      "id": "CASE-04",
+      "terms": [],
+      "rules": [
+        "RULE-04"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ],
+      "development": [],
+      "ac": "AC-2",
+      "risk": "借用附件、片段或其他技能的文字授權",
+      "title": "隔離來源及標記",
+      "role": "preserve",
+      "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-4"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "分別檢查正文與引用資料，核對完整技能標記和動詞"
+      ],
+      "given": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+      "when": "分別檢查正文與引用資料，核對完整技能標記和動詞",
+      "then": "上述輸入不產生開工指示",
+      "args": [
+        false,
+        true,
+        false
+      ],
+      "expect": false,
+      "model": {
+        "source_args": [
+          false,
+          true,
+          false
+        ],
+        "args": [
+          false,
+          true,
+          false
+        ],
+        "actual": false
+      }
+    },
+    {
+      "id": "CASE-05",
+      "terms": [],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-5"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "development": [],
+      "ac": "AC-2",
+      "risk": "修正語序時改變既有指令的判斷",
+      "title": "舊句型維持相容",
+      "role": "preserve",
+      "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-5"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "逐句比對既有動詞在前的請求及不明確的反例"
+      ],
+      "given": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+      "when": "逐句比對既有動詞在前的請求及不明確的反例",
+      "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+      "args": [
+        true,
+        true,
+        false
+      ],
+      "expect": true,
+      "model": {
+        "source_args": [
+          true,
+          true,
+          false
+        ],
+        "args": [
+          true,
+          true,
+          false
+        ],
+        "actual": true
+      }
+    },
+    {
+      "id": "CASE-06",
+      "terms": [],
+      "rules": [
+        "RULE-06"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-6"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ],
+      "development": [],
+      "ac": "AC-3",
+      "risk": "舊的請把修好捷徑略過意圖限制",
+      "title": "拒絕舊捷徑誤收的規劃文字",
+      "role": "reproduce",
+      "basis": "根據 ZH-PC-1，舊版只要命中捷徑就可能接受。固定參數依序為命中舊式表達、目標受限、引用或非指令。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-6"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "從回覆讀取舊句型，覆核問題所在的文件與限制"
+      ],
+      "given": "直接輸入「請把計畫書中的問題修好」",
+      "when": "從回覆讀取舊句型，覆核問題所在的文件與限制",
+      "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+      "args": [
+        true,
+        true,
+        false
+      ],
+      "expect": false,
+      "before": true,
+      "model": {
+        "source_args": [
+          true,
+          true,
+          false
+        ],
+        "args": [
+          true,
+          true,
+          false
+        ],
+        "actual": false
+      }
+    },
+    {
+      "id": "CASE-07",
+      "terms": [],
+      "rules": [
+        "RULE-07"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-7"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ],
+      "development": [],
+      "ac": "AC-3",
+      "risk": "從引文中取得開工授權",
+      "title": "拒絕引用修正動詞的舊捷徑",
+      "role": "reproduce",
+      "basis": "根據 ZH-PC-1，舊版只要命中捷徑就可能接受。固定參數依序為命中舊式表達、目標受限、引用或非指令。",
+      "pending": false,
+      "tasks": [],
+      "checks": [],
+      "detects": [
+        "MUT-7"
+      ],
+      "tests": {},
+      "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+      "steps": [
+        "檢查被引用的動詞與後續實際要求"
+      ],
+      "given": "使用者只是要求把「登入問題修好」列為待討論事項",
+      "when": "檢查被引用的動詞與後續實際要求",
+      "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": false,
+      "before": true,
+      "model": {
+        "source_args": [
+          true,
+          false,
+          true
+        ],
+        "args": [
+          true,
+          false,
+          true
+        ],
+        "actual": false
+      }
+    }
+  ],
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-1",
+        "name": "implementation_instruction",
+        "role": "function",
+        "owner": "skills/harness/scripts/intake.py",
+        "source": "../../../skills/harness/scripts/intake.py",
+        "quote": "def implementation_instruction("
+      }
+    ],
+    "none": "此次調整既有開工文字的辨識，沒有新增業務名詞、介面或資料欄位。"
+  },
+  "claims": {
+    "CLAIM-1": {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+      "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+      "forbidden": "漏判原始指令或改寫原句",
+      "method": "由 request.json 的直接輸入段落辨識指令",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-2": {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+      "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+      "forbidden": "只接受一條固定字串或只支援一種來源",
+      "method": "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-3": {
+      "id": "CLAIM-3",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+      "then": "拒絕開工，保留原本的規劃終點",
+      "forbidden": "把問句、前置評估或否定文字當作直接開工指令",
+      "method": "檢查問題名稱、後續文字和整段原始語意",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-4": {
+      "id": "CLAIM-4",
+      "ac": "AC-2",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+      "then": "上述輸入不產生開工指示",
+      "forbidden": "借用附件、片段或其他技能的文字授權",
+      "method": "分別檢查正文與引用資料，核對完整技能標記和動詞",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-5": {
+      "id": "CLAIM-5",
+      "ac": "AC-2",
+      "req": [
+        "REQ-5"
+      ],
+      "cases": [
+        "CASE-05"
+      ],
+      "when": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+      "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+      "forbidden": "修正語序時改變既有指令的判斷",
+      "method": "逐句比對既有動詞在前的請求及不明確的反例",
+      "risk": "standard",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-6": {
+      "id": "CLAIM-6",
+      "ac": "AC-3",
+      "req": [
+        "REQ-6"
+      ],
+      "cases": [
+        "CASE-06"
+      ],
+      "when": "直接輸入「請把計畫書中的問題修好」",
+      "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+      "forbidden": "舊的請把修好捷徑略過意圖限制",
+      "method": "從回覆讀取舊句型，覆核問題所在的文件與限制",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    },
+    "CLAIM-7": {
+      "id": "CLAIM-7",
+      "ac": "AC-3",
+      "req": [
+        "REQ-7"
+      ],
+      "cases": [
+        "CASE-07"
+      ],
+      "when": "使用者只是要求把「登入問題修好」列為待討論事項",
+      "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+      "forbidden": "從引文中取得開工授權",
+      "method": "檢查被引用的動詞與後續實際要求",
+      "risk": "critical",
+      "terms": [],
+      "development": [],
+      "tasks": [],
+      "checks": []
+    }
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+      "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+      "forbidden": "漏判原始指令或改寫原句"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+      "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+      "forbidden": "只接受一條固定字串或只支援一種來源"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+      "then": "拒絕開工，保留原本的規劃終點",
+      "forbidden": "把問句、前置評估或否定文字當作直接開工指令"
+    },
+    {
+      "id": "RULE-04",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-4"
+      ],
+      "when": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+      "then": "上述輸入不產生開工指示",
+      "forbidden": "借用附件、片段或其他技能的文字授權"
+    },
+    {
+      "id": "RULE-05",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-5"
+      ],
+      "when": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+      "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+      "forbidden": "修正語序時改變既有指令的判斷"
+    },
+    {
+      "id": "RULE-06",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-6"
+      ],
+      "when": "直接輸入「請把計畫書中的問題修好」",
+      "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+      "forbidden": "舊的請把修好捷徑略過意圖限制"
+    },
+    {
+      "id": "RULE-07",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+      "claims": [
+        "CLAIM-7"
+      ],
+      "when": "使用者只是要求把「登入問題修好」列為待討論事項",
+      "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+      "forbidden": "從引文中取得開工授權"
+    }
+  ],
+  "probes": [],
+  "decisions": []
+}

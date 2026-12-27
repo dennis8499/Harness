@@ -1,0 +1,116 @@
+{
+  "subject": "5962f6e1209ea2cd3c9c4c0caa6cf6cd66843176dc6545772864a162b8614ec9",
+  "id": "TEST-1",
+  "stage": "red",
+  "lint": {
+    "work": "review12",
+    "subject": "5962f6e1209ea2cd3c9c4c0caa6cf6cd66843176dc6545772864a162b8614ec9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 2,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "5b2b1c902eefa0d8c0f203eed7f883eb787f429d1b0d5ebad491351279dbc4df"
+  },
+  "exit": 1,
+  "output_sha256": "20e0bd7a39d46a29799fd96c8c234a80f2a417c22ee987911913273060d593dc",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "skills/harness/tests",
+    "-p",
+    "test_evidence_gate.py",
+    "-v"
+  ],
+  "result": "FAILED",
+  "count": 4,
+  "passed": 1,
+  "success_match": false,
+  "report_sha256": "36c1a3e80efd1a0b208f6fc5a9665f0815a09fb5821e967744fba6ec7f13e669",
+  "case_results": {
+    "CASE-01": {
+      "test_evidence_gate.GateEvidence.test_planning": "Failed"
+    },
+    "CASE-02": {
+      "test_evidence_gate.GateEvidence.test_renamed_case": "Failed"
+    },
+    "CASE-07": {
+      "test_evidence_gate.GateEvidence.test_portable_receipt": "Failed"
+    },
+    "CASE-13": {
+      "test_evidence_gate.GateEvidence.test_direct": "Passed"
+    }
+  },
+  "failed_assertions": {
+    "CASE-01": {
+      "test_evidence_gate.GateEvidence.test_planning": "b7a762168cce958fdba26d2cd9f599b11d8755d5e549fef206bc36b68de84e14"
+    },
+    "CASE-02": {
+      "test_evidence_gate.GateEvidence.test_renamed_case": "7b195e9642873461936487b12a974ec21b2a2a9d83d812aa8fbbb211fa671afa"
+    },
+    "CASE-07": {
+      "test_evidence_gate.GateEvidence.test_portable_receipt": "295d81641ca8a0c0b8f5fa17c33f60afe1fd68abe12d349dd2c0ba8fd90f7ae3"
+    }
+  },
+  "assertions": [
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 33,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "9e374aeebd4b2cd386f443f9a3f1bc069f80f096771a716ff118ddddd700402b",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_planning"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 49,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "65d3154e22602c4103a0ada7b67859e2f8d1aaf97c3156e6f8351928526cb29c",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_renamed_case"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 86,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "906dd63d29a35fee4f9b6884929979977ee6bb2472b1350251362ff27780d368",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_portable_receipt"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_evidence_gate.py",
+      "line": 37,
+      "sha256": "171cd30fbc3be99a3564193c2131d7d71c48d59aeba7d3de0a89dafa19d94f35",
+      "quote_hash": "96d62fb78f3a7e23a45f208faa97ceed44c7b179f4220ab887e37c37cfc09498",
+      "tests": [
+        "test_evidence_gate.GateEvidence.test_direct"
+      ],
+      "claims": [
+        "CLAIM-13"
+      ]
+    }
+  ],
+  "context": "291576e6b37597c3c83b0dcca760be677417b8ff860f904d2c6e3db2e01688b5",
+  "origin": "b847b56971ee0567ffffb390e983ebf405b58225e3881d515b10a4e7e7ac2108"
+}

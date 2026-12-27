@@ -1,0 +1,1056 @@
+{
+  "time": "2026-12-27T08:56:36+00:00",
+  "versions": {
+    "python": "3.14.7",
+    "uv": "0.13.1",
+    "z3-solver": "5.5.0.0",
+    "hypothesis": "6.173.3",
+    "crosshair-tool": "0.0.118",
+    "gherkin-official": "43.1.1",
+    "pypdf": "7.4.0"
+  },
+  "timeout_seconds": 90,
+  "rerun_command": "python -I -B .harness/cache/empty-decisions-704/scripts/bootstrap.py --timeout 90 .harness/specs/zh-instructions",
+  "checks": [
+    {
+      "id": "ledger",
+      "engine": "reconcile",
+      "status": "PASS",
+      "detail": "需求與驗收雙向連結完整"
+    },
+    {
+      "id": "AC-1",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "兩種直接輸入具有相同效力 前提可滿足，否定性質無解。拒絕意圖優先 前提可滿足，否定性質無解。沒有直接要求時不得開工 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-2",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "缺少合法來源或存在限制一律拒絕 前提可滿足，否定性質無解。保留既有明確指令 前提可滿足，否定性質無解。只有來源不能開工 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-3",
+      "engine": "z3",
+      "status": "PASS",
+      "detail": "拒絕文件與引文 前提可滿足，否定性質無解。保留明確的舊修正句 前提可滿足，否定性質無解"
+    },
+    {
+      "id": "AC-1",
+      "engine": "hypothesis",
+      "fixed": {
+        "CASE-01": {
+          "source_args": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "args": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "actual": true
+        },
+        "CASE-02": {
+          "source_args": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "args": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "actual": true
+        }
+      },
+      "status": "PASS",
+      "detail": "reproduce 固定算例 2 組，性質測試 16 次"
+    },
+    {
+      "id": "AC-2",
+      "engine": "hypothesis",
+      "fixed": {
+        "CASE-03": {
+          "source_args": [
+            true,
+            true,
+            true
+          ],
+          "args": [
+            true,
+            true,
+            true
+          ],
+          "actual": false
+        },
+        "CASE-04": {
+          "source_args": [
+            false,
+            true,
+            false
+          ],
+          "args": [
+            false,
+            true,
+            false
+          ],
+          "actual": false
+        },
+        "CASE-05": {
+          "source_args": [
+            true,
+            true,
+            false
+          ],
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "actual": true
+        }
+      },
+      "status": "PASS",
+      "detail": "preserve 固定算例 3 組，性質測試 8 次"
+    },
+    {
+      "id": "AC-3",
+      "engine": "hypothesis",
+      "fixed": {
+        "CASE-06": {
+          "source_args": [
+            true,
+            true,
+            false
+          ],
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "actual": false
+        },
+        "CASE-07": {
+          "source_args": [
+            true,
+            false,
+            true
+          ],
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "actual": false
+        }
+      },
+      "status": "PASS",
+      "detail": "reproduce 固定算例 2 組，性質測試 8 次"
+    },
+    {
+      "id": "AC-1",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "recognize L2 Confirmed over all paths."
+    },
+    {
+      "id": "AC-2",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "authorize L11 Confirmed over all paths."
+    },
+    {
+      "id": "AC-3",
+      "engine": "crosshair",
+      "status": "PASS",
+      "detail": "shortcut L20 Confirmed over all paths."
+    },
+    {
+      "id": "MUT-1",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-01"
+      ],
+      "observations": [
+        {
+          "case": "CASE-01",
+          "actual": false
+        }
+      ],
+      "status": "PASS",
+      "detail": "遺漏直接需求，辨認案例 CASE-01"
+    },
+    {
+      "id": "MUT-2",
+      "engine": "mutation",
+      "ac": "AC-1",
+      "killed_by": [
+        "CASE-02"
+      ],
+      "observations": [
+        {
+          "case": "CASE-02",
+          "actual": false
+        }
+      ],
+      "status": "PASS",
+      "detail": "遺漏後續回覆，辨認案例 CASE-02"
+    },
+    {
+      "id": "MUT-3",
+      "engine": "mutation",
+      "ac": "AC-2",
+      "killed_by": [
+        "CASE-03"
+      ],
+      "observations": [
+        {
+          "case": "CASE-03",
+          "actual": true
+        }
+      ],
+      "status": "PASS",
+      "detail": "略過否決，辨認案例 CASE-03"
+    },
+    {
+      "id": "MUT-4",
+      "engine": "mutation",
+      "ac": "AC-2",
+      "killed_by": [
+        "CASE-04"
+      ],
+      "observations": [
+        {
+          "case": "CASE-04",
+          "actual": true
+        }
+      ],
+      "status": "PASS",
+      "detail": "略過來源，辨認案例 CASE-04"
+    },
+    {
+      "id": "MUT-5",
+      "engine": "mutation",
+      "ac": "AC-2",
+      "killed_by": [
+        "CASE-05"
+      ],
+      "observations": [
+        {
+          "case": "CASE-05",
+          "actual": false
+        }
+      ],
+      "status": "PASS",
+      "detail": "完全拒絕舊指令，辨認案例 CASE-05"
+    },
+    {
+      "id": "MUT-6",
+      "engine": "mutation",
+      "ac": "AC-3",
+      "killed_by": [
+        "CASE-06"
+      ],
+      "observations": [
+        {
+          "case": "CASE-06",
+          "actual": true
+        }
+      ],
+      "status": "PASS",
+      "detail": "保留計畫書誤收，辨認案例 CASE-06"
+    },
+    {
+      "id": "MUT-7",
+      "engine": "mutation",
+      "ac": "AC-3",
+      "killed_by": [
+        "CASE-07"
+      ],
+      "observations": [
+        {
+          "case": "CASE-07",
+          "actual": true
+        }
+      ],
+      "status": "PASS",
+      "detail": "保留引文誤收，辨認案例 CASE-07"
+    },
+    {
+      "id": "FE-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "僅變更本機驗證命令的內部判定，沒有畫面元件或前端資料欄位。"
+    },
+    {
+      "id": "BE-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "修改，核對 0 個欄位，skills/harness/scripts/intake.py · implementation_instruction",
+      "source_sha256": "921cc99a83ff2822521526cf7ce30515d38438c8a8e9b71306f7585ea969fcaf"
+    },
+    {
+      "id": "DB-1",
+      "engine": "contract",
+      "status": "PASS",
+      "detail": "沿用工作歷史及樣本結構，沒有新增或變更資料表、索引及欄位。"
+    },
+    {
+      "id": "ARCH-CASES",
+      "engine": "architecture",
+      "status": "PASS",
+      "detail": "7 個代表情境，涵蓋各驗收、功能及承諾"
+    },
+    {
+      "id": "ARCH-C1",
+      "engine": "architecture",
+      "status": "PASS",
+      "detail": "Harness 開工流程 與 1 個角色或外部系統"
+    },
+    {
+      "id": "ARCH-C2",
+      "engine": "architecture",
+      "status": "PASS",
+      "detail": "1 個應用程式或資料儲存"
+    },
+    {
+      "id": "ARCH-C3",
+      "engine": "architecture",
+      "status": "PASS",
+      "detail": "1 個元件、1 條關係、1 項開發設計"
+    },
+    {
+      "id": "semantics",
+      "engine": "semantics",
+      "status": "PASS",
+      "detail": "核對 7 條規則，0 組固定探索",
+      "gaps": [],
+      "language": {
+        "state": "READY",
+        "matches": [],
+        "hints": [],
+        "reviewed": true,
+        "total": 0,
+        "technical": 1,
+        "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+        "confirmed": 0,
+        "rows": [
+          {
+            "item": {
+              "id": "TECH-1",
+              "name": "implementation_instruction",
+              "role": "function",
+              "owner": "skills/harness/scripts/intake.py",
+              "source": "../../../skills/harness/scripts/intake.py",
+              "quote": "def implementation_instruction("
+            },
+            "state": "technical",
+            "fingerprint": "92dd842371363d8663dc96a6d1e28b0d18e75ee9bc6ab6c67c0a374d9f4a6dce"
+          }
+        ],
+        "gaps": [],
+        "pending": [],
+        "questions": []
+      },
+      "questions": [],
+      "pending": [],
+      "probes": []
+    }
+  ],
+  "subject": "b7d22d4d75eaa700122decf0844e8d252d5a1628ce98531469505f44bc5361de",
+  "inputs": {
+    "ledger.json": "ff95423b5ea45a159a24935d1a0f762c9d4b6209169df8535008f2a3a9f45ed9",
+    "template": "a1d3acdad242ad172c852a613c4bc8ddfcd71953421840ba2d6d27b2fe5a9628",
+    "skill/handoff.py": "6b89dbc77a583e86eee37af66674868cfe606d8b162d459392a654f2887c834f",
+    "skill/scope.py": "ae6685ac02b973d2e9876abb7b748c51756a41a70da79dce5a24b75a5191739f",
+    "skill/verified_cases.py": "9ffb30be795f9ac4ef7ec79ba256a71c7c6a8aeabff9d7aaae7b890da3ebc88a",
+    "skill/check_feature.py": "cfcf8404f504b79c381cf60facc59b0536cdeaf193a2fc5d52d4b162734ec96a",
+    "skill/bootstrap.py": "8efe2549e19803a5793115b0d604ca7439f7bb7e83fe7f49b1210e45ddda8850",
+    "skill/uv-bootstrap.lock": "00a907403b55eb5f7f60c96604256acdf426f49f19afa323b1a7df051d0b771e",
+    "skill/verify.py": "19f5beb4e00e27937ac8a82683dbc452e0ce49bfa02379f399d213fa3d03e7fc",
+    "skill/verify.py.lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4",
+    "skill/reconcile.py": "be19c8b27024851b566335c7ac4ea51cc07e97e37184128ff319cc8e92999086",
+    "skill/layout.py": "57a578e5d871976d5dade7d0262ef7f5f53fd2abade4a7fa5cadbb3986c077e4",
+    "skill/engines.py": "6d0a896f1c966f09f3fb388afd3dfe8ddbb44607d7aeed523038b8f25a8ba73c",
+    "skill/check_model.py": "5acc8e5f4db66265c4c9e1cb1d9f06aaf1574629f97105f52bcb1dd354ac3354",
+    "skill/report.py": "1750690d07403ffaafb58a6890408ebc705865bebe5c0532194bc5ad954a869f",
+    "skill/development.py": "047ff300deed94621b0cd8d2c252fd7def46c40ba851dff1c5240388024614ca",
+    "skill/workspace.py": "174d3e991b2c1b50a4ce43a6498730105acff61b75cf5dcf9d0616cd7a372651",
+    "skill/intake.py": "a2d36bfcce977c2981c28bdb1c8aeae6a677a817c4cd8e4b6509edd7728add0b",
+    "skill/product_results.py": "03cb589756b4771005899a3897dc16cbc8d7a1bce8a1acccee5b3cba71b03c63",
+    "skill/runtime_evidence.py": "cb1352601ded0e7bf0718c3e6699714a77f09c73f0056d95133b212d961c7eae",
+    "skill/claims.py": "c20f66ba04eff9392775d2e1534850d077f9ec84b4c79e658044bf1d6e788d4c",
+    "skill/semantics.py": "198dc2f68daa3915fcf11f7ca48fbf65294aa2f07c0f5c1c8513b872df8894fe",
+    "skill/source_units.py": "1a65a6c963a9473fb831b8efa81727af5f21ceaabff6286ca37283a45d9aa0b2",
+    "skill/inquiry.py": "a80cfccb12092e18a3f084afc1796ab6dac9b8f45a77771abe580aed81691fc9",
+    "skill/glossary.py": "f13273af9ee5d3b25fd6f4b849a3135df741c75277eff005e616909cf93f27bf",
+    "skill/guards.py": "70c2050f2e802e51ae4cb59d6cec705fe918c4e4f4ea4ebd727159be3e2cf38f",
+    "skill/csharp.py": "5465e70018c994939dc9270095b3e4206f5d077520acd295a4dfeaca5fcbc689",
+    "skill/csharp.py.lock": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "skill/static_checks.py": "ac3275226abb20403d81bca010797a89a3f5c97515f809714bb509ac5d6d4d41",
+    "skill/gate.py": "0a6cf5ed5ee0fe8296526bd8350b91eda4dce529c02b062065eb0160019e4d01",
+    "skill/architecture.py": "ca01d137d291e109302cbab0bc1cc0973bd93cdba5cb28cc7c42b0f0b6533797",
+    "plan.json": "6e7ef0d2f7975d1e706feaf1c0e4001a1c55748e2e8f960c538238e888b44b88",
+    "verification/guards-base.json": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "verification/language-base.json": "d1c5f3a933405f84f294e8e5168788ae2bb59bd389e404f16536d93d4b9f6579",
+    "constraints.py": "8c1820bbaec196e3b0cd667af263509d1344cedad8dfc4fcdba711d15d536464",
+    "model.py": "9573e24f5e1cc5cd708645df68ba543c2e728665bb7428a6217b8990a72083c0",
+    "mutants.py": "583f8984fcf8764ae66116168da1437ca2480b873c3636e2b4e156de796a8e45",
+    "test_properties.py": "698794cdf6b5aeffb215b5cc6e90b532dd79fd18121fc2202fbafc8c57e26c99",
+    "source/request.json": "710d5e54a44fdb1c7766d98d533fe5509080255f69b59c6fc922fa45109ec978",
+    "source/evidence/baseline-app.json": "22d31e77df53d2ebbe24e2f489c3810443aeb802af1ea9997c765c60e8b00ed5",
+    "source/../../../skills/harness/scripts/intake.py": "921cc99a83ff2822521526cf7ce30515d38438c8a8e9b71306f7585ea969fcaf",
+    "source/../../../skills/harness/scripts/workflow.py": "10f4ee9ac638b7142df79d120008ad152cf20876902d2157951b3941aff09a82",
+    "source/../../../skills/harness/tests/test_start_instruction.py": "5d6a9a6189dc28beba20920cafd9fa2edf270e6ee536a13498bdd3eeafddb330",
+    "source/../empty-decisions/runner-intake.patch": "bf5da145f14bf39cecf2c4a23276be2d960ca94374d2824310d3ee19bb07bc73",
+    "source/../empty-decisions/request.json": "3526e82e716717f34d3932c823154545ab85d73c468303b0ae294d153587012d",
+    "source/../review12/request.json": "95a88a6a1c4dccb2154cb1efb2d79d877efbff814472e5b9d8df878127917c16",
+    "source/probes/baseline.py": "98164d870dabed2d6e3a4606899ac1edd7832f7dac8026a42bc53cc59b554221",
+    "source/probes/test_chinese_instruction.py": "88fa52b9344fa4d9aad9bd6b756378b08e9ed8e03cb0fb5f5b12c6481db88092",
+    "source/context.md": "19552760fc98a9dd64afbc10ff678498da3683e300461560ff081ff28b631e87"
+  },
+  "evidence": {},
+  "verified_cases": {
+    "version": 7,
+    "revision": "b7d22d4d75eaa700122decf0844e8d252d5a1628ce98531469505f44bc5361de",
+    "subject": "b7d22d4d75eaa700122decf0844e8d252d5a1628ce98531469505f44bc5361de",
+    "scenarios": [
+      {
+        "id": "CASE-01",
+        "terms": [],
+        "rules": [
+          "RULE-01"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-1"
+        ],
+        "claims": [
+          "CLAIM-1"
+        ],
+        "development": [],
+        "ac": "AC-1",
+        "risk": "漏判原始指令或改寫原句",
+        "title": "原始需求保留完整語句",
+        "role": "reproduce",
+        "basis": "固定輸入依序為舊句型、直接需求的新句型、後續回覆的新句型、意圖明確。兩句原始要求都是直接修正，兩種來源應同樣生效。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-1"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "由 request.json 的直接輸入段落辨識指令"
+        ],
+        "given": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+        "when": "由 request.json 的直接輸入段落辨識指令",
+        "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+        "args": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "expect": true,
+        "before": false,
+        "model": {
+          "source_args": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "args": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "actual": true
+        }
+      },
+      {
+        "id": "CASE-02",
+        "terms": [],
+        "rules": [
+          "RULE-02"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-2"
+        ],
+        "claims": [
+          "CLAIM-2"
+        ],
+        "development": [],
+        "ac": "AC-1",
+        "risk": "只接受一條固定字串或只支援一種來源",
+        "title": "後續回覆與相同語序",
+        "role": "reproduce",
+        "basis": "固定輸入依序為舊句型、直接需求的新句型、後續回覆的新句型、意圖明確。兩句原始要求都是直接修正，兩種來源應同樣生效。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-2"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序"
+        ],
+        "given": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+        "when": "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序",
+        "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+        "args": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "expect": true,
+        "before": false,
+        "model": {
+          "source_args": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "args": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "actual": true
+        }
+      },
+      {
+        "id": "CASE-03",
+        "terms": [],
+        "rules": [
+          "RULE-03"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-3"
+        ],
+        "claims": [
+          "CLAIM-3"
+        ],
+        "development": [],
+        "ac": "AC-2",
+        "risk": "把問句、前置評估或否定文字當作直接開工指令",
+        "title": "保留意圖限制",
+        "role": "preserve",
+        "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-3"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "檢查問題名稱、後續文字和整段原始語意"
+        ],
+        "given": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+        "when": "檢查問題名稱、後續文字和整段原始語意",
+        "then": "拒絕開工，保留原本的規劃終點",
+        "args": [
+          true,
+          true,
+          true
+        ],
+        "expect": false,
+        "model": {
+          "source_args": [
+            true,
+            true,
+            true
+          ],
+          "args": [
+            true,
+            true,
+            true
+          ],
+          "actual": false
+        }
+      },
+      {
+        "id": "CASE-04",
+        "terms": [],
+        "rules": [
+          "RULE-04"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-4"
+        ],
+        "claims": [
+          "CLAIM-4"
+        ],
+        "development": [],
+        "ac": "AC-2",
+        "risk": "借用附件、片段或其他技能的文字授權",
+        "title": "隔離來源及標記",
+        "role": "preserve",
+        "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-4"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "分別檢查正文與引用資料，核對完整技能標記和動詞"
+        ],
+        "given": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+        "when": "分別檢查正文與引用資料，核對完整技能標記和動詞",
+        "then": "上述輸入不產生開工指示",
+        "args": [
+          false,
+          true,
+          false
+        ],
+        "expect": false,
+        "model": {
+          "source_args": [
+            false,
+            true,
+            false
+          ],
+          "args": [
+            false,
+            true,
+            false
+          ],
+          "actual": false
+        }
+      },
+      {
+        "id": "CASE-05",
+        "terms": [],
+        "rules": [
+          "RULE-05"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-5"
+        ],
+        "claims": [
+          "CLAIM-5"
+        ],
+        "development": [],
+        "ac": "AC-2",
+        "risk": "修正語序時改變既有指令的判斷",
+        "title": "舊句型維持相容",
+        "role": "preserve",
+        "basis": "固定輸入依序為來源合格、具有直接動詞、存在否決。以 7.0.4 的三組基準和限制規則手算。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-5"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "逐句比對既有動詞在前的請求及不明確的反例"
+        ],
+        "given": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+        "when": "逐句比對既有動詞在前的請求及不明確的反例",
+        "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+        "args": [
+          true,
+          true,
+          false
+        ],
+        "expect": true,
+        "model": {
+          "source_args": [
+            true,
+            true,
+            false
+          ],
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "actual": true
+        }
+      },
+      {
+        "id": "CASE-06",
+        "terms": [],
+        "rules": [
+          "RULE-06"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-6"
+        ],
+        "claims": [
+          "CLAIM-6"
+        ],
+        "development": [],
+        "ac": "AC-3",
+        "risk": "舊的請把修好捷徑略過意圖限制",
+        "title": "拒絕舊捷徑誤收的規劃文字",
+        "role": "reproduce",
+        "basis": "根據 ZH-PC-1，舊版只要命中捷徑就可能接受。固定參數依序為命中舊式表達、目標受限、引用或非指令。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-6"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "從回覆讀取舊句型，覆核問題所在的文件與限制"
+        ],
+        "given": "直接輸入「請把計畫書中的問題修好」",
+        "when": "從回覆讀取舊句型，覆核問題所在的文件與限制",
+        "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+        "args": [
+          true,
+          true,
+          false
+        ],
+        "expect": false,
+        "before": true,
+        "model": {
+          "source_args": [
+            true,
+            true,
+            false
+          ],
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "actual": false
+        }
+      },
+      {
+        "id": "CASE-07",
+        "terms": [],
+        "rules": [
+          "RULE-07"
+        ],
+        "probes": [],
+        "decisions": [],
+        "req": [
+          "REQ-7"
+        ],
+        "claims": [
+          "CLAIM-7"
+        ],
+        "development": [],
+        "ac": "AC-3",
+        "risk": "從引文中取得開工授權",
+        "title": "拒絕引用修正動詞的舊捷徑",
+        "role": "reproduce",
+        "basis": "根據 ZH-PC-1，舊版只要命中捷徑就可能接受。固定參數依序為命中舊式表達、目標受限、引用或非指令。",
+        "pending": false,
+        "tasks": [],
+        "checks": [],
+        "detects": [
+          "MUT-7"
+        ],
+        "tests": {},
+        "feature": "辨識透過 @harness 將問題放在修正動詞之前的中文開工指令",
+        "steps": [
+          "檢查被引用的動詞與後續實際要求"
+        ],
+        "given": "使用者只是要求把「登入問題修好」列為待討論事項",
+        "when": "檢查被引用的動詞與後續實際要求",
+        "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+        "args": [
+          true,
+          false,
+          true
+        ],
+        "expect": false,
+        "before": true,
+        "model": {
+          "source_args": [
+            true,
+            false,
+            true
+          ],
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "actual": false
+        }
+      }
+    ],
+    "language": {
+      "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+      "reviewed": true,
+      "items": [
+        {
+          "id": "TECH-1",
+          "name": "implementation_instruction",
+          "role": "function",
+          "owner": "skills/harness/scripts/intake.py",
+          "source": "../../../skills/harness/scripts/intake.py",
+          "quote": "def implementation_instruction("
+        }
+      ],
+      "none": "此次調整既有開工文字的辨識，沒有新增業務名詞、介面或資料欄位。"
+    },
+    "claims": {
+      "CLAIM-1": {
+        "id": "CLAIM-1",
+        "ac": "AC-1",
+        "req": [
+          "REQ-1"
+        ],
+        "cases": [
+          "CASE-01"
+        ],
+        "when": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+        "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+        "forbidden": "漏判原始指令或改寫原句",
+        "method": "由 request.json 的直接輸入段落辨識指令",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-2": {
+        "id": "CLAIM-2",
+        "ac": "AC-1",
+        "req": [
+          "REQ-2"
+        ],
+        "cases": [
+          "CASE-02"
+        ],
+        "when": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+        "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+        "forbidden": "只接受一條固定字串或只支援一種來源",
+        "method": "由 reply 傳入完整原句，覆核將或把、問題、也一起或一併及修正動詞的順序",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-3": {
+        "id": "CLAIM-3",
+        "ac": "AC-2",
+        "req": [
+          "REQ-3"
+        ],
+        "cases": [
+          "CASE-03"
+        ],
+        "when": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+        "then": "拒絕開工，保留原本的規劃終點",
+        "forbidden": "把問句、前置評估或否定文字當作直接開工指令",
+        "method": "檢查問題名稱、後續文字和整段原始語意",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-4": {
+        "id": "CLAIM-4",
+        "ac": "AC-2",
+        "req": [
+          "REQ-4"
+        ],
+        "cases": [
+          "CASE-04"
+        ],
+        "when": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+        "then": "上述輸入不產生開工指示",
+        "forbidden": "借用附件、片段或其他技能的文字授權",
+        "method": "分別檢查正文與引用資料，核對完整技能標記和動詞",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-5": {
+        "id": "CLAIM-5",
+        "ac": "AC-2",
+        "req": [
+          "REQ-5"
+        ],
+        "cases": [
+          "CASE-05"
+        ],
+        "when": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+        "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+        "forbidden": "修正語序時改變既有指令的判斷",
+        "method": "逐句比對既有動詞在前的請求及不明確的反例",
+        "risk": "standard",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-6": {
+        "id": "CLAIM-6",
+        "ac": "AC-3",
+        "req": [
+          "REQ-6"
+        ],
+        "cases": [
+          "CASE-06"
+        ],
+        "when": "直接輸入「請把計畫書中的問題修好」",
+        "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+        "forbidden": "舊的請把修好捷徑略過意圖限制",
+        "method": "從回覆讀取舊句型，覆核問題所在的文件與限制",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      },
+      "CLAIM-7": {
+        "id": "CLAIM-7",
+        "ac": "AC-3",
+        "req": [
+          "REQ-7"
+        ],
+        "cases": [
+          "CASE-07"
+        ],
+        "when": "使用者只是要求把「登入問題修好」列為待討論事項",
+        "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+        "forbidden": "從引文中取得開工授權",
+        "method": "檢查被引用的動詞與後續實際要求",
+        "risk": "critical",
+        "terms": [],
+        "development": [],
+        "tasks": [],
+        "checks": []
+      }
+    },
+    "rules": [
+      {
+        "id": "RULE-01",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-1"
+        ],
+        "when": "本次直接輸入「請幫我透過 @harness 將中文指令語序辨識的問題也一起修正」",
+        "then": "逐字回傳原話，保留原始來源，不允許傳入替代引文",
+        "forbidden": "漏判原始指令或改寫原句"
+      },
+      {
+        "id": "RULE-02",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-2"
+        ],
+        "when": "上次回覆「請幫我透過 @harness 將額外發現的空決議清單問題也一起修正」及直接修正變體",
+        "then": "明確請求可辨識，保留原有空白、大小寫與句末標點",
+        "forbidden": "只接受一條固定字串或只支援一種來源"
+      },
+      {
+        "id": "RULE-03",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-3"
+        ],
+        "when": "相同語句帶有疑問、否定、討論、計畫書或暫緩限制",
+        "then": "拒絕開工，保留原本的規劃終點",
+        "forbidden": "把問句、前置評估或否定文字當作直接開工指令"
+      },
+      {
+        "id": "RULE-04",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-4"
+        ],
+        "when": "輸入有相近的技能名稱、路徑後綴、引文、行內程式碼、附件或不完整指令",
+        "then": "上述輸入不產生開工指示",
+        "forbidden": "借用附件、片段或其他技能的文字授權"
+      },
+      {
+        "id": "RULE-05",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-5"
+        ],
+        "when": "先前直接要求「請幫我透過 @harness來修正這12個問題」及既有中英文開工語句",
+        "then": "有效指令逐字保留，只有開始執行或詢問時仍拒絕",
+        "forbidden": "修正語序時改變既有指令的判斷"
+      },
+      {
+        "id": "RULE-06",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-6"
+        ],
+        "when": "直接輸入「請把計畫書中的問題修好」",
+        "then": "不登錄計畫書修訂、評估或暫緩文字為實作指令",
+        "forbidden": "舊的請把修好捷徑略過意圖限制"
+      },
+      {
+        "id": "RULE-07",
+        "source": "SRC-1",
+        "quote": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+        "claims": [
+          "CLAIM-7"
+        ],
+        "when": "使用者只是要求把「登入問題修好」列為待討論事項",
+        "then": "拒絕把引號內的修好或用作範例的句段當成開工指令",
+        "forbidden": "從引文中取得開工授權"
+      }
+    ],
+    "probes": [],
+    "decisions": []
+  },
+  "questions": [],
+  "status": "VERIFIED",
+  "document_sha256": "eab5e0ff5345cf863c2a88ca8ddcd065051d547943e988af1ce24aa08f46456d",
+  "counterexamples_sha256": "3c1e364117a301d68ea36b86079250c755db1158c927fdc0ffb8b2294e54b30d",
+  "case_hashes": {
+    "scenarios.json": "8eff9820160cd4469c7d49b68ca590a98d159e9656df007c1b7e336b37a08735",
+    "scenarios.feature": "16a8673352f8d8a4ddf017cbc0e30ded89b6d76fae7dfb35f15a04a9fd742130"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "subject": "5962f6e1209ea2cd3c9c4c0caa6cf6cd66843176dc6545772864a162b8614ec9",
+  "id": "TEST-2",
+  "stage": "red",
+  "lint": {
+    "work": "review12",
+    "subject": "5962f6e1209ea2cd3c9c4c0caa6cf6cd66843176dc6545772864a162b8614ec9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 2,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "5b2b1c902eefa0d8c0f203eed7f883eb787f429d1b0d5ebad491351279dbc4df"
+  },
+  "exit": 1,
+  "output_sha256": "5b0375fda1bf5acf7b4537cf3cfeaf636458c95cd6414cb70cea3784b161bca8",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/verify_code_logic",
+    "-p",
+    "test_evidence_flow.py",
+    "-v"
+  ],
+  "result": "FAILED",
+  "count": 9,
+  "passed": 0,
+  "success_match": false,
+  "report_sha256": "2906a5a720b3817b42c7eb15a2705945c3cf2195da59ff7811b5457b15876cdc",
+  "case_results": {
+    "CASE-03": {
+      "test_evidence_flow.EvidenceFlow.test_deferred": "Failed"
+    },
+    "CASE-04": {
+      "test_evidence_flow.EvidenceFlow.test_module_dependency": "Failed"
+    },
+    "CASE-05": {
+      "test_evidence_flow.EvidenceFlow.test_discarded": "Failed"
+    },
+    "CASE-06": {
+      "test_evidence_flow.EvidenceFlow.test_document_limits": "Failed"
+    },
+    "CASE-08": {
+      "test_evidence_flow.EvidenceFlow.test_spanning": "Failed"
+    },
+    "CASE-09": {
+      "test_evidence_flow.EvidenceFlow.test_constructor": "Failed"
+    },
+    "CASE-10": {
+      "test_evidence_flow.EvidenceFlow.test_variant": "Failed"
+    },
+    "CASE-11": {
+      "test_evidence_flow.EvidenceFlow.test_materialized": "Failed"
+    },
+    "CASE-12": {
+      "test_evidence_flow.EvidenceFlow.test_fixture_root": "Failed"
+    }
+  },
+  "failed_assertions": {
+    "CASE-03": {
+      "test_evidence_flow.EvidenceFlow.test_deferred": "522522618f08421da67de3b4d38818c1831b1e2fe183d647b6f38a2ef4092843"
+    },
+    "CASE-04": {
+      "test_evidence_flow.EvidenceFlow.test_module_dependency": "7d0da2018351d3ac84e79db766ca357d9404b9fd4d8f2a4fdffb588445505117"
+    },
+    "CASE-05": {
+      "test_evidence_flow.EvidenceFlow.test_discarded": "a884069bf448f92b8f1571eb5b1de32d7463bbebc8b5adc46eccd7bd6dc9085f"
+    },
+    "CASE-06": {
+      "test_evidence_flow.EvidenceFlow.test_document_limits": "0b23ef61ed4cd8167e1d5b98aefee5fa3f28353f1bfbe4cf932767701c089c98"
+    },
+    "CASE-08": {
+      "test_evidence_flow.EvidenceFlow.test_spanning": "9175f98299df309a704eea6cedd50111d6afdb275dc7622615927858ebaa46f9"
+    },
+    "CASE-09": {
+      "test_evidence_flow.EvidenceFlow.test_constructor": "45c0877cce9b4442a5193738b366d56d89e4b12a9d8c73eadb6f4b7c9d9b3846"
+    },
+    "CASE-10": {
+      "test_evidence_flow.EvidenceFlow.test_variant": "2599fb53f946f4f0fad6dacc9a9cb9125c553711d548bdcb3e415f8fe05ba40b"
+    },
+    "CASE-11": {
+      "test_evidence_flow.EvidenceFlow.test_materialized": "215ec365104541bda365353868cf15b14c977b8226d6e823084ba0e55180839c"
+    },
+    "CASE-12": {
+      "test_evidence_flow.EvidenceFlow.test_fixture_root": "5899dc3d015639554117f1a90d9501497e4f413c93e5873d8d5fde52742fbb78"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 44,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "f3101b18d98bde2ec1cc41ce2e803acc6ad053a442d6d2c16c59257eeb358a80",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_deferred"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 64,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "e8f0bd7b02ef5c59517a6562dbcdbf60752a776631e50f29654ef8ae935442f2",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_module_dependency"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 88,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "c60a242aac6758dbe9079ac1633e80f47ed8d3953c535cf1fc8a91b5c2b427ad",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_discarded"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 103,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "b152af62f5cc0d46c3bc61f958f2112be866abe4b49d18e9a782df48fb44ba2f",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_document_limits"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 108,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "275593657e1db02d5697fcd7b7c5cae68309ef12dc867d76050e270545742ee4",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_spanning"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 134,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "07b2458484e6137a75fb067def389231b3f68ac5ff607d96d448d636ada647e2",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_constructor"
+      ],
+      "claims": [
+        "CLAIM-9"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 158,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "cdac01ca5170fe21df8a90ec017d78f95c1edbec24dcb53601b39986badb783b",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_variant"
+      ],
+      "claims": [
+        "CLAIM-10"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 166,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "5f52804aea4dfe3c99fdd5f88c9faac8ed94580bb6a287723aee9496b0ddfc78",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_materialized"
+      ],
+      "claims": [
+        "CLAIM-11"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_evidence_flow.py",
+      "line": 175,
+      "sha256": "cace0570963c8413e574f828a8772add2e6fc612603251ac535a05c72040a4ab",
+      "quote_hash": "33b898601dba51430196b767d40b1249ca48bc42b756dea5c1c83bbb86579b36",
+      "tests": [
+        "test_evidence_flow.EvidenceFlow.test_fixture_root"
+      ],
+      "claims": [
+        "CLAIM-12"
+      ]
+    }
+  ],
+  "context": "47cf1f97b846e9efd6906e327b2fc62a61824a10897224c2f5bfc2b1409be3bb",
+  "origin": "b847b56971ee0567ffffb390e983ebf405b58225e3881d515b10a4e7e7ac2108"
+}

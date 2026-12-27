@@ -1,0 +1,36 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "隔離載入兩組回歸探針，逐一核對十二個已知錯誤與明確開工對照。",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      ".harness/specs/review12/probes/baseline.py"
+    ],
+    "count": "Measured (\\d+) cases",
+    "minimum": 13,
+    "success": "with 12 expected regressions",
+    "timeout": 240
+  },
+  "revision": "411ac33215c8ab17b7ed7ccdb5ee23709a4e6b892910b6c85c31844ea143fcf7",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "be49ba58b61871c772727b3adb4e92bfdd56152035dc8dd619260c1e03e7317f",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    ".harness/specs/review12/probes/baseline.py"
+  ],
+  "result": "PASS",
+  "count": 13,
+  "success_match": true,
+  "observed": [
+    "with 12 expected regressions",
+    "Measured 13 cases"
+  ],
+  "time": "2026-12-27T07:34:52.604025+00:00"
+}

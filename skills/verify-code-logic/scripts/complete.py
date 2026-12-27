@@ -20,6 +20,7 @@ from dotnet_bundle import WINDOWS_DESKTOP, assembly_for
 from executor import RUNTIME, ENVIRONMENT, IMAGES, run_cases
 from environment import plan, runtime
 from flow import FAILURES, parse_files
+from frontends import EXT
 from ledger import same
 from languages import compile_graph
 from paths import SCHEMA, get, hits, languages, meta, pack, page, tasks
@@ -158,6 +159,11 @@ def fingerprint(index, funcs, f, opts, tools, support=()):
     # If resolution is uncertain, reuse only with a completely unchanged product.
     if any(funcs[k]["gaps"] for k in visited):
         deps.update(p for p, v in index["files"].items() if v["role"] == "product")
+    # Static call edges omit imported constants and re-exports. Invalidate JS
+    # callers conservatively until their full module graph is available.
+    if any(funcs[k]["lang"] == "js" for k in visited):
+        deps.update(p for p, entry in index["files"].items()
+                    if entry["role"] == "product" and EXT.get(Path(p).suffix.lower()) == "js")
     deps.update(
         p
         for p, entry in index["files"].items()
@@ -166,12 +172,14 @@ def fingerprint(index, funcs, f, opts, tools, support=()):
         or p in support
         or p.endswith((".sql", ".html"))
     )
+    # Document edits can change generated samples without touching source files.
+    inputs = ("rules", "fixture", "steps", "limits", "suggestions", "contracts")
     return signature(
         [
             tools,
             semantics(opts),
             [(p, index["files"][p]["sha256"]) for p in sorted(deps)],
-            [(k, funcs[k]["rules"], funcs[k].get("fixture"), funcs[k]["steps"]) for k in sorted(visited)],
+            [(k, {field: funcs[k].get(field) for field in inputs}) for k in sorted(visited)],
         ]
     )
 

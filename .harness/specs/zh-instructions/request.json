@@ -1,0 +1,17 @@
+{
+  "request": "請幫我透過 @harness 將中文指令語序辨識的問題也一起修正",
+  "sources": [
+    {
+      "name": "輸入文字",
+      "kind": "text",
+      "sha256": "28ff72b341b7454a293d2b8aee8ed50730099d41a5f98ac8c2194b3587403d67",
+      "spans": [
+        {
+          "at": "L1",
+          "start": 0,
+          "end": 32
+        }
+      ]
+    }
+  ]
+}
