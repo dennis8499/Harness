@@ -33,7 +33,11 @@ def seed(db, fn, args, variant=None):
     key = fn["id"] + "/" + signature(args)[:20]
     if variant is not None:
         key += "~" + signature(variant)[:20]
-    record = None if fn["direct"] else pack(dict(indirect=True, args=args))
+    configured = (
+        variant is not None and (variant.get("constructor_kwargs") or "constructor" in variant)
+        and any(g.startswith("建構子需參數") for g in fn["gaps"])
+    )
+    record = None if fn["direct"] or configured else pack(dict(indirect=True, args=args))
     db.execute(
         "insert or ignore into sample values(?,?,?,?,?)", (key, fn["id"], pack(args), record, fn["lang"])
     )

@@ -1,8 +1,8 @@
-# Verify Code Logic 2.3.2
+# Verify Code Logic 2.3.3
 
 用現行程式碼、測試斷言和已生效的規則做雙向對帳。適合剛接手缺少規格的專案，也能檢查既有測試遺漏的行為。可獨立使用，無須安裝 Harness、VS Code 擴充功能或建立開發計畫。
 
-[2.3.2 獨立安裝包](../dist/verify-code-logic-2.3.2.zip) · [SHA-256](../dist/verify-code-logic-2.3.2.sha256) · [迭代驗證與決議](../skills/verify-code-logic/references/cycle.md) · [2.3.1 修補驗證](verification-v7.0.2.md) · [2.3 原版驗收紀錄](verify-code-logic-v2.3-verification.md)
+[2.3.3 獨立安裝包](../dist/verify-code-logic-2.3.3.zip) · [SHA-256](../dist/verify-code-logic-2.3.3.sha256) · [迭代驗證與決議](../skills/verify-code-logic/references/cycle.md) · [2.3.1 修補驗證](verification-v7.0.2.md) · [2.3 原版驗收紀錄](verify-code-logic-v2.3-verification.md)
 
 ## 先對齊語言，再逐批驗證
 

@@ -1,0 +1,809 @@
+{
+  "subject": "83cf2cd73a83bf0041f85034843a3e04c5c63613994220942e4e9f277f27017d",
+  "by": "/root/plan14",
+  "mode": "independent",
+  "delegation": {
+    "stage": "plan-review",
+    "subject": "83cf2cd73a83bf0041f85034843a3e04c5c63613994220942e4e9f277f27017d",
+    "agent_id": "/root/plan14",
+    "dispatch_id": "/root/plan14",
+    "selection": "selected",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "rationale": "五項高風險涉及授權、反例保存、歸屬與重驗，需跨兩個工具核對狀態、錯誤版與測試可辨識性。",
+    "limitation": ""
+  },
+  "verdict": "PASS",
+  "summary": "逐列核對十四項修正與一項保留行為，未見阻擋開工的規格缺口。五項高風險都有對應的具名斷言與故障設計。",
+  "derivation": "先從原話所指的 context.md 和原始探針分辨交付意圖，再追查受阻、改用另一函式、樣本消失與舊版還原後能否結案。以相同值不同來源區分資料流，以缺少依賴、無法編碼和缺少副作用區分觀測資格。逐例核對封存計畫和兩帳、模型結果、Gherkin、三層契約與元件。",
+  "challenges": "以核准流程作為功能名稱挑戰等待關鍵字，以變更預期為 8 或同名 shipping 回 4 挑戰僅比對結果，以兩次呼叫都回 1 挑戰只看行號。檢查同批正常樣本、缺樣本的舊報告、無關測試檔和關鍵字排程，均有可觀察的區分條件。",
+  "limits": "本輪只審計畫。基準收據與 baseline.py 證明具名失敗集合，紅燈仍需核對訊息。布林模型只判斷資格，實作後須驗證真實語句、呼叫、資料庫和原生驅動。C4 應明列 reset 外的逐例例外分支以及 trace_source 同檔的兩種驅動範本。",
+  "coverage": {
+    "SRC-1": {
+      "evidence": {
+        "file": "request.json",
+        "quote": "請幫我透過 @harness 來修正這14個問題"
+      },
+      "judgment": "L1 指向先前列出的十四項，逐列對讀 context.md 和兩個舊版測試檔。最後一列保護現有指令，未擴增缺陷數。"
+    },
+    "RULE-01": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "先等主管核准或禁止開工"
+      },
+      "judgment": "完整句尾的等待或禁止能推翻前綴的動作，規則涵蓋有工具名的請求。"
+    },
+    "RULE-02": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "針對需求實作方式寫一份計畫"
+      },
+      "judgment": "交付物是計畫，單取「實作」會錯放行。兩種動詞的文件請求均列入。"
+    },
+    "RULE-03": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "已確認輸入 99 實得 8 且預期 99"
+      },
+      "judgment": "後續只算 0 無法解除舊差異，受阻決定也未改變原預期。"
+    },
+    "RULE-04": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "移除設計列明的 old.py"
+      },
+      "judgment": "預審只涵蓋新增骨架。移除位置的舊內容須在兩個初始階段獨立核對。"
+    },
+    "RULE-05": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "輸入 1 才載入缺少的模組"
+      },
+      "judgment": "延遲載入錯誤限於觸發分支，另一輸入仍有可用觀測。"
+    },
+    "RULE-06": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "Java 回傳 Map 或 C# 回傳 Type"
+      },
+      "judgment": "呼叫成功後才發生的序列化失敗須保留階段，兩個語言都有具體物件。"
+    },
+    "RULE-07": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "total 暫存 fee 結果卻回傳常數 1"
+      },
+      "judgment": "數字碰巧相等仍無資料相依，改成傳回暫存變數可區別。"
+    },
+    "RULE-08": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "同名定向檢查從 fee 改指 shipping"
+      },
+      "judgment": "檢查名稱不變仍可換掉目標，轉接前必須辨識原函式。"
+    },
+    "RULE-09": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "2.3.0 的直接呼叫曾暫緩"
+      },
+      "judgment": "舊版可依報告還原證據，解除仍取決於同一輸入重驗。"
+    },
+    "RULE-10": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "間接呼叫只記錄參數與回傳"
+      },
+      "judgment": "缺失呼叫次數和實測為空是兩種情況，純回傳另有足夠資訊。"
+    },
+    "RULE-11": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "個別輸入傳 tax=2 與位置引數 4"
+      },
+      "judgment": "2 屬於建構子，4 屬於方法。規則同時要求正確配置和可排程性。"
+    },
+    "RULE-12": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "helpers 以相對路徑匯入 rates"
+      },
+      "judgment": "依實際匯入擴展到第二層並保留初始化，整包複製會多帶無關測試。"
+    },
+    "RULE-13": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "請依照規格立即實作、繼續實作或依照計畫完成實作"
+      },
+      "judgment": "已指定規格和執行動作的句型應維持效力，先確認則仍需等待。"
+    },
+    "RULE-14": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "同一行先後賦值給 unused 與 amount"
+      },
+      "judgment": "只用行號無法區分兩次呼叫，交換先後能排除靠順序猜測的實作。"
+    },
+    "RULE-15": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "本次直接要求修正十四個問題或實作核准流程"
+      },
+      "judgment": "核准可作功能名稱，若見此詞即擋將破壞已接受的命令。"
+    },
+    "TECH-1": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "intake.py function implementation_instruction"
+      },
+      "judgment": "intake.py 的指令入口接收來源和完整原話，適合定位問句與授權判斷。"
+    },
+    "TECH-2": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "workflow.py function _workflow"
+      },
+      "judgment": "工作流程分派 test 階段，能在執行前統一驗證基準。"
+    },
+    "TECH-3": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "workflow_cycle.py function plan_cycle"
+      },
+      "judgment": "重算群組的入口有歷史記錄及當次報告，舊版還原另須接上 upgrade_approvals。"
+    },
+    "TECH-4": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "native/driver.py function reset"
+      },
+      "judgment": "reset 位於逐例 Python 驅動器，供定位清理步驟。例外分類本身要追到同檔外層捕捉。"
+    },
+    "TECH-5": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "instrument.py function trace_source"
+      },
+      "judgment": "核實插樁函式所在模組同時持有兩種原生驅動範本。編碼階段應在範本中查證。"
+    },
+    "TECH-6": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "mutants.py function assertion_locals"
+      },
+      "judgment": "此處由來源還原斷言用到的名稱，需和執行時呼叫歸屬連看。"
+    },
+    "TECH-7": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "targeted.py function verify"
+      },
+      "judgment": "定向重驗接收已核准群組與本次規格，可以在 observe 前查對映。"
+    },
+    "TECH-8": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "measure.py function child_observations"
+      },
+      "judgment": "間接樣本的形成位置可區別有值與未蒐集的副作用。"
+    },
+    "TECH-9": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "executor.py function python_config"
+      },
+      "judgment": "函式含 variant 入口，個別案例可在此修正預設建構引數。"
+    },
+    "TECH-10": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "environment.py function support_files"
+      },
+      "judgment": "root 和 index 提供解析套件與支援檔的範圍，吻合隔離副本需求。"
+    },
+    "TECH-11": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "paths.py function seed"
+      },
+      "judgment": "取樣入口有 fn 及 variant，能在寫入 sample 時區分已提供覆寫的案例。"
+    },
+    "REQ-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "等待核准或禁止開工。拒絕登錄實作授權"
+      },
+      "judgment": "對應原清單首項，檢查登錄結果才能排除表面提示等待卻授權。"
+    },
+    "REQ-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "要求文件。停在規劃，拒絕開工"
+      },
+      "judgment": "保留文件工作的規劃終點，沒有把同句出現的修正當成第二個命令。"
+    },
+    "REQ-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "原反例消失。保留原批次"
+      },
+      "judgment": "重驗需辨認舊批次和原期待，避免採信縮小後的全綠摘要。"
+    },
+    "REQ-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "舊檔已移除。拒絕兩者並列明舊檔"
+      },
+      "judgment": "從案例可辨識兩者為 baseline、red，拒絕須指出缺少的路徑。"
+    },
+    "REQ-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "執行中缺件。缺件只列未驗證"
+      },
+      "judgment": "異常樣本不可形成產品結論，且正常輸入不能被一併丟棄。"
+    },
+    "REQ-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "回傳值無法編碼。兩個驅動都回報 encode"
+      },
+      "judgment": "雙語言有一致階段約定，符合 measure.product_outcome 對可比較例外的限制。"
+    },
+    "REQ-7": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "內層回傳值未用。只有 total 得分"
+      },
+      "judgment": "同時要求使用內層值時恢復認列，故無法以排除全部間接呼叫通過。"
+    },
+    "REQ-8": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "介面重新對應。標為未驗證"
+      },
+      "judgment": "除了結論，還禁用指向另一函式的轉接，並有未呼叫斷言。"
+    },
+    "REQ-9": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "升級暫緩反例。相同條件下可解除"
+      },
+      "judgment": "可還原的歷史記錄有恢復路徑，也明列無樣本的保守結果。"
+    },
+    "REQ-10": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "間接觀測不完整。間接呼叫略過缺副作用的規則"
+      },
+      "judgment": "逐規則處理允許在同一間接樣本繼續使用回傳值。"
+    },
+    "REQ-11": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "建構參數覆寫。結果為 6"
+      },
+      "judgment": "手算 4 加 2 可檢出參數遺失，另有僅限關鍵字的排程要求。"
+    },
+    "REQ-12": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "測試支援相依。收集初始化、helpers 和 rates"
+      },
+      "judgment": "清單及執行結果並列，補齊需要的模組仍要檢查排除範圍。"
+    },
+    "REQ-13": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "修飾詞相容。明確指令可登錄"
+      },
+      "judgment": "動詞加強語意與附加確認條件分開處理，與等待規則相容。"
+    },
+    "REQ-14": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "同行多次賦值。兩種順序都只認列 total"
+      },
+      "judgment": "固定斷言目標，改變同行其他變數順序不可改變得分。"
+    },
+    "REQ-15": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "直接指令保留。保留授權，問句仍須拒絕"
+      },
+      "judgment": "保留案例覆核使用者原句及反向問句，能制衡拒絕範圍的擴張。"
+    },
+    "AC-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "direct hold document qualified"
+      },
+      "judgment": "三個樣本分別只改暫緩、文件、修飾詞。授權取決於動作及前兩個限制，qualified 不應單獨否決。"
+    },
+    "AC-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "same_target sampled matches"
+      },
+      "judgment": "目標一致、原樣本及對上預期缺一不可。兩個 matches 為真的反例各少一種前提。"
+    },
+    "AC-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "primary_clean removed_changed"
+      },
+      "judgment": "主檔完整且待移除檔遭改動時仍須拒絕，涵蓋舊檔旁路。"
+    },
+    "AC-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "observed dependency encodable"
+      },
+      "judgment": "三條件各有一例單獨不滿足，可比較資格必須在每項規則上計算。"
+    },
+    "AC-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "called consumed nearby"
+      },
+      "judgment": "已呼叫且鄰近斷言仍可能未使用結果，兩個語法場景都需要 consumed。"
+    },
+    "AC-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "recoverable historical global_config"
+      },
+      "judgment": "三例都可復原，歷史與全域設定不能同時成為硬門檻。布林值未辨識復原機制，細節由三支產品測試區分。"
+    },
+    "AC-7": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留直接授權且無暫緩或規劃限制"
+      },
+      "judgment": "既有指令預期維持真值，列為 preserve 與舊版成功對照相符。"
+    },
+    "CASE-01": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "Given 透過 @harness 來修正登入問題，先等主管核准或禁止開工"
+      },
+      "judgment": "hold 為真時模型判假。test_hold 另放入 PM 與團隊的條件，檢查任何誤放行。"
+    },
+    "CASE-02": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 辨認交付目的"
+      },
+      "judgment": "文件旗標使舊真改為假。test_plan 同時覆核實作方式和列出修正方法兩類名詞。"
+    },
+    "CASE-03": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 重算原範圍"
+      },
+      "judgment": "模型拒絕未抽回 99 的批次。test_pending 另把預期改成 8 仍須未完成，原值實得 99 才可結束。"
+    },
+    "CASE-04": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 嘗試登錄 baseline 及 red"
+      },
+      "judgment": "模型在主檔通過時仍判假。測試建立合法 stock.py 骨架後移除 old.py，循環檢查兩次拒絕。"
+    },
+    "CASE-05": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 以同一批次跑兩個輸入"
+      },
+      "judgment": "缺依賴的模型輸出假，測試另核對輸入 0 的第一個檢查 match，保留正常結果。"
+    },
+    "CASE-06": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 使用原生執行器編碼"
+      },
+      "judgment": "encodable 為假不得比較。實例各跑 Map.of() 和 typeof(int)，兩筆都要有錯誤且階段正確。"
+    },
+    "CASE-07": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 核對斷言歸屬"
+      },
+      "judgment": "未使用 fee 時模型拒絕歸屬。test_ignored 改動傳回運算式後預期集合增列 fee。"
+    },
+    "CASE-08": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 依核准反例重驗"
+      },
+      "judgment": "把 shipping 的正確值 4 當誘因，仍應因目標不同而拒絕，且不得實際呼叫 bridge。"
+    },
+    "CASE-09": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 以原始紀錄還原呼叫後核對"
+      },
+      "judgment": "歷史可還原時模型為真。test_legacy 比較輸入 1 正確重播及空 samples，預期相反。"
+    },
+    "CASE-10": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 比較含副作用及純回傳兩種規則"
+      },
+      "judgment": "未觀測副作用的資格為假。直接觀測仍符合空集合，間接純回傳的規則序號保留為 1。"
+    },
+    "CASE-11": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 執行替身案例並查排程"
+      },
+      "judgment": "模型允許個別配置。test_keywords 分查 actual 為 6 及只限關鍵字案例入列後 record 為空。"
+    },
+    "CASE-12": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 建立隔離副本執行 4 加 2"
+      },
+      "judgment": "模型允許所需依賴，具名測試再要求三檔精確相等及實際算出 6。"
+    },
+    "CASE-13": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 比對動詞與前置條件"
+      },
+      "judgment": "qualified 單獨成立時仍授權。正向四句外，test_qualifiers 加入實作前先確認的拒絕對照。"
+    },
+    "CASE-14": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 交換順序查斷言歸屬"
+      },
+      "judgment": "兩個呼叫都回傳 1，不能依結果相等歸屬。正反排列下都要排除 unused 的來源。"
+    },
+    "CASE-15": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "When 比對明確動作與問句"
+      },
+      "judgment": "同一請求保留直接命令，末尾加「嗎？」則拒絕。此例在基準已有正常結果。"
+    },
+    "MUT-1": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把有條件的請求當成授權，辨認案例 CASE-01, CASE-02, CASE-13"
+      },
+      "judgment": "錯誤式只看直接動作及無修飾，會放行兩個限制句並錯拒立即實作，三例均辨出。"
+    },
+    "MUT-2": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "漏驗卻宣告完成，辨認案例 CASE-03, CASE-08"
+      },
+      "judgment": "單看 matches 在漏測與換目標時均回真，與兩個預期假值衝突。"
+    },
+    "MUT-3": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "將改後行為當成初始基準，辨認案例 CASE-04"
+      },
+      "judgment": "忽略移除狀態便會接受完整主檔，固定算例確實揭露此漏洞。"
+    },
+    "MUT-4": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把環境問題判為產品差異，辨認案例 CASE-05, CASE-06, CASE-10"
+      },
+      "judgment": "全數允許比對的變異被缺件、編碼與缺觀測三例否決，分類仍須看產品輸出。"
+    },
+    "MUT-5": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "將無關呼叫算成測試，辨認案例 CASE-07, CASE-14"
+      },
+      "judgment": "將相鄰當使用會錯認內層常數和同行另一賦值，兩例對變異均得到真值。"
+    },
+    "MUT-6": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "可復原的暫緩項永遠不能結束，辨認案例 CASE-09, CASE-11, CASE-12"
+      },
+      "judgment": "過度要求歷史及全域設定會同時漏掉三個合法樣本。此變異僅示範額外門檻，不能替代復原測試。"
+    },
+    "MUT-7": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "擴大拒絕範圍，辨認案例 CASE-15"
+      },
+      "judgment": "反轉直接命令會擋掉原請求，正常控制組能識別此錯誤。"
+    },
+    "CLAIM-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_grant_history.GrantTests.test_hold"
+      },
+      "judgment": "五個限制後綴共用可授權前綴。any 中有一次成功就會擊中 approval condition ignored，足以阻止把等待誤當同意。"
+    },
+    "CLAIM-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_grant_history.GrantTests.test_plan"
+      },
+      "judgment": "實作方式後接寫計畫或整理文件，修正方法也可要求列成計畫。三句任一放行會報 document request authorized，另以成本估算功能防止誤殺。"
+    },
+    "CLAIM-3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_pending"
+      },
+      "judgment": "test_pending 各走未答與 blocked。只測 0 時須維持同一群組，換成預期 8 也不能消帳。99 實得 99 才完成，能識別漏驗及竄改期待。"
+    },
+    "CLAIM-4": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_grant_history.GrantTests.test_removed"
+      },
+      "judgment": "先存舊檔再開工和刪檔，兩個 stage 都需拋出帶檔名的 ValueError，避免把骨架許可延伸至舊檔。"
+    },
+    "CLAIM-5": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_lazy"
+      },
+      "judgment": "測試檢查缺少模組名稱、未確認、unverified 和 product_outcome，還有同批成功的輸入 0。"
+    },
+    "CLAIM-6": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_encode"
+      },
+      "judgment": "兩筆 error 要同時回報 encode。現有 product_outcome 只接受無階段或 call，編碼錯誤因而被排除。"
+    },
+    "CLAIM-7": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_ignored"
+      },
+      "judgment": "常數與 fee(1) 的值相同，只有用資料流才會從單一 total 正確變成 total 和 fee。兩次 suite 都需 PASS 並檢查 seen 精確集合。"
+    },
+    "CLAIM-8": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_mapping"
+      },
+      "judgment": "保留原 price 及 fee 的 target_key，改配 shipping 時 observe 模擬會回 4。要求 UNVERIFIED 並 assert_not_called，可揪出先呼叫再撤銷的錯誤。"
+    },
+    "CLAIM-9": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_legacy"
+      },
+      "judgment": "以 SQLite 和歷史 full/r 報告還原 defer，再將同一 witness 放入有、無樣本兩次 matched 查核。"
+    },
+    "CLAIM-10": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_nested"
+      },
+      "judgment": "間接資料只有值時不可產生副作用檢查或偽差異，追加純值規則後仍要出現原編號。"
+    },
+    "CLAIM-11": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_keywords"
+      },
+      "judgment": "同一覆寫資料跨兩種建構子，執行器回傳與資料庫排程均有斷言，排除重複注入和預先略過。"
+    },
+    "CLAIM-12": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_support"
+      },
+      "judgment": "精確支援清單能擋下 test_unused.py，隔離執行讀取 RATE 後回 6 驗證相對匯入。"
+    },
+    "CLAIM-13": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_grant_history.GrantTests.test_qualifiers"
+      },
+      "judgment": "四種明確動作必須全數接受，實作前先確認則另行斷言拒絕，涵蓋修飾詞優先序。"
+    },
+    "CLAIM-14": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_verification_history.EvidenceTests.test_same_line"
+      },
+      "judgment": "同行兩種排列都比較完整 seen 集合，僅保留第一個或最後一個呼叫皆會失敗。"
+    },
+    "CLAIM-15": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "test_grant_history.GrantTests.test_preserve"
+      },
+      "judgment": "直接指令、成本估算與核准流程皆保留，原句改問句則拒絕。混合紅燈也需通過這組。"
+    },
+    "FE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "僅變更本機驗證命令的內部判定，沒有畫面元件或前端資料欄位。"
+      },
+      "judgment": "VSIX 更新範圍含說明及版號，情境無需更動 UI 行為，前端不適用成立。"
+    },
+    "BE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核對整句，分開處理條件、文件目的和直接動作。"
+      },
+      "judgment": "同一入口統合四項授權承諾，可在捨棄前置文字前先保留限制條件。"
+    },
+    "BE-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "把移除位置與設計主路徑都納入改前檢查"
+      },
+      "judgment": "改前比對範圍補足 removed_paths，保留新增骨架例外且不能忽略刪除。"
+    },
+    "BE-3": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留待核准群組，核對原輸入，從舊報告復原暫緩反例。"
+      },
+      "judgment": "週期重算保留未決與受阻群組，歷史還原可沿用 matched 的樣本判定，兩種條件有各自實例。"
+    },
+    "BE-4": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "每個案例分開處理依賴錯誤及真正的產品例外。"
+      },
+      "judgment": "driver.py 逐筆設置 stage。缺件需在捕捉 ModuleNotFoundError 時分類，reset 只是當次迴圈的定位點。"
+    },
+    "BE-5": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "在 Java 和 C# 驅動程式保留失敗階段。"
+      },
+      "judgment": "instrument.py 同檔 CS_TRACE 未編譯分支會省略 stage，JAVA_TRACE 也須辨別編碼，兩者均在任務路徑內。"
+    },
+    "BE-6": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "追蹤回傳值進入斷言的路徑，以行列位置區分賦值。"
+      },
+      "judgment": "呼叫結果是否被傳回和測試端採用哪個變數均須辨識，設計包含行列及值的去向。"
+    },
+    "BE-7": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "先核對目標識別碼及來源，再交給原介面重驗。"
+      },
+      "judgment": "將目標比對排在執行轉接之前，才能滿足錯配零呼叫的要求。"
+    },
+    "BE-8": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只比較有完整觀測的規則，未測副作用不歸入差異或通過。"
+      },
+      "judgment": "間接樣本缺 effects 應按規則篩選，仍可採計獨立回傳規則。"
+    },
+    "BE-9": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "替換推導的位置引數，保留顯式混合傳參。"
+      },
+      "judgment": "個別 tax 覆寫只取代自動產生的衝突參數，不能刪除方法所需的 4。"
+    },
+    "BE-10": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "從實際匯入追至套件初始化及間接模組，保持測試分類。"
+      },
+      "judgment": "隔離副本依引用納入 helpers 及 rates，不會因 tests 目錄名稱整批排除或全部納入。"
+    },
+    "BE-11": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只讓帶有建構參數的可執行案例進入排程"
+      },
+      "judgment": "seed 對需要建構參數的入口應查看個別覆寫，與 python_config 的實際傳參相符。"
+    },
+    "DB-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用工作歷史及樣本結構，沒有新增或變更資料表、索引及欄位。"
+      },
+      "judgment": "history.doc 和 sample.record 均為既有記錄，修復判定與還原邏輯無須改表遷移。"
+    },
+    "TASK-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "skills/harness/tests/test_grant_history.py"
+      },
+      "judgment": "授權與改前檢查同屬 Harness，測試、兩支來源及 7.0.6 本機包都已列明，沒有發布步驟。"
+    },
+    "TASK-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "tests/verify_code_logic/test_verification_history.py"
+      },
+      "judgment": "另十例涵蓋九個來源檔和 2.3.3 本機封裝。可獨立修改，兩組初始測試均須在改產品前完成。"
+    },
+    "TEST-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "隔離執行 Harness 具名測試，重驗保留與拒絕條件。"
+      },
+      "judgment": "discover 指向單一檔及五個具名方法，四個復現與一個保留分開核對，避免以總數代替對照。"
+    },
+    "TEST-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "隔離執行 Verify Code Logic 具名測試，重驗保留與拒絕條件。"
+      },
+      "judgment": "十項對應各自錯誤訊息，舊版探針已能啟動原生驅動，重驗不得用環境例外抵作預期紅燈。"
+    },
+    "FAULT-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "or approval_hold"
+      },
+      "judgment": "拿掉等待條件應使 test_hold 中原本可執行的前綴越過限制，必須命中 approval condition ignored。"
+    },
+    "FAULT-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "or planning_request"
+      },
+      "judgment": "只取消文件目的判別，應有至少一個名詞化請求錯獲授權並觸發 document request authorized。"
+    },
+    "FAULT-3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "for old in pending_groups:"
+      },
+      "judgment": "把待核准歷史迴圈換成空集合，第二輪只測 0 時將漏掉 99，應在 pending witness vanished 被抓到。"
+    },
+    "FAULT-7": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "if assigned_product_result:"
+      },
+      "judgment": "停用暫存結果分支，若 fee 因呼叫關係取得分數，test_ignored 第一個精確集合便會報 ignored product result credited。"
+    },
+    "FAULT-8": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "require(mapped == k,"
+      },
+      "judgment": "永真檢查會讓回傳 4 的錯誤轉接看似成功，應先觸發 retargeted check accepted，不能以其他例外當故障成功。"
+    },
+    "ARCH-CASES": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "保留原批次，原輸入與預期實測相符後才能解除"
+      },
+      "judgment": "十五個代表情境含錯誤授權、原反例消失、呼叫歸屬及保留指令。逐例只增加設計、任務和測試連結，步驟與模型未變。"
+    },
+    "ARCH-C1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "核對開工、測試及交付證據，保留未解差異。"
+      },
+      "judgment": "維護者提供本機指令和規格並接收未解資訊，原生測試屬本機執行環境，未見新增外部角色。"
+    },
+    "ARCH-C2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "處理分析、變異、重播與型別觀測"
+      },
+      "judgment": "兩個 Python 工具各自處理工作憑證及驗證樣本，依任務拆分。資料沿既有工作副本保存，無新服務介面。"
+    },
+    "ARCH-C3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "迭代驗證與增量取樣"
+      },
+      "judgment": "四條維護者操作路徑各有對應承諾。關卡兩項、迭代兩項、證據一項、替身觀測六項，共十一項設計，排程與執行共同覆核關鍵字案例。"
+    }
+  },
+  "findings": [],
+  "resolutions": {}
+}

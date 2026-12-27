@@ -239,6 +239,10 @@ def python_config(f, variant=None):
             if isinstance(item, dict) and signature(item)[:20] == variant
         ]
         require(overrides, "原替身已改變")
+        # Like a top-level keyword fixture, a case can replace inferred
+        # positional defaults. Explicit positional arguments still compose.
+        if overrides[0].get("constructor_kwargs") and "constructor" not in f["fixture"]:
+            config.pop("constructor", None)
         for field in ("constructor", "constructor_kwargs", "kwargs"):
             if field in overrides[0]:
                 config[field] = overrides[0][field]

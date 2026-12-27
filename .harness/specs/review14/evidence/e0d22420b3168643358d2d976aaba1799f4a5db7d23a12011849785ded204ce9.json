@@ -1,0 +1,227 @@
+{
+  "subject": "d467689792890ea4ff161095f1f8e6dcbc4cc303776556a9374d3196f8cc92a8",
+  "id": "TEST-2",
+  "stage": "red",
+  "lint": {
+    "work": "review14",
+    "subject": "d467689792890ea4ff161095f1f8e6dcbc4cc303776556a9374d3196f8cc92a8",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 2,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "83cf2cd73a83bf0041f85034843a3e04c5c63613994220942e4e9f277f27017d"
+  },
+  "exit": 1,
+  "output_sha256": "9b01b0639bdc119869c422b03228745b85f5f991da53639488f0220ea267a54d",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/verify_code_logic",
+    "-p",
+    "test_verification_history.py",
+    "-v"
+  ],
+  "result": "FAILED",
+  "count": 10,
+  "passed": 0,
+  "success_match": false,
+  "report_sha256": "6ccfc94dc1319b6d9b1e98e7b12c05f2c61b6f3937524c8d27679308733f5da8",
+  "case_results": {
+    "CASE-03": {
+      "test_verification_history.EvidenceTests.test_pending": "Failed"
+    },
+    "CASE-05": {
+      "test_verification_history.EvidenceTests.test_lazy": "Failed"
+    },
+    "CASE-06": {
+      "test_verification_history.EvidenceTests.test_encode": "Failed"
+    },
+    "CASE-07": {
+      "test_verification_history.EvidenceTests.test_ignored": "Failed"
+    },
+    "CASE-08": {
+      "test_verification_history.EvidenceTests.test_mapping": "Failed"
+    },
+    "CASE-09": {
+      "test_verification_history.EvidenceTests.test_legacy": "Failed"
+    },
+    "CASE-10": {
+      "test_verification_history.EvidenceTests.test_nested": "Failed"
+    },
+    "CASE-11": {
+      "test_verification_history.EvidenceTests.test_keywords": "Failed"
+    },
+    "CASE-12": {
+      "test_verification_history.EvidenceTests.test_support": "Failed"
+    },
+    "CASE-14": {
+      "test_verification_history.EvidenceTests.test_same_line": "Failed"
+    }
+  },
+  "failed_assertions": {
+    "CASE-03": {
+      "test_verification_history.EvidenceTests.test_pending": "3587295f522b771283e084f5efe6e3047e36fc7af869d4f88f053fdcfce05d9d"
+    },
+    "CASE-05": {
+      "test_verification_history.EvidenceTests.test_lazy": "13f0a9c97728298180d12f9b95d77fa5ffffa7493e9135c2069e3fa2232fc552"
+    },
+    "CASE-06": {
+      "test_verification_history.EvidenceTests.test_encode": "ad0b153e0fe8baa3d4ea286104f39c2177ff4ac81d388574e2961cc3aa866ea5"
+    },
+    "CASE-07": {
+      "test_verification_history.EvidenceTests.test_ignored": "7b0fbc55e169743f14a0e2304d982f643f06734bd2261eb36f9a8caa9c8db76a"
+    },
+    "CASE-08": {
+      "test_verification_history.EvidenceTests.test_mapping": "54b1336b006643a15ce5395d5738c6bc949d958c11b5c7fac690ce9c10ec1956"
+    },
+    "CASE-09": {
+      "test_verification_history.EvidenceTests.test_legacy": "356efbf1b8140ce64a41755f331690cbc569af493e88128fd4754720ac276f3c"
+    },
+    "CASE-10": {
+      "test_verification_history.EvidenceTests.test_nested": "766ef07e75631aaad61bbb618398bbc2114dc7f8b6a3d9809f1a588d2092a08d"
+    },
+    "CASE-11": {
+      "test_verification_history.EvidenceTests.test_keywords": "44fe1550686ea99a2d0c8955b69ed435be6d88b7db773d32bd5d7ad7a396b09c"
+    },
+    "CASE-12": {
+      "test_verification_history.EvidenceTests.test_support": "b455fb33d096f0b349d3781252b4b8650189dc02cbee36c352be6523fadad2dc"
+    },
+    "CASE-14": {
+      "test_verification_history.EvidenceTests.test_same_line": "9298755f397d714f6674b2cc6efb11ba83120b48199dc6f2402904ab8903e713"
+    }
+  },
+  "assertions": [
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 64,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "5988517c0fb9a22b772916c0af3d84c3616ec354051f8ce4981c17ed9fc351e6",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_pending"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 82,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "9e926f488d0146cf1af6313964b319d0141afd5feebfcd76d55b5345a4658e84",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_lazy"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 99,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "a0d70c8a84742a965ef58447b64bf04db6fa062f4833a1032049cdc4ccbe259c",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_encode"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 114,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "e19f27560cbd9b984e22f8e90c2b2e172feb9b637c0ca7243eda3cb6d1e49fc3",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_ignored"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 131,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "030f8840d736f5e4d8c863b241886121cac0317df2f102e8366b311a6ebe1b30",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_mapping"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 157,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "a186a00e2ffd398a7d6d52013ced60d85f1ff948c04abe2de69468f095edf3c5",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_legacy"
+      ],
+      "claims": [
+        "CLAIM-9"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 169,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "dd8a01ec25cea65e232df8504362cce35f6137adb5abdda172fbd7437515ce9d",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_nested"
+      ],
+      "claims": [
+        "CLAIM-10"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 181,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "8ff4ebe5a6db80971f1d349170000028908cba6cd6916a2c084d29aa1109f988",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_keywords"
+      ],
+      "claims": [
+        "CLAIM-11"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 197,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "ef1d8187beb70bfa3c3ff76cd839bd48e119fc8bd5f29bf0b086273384b56170",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_support"
+      ],
+      "claims": [
+        "CLAIM-12"
+      ]
+    },
+    {
+      "path": "tests/verify_code_logic/test_verification_history.py",
+      "line": 204,
+      "sha256": "02e4298d12e69b3b3886b9e75c9652a2888ead84136ccce443edf6c8fb6f57d0",
+      "quote_hash": "1df193100dfb226e06dceb6a7172a61d075a9533d6d127fcb9f8ac76a78db535",
+      "tests": [
+        "test_verification_history.EvidenceTests.test_same_line"
+      ],
+      "claims": [
+        "CLAIM-14"
+      ]
+    }
+  ],
+  "context": "388465b595213662628ea108bbc8729831f9fbc7270ffe792e0df3e5681bbbcc",
+  "origin": "125579d29839c3abe26b6937aca4e575c26ef61f30204f22008d108e8a765cf8"
+}

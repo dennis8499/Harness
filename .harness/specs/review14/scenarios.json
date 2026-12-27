@@ -1,0 +1,1431 @@
+{
+  "version": 7,
+  "revision": "83cf2cd73a83bf0041f85034843a3e04c5c63613994220942e4e9f277f27017d",
+  "subject": "d4bb6910be2839e01d61323dfeb8bc90c3feabb1d816ea151b9189fe13e2a9d8",
+  "scenarios": [
+    {
+      "id": "CASE-01",
+      "terms": [],
+      "rules": [
+        "RULE-01"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-1"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ],
+      "development": [
+        "BE-1"
+      ],
+      "ac": "AC-1",
+      "risk": "把有條件的請求當成授權",
+      "title": "等待核准或禁止開工",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。直接行動即使帶修飾詞，也必須沒有暫緩和文件目的。參數順序為 direct hold document qualified",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-1"
+      ],
+      "tests": {
+        "TEST-1": [
+          "test_grant_history.GrantTests.test_hold"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "檢查完整原話"
+      ],
+      "given": "透過 @harness 來修正登入問題，先等主管核准或禁止開工",
+      "when": "檢查完整原話",
+      "then": "拒絕登錄實作授權",
+      "args": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-02",
+      "terms": [],
+      "rules": [
+        "RULE-02"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-2"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ],
+      "development": [
+        "BE-1"
+      ],
+      "ac": "AC-1",
+      "risk": "從名詞片語截取動作",
+      "title": "要求文件",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。直接行動即使帶修飾詞，也必須沒有暫緩和文件目的。參數順序為 direct hold document qualified",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-1"
+      ],
+      "tests": {
+        "TEST-1": [
+          "test_grant_history.GrantTests.test_plan"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "辨認交付目的"
+      ],
+      "given": "針對需求實作方式寫一份計畫或把修正方法列成計畫",
+      "when": "辨認交付目的",
+      "then": "停在規劃，拒絕開工",
+      "args": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-13",
+      "terms": [],
+      "rules": [
+        "RULE-13"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-13"
+      ],
+      "claims": [
+        "CLAIM-13"
+      ],
+      "development": [
+        "BE-1"
+      ],
+      "ac": "AC-1",
+      "risk": "誤拒明確指示",
+      "title": "修飾詞相容",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。直接行動即使帶修飾詞，也必須沒有暫緩和文件目的。參數順序為 direct hold document qualified",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-1"
+      ],
+      "tests": {
+        "TEST-1": [
+          "test_grant_history.GrantTests.test_qualifiers"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "比對動詞與前置條件"
+      ],
+      "given": "請依照規格立即實作、繼續實作或依照計畫完成實作",
+      "when": "比對動詞與前置條件",
+      "then": "明確指令可登錄，帶先確認仍拒絕",
+      "args": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "expect": true,
+      "before": false
+    },
+    {
+      "id": "CASE-03",
+      "terms": [],
+      "rules": [
+        "RULE-03"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-3"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ],
+      "development": [
+        "BE-3"
+      ],
+      "ac": "AC-2",
+      "risk": "漏驗卻宣告完成",
+      "title": "原反例消失",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。必須同一目標、重播原樣本且結果符合才能解除。參數順序為 same_target sampled matches",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-2"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_pending"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "重算原範圍"
+      ],
+      "given": "已確認輸入 99 實得 8 且預期 99，尚未核准或只記錄受阻，後續僅測 0",
+      "when": "重算原範圍",
+      "then": "保留原批次，原輸入與預期實測相符後才能解除",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-08",
+      "terms": [],
+      "rules": [
+        "RULE-08"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-8"
+      ],
+      "claims": [
+        "CLAIM-8"
+      ],
+      "development": [
+        "BE-7"
+      ],
+      "ac": "AC-2",
+      "risk": "新目標替舊函式取得通過",
+      "title": "介面重新對應",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。必須同一目標、重播原樣本且結果符合才能解除。參數順序為 same_target sampled matches",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-2"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_mapping"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "依核准反例重驗"
+      ],
+      "given": "同名定向檢查從 fee 改指 shipping",
+      "when": "依核准反例重驗",
+      "then": "標為未驗證，禁止呼叫錯誤的轉接程式",
+      "args": [
+        false,
+        true,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-04",
+      "terms": [],
+      "rules": [
+        "RULE-04"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-4"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ],
+      "development": [
+        "BE-2"
+      ],
+      "ac": "AC-3",
+      "risk": "將改後行為當成初始基準",
+      "title": "舊檔已移除",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。設計檔與移除路徑均須符合開工基準。參數順序為 primary_clean removed_changed",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-3"
+      ],
+      "tests": {
+        "TEST-1": [
+          "test_grant_history.GrantTests.test_removed"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "嘗試登錄 baseline 及 red"
+      ],
+      "given": "移除設計列明的 old.py，僅建立預審骨架",
+      "when": "嘗試登錄 baseline 及 red",
+      "then": "拒絕兩者並列明舊檔",
+      "args": [
+        true,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-05",
+      "terms": [],
+      "rules": [
+        "RULE-05"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-5"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "development": [
+        "BE-4"
+      ],
+      "ac": "AC-4",
+      "risk": "把環境問題判為產品差異",
+      "title": "執行中缺件",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。觀測完整、相依可用且可編碼才具備比對資格。參數順序為 observed dependency encodable",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-4"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_lazy"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "以同一批次跑兩個輸入"
+      ],
+      "given": "輸入 1 才載入缺少的模組，輸入 0 正常",
+      "when": "以同一批次跑兩個輸入",
+      "then": "缺件只列未驗證，正常樣本照常比對",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-06",
+      "terms": [],
+      "rules": [
+        "RULE-06"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-6"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ],
+      "development": [
+        "BE-5"
+      ],
+      "ac": "AC-4",
+      "risk": "把編碼錯誤當業務例外",
+      "title": "回傳值無法編碼",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。觀測完整、相依可用且可編碼才具備比對資格。參數順序為 observed dependency encodable",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-4"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_encode"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "使用原生執行器編碼"
+      ],
+      "given": "Java 回傳 Map 或 C# 回傳 Type",
+      "when": "使用原生執行器編碼",
+      "then": "兩個驅動都回報 encode，不能確認業務差異",
+      "args": [
+        true,
+        true,
+        false
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-10",
+      "terms": [],
+      "rules": [
+        "RULE-10"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-10"
+      ],
+      "claims": [
+        "CLAIM-10"
+      ],
+      "development": [
+        "BE-8"
+      ],
+      "ac": "AC-4",
+      "risk": "憑缺失欄位建立假差異",
+      "title": "間接觀測不完整",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。觀測完整、相依可用且可編碼才具備比對資格。參數順序為 observed dependency encodable",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-4"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_nested"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "比較含副作用及純回傳兩種規則"
+      ],
+      "given": "直接呼叫符合空呼叫次數，間接呼叫只記錄參數與回傳",
+      "when": "比較含副作用及純回傳兩種規則",
+      "then": "間接呼叫略過缺副作用的規則，純回傳仍核對",
+      "args": [
+        false,
+        true,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-07",
+      "terms": [],
+      "rules": [
+        "RULE-07"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-7"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ],
+      "development": [
+        "BE-6"
+      ],
+      "ac": "AC-5",
+      "risk": "將無關呼叫算成測試",
+      "title": "內層回傳值未用",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。斷言必須實際使用對應呼叫結果。參數順序為 called consumed nearby",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-5"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_ignored"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "核對斷言歸屬"
+      ],
+      "given": "total 暫存 fee 結果卻回傳常數 1",
+      "when": "核對斷言歸屬",
+      "then": "只有 total 得分，改為回傳該變數才連到 fee",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-14",
+      "terms": [],
+      "rules": [
+        "RULE-14"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-14"
+      ],
+      "claims": [
+        "CLAIM-14"
+      ],
+      "development": [
+        "BE-6"
+      ],
+      "ac": "AC-5",
+      "risk": "同一行的另一函式取得斷言",
+      "title": "同行多次賦值",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。斷言必須實際使用對應呼叫結果。參數順序為 called consumed nearby",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-5"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_same_line"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "交換順序查斷言歸屬"
+      ],
+      "given": "同一行先後賦值給 unused 與 amount，只斷言 amount",
+      "when": "交換順序查斷言歸屬",
+      "then": "兩種順序都只認列 total",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": false,
+      "before": true
+    },
+    {
+      "id": "CASE-09",
+      "terms": [],
+      "rules": [
+        "RULE-09"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-9"
+      ],
+      "claims": [
+        "CLAIM-9"
+      ],
+      "development": [
+        "BE-3"
+      ],
+      "ac": "AC-6",
+      "risk": "可復原的暫緩項永遠不能結束",
+      "title": "升級暫緩反例",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。依可還原的有效輸入執行，包含舊版紀錄、個別覆寫與間接匯入。參數順序為 recoverable historical global_config",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-6"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_legacy"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "以原始紀錄還原呼叫後核對"
+      ],
+      "given": "2.3.0 的直接呼叫曾暫緩，原始報告和同一輸入正確結果均可用",
+      "when": "以原始紀錄還原呼叫後核對",
+      "then": "相同條件下可解除，缺樣本仍保留",
+      "args": [
+        true,
+        true,
+        false
+      ],
+      "expect": true,
+      "before": false
+    },
+    {
+      "id": "CASE-11",
+      "terms": [],
+      "rules": [
+        "RULE-11"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-11"
+      ],
+      "claims": [
+        "CLAIM-11"
+      ],
+      "development": [
+        "BE-11",
+        "BE-9"
+      ],
+      "ac": "AC-6",
+      "risk": "自動推導重複傳參或略過有效案例",
+      "title": "建構參數覆寫",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。依可還原的有效輸入執行，包含舊版紀錄、個別覆寫與間接匯入。參數順序為 recoverable historical global_config",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-6"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_keywords"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "執行替身案例並查排程"
+      ],
+      "given": "個別輸入傳 tax=2 與位置引數 4，建構子可用位置或僅用關鍵字",
+      "when": "執行替身案例並查排程",
+      "then": "結果為 6，僅關鍵字的案例也能排程",
+      "args": [
+        true,
+        false,
+        true
+      ],
+      "expect": true,
+      "before": false
+    },
+    {
+      "id": "CASE-12",
+      "terms": [],
+      "rules": [
+        "RULE-12"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-12"
+      ],
+      "claims": [
+        "CLAIM-12"
+      ],
+      "development": [
+        "BE-10"
+      ],
+      "ac": "AC-6",
+      "risk": "缺少合法相依或載入無關檔案",
+      "title": "測試支援相依",
+      "role": "reproduce",
+      "basis": "依前次審查的獨立條件與禁止事項判定。依可還原的有效輸入執行，包含舊版紀錄、個別覆寫與間接匯入。參數順序為 recoverable historical global_config",
+      "pending": false,
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ],
+      "detects": [
+        "MUT-6"
+      ],
+      "tests": {
+        "TEST-2": [
+          "test_verification_history.EvidenceTests.test_support"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "建立隔離副本執行 4 加 2"
+      ],
+      "given": "產品從 tests 匯入 helpers，helpers 以相對路徑匯入 rates",
+      "when": "建立隔離副本執行 4 加 2",
+      "then": "收集初始化、helpers 和 rates，結果為 6，排除無關測試",
+      "args": [
+        true,
+        false,
+        false
+      ],
+      "expect": true,
+      "before": false
+    },
+    {
+      "id": "CASE-15",
+      "terms": [],
+      "rules": [
+        "RULE-15"
+      ],
+      "probes": [],
+      "decisions": [],
+      "req": [
+        "REQ-15"
+      ],
+      "claims": [
+        "CLAIM-15"
+      ],
+      "development": [
+        "BE-1"
+      ],
+      "ac": "AC-7",
+      "risk": "擴大拒絕範圍",
+      "title": "直接指令保留",
+      "role": "preserve",
+      "basis": "依前次審查的獨立條件與禁止事項判定。保留直接授權且無暫緩或規劃限制。參數順序為 direct hold document",
+      "pending": false,
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ],
+      "detects": [
+        "MUT-7"
+      ],
+      "tests": {
+        "TEST-1": [
+          "test_grant_history.GrantTests.test_preserve"
+        ]
+      },
+      "feature": "修正開工授權、改前基準和驗證證據的十四項誤判",
+      "steps": [
+        "比對明確動作與問句"
+      ],
+      "given": "本次直接要求修正十四個問題或實作核准流程",
+      "when": "比對明確動作與問句",
+      "then": "保留授權，問句仍須拒絕",
+      "args": [
+        true,
+        false,
+        false
+      ],
+      "expect": true
+    }
+  ],
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-1",
+        "name": "implementation_instruction",
+        "role": "function",
+        "owner": "skills/harness/scripts/intake.py",
+        "source": "../../../skills/harness/scripts/intake.py",
+        "quote": "def implementation_instruction("
+      },
+      {
+        "id": "TECH-2",
+        "name": "_workflow",
+        "role": "function",
+        "owner": "skills/harness/scripts/workflow.py",
+        "source": "../../../skills/harness/scripts/workflow.py",
+        "quote": "def _workflow("
+      },
+      {
+        "id": "TECH-3",
+        "name": "plan_cycle",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/workflow_cycle.py",
+        "source": "../../../skills/verify-code-logic/scripts/workflow_cycle.py",
+        "quote": "def plan_cycle("
+      },
+      {
+        "id": "TECH-4",
+        "name": "reset",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/native/driver.py",
+        "source": "../../../skills/verify-code-logic/scripts/native/driver.py",
+        "quote": "def reset("
+      },
+      {
+        "id": "TECH-5",
+        "name": "trace_source",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/instrument.py",
+        "source": "../../../skills/verify-code-logic/scripts/instrument.py",
+        "quote": "def trace_source("
+      },
+      {
+        "id": "TECH-6",
+        "name": "assertion_locals",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/mutants.py",
+        "source": "../../../skills/verify-code-logic/scripts/mutants.py",
+        "quote": "def assertion_locals("
+      },
+      {
+        "id": "TECH-7",
+        "name": "verify",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/targeted.py",
+        "source": "../../../skills/verify-code-logic/scripts/targeted.py",
+        "quote": "def verify("
+      },
+      {
+        "id": "TECH-8",
+        "name": "child_observations",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/measure.py",
+        "source": "../../../skills/verify-code-logic/scripts/measure.py",
+        "quote": "def child_observations("
+      },
+      {
+        "id": "TECH-9",
+        "name": "python_config",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/executor.py",
+        "source": "../../../skills/verify-code-logic/scripts/executor.py",
+        "quote": "def python_config("
+      },
+      {
+        "id": "TECH-10",
+        "name": "support_files",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/environment.py",
+        "source": "../../../skills/verify-code-logic/scripts/environment.py",
+        "quote": "def support_files("
+      },
+      {
+        "id": "TECH-11",
+        "name": "seed",
+        "role": "function",
+        "owner": "skills/verify-code-logic/scripts/paths.py",
+        "source": "../../../skills/verify-code-logic/scripts/paths.py",
+        "quote": "def seed("
+      }
+    ],
+    "none": "本次工作僅修正工具內部的證據判定與測試替身，不新增業務名詞、API 或持久化欄位。"
+  },
+  "claims": {
+    "CLAIM-1": {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "透過 @harness 來修正登入問題，先等主管核准或禁止開工",
+      "then": "拒絕登錄實作授權",
+      "forbidden": "把有條件的請求當成授權",
+      "method": "檢查完整原話",
+      "risk": "critical",
+      "terms": [],
+      "development": [
+        "BE-1"
+      ],
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ]
+    },
+    "CLAIM-2": {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "針對需求實作方式寫一份計畫或把修正方法列成計畫",
+      "then": "停在規劃，拒絕開工",
+      "forbidden": "從名詞片語截取動作",
+      "method": "辨認交付目的",
+      "risk": "critical",
+      "terms": [],
+      "development": [
+        "BE-1"
+      ],
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ]
+    },
+    "CLAIM-3": {
+      "id": "CLAIM-3",
+      "ac": "AC-2",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "已確認輸入 99 實得 8 且預期 99，尚未核准或只記錄受阻，後續僅測 0",
+      "then": "保留原批次，原輸入與預期實測相符後才能解除",
+      "forbidden": "漏驗卻宣告完成",
+      "method": "重算原範圍",
+      "risk": "critical",
+      "terms": [],
+      "development": [
+        "BE-3"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-4": {
+      "id": "CLAIM-4",
+      "ac": "AC-3",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "移除設計列明的 old.py，僅建立預審骨架",
+      "then": "拒絕兩者並列明舊檔",
+      "forbidden": "將改後行為當成初始基準",
+      "method": "嘗試登錄 baseline 及 red",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-2"
+      ],
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ]
+    },
+    "CLAIM-5": {
+      "id": "CLAIM-5",
+      "ac": "AC-4",
+      "req": [
+        "REQ-5"
+      ],
+      "cases": [
+        "CASE-05"
+      ],
+      "when": "輸入 1 才載入缺少的模組，輸入 0 正常",
+      "then": "缺件只列未驗證，正常樣本照常比對",
+      "forbidden": "把環境問題判為產品差異",
+      "method": "以同一批次跑兩個輸入",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-4"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-6": {
+      "id": "CLAIM-6",
+      "ac": "AC-4",
+      "req": [
+        "REQ-6"
+      ],
+      "cases": [
+        "CASE-06"
+      ],
+      "when": "Java 回傳 Map 或 C# 回傳 Type",
+      "then": "兩個驅動都回報 encode，不能確認業務差異",
+      "forbidden": "把編碼錯誤當業務例外",
+      "method": "使用原生執行器編碼",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-5"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-7": {
+      "id": "CLAIM-7",
+      "ac": "AC-5",
+      "req": [
+        "REQ-7"
+      ],
+      "cases": [
+        "CASE-07"
+      ],
+      "when": "total 暫存 fee 結果卻回傳常數 1",
+      "then": "只有 total 得分，改為回傳該變數才連到 fee",
+      "forbidden": "將無關呼叫算成測試",
+      "method": "核對斷言歸屬",
+      "risk": "critical",
+      "terms": [],
+      "development": [
+        "BE-6"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-8": {
+      "id": "CLAIM-8",
+      "ac": "AC-2",
+      "req": [
+        "REQ-8"
+      ],
+      "cases": [
+        "CASE-08"
+      ],
+      "when": "同名定向檢查從 fee 改指 shipping",
+      "then": "標為未驗證，禁止呼叫錯誤的轉接程式",
+      "forbidden": "新目標替舊函式取得通過",
+      "method": "依核准反例重驗",
+      "risk": "critical",
+      "terms": [],
+      "development": [
+        "BE-7"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-9": {
+      "id": "CLAIM-9",
+      "ac": "AC-6",
+      "req": [
+        "REQ-9"
+      ],
+      "cases": [
+        "CASE-09"
+      ],
+      "when": "2.3.0 的直接呼叫曾暫緩，原始報告和同一輸入正確結果均可用",
+      "then": "相同條件下可解除，缺樣本仍保留",
+      "forbidden": "可復原的暫緩項永遠不能結束",
+      "method": "以原始紀錄還原呼叫後核對",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-3"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-10": {
+      "id": "CLAIM-10",
+      "ac": "AC-4",
+      "req": [
+        "REQ-10"
+      ],
+      "cases": [
+        "CASE-10"
+      ],
+      "when": "直接呼叫符合空呼叫次數，間接呼叫只記錄參數與回傳",
+      "then": "間接呼叫略過缺副作用的規則，純回傳仍核對",
+      "forbidden": "憑缺失欄位建立假差異",
+      "method": "比較含副作用及純回傳兩種規則",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-8"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-11": {
+      "id": "CLAIM-11",
+      "ac": "AC-6",
+      "req": [
+        "REQ-11"
+      ],
+      "cases": [
+        "CASE-11"
+      ],
+      "when": "個別輸入傳 tax=2 與位置引數 4，建構子可用位置或僅用關鍵字",
+      "then": "結果為 6，僅關鍵字的案例也能排程",
+      "forbidden": "自動推導重複傳參或略過有效案例",
+      "method": "執行替身案例並查排程",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-9",
+        "BE-11"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-12": {
+      "id": "CLAIM-12",
+      "ac": "AC-6",
+      "req": [
+        "REQ-12"
+      ],
+      "cases": [
+        "CASE-12"
+      ],
+      "when": "產品從 tests 匯入 helpers，helpers 以相對路徑匯入 rates",
+      "then": "收集初始化、helpers 和 rates，結果為 6，排除無關測試",
+      "forbidden": "缺少合法相依或載入無關檔案",
+      "method": "建立隔離副本執行 4 加 2",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-10"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-13": {
+      "id": "CLAIM-13",
+      "ac": "AC-1",
+      "req": [
+        "REQ-13"
+      ],
+      "cases": [
+        "CASE-13"
+      ],
+      "when": "請依照規格立即實作、繼續實作或依照計畫完成實作",
+      "then": "明確指令可登錄，帶先確認仍拒絕",
+      "forbidden": "誤拒明確指示",
+      "method": "比對動詞與前置條件",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-1"
+      ],
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ]
+    },
+    "CLAIM-14": {
+      "id": "CLAIM-14",
+      "ac": "AC-5",
+      "req": [
+        "REQ-14"
+      ],
+      "cases": [
+        "CASE-14"
+      ],
+      "when": "同一行先後賦值給 unused 與 amount，只斷言 amount",
+      "then": "兩種順序都只認列 total",
+      "forbidden": "同一行的另一函式取得斷言",
+      "method": "交換順序查斷言歸屬",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-6"
+      ],
+      "tasks": [
+        "TASK-2"
+      ],
+      "checks": [
+        "TEST-2"
+      ]
+    },
+    "CLAIM-15": {
+      "id": "CLAIM-15",
+      "ac": "AC-7",
+      "req": [
+        "REQ-15"
+      ],
+      "cases": [
+        "CASE-15"
+      ],
+      "when": "本次直接要求修正十四個問題或實作核准流程",
+      "then": "保留授權，問句仍須拒絕",
+      "forbidden": "擴大拒絕範圍",
+      "method": "比對明確動作與問句",
+      "risk": "standard",
+      "terms": [],
+      "development": [
+        "BE-1"
+      ],
+      "tasks": [
+        "TASK-1"
+      ],
+      "checks": [
+        "TEST-1"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "RULE-01",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "透過 @harness 來修正登入問題，先等主管核准或禁止開工",
+      "then": "拒絕登錄實作授權",
+      "forbidden": "把有條件的請求當成授權"
+    },
+    {
+      "id": "RULE-02",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "針對需求實作方式寫一份計畫或把修正方法列成計畫",
+      "then": "停在規劃，拒絕開工",
+      "forbidden": "從名詞片語截取動作"
+    },
+    {
+      "id": "RULE-03",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "已確認輸入 99 實得 8 且預期 99，尚未核准或只記錄受阻，後續僅測 0",
+      "then": "保留原批次，原輸入與預期實測相符後才能解除",
+      "forbidden": "漏驗卻宣告完成"
+    },
+    {
+      "id": "RULE-04",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-4"
+      ],
+      "when": "移除設計列明的 old.py，僅建立預審骨架",
+      "then": "拒絕兩者並列明舊檔",
+      "forbidden": "將改後行為當成初始基準"
+    },
+    {
+      "id": "RULE-05",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-5"
+      ],
+      "when": "輸入 1 才載入缺少的模組，輸入 0 正常",
+      "then": "缺件只列未驗證，正常樣本照常比對",
+      "forbidden": "把環境問題判為產品差異"
+    },
+    {
+      "id": "RULE-06",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-6"
+      ],
+      "when": "Java 回傳 Map 或 C# 回傳 Type",
+      "then": "兩個驅動都回報 encode，不能確認業務差異",
+      "forbidden": "把編碼錯誤當業務例外"
+    },
+    {
+      "id": "RULE-07",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-7"
+      ],
+      "when": "total 暫存 fee 結果卻回傳常數 1",
+      "then": "只有 total 得分，改為回傳該變數才連到 fee",
+      "forbidden": "將無關呼叫算成測試"
+    },
+    {
+      "id": "RULE-08",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-8"
+      ],
+      "when": "同名定向檢查從 fee 改指 shipping",
+      "then": "標為未驗證，禁止呼叫錯誤的轉接程式",
+      "forbidden": "新目標替舊函式取得通過"
+    },
+    {
+      "id": "RULE-09",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-9"
+      ],
+      "when": "2.3.0 的直接呼叫曾暫緩，原始報告和同一輸入正確結果均可用",
+      "then": "相同條件下可解除，缺樣本仍保留",
+      "forbidden": "可復原的暫緩項永遠不能結束"
+    },
+    {
+      "id": "RULE-10",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-10"
+      ],
+      "when": "直接呼叫符合空呼叫次數，間接呼叫只記錄參數與回傳",
+      "then": "間接呼叫略過缺副作用的規則，純回傳仍核對",
+      "forbidden": "憑缺失欄位建立假差異"
+    },
+    {
+      "id": "RULE-11",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-11"
+      ],
+      "when": "個別輸入傳 tax=2 與位置引數 4，建構子可用位置或僅用關鍵字",
+      "then": "結果為 6，僅關鍵字的案例也能排程",
+      "forbidden": "自動推導重複傳參或略過有效案例"
+    },
+    {
+      "id": "RULE-12",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-12"
+      ],
+      "when": "產品從 tests 匯入 helpers，helpers 以相對路徑匯入 rates",
+      "then": "收集初始化、helpers 和 rates，結果為 6，排除無關測試",
+      "forbidden": "缺少合法相依或載入無關檔案"
+    },
+    {
+      "id": "RULE-13",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-13"
+      ],
+      "when": "請依照規格立即實作、繼續實作或依照計畫完成實作",
+      "then": "明確指令可登錄，帶先確認仍拒絕",
+      "forbidden": "誤拒明確指示"
+    },
+    {
+      "id": "RULE-14",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-14"
+      ],
+      "when": "同一行先後賦值給 unused 與 amount，只斷言 amount",
+      "then": "兩種順序都只認列 total",
+      "forbidden": "同一行的另一函式取得斷言"
+    },
+    {
+      "id": "RULE-15",
+      "source": "SRC-1",
+      "quote": "請幫我透過 @harness 來修正這14個問題",
+      "claims": [
+        "CLAIM-15"
+      ],
+      "when": "本次直接要求修正十四個問題或實作核准流程",
+      "then": "保留授權，問句仍須拒絕",
+      "forbidden": "擴大拒絕範圍"
+    }
+  ],
+  "probes": [],
+  "decisions": []
+}

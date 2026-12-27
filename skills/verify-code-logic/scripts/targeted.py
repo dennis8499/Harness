@@ -87,6 +87,10 @@ def restore_bindings(folder, group):
     return complete
 
 
+def group_id(group):
+    return "FIX-" + signature([group["cause"], group["files"], group["witnesses"]])[:18]
+
+
 def retain(folder, funcs, groups):
     """Pin the check IDs, concrete rules and one passing control per entry."""
     links = {x["key"]: x for x in read(folder / "supplements.json").get("links", [])}
@@ -135,7 +139,7 @@ def retain(folder, funcs, groups):
                         )
                         break
         g["controls"] = list(controls.values())
-        g["id"] = "FIX-" + signature([g["cause"], g["files"], g["witnesses"]])[:18]
+        g["id"] = group_id(g)
     return groups
 
 
@@ -199,12 +203,19 @@ def direct(root, index, funcs, lang, options, group):
         )
 
 
-def adapter(root, index, manifest, spec, key, group, options):
+def adapter(root, index, manifest, spec, key, group, options, funcs):
     suite, name = key
     [cfg] = [x for x in spec.get("suites", []) if x["name"] == suite]
     folder = folder_for(root, manifest.parent, cfg["checks"])
     _, checks, adapters = reconcile(root, index, folder)
     check = checks[name]
+    mapped = unique(funcs, cfg["targets"][name]["target"])
+    for witness in group.values():
+        k = unique(funcs, witness.get("target_key", witness["target"]))
+        require(mapped == k, "檢查已重新對應，無法重驗原目標")
+    f = funcs[mapped]
+    require(any(loc["path"] == f["path"] and f["line"] <= loc["line"] <= f["last_line"]
+                for loc in check["sources"]), "原目標不在檢查來源內")
     bridge = adapters[check["adapter"]]
 
     def run():
@@ -250,7 +261,7 @@ def verify(root, index, work, spec, opts, group, version):
         for key, chunk in jobs.items():
             try:
                 pairs = (
-                    adapter(root, index, opts.evidence, spec, key, chunk, opts)
+                    adapter(root, index, opts.evidence, spec, key, chunk, opts, funcs)
                     if isinstance(key, tuple)
                     else direct(root, index, funcs, key, opts, chunk)
                 )

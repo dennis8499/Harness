@@ -124,7 +124,7 @@ public static class VLogic {
                 outcome=JsonSerializer.SerializeToElement(new {actual});
             }catch(Exception e){
                 var error=e.GetBaseException().GetType().Name;
-                outcome=JsonSerializer.SerializeToElement<object>(compiled?new {error,stage}:new {error});
+                outcome=JsonSerializer.SerializeToElement(new {error,stage});
             }
             Console.WriteLine(prefix+JsonSerializer.Serialize(new object[]{row[2],trace ?? events.ToArray(),outcome}));
         }
@@ -158,17 +158,21 @@ public class VLogic {
     public static void run(String owner,String name,String key,Class<?>[] types,Object[] values){
         events.clear();
         String outcome;
+        String stage="binding";
         try {
             var t=Class.forName(owner);
             var m=t.getDeclaredMethod(name,types);
             m.setAccessible(true);
+            stage="constructor";
             var target=java.lang.reflect.Modifier.isStatic(m.getModifiers())?null:t.getDeclaredConstructor().newInstance();
             events.clear();
+            stage="call";
             var result=m.invoke(target,values);
+            stage="encode";
             outcome="{\"actual\":"+json(result)+"}";
         } catch(Throwable e) {
             var cause=e.getCause()==null?e:e.getCause();
-            outcome="{\"error\":"+json(cause.getClass().getSimpleName())+"}";
+            outcome="{\"error\":"+json(cause.getClass().getSimpleName())+",\"stage\":"+json(stage)+"}";
         }
         System.out.println("__VLC__["+json(key)+","+json(events)+","+outcome+"]");
     }

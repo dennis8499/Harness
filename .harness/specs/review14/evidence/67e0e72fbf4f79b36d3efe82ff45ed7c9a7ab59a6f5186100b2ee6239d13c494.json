@@ -1,0 +1,168 @@
+{
+  "subject": "8075a889bda1849143897e41c291e0857e92e2e76c37da24129a32d7fa064bd9",
+  "id": "TEST-1",
+  "stage": "green",
+  "lint": {
+    "work": "review14",
+    "subject": "8075a889bda1849143897e41c291e0857e92e2e76c37da24129a32d7fa064bd9",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-1": [
+        305
+      ],
+      "BE-2": [
+        312
+      ],
+      "BE-10": [
+        106
+      ],
+      "BE-9": [
+        230
+      ],
+      "BE-5": [
+        272
+      ],
+      "BE-8": [
+        88
+      ],
+      "BE-6": [
+        35
+      ],
+      "BE-4": [
+        359
+      ],
+      "BE-11": [
+        32
+      ],
+      "BE-7": [
+        238
+      ],
+      "BE-3": [
+        119
+      ]
+    },
+    "limits": [
+      "app/.github/workflows/harness-70.yml",
+      "app/README.md",
+      "app/dist/SHA256SUMS.txt",
+      "app/dist/harness-example-7.0.6.zip",
+      "app/dist/harness-skill-7.0.6.zip",
+      "app/dist/harness-workflow-7.0.6.vsix",
+      "app/dist/verify-code-logic-2.3.3.sha256",
+      "app/dist/verify-code-logic-2.3.3.zip",
+      "app/docs/ci-gate-v7.0.yml",
+      "app/docs/replay-v7.0.json",
+      "app/docs/verify-code-logic.md",
+      "app/skills/harness/SKILL.md",
+      "app/skills/harness/agents/openai.yaml",
+      "app/vscode-extension/README.md",
+      "app/vscode-extension/package.json"
+    ],
+    "scope": 29,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "83cf2cd73a83bf0041f85034843a3e04c5c63613994220942e4e9f277f27017d"
+  },
+  "exit": 0,
+  "output_sha256": "20f3a6ee68e275bbd69aa585d287fbf48c746686cfb44b9266923b26a2c41cc6",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "skills/harness/tests",
+    "-p",
+    "test_grant_history.py",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 5,
+  "passed": 5,
+  "success_match": true,
+  "report_sha256": "fb6acb45ec7d8be0e6a9b6c6fc38f23dc2a890455272e5da1d758d3f5fdaa9f2",
+  "case_results": {
+    "CASE-01": {
+      "test_grant_history.GrantTests.test_hold": "Passed"
+    },
+    "CASE-02": {
+      "test_grant_history.GrantTests.test_plan": "Passed"
+    },
+    "CASE-04": {
+      "test_grant_history.GrantTests.test_removed": "Passed"
+    },
+    "CASE-13": {
+      "test_grant_history.GrantTests.test_qualifiers": "Passed"
+    },
+    "CASE-15": {
+      "test_grant_history.GrantTests.test_preserve": "Passed"
+    }
+  },
+  "assertions": [
+    {
+      "path": "skills/harness/tests/test_grant_history.py",
+      "line": 19,
+      "sha256": "58e2b8357f57b503abaf2910f4f759070321b6f73d1c605564a4dfe6a9cfda4c",
+      "quote_hash": "d20f8a5b6c5980728ea2d9d2d2b89f7b692e2496c64357126816aef081161e53",
+      "tests": [
+        "test_grant_history.GrantTests.test_hold"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_grant_history.py",
+      "line": 24,
+      "sha256": "58e2b8357f57b503abaf2910f4f759070321b6f73d1c605564a4dfe6a9cfda4c",
+      "quote_hash": "17161f29d2590389c60be51820f5e934af4c47cef7ea98710192695419434962",
+      "tests": [
+        "test_grant_history.GrantTests.test_plan"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_grant_history.py",
+      "line": 39,
+      "sha256": "58e2b8357f57b503abaf2910f4f759070321b6f73d1c605564a4dfe6a9cfda4c",
+      "quote_hash": "05ff73662c3f7eadcd5e42432fa0502b7abfcaa0da3cba304dd23c0aa6a2db48",
+      "tests": [
+        "test_grant_history.GrantTests.test_removed"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_grant_history.py",
+      "line": 45,
+      "sha256": "58e2b8357f57b503abaf2910f4f759070321b6f73d1c605564a4dfe6a9cfda4c",
+      "quote_hash": "82fc1b5ce1b0ca2bd56ffbb37d684993cae7d55fb1a64ba3aeace059d6c06d6d",
+      "tests": [
+        "test_grant_history.GrantTests.test_qualifiers"
+      ],
+      "claims": [
+        "CLAIM-13"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_grant_history.py",
+      "line": 49,
+      "sha256": "58e2b8357f57b503abaf2910f4f759070321b6f73d1c605564a4dfe6a9cfda4c",
+      "quote_hash": "a9a0a6060c35bc0da68e3acbc01e7a3f9194bd19816781999b79b70cce189b5e",
+      "tests": [
+        "test_grant_history.GrantTests.test_preserve"
+      ],
+      "claims": [
+        "CLAIM-15"
+      ]
+    }
+  ]
+}

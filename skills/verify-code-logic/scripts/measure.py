@@ -31,7 +31,7 @@ def product_outcome(row):
     )
 
 
-def compare(f, row):
+def compare(f, row, *, nested=False):
     results = []
     expected_effects = {}
     if row.get("observation_error"):
@@ -54,6 +54,12 @@ def compare(f, row):
                     compared["match"] = False
             if not compared:
                 continue
+            if nested and ("observe" in rule or "code" in rule):
+                # Nested frames only capture the return value or exception
+                # type. Do not invent effects or give partial rules credit.
+                if compared["match"] or ("code" in rule and rule.get("raises") == row.get("error")):
+                    row["partial_observation"] = True
+                    continue
             if "observe" in rule:
                 compared["observe"] = rule["observe"]
                 for k, raw in rule["observe"].items():
@@ -109,7 +115,7 @@ def child_observations(funcs, rows):
                 nested.update(exception=call["exception"], error=call["exception"])
             else:
                 nested["actual"] = call["output"]["value"]
-            nested["checks"] = compare(funcs[key], nested)
+            nested["checks"] = compare(funcs[key], nested, nested=True)
             if any(not c["match"] for c in nested["checks"]):
                 nested["unverified"] = "間接差異需用獨立入口重現"
             children[key].append(nested)
@@ -304,7 +310,8 @@ def dispatch_one(ctx, db, lang, batch):
     for key, args in batch:
         f = funcs[key.split("/")[0]]
         values = strict(args)
-        if not f["direct"]:
+        # Only configured variants are queued by seed for an indirect entry.
+        if not f["direct"] and "~" not in key:
             rows[key] = dict(args=values, indirect=True)
         elif lang == "java" and any(
             t not in ("int", "long", "String", "Integer", "boolean", "Boolean", "double", "Double", "Long")
@@ -332,6 +339,8 @@ def results(db, funcs):
             )
         ]
         samples = [s for s in samples if not s.get("indirect")]
+        if any(s.get("variant") and product_outcome(s) for s in samples):
+            f["gaps"] = [g for g in f["gaps"] if not g.startswith("建構子需參數")]
         samples.extend(nested.get(key, []))
         confirmed = [s for s in samples if s.get("confirmed")]
         conflict = any(s.get("conflict") for s in samples)
@@ -369,7 +378,7 @@ def results(db, funcs):
                     obs["PROVEN"] = obs.pop("OPEN")
                     obs["OPEN"] = 0
         errors = sorted({s["unverified"] for s in samples if s.get("unverified")})
-        if any(s.get("exception") and not s.get("checks") for s in samples):
+        if any(s.get("exception") and not s.get("checks") and not s.get("partial_observation") for s in samples):
             errors.append("輸入觸發例外，尚無獨立例外預期")
         proofs = 0
         covered = set(f["edges"]) if "path" in f.get("compressed", []) else set()
@@ -395,7 +404,9 @@ def results(db, funcs):
             for r in f["rules"]
         ):
             errors.append("副作用缺少獨立觀測規則")
-        if f["rules"] and not conflict and any("actual" in s and not s.get("checks") for s in samples):
+        if f["rules"] and not conflict and any(
+            "actual" in s and not s.get("checks") and not s.get("partial_observation") for s in samples
+        ):
             errors.append("部分觀測沒有適用規則")
         out[key] = dict(
             samples=samples,

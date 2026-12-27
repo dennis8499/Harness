@@ -447,8 +447,10 @@ for mod, owner, name, key, args, config in json.load(open("vlc_cases.json", enco
         out = {"error": "VLC_CASE_TIMEOUT"}
     except BaseException as e:
         error = type(e).__name__
-        if isinstance(e, ModuleNotFoundError):
-            error += ": " + str(e.name)
+        if isinstance(e, ImportError) and e.name:
+            # A dependency may be imported only on one path, after entry.
+            # Keep the diagnostic local to this case, outside the product oracle.
+            stage, error = "environment", error + ": " + str(e.name)
         cause = e
         seen_causes = set()
         while cause is not None and id(cause) not in seen_causes:

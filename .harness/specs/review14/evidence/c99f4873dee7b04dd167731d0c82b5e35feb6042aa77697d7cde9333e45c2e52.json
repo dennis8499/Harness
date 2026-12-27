@@ -1,0 +1,36 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "分離執行兩套測試，逐一確認十四項舊版失敗與一項正常對照。",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      ".harness/specs/review14/probes/baseline.py"
+    ],
+    "count": "Measured (\\d+) cases",
+    "minimum": 15,
+    "success": "with 14 expected regressions",
+    "timeout": 240
+  },
+  "revision": "e9787568df608410f0c72fdfbd0d22f7cd9444defa633435d7dd2f4e169946d6",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "d172362d8304d6d28e58c19aea9efb94b70f88ac81ba2821ea78116b275a87d3",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    ".harness/specs/review14/probes/baseline.py"
+  ],
+  "result": "PASS",
+  "count": 15,
+  "success_match": true,
+  "observed": [
+    "with 14 expected regressions",
+    "Measured 15 cases"
+  ],
+  "time": "2026-12-27T09:44:25.488053+00:00"
+}

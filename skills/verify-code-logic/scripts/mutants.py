@@ -40,12 +40,15 @@ def assertion_locals(source):
         return {}
     lines = defaultdict(dict)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            lines[node.lineno].setdefault("clear", []).append(node.id)
-        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             if len(targets) == 1 and isinstance(targets[0], ast.Name):
-                lines[node.value.lineno]["result"] = targets[0].id
+                target = targets[0]
+                for call in ast.walk(node.value):
+                    if isinstance(call, ast.Call):
+                        lines[call.lineno].setdefault("results", []).append(
+                            (call.col_offset, target.id, target.lineno, target.col_offset)
+                        )
         if isinstance(node, ast.Return) and isinstance(node.value, ast.Name):
             lines[node.lineno]["returned"] = node.value.id
         if isinstance(node, ast.Assert):
@@ -73,7 +76,7 @@ def assertion_locals(source):
             for n in ast.walk(value):
                 if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
                     lines[n.lineno].setdefault("reads", []).append((n.id, n.col_offset, node.lineno))
-    return lines if any("result" in v or "operands" in v or "raises" in v for v in lines.values()) else {}
+    return lines if any("results" in v or "operands" in v or "raises" in v for v in lines.values()) else {}
 
 
 TEST_PY = r"""
@@ -112,17 +115,24 @@ def discarded(frame):
     return frame.f_lasti in discard_sites(frame.f_code)
 def product_keys(code):
     return products.get((norm(code.co_filename),code.co_firstlineno,code.co_name),())
-def assertion_loads(code,lines):
+def local_sites(code,lines):
     # A line event also fires for a false guard or a short-circuit. Match the
     # actual variable load at the source position of a checked operand.
     if code not in loads:
         sites={}
         for ins in dis.get_instructions(code):
+            pos=ins.positions
+            names=ins.argval if isinstance(ins.argval,tuple) else (ins.argval,)
+            if ins.opname.startswith(("STORE_FAST","DELETE_FAST")) or ins.opname in (
+                    "STORE_NAME","STORE_DEREF","DELETE_NAME","DELETE_DEREF"):
+                # Apply a result only when this exact assignment executes.
+                # A later store on the same line invalidates the old value.
+                count=2 if ins.opname=="STORE_FAST_STORE_FAST" else 1
+                for name in names[:count]:
+                    sites.setdefault(ins.offset,[]).append((name,(name,pos.lineno,pos.col_offset)))
             if "LOAD_FAST" not in ins.opname and ins.opname not in ("LOAD_NAME","LOAD_DEREF"):
                 continue
-            pos=ins.positions
             reads=lines.get(pos.lineno,{}).get("reads",())
-            names=ins.argval if isinstance(ins.argval,tuple) else (ins.argval,)
             for i,name in enumerate(names):
                 for var,col,line in reads:
                     if var==name and (col==pos.col_offset or (i and col>pos.col_offset)):
@@ -152,12 +162,11 @@ class Observed(unittest.TestResult):
             if name in values and frame.f_locals.get(name) is arg:
                 self.propagate(frame.f_back,values[name])
         elif event=="opcode":
-            for name,line in sites.get(frame.f_lasti,()):
-                self.record(values.get(name,()),path,line)
-        elif event=="line":
-            row=lines.get(frame.f_lineno,{})
-            for name in row.get("clear",()):
-                values.pop(name,None)
+            for name,site in sites.get(frame.f_lasti,()):
+                if isinstance(site,tuple):
+                    values[name]=values.pop(site,set())
+                elif path in sources:
+                    self.record(values.get(name,()),sources[path][0],site)
         return self.local_line
     def trace(self,frame,event,arg):
         if event!="call":return
@@ -166,28 +175,30 @@ class Observed(unittest.TestResult):
             self.caught(frame.f_back,frame.f_locals.get("tb"))
             return
         path=norm(c.co_filename)
+        keys=product_keys(c)
+        if keys:
+            called.setdefault(self.active,set()).update(keys)
+            self.propagate(frame.f_back,keys)
         if path in bindings:
             lines=bindings[path]
-            sites=assertion_loads(c,lines)
+            # Product locals may forward a result, but their own assertions
+            # are never test evidence.
+            sites=local_sites(c,lines)
             # Install the local trace before requesting instructions on this frame.
             frame.f_trace=self.local_line
             frame.f_trace_opcodes=bool(sites)
-            self.locals[frame]=(sources[path][0],lines,{},sites)
+            self.locals[frame]=(path,lines,{},sites)
             return self.local_line
-        keys=product_keys(c)
-        if not keys:return
-        called.setdefault(self.active,set()).update(keys)
-        self.propagate(frame.f_back,keys)
     def caught(self,caller,tb):
         # Only the exception that reached unittest counts. A successful call
         # earlier in a with block is absent from this traceback.
-        while caller and caller not in self.locals:
+        while caller and (caller not in self.locals or self.locals[caller][0] not in sources):
             caller=caller.f_back
         if not caller:return
         path,lines,_,_=self.locals[caller]
         if not lines.get(caller.f_lineno,{}).get("raises"):return
         while tb:
-            self.record(product_keys(tb.tb_frame.f_code),path,caller.f_lineno)
+            self.record(product_keys(tb.tb_frame.f_code),sources[path][0],caller.f_lineno)
             tb=tb.tb_next
     def propagate(self,caller,keys):
         while caller:
@@ -207,12 +218,15 @@ class Observed(unittest.TestResult):
                     if contains(span):
                         self.record(keys,location[0],span[2])
                         return
-            if caller in self.locals:
+            if caller in self.locals and "results" in row:
                 _,_,values,_=self.locals[caller]
-                name=row.get("result")
-                if name:
-                    values.setdefault(name,set()).update(keys)
-                    break
+                col=inspect.getframeinfo(caller,context=0).positions.col_offset
+                assigned_product_result=next((tuple(target) for start,*target in row["results"] if start==col),None)
+                if assigned_product_result:
+                    # Stop here. A subsequent return of that local, or an
+                    # actual assertion load, is what connects it to a test.
+                    values.setdefault(assigned_product_result,set()).update(keys)
+                    return
             caller=caller.f_back
     def stopTest(self,test):
         sys.settrace(None)
@@ -296,6 +310,9 @@ def suite(ctx, lang, tests, edit=None, evidence=None, selected=None):
             dest.write_bytes(raw)
         if lang == "py":
             save(folder / "vlc_tests.py", TEST_PY)
+            bindings = {p: assertion_locals(source) for p, source in tests.items()}
+            for path in {f["path"] for f in funcs.values() if f["lang"] == "py"}:
+                bindings[path] = assertion_locals(local(folder, path).read_text("utf-8-sig"))
             save(
                 folder / "vlc_tests.json",
                 dict(
@@ -306,7 +323,7 @@ def suite(ctx, lang, tests, edit=None, evidence=None, selected=None):
                         if f["lang"] == "py"
                     ],
                     lines={p: index["files"][p]["assertions"] for p in tests},
-                    bindings={p: assertion_locals(source) for p, source in tests.items()},
+                    bindings=bindings,
                 ),
             )
             for p, src in tests.items():

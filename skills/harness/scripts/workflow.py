@@ -583,12 +583,20 @@ def _workflow(work, args):
         require(selected, "沒有符合的自動檢查")
         if stage in ("red", "baseline"):
             scaffolds = {(s["repo"],s["path"]):s["sha256"] for s in plan.get("red_scaffolds",[])}
-            modified = sorted({item["path"] for layer in ledger["development"].values() for item in layer
-                               if item.get("path") in changes.get(item.get("repo"),[])
-                               and not (item["mode"] == "new"
-                                   and item["path"] not in frozen["origin"][item["repo"]]
-                                   and after[item["repo"]].get(item["path"]) is not None
-                                   and after[item["repo"]][item["path"]] == scaffolds.get((item["repo"],item["path"])))})
+            modified = set()
+            for layer in ledger["development"].values():
+                for item in layer:
+                    if item["mode"] == "na":
+                        continue
+                    repo, path = item["repo"], item["path"]
+                    changed = changes.get(repo, [])
+                    modified.update(set(item.get("removed_paths", ())).intersection(changed))
+                    if path in changed and not (
+                        item["mode"] == "new" and path not in frozen["origin"][repo]
+                        and (repo, path) in scaffolds and after[repo].get(path) == scaffolds[repo, path]
+                    ):
+                        modified.add(path)
+            modified = sorted(modified)
             require(not modified,"產品設計檔已偏離首次開工基準，不能補記初始紅燈。請以隔離副本核對反例 "+str(modified))
         observed = []
         issues = challenges.precheck(selected, roots) if stage=="final" else []

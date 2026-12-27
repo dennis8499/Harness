@@ -17,6 +17,7 @@ from changes import label
 from complete import current, full_command, identity
 from environment import plan, runtime
 from ledger import same
+from measure import product_outcome
 from product import ERRORS
 
 PRIORITY = {
@@ -101,7 +102,7 @@ def matched(w, funcs, rows, links):
     except ERRORS:
         return False
     for sample in rows[k]["samples"]:
-        if sample.get("unverified") or sample.get("conflict") or not same(sample["args"], w["args"]):
+        if "source" in sample or not product_outcome(sample) or not same(sample["args"], w["args"]):
             continue
         if sample.get("variant") != variant:
             continue
@@ -193,15 +194,21 @@ def plan_cycle(record, folder, c, spec, revision):
                 )
             )
     latest = {r["id"]: r for r in record["decisions"] if "id" in r}
-    # Narrower sampling can hide a deferred difference. Keep the original group
-    # available for approval until the same checks actually cover its witnesses.
+    deferred = [d["group"] for d in latest.values() if d["action"] == "defer"]
+    # Bindings were absent from 2.3.0 IDs. Keep the user's original ID
+    # when a newly computed group has exactly the same restored evidence.
+    aliases = {targeted.group_id(g): g["id"] for g in deferred}
+    for group in groups:
+        group["id"] = aliases.get(group["id"], group["id"])
+    # An unanswered request has no decision row. A smaller run must not
+    # silently drop its witnesses, even when the previous queue was blocked.
     present = {g["id"] for g in groups}
-    for decision in latest.values():
-        if decision["action"] != "defer":
-            continue
-        old = decision["group"]
+    pending_groups = [g for g in record.get("groups", []) if g["id"] not in latest]
+    pending_groups.extend(deferred)
+    for old in pending_groups:
         if old["id"] not in present and not all(matched(w, funcs, rows, links) for w in old["witnesses"]):
             groups.append(old)
+            present.add(old["id"])
     for group in groups:
         decision = latest.get(group["id"])
         if decision and (decision["action"] == "defer" or decision["revision"] == revision):
@@ -415,10 +422,10 @@ def upgrade_scope(db, work, record):
 
 
 def upgrade_approvals(db, work, record):
-    """Locate the original completed run for each pre-binding approval in the journal."""
+    """Recover the original call for pre-binding approvals and deferrals."""
     upgrade_scope(db, work, record)
     pending = [
-        d for d in record["decisions"] if d["action"] == "approve"
+        d for d in record["decisions"] if d["action"] in ("approve", "defer")
         and any(not w["linked"] and "binding" not in w and "target_key" not in w
                 for w in d["group"]["witnesses"] + d["group"].get("controls", []))
     ]
@@ -435,7 +442,7 @@ def upgrade_approvals(db, work, record):
                 continue
             try:
                 group = copy.deepcopy(original)
-                expected = "FIX-" + signature([group["cause"], group["files"], group["witnesses"]])[:18]
+                expected = targeted.group_id(group)
                 require(expected == d["id"] == group["id"], "原核准批次識別碼不符")
                 folder = local(work, "full/" + result["run"])
                 coverage = read(folder / "coverage.json")
