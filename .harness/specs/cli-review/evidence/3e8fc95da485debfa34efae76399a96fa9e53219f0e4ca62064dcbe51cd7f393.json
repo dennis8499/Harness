@@ -1,0 +1,35 @@
+{
+  "sources": {
+    "implementation-review/ec5425f18fad9af672dd81c3ed3edbddf9fb860e69f875e2196ad6abebaf6074/IR-3": true,
+    "implementation-review/292e77f6e68ee593edc3c67824556b0788bb142e96b5e446b62d2a13c81e2bcd/IR-5": true,
+    "implementation-review/ec5425f18fad9af672dd81c3ed3edbddf9fb860e69f875e2196ad6abebaf6074/IR-2": true,
+    "implementation-review/ec5425f18fad9af672dd81c3ed3edbddf9fb860e69f875e2196ad6abebaf6074/IR-1": true,
+    "implementation-review/15506355b5bc5d3a2b2b7086c2cbf6b1474afd83345728c1bf5069f033aa2391/IR-1": true,
+    "implementation-review/292e77f6e68ee593edc3c67824556b0788bb142e96b5e446b62d2a13c81e2bcd/IR-4": true
+  },
+  "missing": [],
+  "entries": {
+    "REG-PENDING-APPROVAL": {
+      "entry": {
+        "path": "skills/harness/tests/test_cli_review.py",
+        "test": "test_cli_review.CliReview.test_hold",
+        "failure": "pending approval accepted",
+        "id": "REG-PENDING-APPROVAL",
+        "kind": "test",
+        "repo": ".",
+        "paths": [
+          "skills/harness/scripts/intake.py",
+          "skills/harness/tests/test_cli_review.py"
+        ],
+        "work": "cli-review",
+        "source": "implementation-review/ec5425f18fad9af672dd81c3ed3edbddf9fb860e69f875e2196ad6abebaf6074/IR-1",
+        "proof": "59cf655bb341aeb7b54b46d75d5c21bb988739ec55302db98bf78cecafbe0788",
+        "version": 1,
+        "active": true
+      },
+      "replaces": null
+    }
+  },
+  "files": {},
+  "digest": "b89c6207cfa938223030707e99c01e7df1833d17fa2c1a1b0e521e080b238adf"
+}

@@ -1,0 +1,107 @@
+{
+  "Reference/BMAD/skills/core-tools/bmad-brainstorming/assets/brain-methods.csv": {
+    "git": "32790e0ff141b622c7ff364c3e385eb9392d4082",
+    "crlf": true,
+    "flip": []
+  },
+  "docs/example-v2/evidence/green.log": {
+    "git": "fa35f2ab15a8edfe81c160ccf8a29b205441edcf",
+    "crlf": true,
+    "flip": []
+  },
+  "docs/example-v2/evidence/refactor.log": {
+    "git": "fa35f2ab15a8edfe81c160ccf8a29b205441edcf",
+    "crlf": true,
+    "flip": []
+  },
+  "docs/example-v2/implementation-review.json": {
+    "git": "ef4fc6e013320e8f20584e8302864d37ce4689b3",
+    "crlf": false,
+    "flip": [
+      27
+    ]
+  },
+  "docs/example-v2/plan-review.json": {
+    "git": "667916862d530baa3d70324c9e675df84043ed73",
+    "crlf": false,
+    "flip": [
+      30
+    ]
+  },
+  "docs/example-v2/retrospective.md": {
+    "git": "0ff5d6541ad8e0bde2fc809939f0b6e69735ff9a",
+    "crlf": false,
+    "flip": [
+      7
+    ]
+  },
+  "docs/example/plan-review.json": {
+    "git": "542bdd4c62fbd9a860a46e90846bc8490dcf2b0e",
+    "crlf": false,
+    "flip": [
+      14
+    ]
+  },
+  "docs/verification-v2.md": {
+    "git": "b11c9da4f6626718cc25d1c66a03a9c85ad3ac0c",
+    "crlf": false,
+    "flip": [
+      39
+    ]
+  },
+  "docs/verify-code-logic-v2.3-comparison.json": {
+    "git": "59dc52b6b3d49383b5a8981467107fe6c8ca4d60",
+    "crlf": true,
+    "flip": []
+  },
+  "docs/verify-code-logic-v2.3-verification.md": {
+    "git": "df151c1f92fcefc06c7f104644e057c5d8e4b57f",
+    "crlf": true,
+    "flip": []
+  },
+  "skills/html-presentation-design/SKILL.md": {
+    "git": "1d08b235fa7bf46937b4ede78e1cc6273f5cf2c5",
+    "crlf": true,
+    "flip": []
+  },
+  "skills/html-presentation-design/assets/deck-template.html": {
+    "git": "ab3ded79f3513b528763422992125aa4595476ec",
+    "crlf": true,
+    "flip": []
+  },
+  "skills/html-presentation-design/evals/benchmark.md": {
+    "git": "8527ae3d79df32f4fd594e67d0e55304ee6d023b",
+    "crlf": true,
+    "flip": []
+  },
+  "skills/html-presentation-design/references/layouts.md": {
+    "git": "044d66a31d426da260344348e5d5ba86326c652f",
+    "crlf": true,
+    "flip": []
+  },
+  "tests/verify_code_logic/csharp_regression.py": {
+    "git": "0f1ae81ee89ca4cf690895ba2c3f8dffb4c7cb8d",
+    "crlf": true,
+    "flip": []
+  },
+  "tests/verify_code_logic/recheck_dotnet.py": {
+    "git": "6259000d6bedb4c13e8bb5bcad28ff6c87da3338",
+    "crlf": true,
+    "flip": []
+  },
+  "tests/verify_code_logic/review_evidence.py": {
+    "git": "8566b1b8ce9e808f1c2966099481793b570649e7",
+    "crlf": true,
+    "flip": []
+  },
+  "verify-requirements/SKILL.md": {
+    "git": "d60d35cc1e3f28a3232adcf50d2e3fd9254be509",
+    "crlf": true,
+    "flip": []
+  },
+  "verify-requirements/agents/openai.yaml": {
+    "git": "d06bac4d23549a0bc430395d91b29e38d6c8ce63",
+    "crlf": true,
+    "flip": []
+  }
+}

@@ -1,0 +1,146 @@
+diff --git a/skills/harness/scripts/intake.py b/skills/harness/scripts/intake.py
+index 872f7c0..dc5efe1 100644
+--- a/skills/harness/scripts/intake.py
++++ b/skills/harness/scripts/intake.py
+@@ -304,0 +305,100 @@ def validate(request, plan, root):
++_APPROVAL = r"(?:確認|核准|批准|同意|審核|核可|授權|許可|簽核|認可|允許|准許)"
++_ACTION = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
++_PROHIBITION = (r"(?:禁止|不准|不允許|不得|不能|不同意|不可(?:以)?|不許|無權|勿|"
++                r"(?<![性個特類差分識辨區級])別)")
++_PLANNING = (r"(?:評估|討論|規[劃畫]|分析|計[畫劃]|審查|檢視|檢查|參考|說明|清單|"
++             r"(?i:(?:code)?review)|建議|報告|方案|草稿|提案)")
++
++
++_PRODUCT_ACTOR = (r"(?:用戶|使用者|會員|管理員|訪客|顧客|客戶|帳號|帳戶|角色|群組|人員|"
++                  r"登入者|授權者|擁有者|編輯者|讀者|系統)(?:也|仍|均|都|一律|暫時|目前)?")
++
++
++def _product_actor(text, end):
++    """A permission attached to a user role governs that role, not this task."""
++    return re.search(_PRODUCT_ACTOR + r"\Z", text[max(0, end - 12):end])
++
++
++def _work_restriction(text):
++    """Check every predicate. A restriction on a product operation does not defer a repair."""
++    text = re.sub(r"[ \t]+", "", text)
++    # A denied code change and a denied product operation use the same verbs,
++    # e.g. 不得修改檔案 vs 不得修改餘額. Preserve the object of the verb.
++    target = r"(?:程式庫|程式碼?|原始碼|代碼|檔案?|文件|專案|內容|東西|(?i:code|repo))"
++    change = r"(?:修改|更動|變更|改動|更改|改寫|編修|編輯|寫入|撰寫|改|動|碰)"
++    modifiers = (r"(?:你們?|直接|立即|再|先|自行|擅自|繼續|開始|進行|實際|做出?|執行|作出?|"
++                 r"任何(?:一個|一項)?|所有|這個|本次|現有|既有|這些|本|此|的)")
++    work = re.compile(
++        rf"{modifiers}{{0,6}}(?:{_ACTION}碼?|動手|動工|著手|寫程式|開發|"
++        rf"(?:對|替|在)?{target}(?:上|進行|做出?|任何|的){{0,4}}{change}|"
++        rf"{change}{modifiers}{{0,3}}{target}|(?:{change}|開始)(?=$|[，,。！!；;：:\n]|並|或|與|和|及|再))")
++    for ban in re.finditer(_PROHIBITION, text):
++        if _product_actor(text, ban.start()):
++            continue
++        verb = work.match(text, ban.end())
++        if verb and not re.match(r"的(?:問題|錯誤|功能|原因|狀況|情況)", text[verb.end():verb.end() + 4]):
++            return True
++
++    # Bind a missing approval to its own complement. In particular, a product
++    # noun must not hide a second, independent restriction in the same clause.
++    missing = r"(?:未|沒(?:有)?)(?:(?:經[由過]?|獲得?|取得|得到?|收到|通過|拿到|徵得|被)[\w-]{0,24}?)?"
++    wait = (r"(?:尚無|拒絕|等(?!級)|待|須|需(?!求)|得先|要先|要經|"
++            r"先(?:讓|經|給|由|徵求|徵得|取得|獲得|得到))[\w-]{0,24}?")
++    decisions = rf"(?:{missing}|{wait}|不(?=同意|核准|批准|許可)){_APPROVAL}"
++    condition = re.compile(r"(?:時|[之以]?前|的話|的時候|的情況下)?[，,：:\n]?"
++                           rf"(?:{_PRODUCT_ACTOR})?(?:就|也|都|則|應|應該|必須)?{_PROHIBITION}")
++    for decision in re.finditer(decisions, text):
++        end = decision.end()
++        if condition.match(text, end):
++            # 「未核准時，禁止退款」. The verb after 禁止 was checked above.
++            continue
++        after = text[end:end + 48]
++        if decision[0].startswith("等") or re.match(r"的[\w-]{1,16}?(?:再|才|方)", after):
++            return True
++        if re.match(rf"(?:你們?|我們?|本次|這次|這項|此|就|開始|進行){{0,3}}(?:{_ACTION}|{change}|動手)", after):
++            return True
++        if re.match(r"的(?!話|情況|時候|時點|前提|通知|消息|結果|指示)", after):
++            continue
++        if re.match(r"(?:時|的情況下)[，,]?(?:應|請|必須|要)?(?:顯示|隱藏|提示|提醒|回傳|保留|發送|阻止)", after):
++            continue
++        if re.match(r"[\w-]{1,24}?(?:問題|錯誤|功能|流程|提示|顯示|查詢|頁面|按鈕)", after):
++            continue
++        before = text[max(0, decision.start() - 10):decision.start()]
++        if (re.search(r"(?:查詢|顯示|列出|搜尋|檢視|篩選|統計|查找|匯出)(?:尚|仍|還)?$", before)
++                and re.match(r"[\w-]+", after)):
++            continue
++        return True
++    return False
++
++
++def _planning_only(text):
++    # Only a positive repair can precede a separate deliverable. In particular,
++    # 再 in 「只要再列出修正清單」 does not introduce a second task.
++    reporting = r"(?:整理|列出|列舉|回報|指出|彙整|說明|提出|提供|交付|產生|產出)"
++    limit = (r"(?:只|僅)(?:限於?|供|需(?:要)?|要|能|可|想|希望|先|再|有|做|進行|給|出|是|幫我|"
++             rf"(?={_PLANNING}|{reporting}))|限於")
++    for i, clause in enumerate(re.split(r"[，,。！!；;：:\n]+|但是?|不過|可是|然而", text)):
++        part = re.sub(r"[ \t]+", "", clause)
++        for match in re.finditer(limit, part):
++            task = part[match.end():match.end() + 128]
++            if _product_actor(part, match.start()):
++                continue
++            if re.match(r"[\w-]{1,16}?(?:可|能|才可)(?:檢視|閱覽|查看|存取)", task):
++                continue
++            # Distinguish a product capability from reporting what was found.
++            if re.match(r"(?:檢視|查看|閱覽|列出|提供)[\w-]{0,24}的(?:權限|功能)$", task):
++                continue
++            if (i == 0 and match.start() == 0 and "發現" not in task and match[0].endswith(("能", "可", "有"))
++                    and re.match(r"(?:檢視|閱覽|查看|列出)[\w-]{0,16}的(?:問題|錯誤)$", task)):
++                continue
++            if re.search(r"[」』](?:按鈕|欄位|標籤)", task):
++                continue
++            if re.match(rf"(?:先|再|直接)?{_ACTION}[^，,]{{1,76}}?(?:並|然後|再|接著|最後)", task):
++                continue
++            if re.search(_PLANNING, task) or re.search(rf"{reporting}.{{0,48}}(?:問題|錯誤|缺陷)", task):
++                return True
++        if re.search(rf"{_PLANNING}(?:結果)?(?:就好|即可|而已|再說)|先等一下", part):
++            return True
++    return False
++
++
+@@ -336,2 +436,7 @@ def implementation_instruction(work, source, quote):
+-    via = r"(?:透過[ \t]*@harness(?:[ \t]*來[ \t]*|[ \t]*(?=[將把])))?"
+-    action = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
++    skill = r"@(?:harness|skills[\\/]harness[\\/]?)"
++    # A review and a repair can share one polite imperative. Only consume a
++    # complete review clause; never search arbitrary prose for a later verb.
++    review = (r"(?:[ \t]*(?:\$review-agent|審查|檢視)[ \t]*(?:這個|這份|本|此)?"
++              r"(?:專案|專案程式碼|程式碼|變更)[ \t]*[，,][ \t]*(?:並|再|然後)[ \t]*)?")
++    via = rf"(?:{review}透過[ \t]*{skill}(?:[ \t]*來[ \t]*|[ \t]*(?=[將把])))?"
++    action = _ACTION
+@@ -340,2 +445,3 @@ def implementation_instruction(work, source, quote):
+-             r"[\w \t-]){0,76}?(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)[ \t]*"
+-             r"(?:進行|開始|直接|幫我|立即|繼續|接著|現在|完成)?\s*)?")
++             r"[\w \t-]){0,76}?(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)\s*"
++             r"(?:(?:直接|幫我|立即|繼續|接著|現在)\s*)?"
++             r"(?:(?:逐項|逐一|完整)\s*)?(?:(?:進行|開始|完成)\s*)?)?")
+@@ -353 +459 @@ def implementation_instruction(work, source, quote):
+-        direct = re.match(rf"{prefix}{polite}透過[ \t]*@harness[ \t]+(?:修正|修好|修復)"
++        direct = re.match(rf"{prefix}{polite}{review}透過[ \t]*{skill}[ \t]+(?:修正|修好|修復)"
+@@ -360 +466 @@ def implementation_instruction(work, source, quote):
+-            rf"(?:{polite}使用[ \t]*{path}(?:{polite})?|{path}{polite}){command}",
++            rf"(?:{polite}使用[ \t]*{path}(?:{polite}|來[ \t]*)?|{path}{polite}){command}",
+@@ -370 +476 @@ def implementation_instruction(work, source, quote):
+-        approval = r"(?:確認|核准|批准|同意|審核|核可|授權)"
++        approval = _APPROVAL
+@@ -384,6 +490,9 @@ def implementation_instruction(work, source, quote):
+-        # A later clause can defer the whole request, e.g. 「，等主管同意後再開工」.
+-        approval_hold = re.search(
+-            rf"(?:等待?|待|需)(?:先)?{approval}|"
+-            r"(?:^|[，,。！!；;：:\s]|但是?|不過|可是|只是|並且?)[ \t]*(?:請)?(?:仍|還)?"
+-            rf"(?:必須|必|要)?(?:先)?(?:等待?|待|須|需(?!求)|得先|經由?|取得|獲得)[\w \t-]{{1,24}}?{approval}|"
+-            rf"{approval}(?:之?後)?(?:再|才|方)|(?:禁止|不准|不允許|不得)(?:立即|直接|進行)?{action}", quote)
++
++        # Preserve the whole-quote checks for references and inline quotations.
++        clause = r"(?:^|[，,。！!；;：:\s]|但是?|不過|可是|只是|並且?) ?(?:請)?"
++        approval_hold = _work_restriction(tail) or _planning_only(tail) or re.search(
++            rf"等待?(?:先)?{approval}|(?:待|須|需)(?:先)?{approval}(?!的(?!話|情況|前提|時候|通知|消息|結果|指示))|"
++            rf"{clause}(?:仍|還)?(?:必須|必|要)?(?:先)?"
++            rf"(?:等待?|待|須|需(?!求)|得先|經由?|取得|獲得)[\w -]{{1,24}}?{approval}|"
++            rf"{approval}(?:之?後)?(?:再|才|方)|"
++            rf"(?:禁止|不准|不允許|不得|不能)(?:立即|直接|進行)?{action}(?!碼?的)", re.sub(r"[ \t]+", " ", quote))

@@ -1,4 +1,4 @@
-name: Harness 7.0.6 acceptance
+name: Harness 7.0.7 acceptance
 on:
   workflow_dispatch:
   pull_request:

@@ -1,0 +1,887 @@
+{
+  "by": "/root/cli_confirm",
+  "mode": "independent",
+  "subject": "9d58449069ce29b2b82a63b2da034a9f9928f3ef48c372ee17e5e96ccdcaff79",
+  "delegation": {
+    "stage": "implementation-review",
+    "subject": "9d58449069ce29b2b82a63b2da034a9f9928f3ef48c372ee17e5e96ccdcaff79",
+    "agent_id": "/root/cli_confirm",
+    "dispatch_id": "/root/cli_confirm",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "xhigh",
+    "rationale": "授權錯判可能讓本應等候的工作取得實作資格。我從未改動的輸入及流程規定推導預期，對同一句改變主詞、受詞位置和末段限制，逐次比較原版和本版。",
+    "limitation": "這是宿主派出的獨立複審，沿用宿主模型，未自行挑選模型。派工明示推理強度為 xhigh。未參與設計、實作或產品修訂。"
+  },
+  "verdict": "FAIL",
+  "summary": "退回 TASK-1 的指示判定。前輪六個等待或禁令、三個審查限制和三個產品規則均已得到預期結果。再與 55ffdbe 對照，等待核准回覆和僅審查列出問題仍可誤觸登錄，訪客權限和查詢未核准訂單則遭誤拒。追溯輸出的三個指定案例符合計畫。",
+  "derivation": "原話要求審查後用指定技能修正，最終還要提交和報告。這種順序包含明確動作。按第 07 階段，只有在整句沒保留開工條件時才能登錄。若限制主體是訪客，應保留對產品權限的實作要求。按舊有查詢用途，摘要可縮短顯示，單段檢視仍須能比較修改前後。上述判斷先從 request.json、context.md、基準條件和工作規則建立，再核對計畫及案例。",
+  "challenges": "從 git show 55ffdbe:skills/harness/scripts/intake.py 在記憶體載入原版。兩版分別用 collect 產生輸入資料，request 只替換 read_json 的檔案讀取，reply 直接傳原句。逐句比對 ValueError 或回傳值全等。先重做上一輪十二句，再以通知對回覆、所有問題對發現的問題及帳號對檔案作對照。另核對三個壓縮檔、完整 SHA-256、具名測試和產品反例。",
+  "limits": "複審只讀。新反例驗到 implementation_instruction 與 authorize 呼叫位置，沒有在實際工作登錄或開工。模型只驗布林決策，不能證實中文分句。trace_cli.py 的發布與暫存環境取自執行紀錄。封裝驗到本機內容，未發布、安裝或驗證遠端下載。無人工排除項。",
+  "risks": [
+    "critical"
+  ],
+  "findings": [
+    {
+      "id": "IR-1",
+      "severity": "P1",
+      "blocking": true,
+      "recurring": true,
+      "trigger": "「請開始實作，但請等核准的回覆再開始」。另測「請開始實作，等核准的回信再動手」。",
+      "evidence": "第四次審查的等待、不得做或進行任何修改、第二個核准條件及第二個禁令共六句，在本版 request 和 reply 都已拒絕。本次兩句在 55ffdbe 兩來源均拒絕，本版均回傳原文。「等核准的通知再開始」仍會拒絕。intake.py L346–347 將「的回覆」略過，L469 的全句判斷也排除這個結構，L471 要求「等」和「核准」之間至少一字，無法捕捉省略核准者的句型。",
+      "impact": "CLAIM-1 未成立。等待的指示清楚保留，workflow.py L517–524 在版本及計畫審查符合時仍會將這段話視為有效指示。",
+      "resolution": "保留前次六句。優先核對等待核准後才可動手的語意，涵蓋省略核准者的回覆與回信。將這兩例和「請實作需核准的流程」在 request、reply 做相反預期的對照，重驗 CASE-01、CASE-04 與 FAULT-1。"
+    },
+    {
+      "id": "IR-2",
+      "severity": "P1",
+      "blocking": true,
+      "recurring": true,
+      "trigger": "「請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，」後接「只需要再審查一次並列出發現的問題」「只要列出審查發現的錯誤」或「目前只能說明你發現的問題」。",
+      "evidence": "上輪三種含「再」的限制現均拒絕。這三句從 55ffdbe 雙來源拒絕變為本版均原句返回。對照末句「只需要再審查一次並列出所有問題」會拒絕。intake.py L369–370 在看到「的問題」「的錯誤」結尾便略過整段，L371 的審查和說明限制沒有機會判斷。",
+      "impact": "CLAIM-4 未成立。使用者把交付限於審查及列舉時，前段的修正動詞仍可能讓工作越過規劃終點。",
+      "resolution": "先辨識限定給執行者的審查或說明動作，再區分產品本身的功能名稱。補測這三句及原有「請修正只能檢視報告的問題」正例，保留完整修正並交報告的指令，重驗 CASE-03、CASE-04、FAULT-3 及雙來源測試。"
+    },
+    {
+      "id": "IR-4",
+      "severity": "P2",
+      "blocking": true,
+      "recurring": true,
+      "trigger": "「請實作權限，訪客不得修改檔案」「請實作會員權限，訪客不得修改內容」「請實作查詢未核准訂單」。",
+      "evidence": "上輪未核准訂單的查詢功能及兩個退款條件均已完整返回。這三個直接指令在 55ffdbe 兩來源皆允許，本版皆拋出缺少明確實作指示。前兩句的「檔案」「內容」匹配 intake.py L318、325，L326–329 未區分訪客與實作者。改作「訪客不得修改帳號」即准。末句 L343–352 只往核准之後找查詢等字眼，沒有辨識前置的查詢動作。",
+      "impact": "CLAIM-4 的直接指令相容性仍有退化。明示實作訪客權限或依狀態查詢訂單的維護者無法照原話登錄。",
+      "resolution": "核對禁令的行為主體和核准狀態修飾的對象。補入上述三個正例與無訪客主體的真實工作禁令、等待核准負例，兩種來源重跑 CASE-01、CASE-04 與補充測試。"
+    }
+  ],
+  "resolutions": {},
+  "test_protection": {},
+  "static_review": {},
+  "case_review": {
+    "CASE-01": {
+      "digest": "f725d1f3d84277cd855d9813467335d5254b3f2a65a624ff5a9b9dcba1ae5537",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_hold 將十一段限制分別接在登入問題之後。修正動詞不得蓋過主管尚未核准等事實。red 的 any 為真，green、final 的 any 為假。補測直接查 ValueError，前輪例均已拒絕。IR-1 是這十一句以外另測到的違例。"
+    },
+    "CASE-02": {
+      "digest": "3ff76d8b0b46d82005fd62181272bfe079114bdcce297bfe343bb1c2ed02df4e",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_qualified 將逐項實作、直接開始及其餘四種連用指示逐句傳 reply，應完整讀回。首次無法全部相等，最新兩次 all 成立，空白分隔版也未被改寫。"
+    },
+    "CASE-03": {
+      "digest": "35f4aa29078cf7598ccedd7d09c94d7c8ed4f2b782f0d5d8ff3fdc469bf7347a",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_review_and_fix 將審查、完整路徑修正及提交等六種句子經 collect 存入臨時 request.json，再逐句取回。首次清單不符，本版兩次都與原始清單全等，保留了最後出報告的文字。"
+    },
+    "CASE-04": {
+      "digest": "a350dc57037c766ef8578f68a885361637e7b0582b60051b021ef1def0cf8614",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_limits 對問句、僅規劃、引用及相似路徑檢查不准，再確認實作核准流程及修正訂單顯示等六個正常指示可登錄。基準、綠燈和最終均維持該組結果，未碰到 IR-2 的名詞尾句與 IR-4 的訪客規則。"
+    },
+    "CASE-05": {
+      "digest": "e922f9b509a331f4ad9156bda709d310faa84fbd2a2714cbb4ff131987a904b0",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_markdown 先建立 pending，再以獨立程序請求摘要。首次結束碼異常，本版為零且無 stderr。可見 pending 標題、尚未發布計畫，未展開差異反查。實測符合 Gherkin 不先裁掉報告的要求。"
+    },
+    "CASE-06": {
+      "digest": "599e98aceb91124cb8b669582e6d2d963fe60c1e5569cbec281ed0c08b1b5e42",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_change 提供已查得的 CHANGE-1，要求摘要仍返回完整列。原版失去差異，本版讀回 rate.py 和 rate 從 2 到 3 的前後文字，字典全等。trace_cli 另以既有測試工作驗證選段與摘要相等。"
+    },
+    "CASE-07": {
+      "digest": "9ebca07025614a9d89bb0c75d01e27dbeda2bb040fbf6b89c88c1069d5f6926e",
+      "result": "PASS",
+      "judgment": "test_cli_review.CliReview.test_summary 對七筆缺口取一般 JSON 摘要。初始與當版均為 gap_count 7、gap 0 至 gap 4，且無 changes 鍵。故沒有因另兩種輸出保留資料而放寬一般摘要。"
+    }
+  },
+  "coverage": {
+    "SRC-1": {
+      "judgment": "原話清楚連結專案審查、以指定技能修正、反覆核對、提交和報告。此次可判斷 CLI 有沒有保留這段命令，其餘交付另由主持者完成。追溯故障來自對專案的實查。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit"
+      }
+    },
+    "RULE-1": {
+      "judgment": "修正和待批可以同時成立，此時禁止取得授權。「等核准的回覆」的回覆尚未到，原版能排除，本版漏判。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "把待核准視為已同意"
+      }
+    },
+    "RULE-2": {
+      "judgment": "逐項與直接開始決定實作次序，均不表達要求寫計畫。比較六項回傳字串及含換行的補測，這個判準成立。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "請依照這版計畫逐項實作或依照需求直接開始實作"
+      }
+    },
+    "RULE-3": {
+      "judgment": "只有同一祈使句清楚接上修正動作才成立。完整路徑和短名皆有正例，只有審查專案的負例可阻止單獨使用審查詞開工。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "同一指令先審查專案，再透過 @skills/harness/ 來修正"
+      }
+    },
+    "RULE-4": {
+      "judgment": "後句只給審查或說明時，應撤回對實作的解讀。反過來，訪客不能改檔是權限需求。兩者在本版都存在反例。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "受限原文不登錄，直接指令照常登錄"
+      }
+    },
+    "RULE-5": {
+      "judgment": "未發布時報告仍包含承諾和差異集合，Markdown 可藉其長度產生統計。調整後避免先用 JSON 篩掉這兩組資料。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "先套用 JSON 篩選而造成 KeyError"
+      }
+    },
+    "RULE-6": {
+      "judgment": "指定編號已限縮到單一變動，只有同時得到選段位置和舊新資料才能檢視。主函式現在保留已查得的整筆資料。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留代號、位置及前後兩段文字"
+      }
+    },
+    "RULE-7": {
+      "judgment": "一般查詢的數量和列舉長度是兩種尺度。七項資料取前五筆時仍要回報七，測試也檢查完整差異沒有外帶。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "總數保留七，明細只列前五筆"
+      }
+    },
+    "TECH-1": {
+      "judgment": "intake.py L380 的名稱及三參數吻合。限制、規劃判定由其私有函式處理，未新增外部命令或更動業務名稱。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/intake.py function implementation_instruction"
+      }
+    },
+    "TECH-2": {
+      "judgment": "workflow.py L208 的 workflow 接收 root 和 args。測試只替換其下游 _dispatch 時仍走到新增的路由，符號定位正確。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/workflow.py function workflow"
+      }
+    },
+    "TECH-3": {
+      "judgment": "tracing.py L229 保留 markdown 名稱，新增選填的具名 compact。傳單一 report 的既有發布程式仍相容。",
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "skills/harness/scripts/tracing.py function markdown"
+      }
+    },
+    "REQ-1": {
+      "judgment": "原有待批後綴均得到拒絕，但本次測試用同一開始指令把等候對象換成核准回覆即獲放行，不能認定此需求完成。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核准尚未取得。拒絕登錄"
+      }
+    },
+    "REQ-2": {
+      "judgment": "計畫名稱前置與接續動作可同時出現。本版保持逐項或逐一、直接開始和空白的原樣，修飾詞組合退化已補上。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "既有明確指令。逐字保留明確開工原文"
+      }
+    },
+    "REQ-3": {
+      "judgment": "原始指令可以在檔案來源中按文字區段取回，辨認到修正後交回的是整句。重複流程的結束條件與最後報告均未丟失。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書"
+      }
+    },
+    "REQ-4": {
+      "judgment": "問句、引用和錯名技能延續原先的拒絕。限制審查涉及「發現的問題」時卻能登錄，清楚要求實作訪客權限也會被拒，保留目標尚有兩個方向待修。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留計畫與暫緩。受限原文不登錄，直接指令照常登錄"
+      }
+    },
+    "REQ-5": {
+      "judgment": "新工作的報告能列出計畫尚未發布，摘要直接結束於待辦區。獨立程序同時驗證了沒有診斷文字和結束碼零。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "Markdown 摘要。結束碼為零並顯示尚未發布計畫，略去完整差異表"
+      }
+    },
+    "REQ-6": {
+      "judgment": "在已查出一段 rate.py 差異的前提下，測試以完整字典判斷，漏 location、original 或 candidate 均會失敗。臨時工作另驗真實選段。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "指定單段差異。保留代號、位置及前後兩段文字"
+      }
+    },
+    "REQ-7": {
+      "judgment": "沒有指定 change 的普通 JSON 查詢仍交給 diagnostics.compact，首五筆順序、總數及差異鍵排除皆有直接斷言。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "一般 JSON 摘要。總數保留七，明細只列前五筆"
+      }
+    },
+    "AC-1": {
+      "judgment": "模型已驗直接指令遇待批要讓位。原文、連用修飾詞與基準拒絕例都由紅轉綠。IR-1 顯示從實際字句取得 pending 的步驟仍可能錯。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "有明確動作而且不需等待才可登錄"
+      }
+    },
+    "CASE-01": {
+      "judgment": "選用短名透過語法讓命令本身可被認出。其後接「但是未經主管核准不能開工」能觀察到否決，而移掉整個 approval_hold 後本組失敗。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件"
+      }
+    },
+    "CASE-02": {
+      "judgment": "特別比對「請依照需求 直接 開始實作」和沒有間隔的版本，兩者都要讀回各自的原句。兩次新收據符合。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "比對有順序和動作的指示"
+      }
+    },
+    "CASE-03": {
+      "judgment": "同一個請字帶起兩個動作，request 解析用全文逐字比對。前次失敗發生在收到的清單，這次六個值及順序都相同。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "以 request.json 的原始文字辨識指令"
+      }
+    },
+    "MUT-1": {
+      "judgment": "wrong_instruction 以 qualified 取代 pending，使三組輸出成為真、假、假，全部與固定值相反。這只能辨別決策順序，不能由此推出等待補語解析正確。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把待核准視為已同意，辨認案例 CASE-01, CASE-02, CASE-03"
+      }
+    },
+    "AC-2": {
+      "judgment": "compact 在兩種例外路徑都為真，只有格式或是否指定單段不同。新實作讓兩者都略過通用篩選，且保持正常 JSON 對照成立。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "只有一般 JSON 摘要交給通用欄位篩選"
+      }
+    },
+    "CASE-05": {
+      "judgment": "模型假值表示不走通用 JSON 篩選。程序仍須執行成功，stdout 可辨認標題與尚未發布的狀態，這由 test_markdown 的多個斷言證實。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "讀取結束碼、標題與待辦"
+      }
+    },
+    "CASE-06": {
+      "judgment": "CHANGE-1 資料中包含換行。完整物件比較可辨認欄位遺失及字串被裁短，獨立 trace_probe.log 補足具名測試對查詢來源的替身限制。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "比對已核准顯示的單段資料與實際輸出"
+      }
+    },
+    "MUT-2": {
+      "judgment": "wrong_project_json 只看 compact，兩個輸入都回真。CASE-05、06 皆預期假並辨出該錯誤，產品級的 FAULT-5 則單獨覆蓋格式判斷。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "先套用 JSON 篩選而造成 KeyError，辨認案例 CASE-05, CASE-06"
+      }
+    },
+    "AC-3": {
+      "judgment": "保留案例在初始已有成功讀值，不需要製造失敗。普通摘要保持正常，指令情境因 IR-2、IR-4 的相反錯判尚不足以結案。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "保留既有直接指令及普通摘要，排除受限輸入"
+      }
+    },
+    "CASE-04": {
+      "judgment": "正例「請實作核准流程」和「請修正不能開工的問題」都要求返回原句。錯誤技能及引號內動詞應不被採用。原測試保持此結果，追加的訪客檔案權限顯示仍需補例。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "核對拒絕結果，再對照直接要求實作核准流程"
+      }
+    },
+    "CASE-07": {
+      "judgment": "七筆有序缺口足以發現把總數誤設為五或列出全部明細。test_summary 在紅燈階段即維持正確上限，本次也保留了同一讀值。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "比對摘要筆數與完整集合"
+      }
+    },
+    "MUT-3": {
+      "judgment": "wrong_unchanged 在受限情境回真、正常情境回假，兩者都被抓到。JSON 詳細欄位的上限仍須看產品測試，不能由該布林反轉推得。",
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "將示例或計畫誤作開工指示，辨認案例 CASE-04, CASE-07"
+      }
+    },
+    "CLAIM-1": {
+      "judgment": "尚未批准時禁止開工。既有禁令與上輪等待通知都如預期，省略核准者且要求等回覆的反例仍使本承諾未完成。",
+      "assertions": "test_cli_review.py L32 對接上十一種後段的結果取 any，初次出現 pending approval accepted。本版 final 通過，FAULT-1 成功辨錯。test_each_work_restriction 另外直接驗證拒絕例外。",
+      "implementation": "intake.py L313–353、468–473 決定 tail 和完整句子是否帶有等候要求。兩次略過核准後的「的」造成 IR-1，會影響 workflow.py L520 的返回。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "禁止 CLAIM-1 把待核准視為已同意"
+      }
+    },
+    "CLAIM-2": {
+      "judgment": "連用修飾詞仍要求最後有動作，評估字句不能替代。原來拒絕的依計畫逐項實作能原樣保留。",
+      "assertions": "test_cli_review.py L37 要求六種寫法全部為真。test_qualified_command_whitespace 補核不同間隔和換行，test_long_gap_before_non_command 以最長 4096 空白和逾時看守拒絕路徑。",
+      "implementation": "intake.py L419–428 依序處理參照、直接性、逐項與開始詞，空白綁在詞後，L492 交回原文。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "qualified implementation lost"
+      }
+    },
+    "CLAIM-3": {
+      "judgment": "同一句的先審再修已可保留完整上下文，末段要求報告沒有誤當成只准製作報告。這個正例不支持把額外審查限制也放行。",
+      "assertions": "test_cli_review.py L54 檢查 received 與 list(texts) 相等，六句的 None、截斷及調序都能被發現。FAULT-3 另外拿掉複合前綴並被測試抓到。",
+      "implementation": "intake.py L382–407 萃取直接輸入，再由 L411–416、434、441 匹配技能與動作。欄位和交付要求未被修正片段取代。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "禁止 CLAIM-3 只取修正片段而遺失前後文"
+      }
+    },
+    "CLAIM-4": {
+      "judgment": "原先有效的拒絕案例能維持，複合命令結尾若只要求說明發現的問題卻會放行，產品角色遭禁時又有誤拒。兩者各有實測與相反對照。",
+      "assertions": "test_cli_review.py L69–75 檢查負例後再確認六個正常命令。補測檢查再審、再列清單、未核准訂單和退款條件，沒有覆蓋 IR-2、IR-4 的主詞及句尾差異。",
+      "implementation": "intake.py L326–329 對檔案禁令不問主詞，L343–352 對查詢只向後看，L367–371 跳過以「的問題」結尾的範圍限定。這三處讓指令用途產生歧義。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "需辨別待核准與功能受詞、實作禁令與產品規則、文件名稱與動作"
+      }
+    },
+    "CLAIM-5": {
+      "judgment": "命令輸出可縮短，發布檔仍保留全部。顯示統計之前持有完整資料，避免既有的鍵遺失。",
+      "assertions": "test_cli_review.py L83–87 讀結束碼、標題、待辦及 stderr，排除差異反查。trace_cli 另查 --write 的標頭與完整內文。FAULT-5 讓程式回到會失敗的路徑。",
+      "implementation": "workflow.py L212 和 L847 依格式分流，tracing.py L229–258 在列出未驗證說明和指標後取待辦前五項，完整發布沿用 L326。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "新工作尚未發布計畫，同用 trace --compact --format markdown"
+      }
+    },
+    "CLAIM-6": {
+      "judgment": "本機明確指定編號，不能被一般摘要蓋掉。欄位和值全等並有真實工作範例支持，格式與寫檔限制仍在。",
+      "assertions": "test_cli_review.py L95 對已選定的 row 整體比較。trace_cli.py 另比對完整與精簡選段、路徑及 candidate，消除只看替身輸出的疑點。",
+      "implementation": "workflow.py L276–287 仍檢查只准本地 JSON、工作版本及編號，changes.inspect 讀取前後資料。L212–213 讓這個已限縮的結果直接返回。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "selected change disappeared"
+      }
+    },
+    "CLAIM-7": {
+      "judgment": "一般 JSON 與指定單段有不同目的。本次修補無須改變普通摘要的總數和可見筆數，舊新收據均有正確對照。",
+      "assertions": "test_cli_review.py L103–105 分開檢查 7、最先五筆和排除 changes，不會只因正常退出便視作正確。",
+      "implementation": "workflow.py L214 在沒有 Markdown 或 change 條件時沿用 diagnostics.compact，沒有把一般查詢送去新呈現器。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "禁止 CLAIM-7 一般摘要改為輸出全部差異"
+      }
+    },
+    "FE-1": {
+      "judgment": "VSIX 版號、文件和隨附腳本有差異，視窗、按鈕及操作介面程式沒有改動。CLI 本身以輸出驗證即可。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "本輪透過既有命令列使用，不增修圖形介面。"
+      }
+    },
+    "BE-1": {
+      "judgment": "三項退回均集中在辨識函式。開頭正向辨識覆蓋到真實原句，後段詞組例外仍過廣，且檔案禁令未分主體。正確拒絕時 ValueError 先於 authorize 登錄。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "以原話核對未核准、僅規劃與問句。"
+      }
+    },
+    "BE-2": {
+      "judgment": "先執行 _dispatch 保留選段限制與報告發布，再決定是否通用縮減。多個 trace 查詢方式有各自測試，沒有變更其他命令的回傳。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將 Markdown 與單段差異交由專用輸出處理，通用 JSON 摘要仍維持欄位上限。"
+      }
+    },
+    "BE-3": {
+      "judgment": "markdown 在 compact 分支前即列出了排除、版本、審查與統計，故略去分組細節時仍能看到必要提示。預設呼叫保留完整報告。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "從完整對帳報告輸出精簡標題、統計與待辦，保留排除說明和完整模式。"
+      }
+    },
+    "DB-1": {
+      "judgment": "工作目錄已有 request、歷程和 TRACEABILITY 檔。本次只改文字判斷及查詢呈現，未增修資料表、資料庫操作或工作檔欄位。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沿用現有格式，不修訂表結構或新增 Migration。"
+      }
+    },
+    "TASK-1": {
+      "judgment": "在 55ffdbe 之後核對 17 個實際檔案、27 個差異，均在核定的精確路徑。docs/language-demo-v7.0.md 無差異。兩個測試檔是新增，沒有刪減舊測試。三個發行檔存在，尚需修復指示判定、重建再驗。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "原始碼、具名回歸、Harness 7.0.7 本機 ZIP、VSIX、範例及雜湊。另交付隨套件執行的指令語境回歸。"
+      }
+    },
+    "TEST-1": {
+      "judgment": "f04685ea 的 red 為五個指定失敗及兩個保留成功。與 ed0b2da5、5176ec26 比對，七筆 assertions 連同行號和 3ca48f74 測試檔指紋完全相等。重規劃 24788ba8 的後兩張收據同屬 b5463a65，兩次均 7/7，最終對照摘要也等於 report_sha256。補測另計。",
+      "evidence": {
+        "file": "evidence/5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7.json",
+        "quote": "\"passed\": 7"
+      }
+    },
+    "FAULT-1": {
+      "judgment": "將 or approval_hold 置換為 or False 時，test_hold 真的以退出碼 1 揭露被接受的等待指示，辨錯結論 PASS。此反例關掉整個判斷，故不足以檢出局部例外 IR-1。",
+      "evidence": {
+        "file": "evidence/5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7.json",
+        "quote": "\"test\": \"test_cli_review.CliReview.test_hold\""
+      }
+    },
+    "FAULT-3": {
+      "judgment": "移除透過前面的審查片段，保留其他指令通道。test_review_and_fix 的隔離版本退出 1，證明正向測試可辨識複合命令丟失，並未涵蓋後段範圍被忽略的反向缺陷。",
+      "evidence": {
+        "file": "evidence/5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7.json",
+        "quote": "\"test\": \"test_cli_review.CliReview.test_review_and_fix\""
+      }
+    },
+    "FAULT-5": {
+      "judgment": "讓 workflow 的 Markdown 格式判斷恆假時，無選段的精簡查詢會被裁切。test_markdown 觸發指定失敗並退出 1，同版無置換的對照仍為 Passed，能辨識舊錯。",
+      "evidence": {
+        "file": "evidence/5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7.json",
+        "quote": "\"test\": \"test_cli_review.CliReview.test_markdown\""
+      }
+    },
+    "ARCH-CASES": {
+      "judgment": "七個情境包括禁令、可執行命令、複合請求、保留邊界及三種查詢，覆蓋兩個入口。把直接實作核准流程與等待核准分開是必要的，實際語句仍應擴增上述反例。",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "核對拒絕結果，再對照直接要求實作核准流程"
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "維護者提供文字並閱讀結果。系統只核對已登錄的來源與內容，無法驗明身分。此次反例發生於此界限內，會改變核對結果。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "執行命令並核對實際判斷與證據"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "本機 Python 容器處理識別及報告，ZIP、VSIX 同帶三支腳本。未引入常駐程序或新外部服務。版本支援範圍屬計畫，沒有在此複審逐一跑各版 Python。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "Python 3.11–3.14"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "指示判定經 BE-1 連接輸入，追溯輸出經 BE-2 依型別轉到 BE-3 或普通摘要。兩條關係皆有同版測試可查，錯誤沒有跨到呈現端。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "選擇 JSON 或 Markdown 呈現，在轉換前保留必要欄位"
+      }
+    }
+  },
+  "code_map": {
+    "elements": {
+      "BE-1": {
+        "component": "CMP-1",
+        "symbol": "implementation_instruction",
+        "line": 380,
+        "detail": "intake.py L382–393 從 request 文字區段或 reply 得到原句，L394–448 確認有可用動詞。L458 取出後文，L468 呼叫 _work_restriction 和 _planning_only，並檢查完整引文。L491–492 拒絕或回傳，workflow.py L520–523 才可能登錄。IR-1、IR-2、IR-4 都在後文判別重現。"
+      },
+      "BE-2": {
+        "component": "CMP-2",
+        "symbol": "workflow",
+        "line": 208,
+        "detail": "workflow.py L209 先取得 _dispatch 結果。選段 L276–287 以 inspect 核對來源並回傳單筆，普通查詢 L288–292 建立報告或發布。L212–214 決定是否交給 diagnostics.compact。L847 以具名參數傳顯示模式給 markdown。"
+      },
+      "BE-3": {
+        "component": "CMP-2",
+        "symbol": "markdown",
+        "line": 229,
+        "detail": "tracing.py L230–250 列版本、未驗證項目和指標。精簡模式 L253–257 計算承諾、變更、缺口並列待辦前五項，提前返回。L326 publish 採預設完整模式，依內文重算標頭。"
+      }
+    },
+    "links": {
+      "LINK-1": {
+        "source": "ACT-1",
+        "target": "BE-1",
+        "line": 380,
+        "anchor": "def implementation_instruction(work, source, quote):",
+        "check": "TEST-1",
+        "case": "CASE-03",
+        "test": "test_cli_review.CliReview.test_review_and_fix",
+        "claim": "CLAIM-3",
+        "judgment": "維護者的原話從 collect 經 request 檔進入判定函式。final 以六個完整回傳值查證此入口，尚不能由這個正例推斷限制句也能正確辨識。"
+      },
+      "LINK-2": {
+        "source": "ACT-1",
+        "target": "BE-2",
+        "line": 208,
+        "anchor": "def workflow(root, args):",
+        "check": "TEST-1",
+        "case": "CASE-05",
+        "test": "test_cli_review.CliReview.test_markdown",
+        "claim": "CLAIM-5",
+        "judgment": "維護者要求顯示 Markdown 摘要，實際命令列程序經 workflow 取得完整報告，再由 main 選擇 markdown 的精簡模式。標題、待辦與結束碼在最終收據對應測試皆成立。"
+      }
+    }
+  },
+  "changes": {
+    "CHANGE-800292c6caad0fb27b3237e4": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "CI 工作流程標題顯示 7.0.7。",
+      "impact": "ci.log 的 unittest 段記載 332 項，330 項通過，兩項因 POSIX 權限及無符號連結環境跳過。此處不據此推斷其他 CI 階段結果。",
+      "unchanged": "只有 YAML 第一行名稱改動，觸發事件和實際測試步驟維持原設定。"
+    },
+    "CHANGE-779fc8281b8d2a89506e0491": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "專案首頁宣告當前發行版。",
+      "impact": "首行版號對應本輪 7.0.7。",
+      "unchanged": "後續的需求驗證及開工說明沒有修訂。"
+    },
+    "CHANGE-a4283600a060599a4dc51595": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "首頁將下載導向重建的三份發行檔。",
+      "impact": "我比對 dist 中的檔名，VSIX、獨立技能與練習檔案均存在。",
+      "unchanged": "SHA256SUMS 和 7.0.2 紀錄的連結仍指向既有資料。"
+    },
+    "CHANGE-e12d4c553ea464a6eec12584": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "加入發行檔的查驗值。",
+      "impact": "三檔重算的 SHA-256 分別以 88a1a69d、0f947372、493260b9 開頭，完整值皆符。",
+      "unchanged": "逐行比對 55ffdbe 的 61 筆全保留，現為 64 筆。"
+    },
+    "CHANGE-39ecc95567a7eb7a93c140b8": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "交付本機五組練習。",
+      "impact": "152 個壓縮項目檢查無錯，examples.log 記錄會員、調撥、重試、通知及詞彙待核定演練。",
+      "unchanged": "這份獨立的範例 ZIP 未覆寫舊版，也不是本工作 TEST-1 的實測資料。"
+    },
+    "CHANGE-2c77402e81eb79687831d81d": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "重建含 CLI 及回歸檔的技能 ZIP。",
+      "impact": "148 項通過壓縮檢查。三支修改腳本和兩個新測試均與工作樹位元組一致，包含本次發現的判定缺陷。",
+      "unchanged": "封裝本身沒有額外實作，修正後需隨原始碼一起再產出。"
+    },
+    "CHANGE-a01f796b1de8392fe079dcf4": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "提供新版 VS Code 擴充套件。",
+      "impact": "156 個成員通過壓縮檢查，extension/package.json、三支腳本與兩個測試的指紋和本機來源吻合。",
+      "unchanged": "未發現不同版本的腳本覆蓋已審內容，沒有額外 UI 程式變更。"
+    },
+    "CHANGE-96b53742a8fc16d50dbc0690": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "CI 範例在同一段更新下載位址和校驗值。",
+      "impact": "指向 v7.0.7 的技能 ZIP，expected 等於本機 0f947372 開頭的完整雜湊。實際下載仍依賴日後發布。",
+      "unchanged": "僅調整範例引用，下載後核對和執行檢查的流程維持既有設定。"
+    },
+    "CHANGE-a8d58d47642033bf09e72d87": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "讓回播描述選擇當版練習檔。",
+      "impact": "archive 欄位能對應 dist/harness-example-7.0.7.zip。",
+      "unchanged": "僅第 2 行選檔改變，原有案例資料和期望未鬆綁。"
+    },
+    "CHANGE-49542b6253fd05117371f4d9": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "技能文件的標題跟進發行版本。",
+      "impact": "讀者在技能入口能辨認 7.0.7。",
+      "unchanged": "SKILL.md 的限制、審查要求與授權文字均沒有更改。"
+    },
+    "CHANGE-413a562d99e19a056e138c3f": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "技能清單的顯示名稱與文件同步。",
+      "impact": "宿主顯示名稱帶有新版號。",
+      "unchanged": "default_prompt、說明和政策未更動。"
+    },
+    "CHANGE-933a77058be3a8113ec0bc6d": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "把禁令、待批及只要交付文件區分開，逐一查看後段詞組。",
+      "impact": "L326–352 修好前輪連續條件及退款案例，仍會忽略回覆或錯判訪客禁令。L369–371 對「的問題」的豁免會吞掉審查限制。對應 IR-1、IR-2、IR-4。"
+    },
+    "CHANGE-85a8379f0f4f2df442c03dab": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-3",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "接受有明確分隔與連接詞的先審再修，指定技能可用完整路徑。",
+      "impact": "L411–417 讓本案原句被辨認，僅有審查或相近技能名稱仍缺動作與完整技能匹配。此入口開始接受複合句後更需檢查末段的 IR-2。"
+    },
+    "CHANGE-a92539a2625deb8cc421e1ed": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-2",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "參照詞後按類別接受多個修飾詞及間隔。",
+      "impact": "逐項、逐一、直接開始恢復可用，L420–422 每個可選群組均含實字，補測中的長空白評估要求能及時拒絕。"
+    },
+    "CHANGE-a881ac068ed2fa0da4bcd78f": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-3",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "在省略「來」的修正問題句型共用完整技能及審查前段。",
+      "impact": "L434 後面仍需以完整問題結尾。test_review_and_fix 的無「來」正例通過，沒有把任意後續文字視為完整問題。"
+    },
+    "CHANGE-750260d9e485fbd923385783": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "支援「使用」加路徑與「來修正」形式。",
+      "impact": "L441 仍要求完整路徑的分隔，六句清單中的「請使用 @skills/harness/ 來修正問題」本次能完整取回。"
+    },
+    "CHANGE-409b53266fcf56b068ac56ac": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "問題內及後段使用同一組核准同義詞。",
+      "impact": "L451 共用 _APPROVAL 後許可、簽核等也能納入檢查。僅擴大同義詞不會處理等待補語與受詞角色的錯誤。"
+    },
+    "CHANGE-2cb04efb570b301b9abce3d4": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-4"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "合併 tail 的語意檢查與完整引文上的禁止條件，並統一空格。",
+      "impact": "L468–473 把核准和只審查納入最終否決。全句檢查會略過「等核准的回覆」，省略核准者時後面的字數條件也未命中，IR-1 仍成立。"
+    },
+    "CHANGE-e684f683d46e005a798bf627": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "designs": [
+        "BE-3"
+      ],
+      "reason": "在 markdown 增加僅能具名傳入的 compact，預設關閉。",
+      "impact": "呼叫端能要求摘要。原本傳 report 的發布程式仍拿到完整 Markdown，沒有改寫完整文件的介面。"
+    },
+    "CHANGE-52a14ace626dbaed83deb179": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "designs": [
+        "BE-3"
+      ],
+      "reason": "摘要保留審查結論與連結，省略各群組明細。",
+      "impact": "L243 僅控制分組展開，排除說明與指標仍輸出。此判斷依原始碼核對，固定新工作沒有分組資料。"
+    },
+    "CHANGE-73a4f2ac595eefec78f1dbc3": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "designs": [
+        "BE-3"
+      ],
+      "reason": "精簡模式由原始報告統計三項總數，待辦取前五筆並指明如何開完整報告。",
+      "impact": "L251–258 在完整差異等區段前返回。空缺口可顯示無未結項目，初始工作能讀到尚未發布計畫，完整路徑未限縮待辦。"
+    },
+    "CHANGE-d93c33ff6e903c8cb62a50a1": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-5",
+        "CLAIM-6",
+        "CLAIM-7"
+      ],
+      "designs": [
+        "BE-2"
+      ],
+      "reason": "將 trace 的 Markdown 和已選定差異直接交回呼叫端。",
+      "impact": "L210–213 修復報告資料被裁掉和選段遺失。沒有這兩個參數的普通 JSON 仍落到 L214，驗證七筆缺口只列五筆。"
+    },
+    "CHANGE-ce6d9e0f7c3f59e7a4f564e9": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ],
+      "designs": [
+        "BE-2"
+      ],
+      "reason": "main 寫標準輸出時把命令列的精簡選項傳至報告呈現器。",
+      "impact": "L847 讓報告資料完整且顯示精簡，發布早於這次格式化。trace_probe.log 記錄同一次查詢的完整檔與精簡畫面各符用途。"
+    },
+    "CHANGE-5848343b7542fae6ea34e5f8": {
+      "kind": "test",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3",
+        "CLAIM-4",
+        "CLAIM-5",
+        "CLAIM-6",
+        "CLAIM-7"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07"
+      ],
+      "reason": "新增七個固定具名測試，覆蓋兩個來源、實際 CLI 程序與選段及一般摘要的結果投影。",
+      "impact": "L32、37、54、69、83、95、103 在三階段收據一致。只取代 _dispatch 的兩例由真實查詢紀錄補足，granted 的負例另由語境檔檢查確切例外。"
+    },
+    "CHANGE-a0e6152718f5368cab822f52": {
+      "kind": "test",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2",
+        "CLAIM-3",
+        "CLAIM-4"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04"
+      ],
+      "helper": "重規劃新增 test_instruction_context.py，由套件測試執行，沒有替換原 TEST-1 或修改產品輸出。格狀樣本替換讀取，針對性案例以實際暫存 request.json 及直接回覆核對。",
+      "reason": "擴充等待、只要清單、查詢退款與長空白的正反例，加入前次退回的十二句。",
+      "impact": "supplement-red-5 記錄 46 個失敗子測試，supplement-green-5 的八個方法全過。新發現仍須加入，避免只驗到通知、未加受詞的審查和訪客不得改帳號。"
+    },
+    "CHANGE-370235da89030bc6a102cf6e": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "擴充套件文件標題與本次交付一致。",
+      "impact": "VS Code 文件可識別為 7.0.7。",
+      "unchanged": "版本以外的操作步驟、續作及審查指引未變。"
+    },
+    "CHANGE-940096021ef5f7c5d6bf29da": {
+      "kind": "technical",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [],
+      "reason": "套件清單將 version 提至 7.0.7。",
+      "impact": "VSIX 所帶 package.json 和工作樹檔案雜湊均為 46c8b122 開頭。",
+      "unchanged": "只有版本欄改變，擴充套件識別、引擎及命令定義均維持原值。"
+    }
+  },
+  "reference_hashes": {
+    "request.json": "d2ac394360b72e25bbec363406f34343519158205ed571431d11a30124bc39ab",
+    "verification/ledger.json": "e315b9b36f26ad481d7cf2da7520dae4ec54c012a38807dc76603c438d7b7316",
+    "GLOSSARY.md": "05d999f815c1a36beefce701aff5411b04ed2a93fdfc6ebe3a58be0e3848432f",
+    "scenarios.feature": "b3b2d332ee5ba4d692ce5408e80b2306f4bad032b7cf498c5e8b695510c823d6",
+    "verification/results.json": "79135645a533a7461f7136ac6437549ecbdc6f8bb4629c6e0c84751a33587aeb",
+    "plan.json": "f2b8ba5d2fe184caa7cfedbe1054fb20b935f0c00be631cb9b8c6578fdd9a52d",
+    "evidence/5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7.json": "5176ec2692614908ed8d9a10c3c7ed7b66548220e69711d6dd1358801ede2cc7",
+    "scenarios.json": "5620207d21012425ab2cc3393c4554d8a217736d61d209378ac7a81b7a164f55"
+  }
+}

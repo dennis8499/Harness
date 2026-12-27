@@ -226,7 +226,7 @@ def feature_table(features):
     return lines
 
 
-def markdown(report):
+def markdown(report, *, compact=False):
     lines = [f"# {report['work']}｜雙向一致性報告", "",
              f"**{report['state']}** · {report['phase']}　此份快照只適用於下列版本。即時結果請執行 trace。",
              "",f"計畫版本 {report.get('revision','待發布')}","",f"產品版本 {report.get('subject','待實作')}","",
@@ -240,7 +240,7 @@ def markdown(report):
         if stage in report:
             rev = report[stage]
             lines.append(f"- [{label}]({rev['proof']})　{rev['mode']} {rev['verdict']}　{rev.get('reason') or ''}")
-            if "groups" in rev:
+            if not compact and "groups" in rev:
                 for key,group in rev["groups"].items():
                     reused = "沿用 " + group["reused_from"] if group["reused_from"] else "本版"
                     lines.append(f"  - [{key}]({group['proof']})　{reused}　"+ "、".join(group["ids"]))
@@ -248,7 +248,14 @@ def markdown(report):
     lines += ["","| 項目 | 完成 | 必要 |","|---|---:|---:|"]
     for name,(done,total) in report["metrics"].items():
         lines.append(f"| {labels[name]} | {done} | {total} |")
-    lines += ["","## 待處理事項",""] + (["- "+cell(s) for s in report["gaps"]] or ["無未結項目"])
+    gaps = report["gaps"]
+    lines += ["","## 待處理事項",""]
+    if compact:
+        lines += [f"共 {len(report['claims'])} 項承諾、{len(report['changes'])} 段差異、{len(gaps)} 項待處理。", ""]
+        lines += ["- " + cell(s) for s in gaps[:5]] or ["無未結項目"]
+        lines += ["", "移除 --compact 可查看完整報告。"]
+        return "\n".join(lines) + "\n"
+    lines += ["- "+cell(s) for s in gaps] or ["無未結項目"]
     if report.get("uat"):
         lines += ["","## UAT 原文對照","", "此表顯示規格涵蓋範圍。產品實證另見逐例紀錄。","",
                   "| 編號 | 原文 | 需求 | 案例或決議 |","|---|---|---|---|"]

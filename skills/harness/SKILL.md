@@ -3,7 +3,7 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 7.0.6
+# Harness 7.0.7
 
 **先讀[7.0 操作順序與證據](references/release-7.md)。** 補需求用 `supplement` 回到探索。詞彙核定後雙向對帳，先驗證可建模的規則並檢查 `verification/scenarios.feature`，再據此規劃 C1～C3 及三層文件。新行為與修錯先存指定斷言紅燈，再存綠燈與同版回歸。已符合行為及純重構留存改前基準與同版回歸。
 

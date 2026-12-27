@@ -1,0 +1,40 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "在未改動的產品執行具名回歸，逐一核對失敗名單與正常對照，不接受跳過或例外。",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      ".harness/specs/cli-review/probes/baseline.py"
+    ],
+    "count": "Measured (\\d+) cases",
+    "minimum": 7,
+    "success": "with 5 expected regressions",
+    "timeout": 300
+  },
+  "revision": "399799d6dc2180735c0dc0610c25db01faabb080c6eb6045ce658a26e93aa315",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "3d4ba81a65282c49b35c32a6199b9bc7a9efc76ca450dae963a293961e2c0bae",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    ".harness/specs/cli-review/probes/baseline.py"
+  ],
+  "result": "PASS",
+  "count": 7,
+  "success_match": true,
+  "observed": [
+    "with 5 expected regressions",
+    "Measured 7 cases"
+  ],
+  "time": "2026-12-27T10:36:19.706624+00:00"
+}

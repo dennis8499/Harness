@@ -1,0 +1,233 @@
+{
+  "subject": "24788ba80241ca89f8aac37a6f3aedbc8dd3fbba94f13750c9491c1abfabb2f0",
+  "by": "/root/cli_plan2",
+  "mode": "independent",
+  "delegation": {
+    "stage": "plan-review",
+    "subject": "24788ba80241ca89f8aac37a6f3aedbc8dd3fbba94f13750c9491c1abfabb2f0",
+    "agent_id": "/root/cli_plan2",
+    "dispatch_id": "/root/cli_plan2",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "xhigh",
+    "rationale": "三次實作審查均出現同一組測試未辨認的錯誤。需逐句分辨誰在等待同意、禁令針對哪個動作，並查證路徑擴張後哪些初始證據仍適用。",
+    "limitation": "本次由宿主派出獨立工作，沿用宿主模型，沒有另行選擇模型。派工明示推理強度為 xhigh。"
+  },
+  "verdict": "PASS",
+  "summary": "本版計畫可進入重新登錄指示的步驟。核對 52 項後，確認新增一個套件測試檔的範圍明確，原五個指定失敗及兩個保留案例可沿用作初始證據。計畫階段無未結缺陷。第三版產品仍有 IR-1、IR-2、IR-4、IR-5，須待新版逐項實測及獨立實作審查結案。IR-3 已結案，保留長空白回歸。",
+  "derivation": "原話要求先審查專案，再用指定技能修正，逐輪本機提交並在最後交代問題與修正。報告是修正之後的交付物。若同一句限定這次只交報告，或仍須先取得同意，當次便不可登錄。反過來，訂單未經核准、失敗時不得扣款可能是所需功能，應先找出條件的作用對象。從維護者要讀取的證據反推，摘要應能看到待辦和統計，指定差異必須保有位置及修改前後內容，普通 JSON 的筆數限制須維持。提交及總報告屬整體委託的後續交付，本輪只評估 CLI 子工作。",
+  "challenges": "用 git show 取得 55ffdbe 的 intake.py，在記憶體與保留的第三版分別呼叫 reply、以 collect 結果作為讀取內容的 request。原句從拒絕變成接受，但在修正後以一個空格接「主管尚未核准此變更」或接「，只要列出修正清單」也從拒絕變成接受。「請開始實作，失敗時不得扣款」及「請依照需求立即」換行再接「實作」則由接受變成拒絕。這說明僅靠 TEST-1 或相同的布林輸入會漏掉實際差異。比對三輪審查、分句探測、補測草案及完整套件的探索方式，確認本版能針對這些差異補測。",
+  "limits": "此判斷限計畫 24788ba8。查驗原工作 request 可被隔離工具完整讀回，未寫入授權或開工紀錄。重算首次與本版 tdd.context 同為 676010d3，origin 同為 d29925ba，原紅燈收據 f04685ea 適用。replan.renewable_grant 回傳 None，需於計畫通過後用真實 request 對本版登錄再開工。未套用或認證第四版。測試草案、舊綠燈、腳本探測與舊封裝都不能充當新版實測。TEST-1 只探索原檔，須另核對新檔的套件探索、雙來源逐句結果、既有反例、同版 green、final、實際 trace 輸出與封裝。沒有人工排除項。",
+  "findings": [],
+  "resolutions": {},
+  "coverage": {
+    "SRC-1": {
+      "judgment": "原始 L1 的文字範圍與計畫所引內容一致，原始 CRLF 的 SHA-256 可重算。先審、修正、提交、重複及交報告的次序均保留。七項 CLI 規則由這輪專案審查所得，總報告仍須交代各輪處置。",
+      "evidence": {"file": "request.json", "quote": "請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書"}
+    },
+    "RULE-1": {
+      "judgment": "即使前段要求修正，後段的等待條件仍管轄這次動工。把主管移到尚未核准之前，或在核准後補上此變更，皆不構成同意。",
+      "evidence": {"file": "context.md", "quote": "不得將未經核准、不能開工視同可以修改"}
+    },
+    "RULE-2": {
+      "judgment": "依照計畫指定參照，逐項限定順序，實作才是所求動作。連用直接與開始有同樣效果。若動作換成評估實作方法則回到規劃。",
+      "evidence": {"file": "context.md", "quote": "此句及連用「直接開始」在 6.5.0 可登錄，在 7.0.6 被拒絕"}
+    },
+    "RULE-3": {
+      "judgment": "同一個請字可以支配先審查、再透過技能修正兩個動作。僅有審查專案時缺第二動作，不能由技能名稱自行推得授權。",
+      "evidence": {"file": "request.json", "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正"}
+    },
+    "RULE-4": {
+      "judgment": "限制詞的受詞有決定性。只要列出修正清單限制交付範圍，只修正這次的問題並交報告則仍要求動手。單靠是否出現修正二字會使兩者混淆。",
+      "evidence": {"file": "plan.json", "quote": "實作禁令與產品規則、文件名稱與動作"}
+    },
+    "RULE-5": {
+      "judgment": "沒有發布計畫仍屬可查詢狀態。格式化之前必須保留計算承諾與差異數量所用的集合，才能同時顯示摘要及待辦。",
+      "evidence": {"file": "context.md", "quote": "新工作也會因遺失 claims 而發生 KeyError"}
+    },
+    "RULE-6": {
+      "judgment": "指定 CHANGE 已將資料限制為一段，再套一次通用投影會消掉使用者指定的文字。規則應維持與未加 compact 的單段結果相等。",
+      "evidence": {"file": "context.md", "quote": "單一差異已限縮到指定 CHANGE，須保留位置與前後文"}
+    },
+    "RULE-7": {
+      "judgment": "普通 JSON 摘要的上限只作用於明細，先算完整筆數再按原順序取前五筆，避免消費端把截短後的長度當成總數。",
+      "evidence": {"file": "context.md", "quote": "七個缺口只列前五個，並保留總數"}
+    },
+    "TECH-1": {
+      "judgment": "核對 intake.py 的 implementation_instruction 接收工作位置、來源與引用文字，能分辨 request 的直接輸入和 reply。測試檔沒有增加須另核定的業務名稱。",
+      "evidence": {"file": "GLOSSARY.md", "quote": "skills/harness/scripts/intake.py function implementation_instruction"}
+    },
+    "TECH-2": {
+      "judgment": "workflow 位於分派與通用摘要之間，決定查詢資料是否送往 diagnostics.compact。將此名稱連到 BE-2 能定位欄位消失的那個步驟。",
+      "evidence": {"file": "GLOSSARY.md", "quote": "skills/harness/scripts/workflow.py function workflow"}
+    },
+    "TECH-3": {
+      "judgment": "tracing.py 的 markdown 同時供終端顯示及完整文件產生使用。兩種呼叫都要保留，無須為輸出格式引入新的領域定義或別名。",
+      "evidence": {"file": "GLOSSARY.md", "quote": "skills/harness/scripts/tracing.py function markdown"}
+    },
+    "REQ-1": {
+      "judgment": "核准尚未取得時，判定函式應明確拒絕，讓 authorize 在附加紀錄前停止。原本接受「未經主管核准不能開工」的觀測足以支持此修錯。",
+      "evidence": {"file": "verification/ledger.json", "quote": "核准尚未取得。拒絕登錄"}
+    },
+    "REQ-2": {
+      "judgment": "舊版能辨識的動作需兼容排版變化。確認修飾詞後換行與詞間空格均屬同一句，取回的字串也須保有內部排版。",
+      "evidence": {"file": "verification/ledger.json", "quote": "既有明確指令。逐字保留明確開工原文"}
+    },
+    "REQ-3": {
+      "judgment": "要求從直接輸入擷取整個審查修正句，保有最後提交及報告要求。讀取來源時仍須排除附件，即使其中另寫有「請實作」。",
+      "evidence": {"file": "context.md", "quote": "直接輸入的審查與修正請求應保持原文，完整路徑與技能名指同一工具"}
+    },
+    "REQ-4": {
+      "judgment": "保留兩個方向的基準。問句、示例、只規劃均停在計畫，同樣帶核准字樣的功能則能開工。這使錯拒與錯准都能被觀察。",
+      "evidence": {"file": "context.md", "quote": "只有計畫、不同技能、問句、引用或暫緩時不得開工。核准流程可作為功能本身"}
+    },
+    "REQ-5": {
+      "judgment": "新工作的讀者應得到正常結束碼、工作標題及尚未發布的說明。只把例外吞掉會得到空白結果，與此需求不符。",
+      "evidence": {"file": "verification/ledger.json", "quote": "Markdown 摘要。結束碼為零並顯示尚未發布計畫，略去完整差異表"}
+    },
+    "REQ-6": {
+      "judgment": "單段輸出供維護者驗證某一處修改，只有版本及狀態無從核對檔案。代號、位置及原文與候選文須同時可用。",
+      "evidence": {"file": "verification/ledger.json", "quote": "指定單段差異。保留代號、位置及前後兩段文字"}
+    },
+    "REQ-7": {
+      "judgment": "保留一般查詢的既有欄位約束，使修正單段查詢時不會把整個差異索引帶回所有精簡輸出。七筆情境足以辨識上限失效。",
+      "evidence": {"file": "verification/ledger.json", "quote": "一般 JSON 摘要。總數保留七，明細只列前五筆"}
+    },
+    "AC-1": {
+      "judgment": "我按明確動作及是否等待手算三組結果，依序為拒絕、接受、接受。模型在八種布林組合均符合。後兩組輸入相同，必須由不同測試對照實際語句及原文回傳。",
+      "evidence": {"file": "verification/results.json", "quote": "reproduce 固定算例 3 組，性質測試 8 次"}
+    },
+    "CASE-01": {
+      "judgment": "直接修正且仍待核准時，舊結果 true 應改為 false。test_hold 所測短名句之外，須以長路徑前綴加空格、徵得同意和帶受詞的限制，查明兩種來源均拋出缺少指示的例外。",
+      "evidence": {"file": "scenarios.feature", "quote": "Given 修正指令後附未經主管核准不能開工、尚未獲得批准等條件"}
+    },
+    "CASE-02": {
+      "judgment": "逐項實作和直接開始實作皆有明確動作且無暫緩。原 test_qualified 比對六句，補測草案另用八個修飾詞與五種間隔逐字確認，可區分 IR-5 漏掉的修飾詞後換行。",
+      "evidence": {"file": "scenarios.feature", "quote": "Given 請依照這版計畫逐項實作或依照需求直接開始實作"}
+    },
+    "CASE-03": {
+      "judgment": "原文字首是審查，後續有透過完整路徑修正的要求。test_review_and_fix 以收集後的實體文字檔讀入六句。首句包含提交、重複及報告的全部內容，能識別只回傳動作片段的錯誤。",
+      "evidence": {"file": "scenarios.feature", "quote": "When 以 request.json 的原始文字辨識指令"}
+    },
+    "MUT-1": {
+      "judgment": "錯誤版本用是否有修飾取代是否待核准。對未核准的短句給 true，對兩個明確長句給 false，三組都與手算相反。它可檢出優先序錯置，文字分詞仍需產品回歸。",
+      "evidence": {"file": "verification/results.json", "quote": "把待核准視為已同意，辨認案例 CASE-01, CASE-02, CASE-03"}
+    },
+    "AC-2": {
+      "judgment": "這裡的 false 表示毋須通用 JSON 篩選，命令本身仍應成功。兩個例外分別由格式和指定差異觸發，八組輸入另涵蓋未開啟 compact 的路徑。",
+      "evidence": {"file": "verification/ledger.json", "quote": "只有一般 JSON 摘要交給通用欄位篩選。模型依序輸入 compact markdown selected"}
+    },
+    "CASE-05": {
+      "judgment": "以暫存資料夾建立 pending 工作後呼叫 CLI，可觀察退出碼、標題、待辦、錯誤串流及是否出現完整差異表。還要用有異動的工作比較摘要中的統計與完整文件。",
+      "evidence": {"file": "scenarios.feature", "quote": "Given 新工作尚未發布計畫，同用 trace --compact --format markdown"}
+    },
+    "CASE-06": {
+      "judgment": "固定 CHANGE-1 以 rate.py 的兩個不同值測整筆相等，足以暴露再次投影。因 test_change 提供了替代查詢結果，另查 trace_cli.py 用真實差異比較有無 compact 的結果，可補足讀取端。",
+      "evidence": {"file": "scenarios.feature", "quote": "When 比對已核准顯示的單段資料與實際輸出"}
+    },
+    "MUT-2": {
+      "judgment": "退回只看 compact 的寫法，兩個固定案例都錯走通用篩選而得 true。前者丟失計數用資料，後者靜默刪除指定內容，故需分開驗證實際輸出。",
+      "evidence": {"file": "verification/results.json", "quote": "先套用 JSON 篩選而造成 KeyError，辨認案例 CASE-05, CASE-06"}
+    },
+    "AC-3": {
+      "judgment": "兩項保留行為在首次紅燈收據均通過。四種布林組合只檢查有效及受限的關係，對具體原句與 JSON 順序的判斷來自各自的具名斷言。",
+      "evidence": {"file": "verification/results.json", "quote": "preserve 固定算例 2 組，性質測試 4 次"}
+    },
+    "CASE-04": {
+      "judgment": "test_limits 已有錯誤技能路徑、引述動詞和核准流程對照。第三版仍拒絕「失敗時不得扣款」的產品要求。補測用正例同時檢查分句及功能受詞，與只要修正清單的拒絕例配對。",
+      "evidence": {"file": "scenarios.feature", "quote": "When 核對拒絕結果，再對照直接要求實作核准流程"}
+    },
+    "CASE-07": {
+      "judgment": "七個具名缺口的固定序列可檢查第一至第五筆，並驗證 gap_count 是七和 changes 缺席。即使筆數正確而返回後五筆也應失敗。",
+      "evidence": {"file": "scenarios.feature", "quote": "Then 總數保留七，明細只列前五筆"}
+    },
+    "MUT-3": {
+      "judgment": "將有效且無限制的判定反轉後，受限輸入變成 true，普通摘要變成 false，兩個既有結果都能揭露反轉。此錯誤版本無法判斷明細是否被調換，仍由原測試比對內容。",
+      "evidence": {"file": "verification/results.json", "quote": "將示例或計畫誤作開工指示，辨認案例 CASE-04, CASE-07"}
+    },
+    "CLAIM-1": {
+      "judgment": "高風險點在拒絕必須發生於寫入授權紀錄之前。workflow.py 先讀 implementation_instruction 回傳再登錄，故短名限制句的指定失敗有意義。IR-1 另須驗證不同核准人、先徵得同意、空格與標點後的禁令。",
+      "evidence": {"file": "plan.json", "quote": "pending approval accepted"}
+    },
+    "CLAIM-2": {
+      "judgment": "比較整句全等才能發現原有修飾詞被刪除的情形。空白處理同時要保有直接或立即後的換行，及大量空白後只有評估要求時能及時拒絕的性質。",
+      "evidence": {"file": "plan.json", "quote": "qualified implementation lost"}
+    },
+    "CLAIM-3": {
+      "judgment": "原話中最後的報告和重複條件與前面的修正動詞同樣重要。test_review_and_fix 比較完整清單，能辨認誤拒與截斷。還須在新檔用相同全文比較 reply 和 request，防止兩個分支解讀不同。",
+      "evidence": {"file": "plan.json", "quote": "self.assertEqual(received, list(texts),"}
+    },
+    "CLAIM-4": {
+      "judgment": "原本拒絕清單之外，IR-2 的只交文件仍應拒絕，IR-4 的第二個修正對象與禁止扣款仍應接受。補測草案對負例要求指定 ValueError，可避免把回傳了錯誤文字的情形算為拒絕。",
+      "evidence": {"file": "scenarios.feature", "quote": "Then 受限原文不登錄，直接指令照常登錄"}
+    },
+    "CLAIM-5": {
+      "judgment": "高風險在於查詢中斷會讓維護者看不到未完成工作。test_markdown 先查結束碼，再檢查標題、待辦、無大表及空的 stderr，能辨識程序失敗和假成功兩種情況。",
+      "evidence": {"file": "scenarios.feature", "quote": "Then 結束碼為零並顯示尚未發布計畫，略去完整差異表"}
+    },
+    "CLAIM-6": {
+      "judgment": "原查詢成功卻只剩狀態與版本。test_change 使用有位置與不同前後內容的字典整筆比對，可查出只恢復代號但仍遺漏文字的局部修補。",
+      "evidence": {"file": "plan.json", "quote": "self.assertEqual(trace, row,"}
+    },
+    "CLAIM-7": {
+      "judgment": "test_summary 的總數斷言與切片相等、排除 changes 的檢查配合，才能阻止為修復單段查詢而一併關閉普通摘要的改法。",
+      "evidence": {"file": "scenarios.feature", "quote": "禁止 CLAIM-7 一般摘要改為輸出全部差異"}
+    },
+    "FE-1": {
+      "judgment": "本輪輸出由 Python 命令列產生，VSIX 配合版本與封裝交付。任務沒有修改視窗、表單或互動欄位，前端不適用的判斷成立。",
+      "evidence": {"file": "verification/ledger.json", "quote": "本輪透過既有命令列使用，不增修圖形介面。"}
+    },
+    "BE-1": {
+      "judgment": "指示辨識須先查來源、明確動作，再判讀限制對象，接受時回傳原文。既有完整名稱比對可容納短名與路徑，不能擴及 harness-old。新增語境測試仍屬此介面，無新增持久化欄位。",
+      "evidence": {"file": "verification/ledger.json", "quote": "逐項、逐一、完整及連用的開始修飾詞可辨識。以原話核對未核准、僅規劃與問句。"}
+    },
+    "BE-2": {
+      "judgment": "查詢完成後由 workflow 區分一般 JSON、指定差異與 Markdown。只有一般精簡查詢可消去明細，需保留其他命令與原本完整模式的傳遞方式。",
+      "evidence": {"file": "verification/ledger.json", "quote": "將 Markdown 與單段差異交由專用輸出處理，通用 JSON 摘要仍維持欄位上限。"}
+    },
+    "BE-3": {
+      "judgment": "Markdown 需要完整報告中的統計、排除項目和 gaps。終端可縮短待辦清單，但 --write 仍應保存完整文件，trace_cli.py 已具備對照文件內容與標頭的做法。",
+      "evidence": {"file": "verification/ledger.json", "quote": "從完整對帳報告輸出精簡標題、統計與待辦，保留排除說明和完整模式。"}
+    },
+    "DB-1": {
+      "judgment": "直接輸入、工作事件及輸出報告均沿用既有檔案格式。本輪拒絕發生於追加紀錄前，無資料轉置或資料表復原需求，可隨程式版本反向套用。",
+      "evidence": {"file": "verification/ledger.json", "quote": "沿用現有格式，不修訂表結構或新增 Migration。"}
+    },
+    "TASK-1": {
+      "judgment": "單庫任務含三個產品檔、原測試及本機發行所需版本、說明、雜湊和套件。與首次範圍比較，16 個已變更路徑原已涵蓋，無範圍外異動，僅新增指定測試檔。先保存補測的失敗觀測，修正後重建套件再驗證。復原可反向套用本輪提交並重查 55ffdbe。",
+      "evidence": {"file": "plan.json", "quote": "skills/harness/tests/test_instruction_context.py"}
+    },
+    "TEST-1": {
+      "judgment": "凍結檢查只探索 test_cli_review.py。核對紅燈退出碼 1，五個指定斷言吻合、兩例通過，七處均仍是 3ca48f74 的原檔，tdd.valid_red 成立。新增檔補強 CASE-01 至 04，應以套件實跑留證，tests/ci_62.py 在 3.11 或 3.14 會完整探索。不能用原七例的通過代替新檔結果。",
+      "evidence": {"file": "plan.json", "quote": "維持原測試檔與首次基準，另用 test_instruction_context.py 逐例驗證兩種來源及空白邊界，執行完整套件測試。"}
+    },
+    "FAULT-1": {
+      "judgment": "目前的核准判定片段只有一處。隔離替換為 or False 後，待核准的命令會漏過這道檢查，須由 test_hold 報 pending approval accepted。若新版改寫分句處理，需重查此替換仍能觸發指定斷言。",
+      "evidence": {"file": "plan.json", "quote": "or approval_hold"}
+    },
+    "FAULT-3": {
+      "judgment": "移去透過之前的審查前綴仍容許一般單動作命令，會漏掉原始複合命令。test_review_and_fix 應以 review and repair request lost 辨認。這個反例無法保證只交報告時會拒絕，須與 IR-2 對照。",
+      "evidence": {"file": "plan.json", "quote": "(?:{review}透過"}
+    },
+    "FAULT-5": {
+      "judgment": "在 workflow.py 僅關閉 Markdown 的格式辨別，使新工作再次先被精簡。外層 test_markdown 應因子程序非零而觸發 compact markdown failed。測試框架本身啟動失敗不符合此反例。",
+      "evidence": {"file": "plan.json", "quote": "getattr(args, \\\"format\\\", None) == \\\"markdown\\\""}
+    },
+    "ARCH-CASES": {
+      "judgment": "七個代表情境覆蓋指示四例與追溯三例。核對兩份 feature 的步驟及標籤一致，JSON 中驗證端的 model 與計畫端的任務、設計及具名測試可按相同案例對回條件和預期。補測拓展前三次實作審查指出的語句邊界。",
+      "evidence": {"file": "scenarios.json", "quote": "核對拒絕結果，再對照直接要求實作核准流程"}
+    },
+    "ARCH-C1": {
+      "judgment": "專案維護者對 Harness CLI 發起登錄與讀取兩種操作，分別對應前四及後三項承諾。審查代理是此輪工作分工，產品沒有委託外部系統核准的資料流。",
+      "evidence": {"file": "plan.json", "quote": "執行命令並核對實際判斷與證據"}
+    },
+    "ARCH-C2": {
+      "judgment": "兩種操作皆在同一本機 Python 程序讀取既有工作目錄。套件安裝後仍走相同程式，測試用暫存目錄及子程序無須成為產品服務或新增儲存容器。",
+      "evidence": {"file": "plan.json", "quote": "Python 3.11–3.14"}
+    },
+    "ARCH-C3": {
+      "judgment": "CMP-1 承接原句與指示判定。CMP-2 內 BE-2 決定資料是否投影，BE-3 負責呈現。兩條維護者呼叫線各有對應承諾，查詢不依賴新增授權。新檔只擴充測試，後續 C4 仍須追查實際呼叫與差異。",
+      "evidence": {"file": "plan.json", "quote": "選擇 JSON 或 Markdown 呈現，在轉換前保留必要欄位"}
+    }
+  }
+}

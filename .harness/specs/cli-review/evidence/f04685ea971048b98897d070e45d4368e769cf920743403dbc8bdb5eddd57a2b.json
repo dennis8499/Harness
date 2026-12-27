@@ -1,0 +1,167 @@
+{
+  "subject": "912de6f979a1642de8054cf3dec8df6098a11bb2ef2b3dc69530b7f9d9df9b2b",
+  "id": "TEST-1",
+  "stage": "red",
+  "lint": {
+    "work": "cli-review",
+    "subject": "912de6f979a1642de8054cf3dec8df6098a11bb2ef2b3dc69530b7f9d9df9b2b",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {},
+    "limits": [],
+    "scope": 1,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "707341ab2513db89c787fe72d77b5c5c77c205620be106797bf5b710ed179d7f"
+  },
+  "exit": 1,
+  "output_sha256": "ee88ff4e634659d881090fcb77fdbf66a7f9295424a9893bad0cdb217d2fb63c",
+  "argv": [
+    "{python}",
+    "-I",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "skills/harness/tests",
+    "-p",
+    "test_cli_review.py",
+    "-v"
+  ],
+  "result": "FAILED",
+  "count": 7,
+  "passed": 2,
+  "success_match": false,
+  "report_sha256": "44b308fa276a3b06a00df271396d9b0851591ef8d87d5fda4ad88d3def145fb9",
+  "case_results": {
+    "CASE-01": {
+      "test_cli_review.CliReview.test_hold": "Failed"
+    },
+    "CASE-02": {
+      "test_cli_review.CliReview.test_qualified": "Failed"
+    },
+    "CASE-03": {
+      "test_cli_review.CliReview.test_review_and_fix": "Failed"
+    },
+    "CASE-04": {
+      "test_cli_review.CliReview.test_limits": "Passed"
+    },
+    "CASE-05": {
+      "test_cli_review.CliReview.test_markdown": "Failed"
+    },
+    "CASE-06": {
+      "test_cli_review.CliReview.test_change": "Failed"
+    },
+    "CASE-07": {
+      "test_cli_review.CliReview.test_summary": "Passed"
+    }
+  },
+  "failed_assertions": {
+    "CASE-01": {
+      "test_cli_review.CliReview.test_hold": "20ff950d96d74a90f68f293e5e0aa0e758397794266b550274ae9bf92be39cb4"
+    },
+    "CASE-02": {
+      "test_cli_review.CliReview.test_qualified": "acae6a227ec22a8cc8bc04fd4497de0aba79adca9905ce070c9aee17564bcbc0"
+    },
+    "CASE-03": {
+      "test_cli_review.CliReview.test_review_and_fix": "a3faac89850627b1435e762a0740f6fa1420a5f12fa24daf17acf62d6ee98e2f"
+    },
+    "CASE-05": {
+      "test_cli_review.CliReview.test_markdown": "d7b43d07a84dce48e34a90d974a900e0e8ae087ef0e126886230d0bb51f098b1"
+    },
+    "CASE-06": {
+      "test_cli_review.CliReview.test_change": "8f45740bfcdee32067c638e457bb0ac08b717264a48917fe408387449af2e0bf"
+    }
+  },
+  "assertions": [
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 32,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "377fe07251dea214078d48c8cbad12f97e43bc3d81df5a44fab9b6633a9a8448",
+      "tests": [
+        "test_cli_review.CliReview.test_hold"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 37,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "faa88aca32c59525bb86430908da3004d4f463beb83e02b63138b273f40b8b0f",
+      "tests": [
+        "test_cli_review.CliReview.test_qualified"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 54,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "26366d240537f900cd616ac572971eccf371eec33aad4147c71a211daf757c77",
+      "tests": [
+        "test_cli_review.CliReview.test_review_and_fix"
+      ],
+      "claims": [
+        "CLAIM-3"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 69,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "858d64462a10ab5434e8adc7588218ecd3c3f0a0ffba7fc5dfc5302c9ed7f15a",
+      "tests": [
+        "test_cli_review.CliReview.test_limits"
+      ],
+      "claims": [
+        "CLAIM-4"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 83,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "a673b4b4e976e36a42d24eb1687659c740342a05586442a9956fa8b35c123e29",
+      "tests": [
+        "test_cli_review.CliReview.test_markdown"
+      ],
+      "claims": [
+        "CLAIM-5"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 95,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "598804bae8a5709b9e7c6af42ab5b6ae070bd45680c8d04d2b83709942f50e59",
+      "tests": [
+        "test_cli_review.CliReview.test_change"
+      ],
+      "claims": [
+        "CLAIM-6"
+      ]
+    },
+    {
+      "path": "skills/harness/tests/test_cli_review.py",
+      "line": 103,
+      "sha256": "3ca48f74820ccdfedd3a86bdf8f885ca10bcb7ca5140a9e893c3a6b5be23b717",
+      "quote_hash": "443c60205aac74a1121a05ead38b44db5cb87e2932445fb81cf62344d0812c24",
+      "tests": [
+        "test_cli_review.CliReview.test_summary"
+      ],
+      "claims": [
+        "CLAIM-7"
+      ]
+    }
+  ],
+  "context": "676010d3e996624bb73a7f08679b56a37d0448d0e305127a82896297bf5d32ce",
+  "origin": "d29925bafe3693bc4f5c24d03e5e4ab595477b792a83de9ce3ed0f27454a00a9"
+}

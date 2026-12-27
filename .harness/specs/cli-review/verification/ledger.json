@@ -1,0 +1,653 @@
+{
+  "version": 7,
+  "kind": "bugfix",
+  "title": "修正 Harness 複合指令判定與追溯輸出",
+  "goal": "明確修正指令可登錄，待核准與規劃指令停在計畫。追溯摘要能讀取且保留指定差異。",
+  "current": "以 55ffdbe 為改前版本，觸發條件與量測方式詳見 context.md。",
+  "scope": "中文複合指示、修飾詞、延後條件、追溯的 Markdown 和單段 JSON 投影及對應本機封裝。",
+  "design": "先比對原句的明確動作與暫緩條件，再依輸出格式選擇摘要方式，保留單段差異。",
+  "limits": "布林模型分開驗證條件優先序與輸出選擇。語句辨識及命令列輸出以產品測試核對，未窮舉自然語言。",
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-1",
+        "role": "function",
+        "owner": "skills/harness/scripts/intake.py",
+        "name": "implementation_instruction",
+        "source": "../../../skills/harness/scripts/intake.py",
+        "quote": "def implementation_instruction("
+      },
+      {
+        "id": "TECH-2",
+        "role": "function",
+        "owner": "skills/harness/scripts/workflow.py",
+        "name": "workflow",
+        "source": "../../../skills/harness/scripts/workflow.py",
+        "quote": "def workflow("
+      },
+      {
+        "id": "TECH-3",
+        "role": "function",
+        "owner": "skills/harness/scripts/tracing.py",
+        "name": "markdown",
+        "source": "../../../skills/harness/scripts/tracing.py",
+        "quote": "def markdown("
+      }
+    ],
+    "none": "僅修正命令列工具的內部技術行為。無業務詞義、資料表、API 或資料欄位的新增與變更。"
+  },
+  "sources": [
+    "request.json",
+    "context.md",
+    "probes/baseline.py",
+    "probes/test_cli_review.py",
+    "evidence/baseline-app.json",
+    "../../../skills/harness/scripts/intake.py",
+    "../../../skills/harness/scripts/workflow.py",
+    "../../../skills/harness/scripts/tracing.py"
+  ],
+  "decisions": [],
+  "questions": [],
+  "rules": [
+    {
+      "id": "RULE-1",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件",
+      "then": "拒絕登錄",
+      "forbidden": "把待核准視為已同意"
+    },
+    {
+      "id": "RULE-2",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "請依照這版計畫逐項實作或依照需求直接開始實作",
+      "then": "逐字保留明確開工原文",
+      "forbidden": "誤拒原本可執行的指令"
+    },
+    {
+      "id": "RULE-3",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-3"
+      ],
+      "when": "同一指令先審查專案，再透過 @skills/harness/ 來修正",
+      "then": "辨識明確修正並回傳完整原話",
+      "forbidden": "只取修正片段而遺失前後文"
+    },
+    {
+      "id": "RULE-4",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-4"
+      ],
+      "when": "只有審查、規劃、問句、錯誤技能名稱，或引用的動詞",
+      "then": "受限原文不登錄，直接指令照常登錄",
+      "forbidden": "將示例或計畫誤作開工指示"
+    },
+    {
+      "id": "RULE-5",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-5"
+      ],
+      "when": "新工作尚未發布計畫，同用 trace --compact --format markdown",
+      "then": "結束碼為零並顯示尚未發布計畫，略去完整差異表",
+      "forbidden": "先套用 JSON 篩選而造成 KeyError"
+    },
+    {
+      "id": "RULE-6",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-6"
+      ],
+      "when": "trace --change CHANGE-1 及 --compact 同用",
+      "then": "保留代號、位置及前後兩段文字",
+      "forbidden": "將指定的差異靜默刪去"
+    },
+    {
+      "id": "RULE-7",
+      "source": "SRC-1",
+      "quote": "請幫我 $review-agent 這個專案，並透過 @skills/harness/ 來修正，最後Commit，請重複這個輪迴直到你覺得不用再修正為止，然後最後產生一份報告書，其內容是說明你發生了什麼問題，你修正了甚麼",
+      "claims": [
+        "CLAIM-7"
+      ],
+      "when": "查詢有七筆缺口的追溯摘要",
+      "then": "總數保留七，明細只列前五筆",
+      "forbidden": "一般摘要改為輸出全部差異"
+    }
+  ],
+  "probes": [],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "source": "SRC-1",
+      "text": "核准尚未取得。拒絕登錄"
+    },
+    {
+      "id": "REQ-2",
+      "source": "SRC-1",
+      "text": "既有明確指令。逐字保留明確開工原文"
+    },
+    {
+      "id": "REQ-3",
+      "source": "SRC-1",
+      "text": "先審查再修正。辨識明確修正並回傳完整原話"
+    },
+    {
+      "id": "REQ-4",
+      "source": "SRC-1",
+      "text": "保留計畫與暫緩。受限原文不登錄，直接指令照常登錄"
+    },
+    {
+      "id": "REQ-5",
+      "source": "SRC-1",
+      "text": "Markdown 摘要。結束碼為零並顯示尚未發布計畫，略去完整差異表"
+    },
+    {
+      "id": "REQ-6",
+      "source": "SRC-1",
+      "text": "指定單段差異。保留代號、位置及前後兩段文字"
+    },
+    {
+      "id": "REQ-7",
+      "source": "SRC-1",
+      "text": "一般 JSON 摘要。總數保留七，明細只列前五筆"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "instruction",
+      "given": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件",
+      "when": "檢查整句及末段的限制",
+      "then": "有明確動作而且不需等待才可登錄",
+      "basis": "有明確動作而且不需等待才可登錄。模型依序輸入 direct pending qualified，以 context.md 的獨立預期及改前實測對照。",
+      "transfer": false,
+      "no_fields": "驗證內部判斷，沿用公開輸出格式。",
+      "examples": [
+        {
+          "id": "CASE-01",
+          "title": "核准尚未取得",
+          "given": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件",
+          "when": "檢查整句及末段的限制",
+          "then": "拒絕登錄",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": false,
+          "risk": "把待核准視為已同意",
+          "before": true
+        },
+        {
+          "id": "CASE-02",
+          "title": "既有明確指令",
+          "given": "請依照這版計畫逐項實作或依照需求直接開始實作",
+          "when": "比對有順序和動作的指示",
+          "then": "逐字保留明確開工原文",
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expect": true,
+          "risk": "誤拒原本可執行的指令",
+          "before": false
+        },
+        {
+          "id": "CASE-03",
+          "title": "先審查再修正",
+          "given": "同一指令先審查專案，再透過 @skills/harness/ 來修正",
+          "when": "以 request.json 的原始文字辨識指令",
+          "then": "辨識明確修正並回傳完整原話",
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expect": true,
+          "risk": "只取修正片段而遺失前後文",
+          "before": false
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "wrong_instruction",
+          "risk": "把待核准視為已同意"
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-5",
+        "REQ-6"
+      ],
+      "role": "reproduce",
+      "baseline": "evidence/baseline-app.json",
+      "check": "project_json",
+      "given": "新工作尚未發布計畫，同用 trace --compact --format markdown",
+      "when": "讀取結束碼、標題與待辦",
+      "then": "只有一般 JSON 摘要交給通用欄位篩選",
+      "basis": "只有一般 JSON 摘要交給通用欄位篩選。模型依序輸入 compact markdown selected，以 context.md 的獨立預期及改前實測對照。",
+      "transfer": false,
+      "no_fields": "驗證內部判斷，沿用公開輸出格式。",
+      "examples": [
+        {
+          "id": "CASE-05",
+          "title": "Markdown 摘要",
+          "given": "新工作尚未發布計畫，同用 trace --compact --format markdown",
+          "when": "讀取結束碼、標題與待辦",
+          "then": "結束碼為零並顯示尚未發布計畫，略去完整差異表",
+          "args": [
+            true,
+            true,
+            false
+          ],
+          "expect": false,
+          "risk": "先套用 JSON 篩選而造成 KeyError",
+          "before": true
+        },
+        {
+          "id": "CASE-06",
+          "title": "指定單段差異",
+          "given": "trace --change CHANGE-1 及 --compact 同用",
+          "when": "比對已核准顯示的單段資料與實際輸出",
+          "then": "保留代號、位置及前後兩段文字",
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expect": false,
+          "risk": "將指定的差異靜默刪去",
+          "before": true
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-2",
+          "function": "wrong_project_json",
+          "risk": "先套用 JSON 篩選而造成 KeyError"
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "req": [
+        "REQ-4",
+        "REQ-7"
+      ],
+      "role": "preserve",
+      "baseline": "evidence/baseline-app.json",
+      "check": "unchanged",
+      "given": "只有審查、規劃、問句、錯誤技能名稱，或引用的動詞",
+      "when": "核對拒絕結果，再對照直接要求實作核准流程",
+      "then": "保留既有直接指令及普通摘要，排除受限輸入",
+      "basis": "保留既有直接指令及普通摘要，排除受限輸入。模型依序輸入 valid restricted，以 context.md 的獨立預期及改前實測對照。",
+      "transfer": false,
+      "no_fields": "驗證內部判斷，沿用公開輸出格式。",
+      "examples": [
+        {
+          "id": "CASE-04",
+          "title": "保留計畫與暫緩",
+          "given": "只有審查、規劃、問句、錯誤技能名稱，或引用的動詞",
+          "when": "核對拒絕結果，再對照直接要求實作核准流程",
+          "then": "受限原文不登錄，直接指令照常登錄",
+          "args": [
+            true,
+            true
+          ],
+          "expect": false,
+          "risk": "將示例或計畫誤作開工指示"
+        },
+        {
+          "id": "CASE-07",
+          "title": "一般 JSON 摘要",
+          "given": "查詢有七筆缺口的追溯摘要",
+          "when": "比對摘要筆數與完整集合",
+          "then": "總數保留七，明細只列前五筆",
+          "args": [
+            true,
+            false
+          ],
+          "expect": true,
+          "risk": "一般摘要改為輸出全部差異"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-3",
+          "function": "wrong_unchanged",
+          "risk": "將示例或計畫誤作開工指示"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01"
+      ],
+      "when": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件",
+      "then": "拒絕登錄",
+      "forbidden": "把待核准視為已同意",
+      "method": "檢查整句及末段的限制",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-1",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-02"
+      ],
+      "when": "請依照這版計畫逐項實作或依照需求直接開始實作",
+      "then": "逐字保留明確開工原文",
+      "forbidden": "誤拒原本可執行的指令",
+      "method": "比對有順序和動作的指示",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-3",
+      "ac": "AC-1",
+      "req": [
+        "REQ-3"
+      ],
+      "cases": [
+        "CASE-03"
+      ],
+      "when": "同一指令先審查專案，再透過 @skills/harness/ 來修正",
+      "then": "辨識明確修正並回傳完整原話",
+      "forbidden": "只取修正片段而遺失前後文",
+      "method": "以 request.json 的原始文字辨識指令",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-4",
+      "ac": "AC-3",
+      "req": [
+        "REQ-4"
+      ],
+      "cases": [
+        "CASE-04"
+      ],
+      "when": "只有審查、規劃、問句、錯誤技能名稱，或引用的動詞",
+      "then": "受限原文不登錄，直接指令照常登錄",
+      "forbidden": "將示例或計畫誤作開工指示",
+      "method": "核對拒絕結果，再對照直接要求實作核准流程",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-5",
+      "ac": "AC-2",
+      "req": [
+        "REQ-5"
+      ],
+      "cases": [
+        "CASE-05"
+      ],
+      "when": "新工作尚未發布計畫，同用 trace --compact --format markdown",
+      "then": "結束碼為零並顯示尚未發布計畫，略去完整差異表",
+      "forbidden": "先套用 JSON 篩選而造成 KeyError",
+      "method": "讀取結束碼、標題與待辦",
+      "risk": "critical"
+    },
+    {
+      "id": "CLAIM-6",
+      "ac": "AC-2",
+      "req": [
+        "REQ-6"
+      ],
+      "cases": [
+        "CASE-06"
+      ],
+      "when": "trace --change CHANGE-1 及 --compact 同用",
+      "then": "保留代號、位置及前後兩段文字",
+      "forbidden": "將指定的差異靜默刪去",
+      "method": "比對已核准顯示的單段資料與實際輸出",
+      "risk": "standard"
+    },
+    {
+      "id": "CLAIM-7",
+      "ac": "AC-3",
+      "req": [
+        "REQ-7"
+      ],
+      "cases": [
+        "CASE-07"
+      ],
+      "when": "查詢有七筆缺口的追溯摘要",
+      "then": "總數保留七，明細只列前五筆",
+      "forbidden": "一般摘要改為輸出全部差異",
+      "method": "比對摘要筆數與完整集合",
+      "risk": "standard"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "name": "無前端異動",
+        "mode": "na",
+        "reason": "本輪透過既有命令列使用，不增修圖形介面。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "name": "指示辨識",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/intake.py",
+        "symbol": "implementation_instruction",
+        "ac": [
+          "AC-1",
+          "AC-3"
+        ],
+        "reason": "僅接受完整技能名稱與明確修正動作。逐項、逐一、完整及連用的開始修飾詞可辨識。以原話核對未核准、僅規劃與問句。",
+        "fields": [],
+        "endpoint": "skills/harness/scripts/intake.py 的 implementation_instruction",
+        "request": "修正指令後附未經主管核准不能開工、尚未獲得批准等條件、請依照這版計畫逐項實作或依照需求直接開始實作、同一指令先審查專案，再透過 @skills/harness/ 來修正、只有審查、規劃、問句、錯誤技能名稱，或引用的動詞",
+        "response": "拒絕登錄、逐字保留明確開工原文、辨識明確修正並回傳完整原話、受限原文不登錄，直接指令照常登錄",
+        "logic": "僅接受完整技能名稱與明確修正動作。逐項、逐一、完整及連用的開始修飾詞可辨識。以原話核對未核准、僅規劃與問句。",
+        "access": "本機執行",
+        "transaction": "沿用原命令的操作範圍",
+        "persistence": "保留現有格式",
+        "errors": "避免把待核准視為已同意、誤拒原本可執行的指令、只取修正片段而遺失前後文、將示例或計畫誤作開工指示",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "response": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "errors": [
+            "CLAIM-1",
+            "CLAIM-2",
+            "CLAIM-3",
+            "CLAIM-4"
+          ],
+          "access": {
+            "context": "本機執行，不變更存取方式。"
+          },
+          "transaction": {
+            "context": "沿用原本的單次命令範圍。"
+          },
+          "persistence": {
+            "context": "無新增持久化結構。"
+          }
+        },
+        "technical": [
+          "TECH-1"
+        ]
+      },
+      {
+        "id": "BE-2",
+        "name": "命令列投影",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/workflow.py",
+        "symbol": "workflow",
+        "ac": [
+          "AC-2",
+          "AC-3"
+        ],
+        "reason": "將 Markdown 與單段差異交由專用輸出處理，通用 JSON 摘要仍維持欄位上限。",
+        "fields": [],
+        "endpoint": "skills/harness/scripts/workflow.py 的 workflow",
+        "request": "新工作尚未發布計畫，同用 trace --compact --format markdown、trace --change CHANGE-1 及 --compact 同用、查詢有七筆缺口的追溯摘要",
+        "response": "結束碼為零並顯示尚未發布計畫，略去完整差異表、保留代號、位置及前後兩段文字、總數保留七，明細只列前五筆",
+        "logic": "將 Markdown 與單段差異交由專用輸出處理，通用 JSON 摘要仍維持欄位上限。",
+        "access": "本機執行",
+        "transaction": "沿用原命令的操作範圍",
+        "persistence": "保留現有格式",
+        "errors": "避免先套用 JSON 篩選而造成 KeyError、將指定的差異靜默刪去、一般摘要改為輸出全部差異",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-5",
+            "CLAIM-6",
+            "CLAIM-7"
+          ],
+          "request": [
+            "CLAIM-5",
+            "CLAIM-6",
+            "CLAIM-7"
+          ],
+          "response": [
+            "CLAIM-5",
+            "CLAIM-6",
+            "CLAIM-7"
+          ],
+          "logic": [
+            "CLAIM-5",
+            "CLAIM-6",
+            "CLAIM-7"
+          ],
+          "errors": [
+            "CLAIM-5",
+            "CLAIM-6",
+            "CLAIM-7"
+          ],
+          "access": {
+            "context": "本機執行，不變更存取方式。"
+          },
+          "transaction": {
+            "context": "沿用原本的單次命令範圍。"
+          },
+          "persistence": {
+            "context": "無新增持久化結構。"
+          }
+        },
+        "technical": [
+          "TECH-2"
+        ]
+      },
+      {
+        "id": "BE-3",
+        "name": "追溯呈現",
+        "mode": "change",
+        "repo": "app",
+        "path": "skills/harness/scripts/tracing.py",
+        "symbol": "markdown",
+        "ac": [
+          "AC-2"
+        ],
+        "reason": "從完整對帳報告輸出精簡標題、統計與待辦，保留排除說明和完整模式。",
+        "fields": [],
+        "endpoint": "skills/harness/scripts/tracing.py 的 markdown",
+        "request": "新工作尚未發布計畫，同用 trace --compact --format markdown",
+        "response": "結束碼為零並顯示尚未發布計畫，略去完整差異表",
+        "logic": "從完整對帳報告輸出精簡標題、統計與待辦，保留排除說明和完整模式。",
+        "access": "本機執行",
+        "transaction": "沿用原命令的操作範圍",
+        "persistence": "保留現有格式",
+        "errors": "避免先套用 JSON 篩選而造成 KeyError",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-5"
+          ],
+          "request": [
+            "CLAIM-5"
+          ],
+          "response": [
+            "CLAIM-5"
+          ],
+          "logic": [
+            "CLAIM-5"
+          ],
+          "errors": [
+            "CLAIM-5"
+          ],
+          "access": {
+            "context": "本機執行，不變更存取方式。"
+          },
+          "transaction": {
+            "context": "沿用原本的單次命令範圍。"
+          },
+          "persistence": {
+            "context": "無新增持久化結構。"
+          }
+        },
+        "technical": [
+          "TECH-3"
+        ]
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "name": "無儲存結構異動",
+        "mode": "na",
+        "reason": "沿用現有格式，不修訂表結構或新增 Migration。"
+      }
+    ]
+  }
+}

@@ -207,6 +207,10 @@ def result(phase, state, *, can_begin=False, **details):
 
 def workflow(root, args):
     data = _dispatch(root, args)
+    # Markdown summarizes the full report itself. A single requested change
+    # is already scoped and must retain the original and candidate text.
+    if args.command == "trace" and (getattr(args, "format", None) == "markdown" or getattr(args, "change", None)):
+        return data
     return diagnostics.compact(data) if getattr(args, "compact", False) else data
 
 
@@ -840,7 +844,7 @@ def main():
         sys.stdout.buffer.write(encode(data))
         return static_checks.LEVELS[data["state"]]
     if args.command == "trace" and args.format == "markdown" and "metrics" in data:
-        sys.stdout.buffer.write(tracing.markdown(data).encode())
+        sys.stdout.buffer.write(tracing.markdown(data, compact=args.compact).encode())
     else:
         sys.stdout.buffer.write(encode(data))
     if data["state"] in ("FAILED", "FAIL"):
