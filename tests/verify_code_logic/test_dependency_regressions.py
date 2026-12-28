@@ -348,14 +348,17 @@ class AnalysisCost(Project):
 
     def test_deferred_calls_do_not_multiply_the_same_import_tree(self):
         count = 20
-        for i in range(count - 1):
-            self.put(f"m{i:02}.py", "".join(
-                f"def {name}():\n    import m{i+1:02}\n    return m{i+1:02}.{name}()\n" for name in ("f", "g")))
         self.put(f"m{count-1:02}.py", "import sys\ndef f():\n    sys.path.insert(0,'.agents/a')\n"
                  "    import rates\n    return rates.RATE\ndef g():return 2\n")
         self.put(FIRST, "RATE=5\n")
-        report = self.bounded_walk(4 * count * count)
-        self.assertEqual(support_files(self.root, report), [FIRST])
+        for prefix in ("", "    next((x for x in [1]))\n"):
+            with self.subTest(prefix=prefix):
+                for i in range(count - 1):
+                    self.put(f"m{i:02}.py", "".join(
+                        f"def {name}():\n{prefix}    import m{i+1:02}\n    return m{i+1:02}.{name}()\n"
+                        for name in ("f", "g")))
+                report = self.bounded_walk(4 * count * count)
+                self.assertEqual(support_files(self.root, report), [FIRST])
 
     def test_deferred_reads_distinguish_prior_imports_and_registrations(self):
         for prelude in ("import rates\n", "import sys\nsys.modules['rates']=sys\n"):
@@ -371,6 +374,24 @@ class AnalysisCost(Project):
                     files = dict.fromkeys(sources)
                     referenced = catalog.python_references(self.root, files, roots, discover=True)
                     self.assertEqual(FIRST in referenced, "b.py" in roots)
+
+    def test_deferred_reads_resume_only_the_iterator_used_by_the_callee(self):
+        files = {
+            "worker.py": "import sys\ndef go():\n    yield 0\n    sys.path.insert(0,'.agents/a')\n"
+                         "    yield 1\nit=go()\ndef advance():next(it)\n",
+            "rates.py": "RATE=3\n",
+            "relay.py": "import worker\ndef f():\n    worker.advance()\n    import rates\n    return rates.RATE\n",
+            "a.py": "import worker\nimport relay\n",
+            "b.py": "import worker\nworker.advance()\nimport relay\n",
+        }
+        for path, code in files.items():
+            self.put(path, code)
+        self.put(FIRST, "RATE=5\n")
+        for roots in (["a.py"], ["b.py"], ["a.py", "b.py"], ["b.py", "a.py"]):
+            with self.subTest(roots=roots):
+                found = catalog.python_references(self.root, dict.fromkeys(files), roots, discover=True)
+                self.assertEqual(FIRST in found, "b.py" in roots)
+                self.assertEqual("rates.py" in found, "a.py" in roots)
 
     def test_ordinary_os_path_needs_no_module_variants(self):
         self.put(".agents/unused.py", "raise AssertionError()\n")

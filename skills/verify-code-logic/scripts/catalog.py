@@ -1927,6 +1927,7 @@ _DEFAULT_PATHS = _SearchList((".", "src", _STDLIB, "tests"))
 
 
 _ALL_KEYS, _ABSENT = object(), object()
+_Reads = namedtuple("_Reads", "bindings files inputs")
 
 
 class _ImportView(dict):
@@ -2473,7 +2474,7 @@ def python_references(root, files, sources, *, discover=False):
         receiver = kind in ("class", "constructor") or kind == "instance" and implicit
         uses_path = (source.name, method) in path_inputs
         if (site not in caller.sites and node.args not in source.sites and not uses_path and not derived
-                and not (inputs and any(expr in inputs for expr in python_arguments(site, caller.aliases)))):
+                and not any(expr in inputs for expr in python_arguments(site, caller.aliases))):
             return source
         known, constants = {}, {}
         explicit = caller.aliases.expanded.get(site, site)
@@ -2706,7 +2707,7 @@ def python_references(root, files, sources, *, discover=False):
                 continue
             if event.instance:
                 event = _qualified(event)
-            if inputs and event.created is not None:
+            if event.created is not None:
                 # A call may return a file-backed module or construct an
                 # object holding one. Resolve that particular receiver.
                 head, dot, member = event.function.rpartition(".")
@@ -2717,9 +2718,10 @@ def python_references(root, files, sources, *, discover=False):
                                   namespace=ref.receiver.name)
             caller = frames.get(owner, parsed[owner])
             directory_call = event.site in directory_calls
+            # Even an empty input map must observe a missing argument.
+            # A later invocation may provide a loader at that exact site.
             supplied = event.site in caller.sites or (
-                inputs and event.site is not None
-                and any(expr in inputs for expr in python_arguments(event.site, caller.aliases)))
+                event.site is not None and any(expr in inputs for expr in python_arguments(event.site, caller.aliases)))
             if event.origin:
                 namespace = event.namespace
                 owner = event.origin
@@ -2960,20 +2962,21 @@ def python_references(root, files, sources, *, discover=False):
         if source is None:
             return initial
 
-        def observed(keys, names):
-            return (_observed(imported, keys), _observed(initialized, names),
-                    active.copy() if _ALL_KEYS in names else active.intersection(names))
+        def observed(reads):
+            return (_observed(imported, reads.bindings), _observed(initialized, reads.files),
+                    _observed(module_inputs, reads.inputs),
+                    active.copy() if _ALL_KEYS in reads.files else active.intersection(reads.files))
 
         # The fixed-path walker already visits each file at most once.
         track = not fixed and len(source.groups) > 1
         for index, events in enumerate(source.groups):
             if track and index == 1:
-                state = (initial, entry, saved_state(initial, module_lists), module_inputs.copy(),
+                state = (initial, entry, saved_state(initial, module_lists),
                          len(parsed), len(live_fields), len(directory_calls), len(relevant), len(path_inputs))
                 cached = deferred.get(name)
-                if cached and cached[0] == state and cached[3] == observed(cached[1], cached[2]):
+                if cached and cached[0] == state and cached[2] == observed(cached[1]):
                     return initial
-                bindings_read, files_read = set(), set()
+                reads = _Reads(set(), set(), set())
             if not events:
                 continue
             # Direct calls and imports share edits. Deferred entry points
@@ -2981,13 +2984,13 @@ def python_references(root, files, sources, *, discover=False):
             paths = initial
             saved = module_lists.copy() if index else module_lists
             if index and track:
-                loaded = _ImportView(imported, bindings_read)
-                seen = _ImportView(initialized, files_read)
+                loaded = _ImportView(imported, reads.bindings)
+                seen = _ImportView(initialized, reads.files)
+                inputs = _ImportView(module_inputs, reads.inputs)
             elif index:
-                loaded, seen = imported.copy(), initialized.copy()
+                loaded, seen, inputs = imported.copy(), initialized.copy(), module_inputs.copy()
             else:
-                loaded, seen = imported, initialized
-            inputs = module_inputs.copy() if index else module_inputs
+                loaded, seen, inputs = imported, initialized, module_inputs
             for context, node, change, origin in invoked(name, events, loaded, seen, saved, inputs, entry):
                 owner = context.name
                 if isinstance(node, _Registration):
@@ -3044,8 +3047,8 @@ def python_references(root, files, sources, *, discover=False):
                     if change[0] == "save" and change[2] in inputs and change[2] in saved:
                         continue
                     expr = change[2] if change[0] == "save" else context.lists.get(change[-1])
-                    reads = context.relays.get(expr)
-                    if reads and not any(imported_list(ref) is not None for ref in reads):
+                    relays = context.relays.get(expr)
+                    if relays and not any(imported_list(ref) is not None for ref in relays):
                         continue
                     paths = _search_paths(directory, paths, change, context, saved, imported_list)
                     continue
@@ -3106,7 +3109,7 @@ def python_references(root, files, sources, *, discover=False):
             if index == 0:
                 initial = paths
         if track:
-            deferred[name] = state, bindings_read, files_read, observed(bindings_read, files_read)
+            deferred[name] = state, reads, observed(reads)
         return initial
 
     def static_imports(source):
