@@ -646,6 +646,7 @@ _Directory = namedtuple("_Directory", "expr")
 _Script = namedtuple("_Script", "module")
 _MainBranch = namedtuple("_MainBranch", "normal script")
 _Iteration = namedtuple("_Iteration", "advance body stop")
+_Delegate = namedtuple("_Delegate", "advance body")
 _RETURN, _SELF, _SUSPEND = object(), object(), object()
 
 
@@ -655,7 +656,9 @@ def _effects(events):
         if isinstance(event, _MainBranch):
             yield from _effects(event.normal)
             yield from _effects(event.script)
-        elif isinstance(event, _Iteration):
+        elif isinstance(event, (_Iteration, _Delegate)):
+            if isinstance(event, _Delegate):
+                yield event.advance, None
             yield from _effects(event.body)
         elif event is not _SUSPEND and not isinstance(event, ast.GeneratorExp):
             yield event, change
@@ -1576,24 +1579,21 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             outer = node.generators[0].iter
             advance = resume(outer, scope, "next")
             if advance:
-                nodes.append(((advance._replace(phase="consume"), None), body, scope))
-            nodes.append(((_SUSPEND, None), body, scope))
+                step = _Delegate(advance, [])
+                body.append((step, None))
+                body = step.body
+            else:
+                nodes.append(((_SUSPEND, None), body, scope))
             nodes.append((node.elt, body, scope))
             for item in reversed(node.generators):
                 nodes.extend((test, body, scope) for test in reversed(item.ifs))
                 if item.iter is not outer:
                     nodes.append((item.iter, body, scope))
-            if advance:
-                nodes.append(((advance, None), body, scope))
             nodes.append((outer, events, scope))
             continue
         if isinstance(node, (ast.Yield, ast.YieldFrom)):
             advance = resume(node.value, scope, "next") if isinstance(node, ast.YieldFrom) else None
-            if advance:
-                nodes.append(((advance._replace(phase="consume"), None), events, scope))
-            nodes.append(((_SUSPEND, None), events, scope))
-            if advance:
-                nodes.append(((advance, None), events, scope))
+            nodes.append(((_Delegate(advance, []) if advance else _SUSPEND, None), events, scope))
         if isinstance(node, (ast.For, ast.ListComp, ast.SetComp, ast.DictComp)):
             loop = isinstance(node, ast.For)
             iterable = node.iter if loop else node.generators[0].iter
@@ -1789,16 +1789,15 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             location = _file_source(expr, aliases, values, variables)
             if location:
                 forwarded[name] = _file_ref(location)
-    suspensions, decorators = {}, {}
+    suspensions, decorators = set(), {}
     for name, body in bodies.items():
         apply = returned.get(id(body))
         if apply in bodies:
             decorators[name] = apply
             if id(bodies[apply]) in path_args:
                 path_args.add(id(body))
-        stops = [i for i, (event, _) in enumerate(body) if event is _SUSPEND]
-        if stops:
-            suspensions[name] = stops
+        if any(event is _SUSPEND or isinstance(event, _Delegate) for event, _ in body):
+            suspensions.add(name)
     return (groups, lists, bodies, suspensions, decorators, members, relays, forwarded, arguments,
             signatures, sites, path_args, constructors, factories, bases)
 
@@ -1881,6 +1880,7 @@ def python_references(root, files, sources, *, discover=False):
     exports = {}
     callers, relevant = {}, set()
     module_names, waiting = set(), {}
+    public_calls, registered_names = {}, set()
     constructors, class_aliases, waiting_classes = set(), {}, {}
     parameterized, specialized, callable_names, path_inputs = set(), {}, set(), set()
 
@@ -1905,7 +1905,14 @@ def python_references(root, files, sources, *, discover=False):
             if key not in effects:
                 effects.add(key)
                 queue.update(callers.get(key, ()))
-                queue.add((None, key[1].rpartition(".")[2]))
+                owner, name = key
+                if owner and owner.endswith(".py") and ".<locals>." not in name:
+                    # Public calls need the exporting module. Only a method
+                    # or unknown receiver needs a project-wide name lookup.
+                    if "." not in name:
+                        module = owner.removesuffix("/__init__.py").removesuffix(".py").rpartition("/")[2]
+                        queue.add((module, name))
+                    queue.add((None, name.rpartition(".")[2]))
 
     # An ordinary list field is not a search path. Follow its readers
     # only once a constructor or class body stores an actual path reference.
@@ -1915,17 +1922,23 @@ def python_references(root, files, sources, *, discover=False):
         # Propagate import effects back to direct callers. Delay a name
         # imported from another module until a matching project module
         # exists, including helpers found while following other imports.
-        pending = set()
+        pending, paths = set(), set()
+
+        def connect(key, target):
+            # An already processed provider must propagate both effects
+            # when a later module adds an edge to its function.
+            callers.setdefault(target, set()).add(key)
+            if target in relevant:
+                pending.add(key)
+            if target in path_inputs:
+                paths.add(key)
 
         def link(key, event):
             if isinstance(event, _Transfer):
                 if isinstance(event.source, _Call):
                     event = event.source
                     if event.module and "." in event.function:
-                        root = None, event.function.partition(".")[0]
-                        callers.setdefault(root, set()).add(key)
-                        if root in relevant:
-                            pending.add(key)
+                        connect(key, (None, event.function.partition(".")[0]))
                 elif isinstance(event.source, _Field):
                     member = event.source.name
                     if member in live_fields:
@@ -1956,25 +1969,33 @@ def python_references(root, files, sources, *, discover=False):
                 if module and module not in module_names:
                     waiting.setdefault(module, set()).add((key, event))
                     return
-                target = ((None, event.function.rpartition(".")[2]) if event.module
-                          else (event.origin or key[0], event.function))
-                callers.setdefault(target, set()).add(key)
+                if module and "." not in event.function:
+                    public_calls.setdefault(module, set()).add(event.function)
+                    target = module, event.function
+                    if module in registered_names:
+                        connect(target, (None, event.function))
+                elif event.module:
+                    target = None, event.function.rpartition(".")[2]
+                else:
+                    target = event.origin or key[0], event.function
+                connect(key, target)
                 if not event.module and event.function.rpartition(".")[0].removesuffix(".<super>") in source.bases:
-                    method = None, event.function.rpartition(".")[2]
-                    callers.setdefault(method, set()).add(key)
-                    if method in relevant:
-                        pending.add(key)
-                if target not in relevant:
-                    return
+                    connect(key, (None, event.function.rpartition(".")[2]))
+                return
             pending.add(key)
 
         # A registered package can have a public name unrelated to its
         # directory. Keep callers of those names eligible for resolution.
         parts = owner.removesuffix(".py").split("/")
         for group in source.groups:
-            for item, _ in group:
+            for item, _ in _effects(group):
                 if isinstance(item, (_Registration, _FileSource)) and item.name:
                     parts.extend(item.name.split("."))
+                    module = item.name.rpartition(".")[2]
+                    if module not in registered_names:
+                        registered_names.add(module)
+                        for member in public_calls.get(module, ()):
+                            connect((module, member), (None, member))
         for module in parts:
             if module not in module_names:
                 module_names.add(module)
@@ -2023,7 +2044,7 @@ def python_references(root, files, sources, *, discover=False):
                             link((owner, name), source.arguments[value])
         for name, ref in source.forwarded.items():
             link((owner, name), ref)
-        paths = {(owner, name) for name, body in source.functions.items() if id(body) in source.path_args}
+        paths.update((owner, name) for name, body in source.functions.items() if id(body) in source.path_args)
         propagate(pending | paths, relevant)
         propagate(paths, path_inputs)
 
@@ -2409,7 +2430,7 @@ def python_references(root, files, sources, *, discover=False):
             # its frame is active. Only a new yield may start another pass.
             previous = 0
             while True:
-                position = inputs.get((_SUSPEND, step.advance.site))
+                position, _ = inputs.get((_SUSPEND, step.advance.site), (None, None))
                 if position is not None and position <= previous:
                     return
                 yield from step.body
@@ -2417,6 +2438,54 @@ def python_references(root, files, sources, *, discover=False):
                     return
                 previous = position
                 yield step.advance, None
+
+        def resume_body(calls, invocation):
+            """Track yields separately from the instruction offset for yield from."""
+            expr = invocation.site
+            key = _SUSPEND, expr
+            position, offset = inputs.get(key, (0, 0))
+            if position == -1:
+                return
+            single = invocation.phase in ("enter", "next")
+            if isinstance(expr, ast.GeneratorExp):
+                if any(isinstance(test, ast.Constant) and not test.value
+                       for item in expr.generators for test in item.ifs):
+                    inputs[key] = -1, 0
+                    return
+                outer = expr.generators[0].iter
+                if len(expr.generators) == 1 and isinstance(outer, (ast.List, ast.Tuple)):
+                    remaining = len(outer.elts) - position
+                    if single and remaining > 0:
+                        inputs[key] = position + 1, 0
+                        yield from calls
+                    else:
+                        inputs[key] = -1, 0
+                        yield from chain.from_iterable(repeat(calls, remaining))
+                    return
+            for index in range(offset, len(calls)):
+                operation, change = calls[index]
+                if isinstance(operation, _Delegate):
+                    child = _SUSPEND, operation.advance.site
+                    before = inputs.get(child)
+                    yield operation.advance, None
+                    if not single:
+                        yield from iterate(_Iteration(operation.advance, operation.body, False))
+                        continue
+                    after = inputs.get(child)
+                    if after is not None and (after[0] == -1 or after == before):
+                        continue
+                    yield from operation.body
+                    # Unknown iterables get one conservative pass. A known
+                    # child stays at this instruction until it is exhausted.
+                    inputs[key] = position + 1, index if after is not None else index + 1
+                    return
+                if operation is _SUSPEND:
+                    if single:
+                        inputs[key] = position + 1, index + 1
+                        return
+                else:
+                    yield operation, change
+            inputs[key] = -1, 0
 
         def lookup(value):
             if not isinstance(value, _Lookup):
@@ -2446,6 +2515,12 @@ def python_references(root, files, sources, *, discover=False):
                 continue
             event, change = item
             if event is _SUSPEND:
+                continue
+            if isinstance(event, _Delegate):
+                # A deferred entry starts outside an explicit next() call.
+                step = _Iteration(event.advance, event.body, False)
+                stack[-1] = (owner, body, chain(((event.advance, None),), iterate(step), pending),
+                             original, site, instance, namespace)
                 continue
             if isinstance(event, ast.GeneratorExp):
                 # Each evaluation constructs a fresh iterator, even at
@@ -2603,41 +2678,13 @@ def python_references(root, files, sources, *, discover=False):
                 if target in active:
                     continue
             calls = context.functions.get(method)
-            if calls and event.phase and event.phase != "decorate":
-                # The iterator object retains its position between calls.
-                # A contextmanager advances to yield, then finishes on exit.
-                stops = context.suspensions[method]
-                key = _SUSPEND, event.site
-                position = inputs.get(key, 0)
-                if position == -1:
-                    continue
-                expr = event.site
-                if isinstance(expr, ast.GeneratorExp) and any(
-                        isinstance(test, ast.Constant) and not test.value
-                        for item in expr.generators for test in item.ifs):
-                    inputs[key] = -1
-                    continue
-                if (isinstance(expr, ast.GeneratorExp) and len(expr.generators) == 1
-                        and isinstance(expr.generators[0].iter, (ast.List, ast.Tuple))):
-                    remaining = len(expr.generators[0].iter.elts) - position
-                    if event.phase == "next" and remaining > 0:
-                        inputs[key] = position + 1
-                    else:
-                        inputs[key] = -1
-                        calls = chain.from_iterable(repeat(calls, remaining))
-                else:
-                    start = stops[position - 1] + 1 if position else 0
-                    if event.phase in ("enter", "next") and position < len(stops):
-                        calls = calls[start:stops[position]]
-                        inputs[key] = position + 1
-                    else:
-                        calls = calls[start:]
-                        inputs[key] = -1
             if calls:
                 if directory_call:
                     # Forward the demand through helpers returning another call.
                     directory_calls.update(e.source for e, _ in calls if isinstance(e, _Transfer)
                                            and e.key is _RETURN and isinstance(e.source, ast.Call))
+                if event.phase and event.phase != "decorate":
+                    calls = resume_body(calls, event)
                 active.add(target)
                 frames[owner] = context
                 receiver = (event.site if method in context.constructors

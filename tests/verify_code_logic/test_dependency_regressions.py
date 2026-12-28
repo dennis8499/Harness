@@ -128,6 +128,15 @@ class ImportRegressions(Project):
             with self.subTest(expr=expr):
                 self.expect(start + expr, extra={"boot.py": "import sys\nsys.path.pop(0)\n"})
 
+    def test_wrapped_path_input_is_independent_of_provider_order(self):
+        for provider in ("a_provider", "z_provider"):
+            for forward in ("def go(d):provider.setup(d)\ngo('.agents/a')",
+                            "def go(d):provider.setup(d)\nvalue='.agents/a'\ngo(value)",
+                            "def go(**opts):provider.setup(**opts)\ngo(d='.agents/a')"):
+                with self.subTest(provider=provider, forward=forward):
+                    self.expect(f"import {provider} as provider\n" + forward,
+                                extra={provider + ".py": "import sys\ndef setup(d):sys.path.insert(0,d)\n"})
+
     def test_builtin_and_driver_imports_precede_local_files(self):
         for module in ("sys", "json"):
             with self.subTest(module=module):
@@ -173,6 +182,14 @@ class ImportRegressions(Project):
                     "consume()\nconsume()", 12)
         self.expect(BOTH + "from work import go\nfor x in go():sys.path.pop(0)", 12,
                     extra={"work.py": "def go():\n    yield 1\n    yield 2\n"})
+
+    def test_each_delegated_yield_suspends_before_cleanup(self):
+        inner = "def go():\n    yield 1\n    sys.path.pop(0)\n    yield 2\n    sys.path.pop(0)\n"
+        for wrapper in ("def outer():yield from go()\nit=outer()", "it=(x for x in go())", "it=go()"):
+            for advance, result in (("next(it)", 28), ("next(it)\nnext(it)", 20),
+                                    ("next(it)\nlist(it)", 12), ("list(it)", 12)):
+                with self.subTest(wrapper=wrapper, advance=advance):
+                    self.expect(BOTH + inner + wrapper + "\n" + advance, result)
 
     def test_decorator_factory_runs_once(self):
         factory = BOTH + "def deco(i):\n    sys.path.pop(i)\n    return lambda fn:fn\n"
@@ -286,3 +303,19 @@ class AnalysisCost(Project):
             report = catalog.inspect_tree(self.root)
         self.assertEqual(support_files(self.root, report), [])
         self.assertEqual(calls.call_count, 2)
+
+    def test_unrelated_module_with_the_same_function_name(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        for boot, data, ref in (
+                ("def describe(d):sys.path.insert(0,d)", "def describe(d):return len(d)", "data.describe"),
+                ("def outer():\n    def describe(d):sys.path.insert(0,d)\n    return describe",
+                 "class Obj:\n    def describe(self,d):return len(d)\nobj=Obj()", "data.obj.describe")):
+            with self.subTest(ref=ref):
+                self.put("zboot.py", "import sys\n" + boot + "\n")
+                self.put("data.py", data + "\n")
+                self.put("app.py", f"import data\ndef check(**details):return {ref}(details)\n"
+                         + "".join(f"check(job='job-{i}')\n" for i in range(32)))
+                with patch.object(catalog, "python_aliases", wraps=catalog.python_aliases) as calls:
+                    report = catalog.inspect_tree(self.root)
+                self.assertEqual(support_files(self.root, report), [])
+                self.assertEqual(calls.call_count, 3)
