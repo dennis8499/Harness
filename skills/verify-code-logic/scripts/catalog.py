@@ -2019,7 +2019,7 @@ def _class_order(root, parents):
 _DEFAULT_PATHS = _SearchList((".", "src", _STDLIB, "tests"))
 
 
-_ALL_KEYS, _ABSENT, _REDIRECTS = object(), object(), object()
+_ALL_KEYS, _ABSENT, _REDIRECTS, _PRIOR_ROOTS = object(), object(), object(), object()
 _Reads = namedtuple("_Reads", "bindings files inputs")
 
 
@@ -2064,13 +2064,25 @@ def _redirects(values):
             if isinstance(value, _Call) or isinstance(key, tuple) and key[0] in (None, _EVICTED)}
 
 
+def _prior_roots(loaded):
+    # An import made before a path edit can still lead to that directory.
+    if isinstance(loaded, _ImportView):
+        loaded.reads.add(_PRIOR_ROOTS)
+    searches = {paths for module, paths in dict.items(loaded) if isinstance(module, str)}
+    return frozenset(root for paths in searches for root in _roots(paths) if isinstance(root, Path))
+
+
 def _observed(values, keys):
     # Reading a child snapshot also records its transitive dependencies
     # on a parent view. Distinguish a missing key from a blocked import.
     if _ALL_KEYS in keys:
         return dict(values.items())
-    return {key: _redirects(values) if key is _REDIRECTS else values.get(key, _ABSENT)
-            for key in keys}
+    snapshot = {key: values.get(key, _ABSENT) for key in keys if key not in (_REDIRECTS, _PRIOR_ROOTS)}
+    if _REDIRECTS in keys:
+        snapshot[_REDIRECTS] = _redirects(values)
+    if _PRIOR_ROOTS in keys:
+        snapshot[_PRIOR_ROOTS] = _prior_roots(values)
+    return snapshot
 
 
 def _walk_imports(sources, visit, *, fixed, start):
@@ -2123,13 +2135,28 @@ def _fixed_spec(tree, source, call):
         return _file_location(call, "spec_from_file_location", source.variables, source.aliases)
 
 
+_ImportBound = namedtuple("_ImportBound", "names directories")
+
+
 def _import_names(tree, source):
     """Overestimate possible module basenames without assuming a search order."""
     names, specs = set(), {}
+    directories, known = set(), set()
+    # A literal insertion at module scope can only add this directory.
+    # A path passed around or edited inside a function needs all roots.
+    for stmt in tree.body:
+        if not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
+            continue
+        call = stmt.value
+        if (isinstance(call.func, ast.Attribute) and len(call.args) == 2
+                and python_name(call.func, source.aliases) == "sys.path.insert"):
+            directory = _location(_path_value(call.args[1], source.variables, source.aliases))
+            if directory is not None:
+                directories.add(directory)
+                known.add(call.func.value)
     # A loader supplied as a parameter, an alias or a registry entry can
     # select a file whose name occurs in a different module.
-    unknown = {"__import__", "import_module", "run_path", "run_module", "SourceFileLoader",
-               "modules", "*"}
+    unknown = {"__import__", "import_module", "run_path", "run_module", "SourceFileLoader", "*"}
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
             if node.level:
@@ -2139,8 +2166,14 @@ def _import_names(tree, source):
             names.update(node.name.split("."))
         elif isinstance(node, (ast.Attribute, ast.Name)):
             word = node.attr if isinstance(node, ast.Attribute) else node.id
-            if word in unknown:
+            if word in unknown or isinstance(node, ast.Attribute) and word == "modules":
                 return
+            if isinstance(node, ast.Attribute):
+                if word == "path" and node not in known:
+                    directories = None
+                elif word in ("abspath", "basename", "dirname", "ismount", "join", "lexists",
+                              "normcase", "normpath", "realpath") and python_name(node.value, source.aliases) == "os.path":
+                    known.add(node.value)
             if word == "spec_from_file_location":
                 if node not in specs:
                     return
@@ -2152,42 +2185,53 @@ def _import_names(tree, source):
             if location is None:
                 return
             specs[node.func] = Path(location.file).stem
-    if not names.intersection(unknown | {"spec_from_file_location"}):
-        return names
+    if not names.intersection(unknown | {"modules", "spec_from_file_location"}):
+        if specs or "path" in names:
+            directories = None
+        return _ImportBound({word.casefold() for word in names}, directories)
 
 
 def _covered_imports(candidates, bounds, referenced):
     """Check that every possible file in an ordinary import cycle is already known."""
-    by_name, checked = {}, {}
+    by_name, parents, checked = {}, {}, {}
     for file in candidates:
         path = Path(file)
         if path.suffix.lower() == ".py":
+            parents[file] = path.parent
             by_name.setdefault(path.stem.casefold(), set()).add(file)
             if path.stem.casefold() == "__init__":
                 by_name.setdefault(path.parent.name.casefold(), set()).add(file)
 
-    def covered(name):
-        version = len(bounds), len(referenced)
-        if name in checked and checked[name][0] == version:
-            return checked[name][1]
+    def covered(name, roots=None):
+        version = len(bounds), len(referenced), roots
+        key = name, roots is None
+        if key in checked and checked[key][0] == version:
+            return checked[key][1]
         pending, seen = [name], set()
         while pending:
             file = pending.pop()
             if file in seen:
                 continue
             seen.add(file)
-            names = bounds.get(file)
-            if names is None:
-                checked[name] = version, False
+            bound = bounds.get(file)
+            if bound is None or roots is not None and (
+                    bound.directories is None or not bound.directories.issubset(roots)):
+                checked[key] = version, False
                 return False
-            for word in names:
-                targets = by_name.get(word.casefold())
-                if targets:
-                    if not targets.issubset(referenced):
-                        checked[name] = version, False
+            for word in bound.names:
+                for target in by_name.get(word, ()):
+                    # Keep package children even when their parent directory
+                    # is not itself a top-level search root.
+                    parent = parents[target]
+                    if (roots is not None and parent not in roots
+                            and parent.name.casefold() not in bound.names):
+                        continue
+                    if target not in referenced:
+                        checked[key] = version, False
                         return False
-                    pending.extend(targets - seen)
-        checked[name] = version, True
+                    if target not in seen:
+                        pending.append(target)
+        checked[key] = version, True
         return True
 
     return covered
@@ -3180,11 +3224,25 @@ def python_references(root, files, sources, *, discover=False, candidates=None):
                 return file
             return _ABSENT
 
+        roots = None
+
         def complete():
             # Initializers must propagate their edits. Isolated deferred
             # bodies only contribute files. Once every possible search
             # root is covered, another import order adds nothing.
-            return covered and covered(name) and not _redirects(imported) and not _redirects(module_inputs)
+            nonlocal roots
+            if not covered:
+                return False
+            if not covered(name):
+                # An earlier caller can publish sys.path as an ordinary
+                # attribute, with no visible reference to sys in this file.
+                if module_lists:
+                    return False
+                if roots is None:
+                    roots = _prior_roots(imported).union(_roots(initial))
+                if not covered(name, roots):
+                    return False
+            return not _redirects(imported) and not _redirects(module_inputs)
 
         # The fixed-path walker already visits each file at most once.
         track = not fixed and len(source.groups) > 1

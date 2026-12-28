@@ -464,6 +464,9 @@ class AnalysisCost(Project):
         self.put(".agents/a/unused.py", "raise AssertionError()\n")
         report = self.bounded_walk(4 * count)
         self.assertEqual(support_files(self.root, report), modules)
+        self.put(".agents/elsewhere/m0.py", "raise AssertionError()\n")
+        report = self.bounded_walk(4 * count)
+        self.assertEqual(support_files(self.root, report), modules)
 
     def test_covered_imports_still_check_other_search_roots(self):
         self.put(FIRST, RATES[FIRST])
@@ -472,6 +475,31 @@ class AnalysisCost(Project):
         self.put("b.py", BOTH + "import relay\n")
         self.put("relay.py", "def work():\n    import rates\n")
         self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [FIRST, SECOND])
+
+    def test_deferred_import_retains_a_path_published_by_the_entry_point(self):
+        self.put(FIRST, RATES[FIRST])
+        self.put("cfg.py", "search=[]\n")
+        self.put("app.py", "import sys, cfg\ncfg.search=sys.path\nimport relay\n")
+        self.put("relay.py", "import cfg\ndef work():\n"
+                 "    cfg.search.insert(0,'.agents/a')\n    import rates\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [FIRST])
+
+    def test_deferred_calls_use_modules_loaded_before_removing_their_root(self):
+        self.put(SECOND, RATES[SECOND])
+        self.put(".agents/a/provider.py", "import runpy\ndef fetch(path):runpy.run_path(path)\n")
+        self.put("app.py", ADD + "import provider\nsys.path.pop(0)\nimport relay\n")
+        self.put("relay.py", "def work():\n    import provider\n    provider.fetch('.agents/b/rates.py')\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)),
+                         [".agents/a/provider.py", SECOND])
+
+    def test_deferred_package_children_and_late_path_edits_remain_visible(self):
+        self.put(SECOND, RATES[SECOND])
+        self.put(".agents/a/pkg/__init__.py", "")
+        self.put(".agents/a/pkg/select.py", BOTH)
+        self.put("app.py", ADD + "import relay\n")
+        self.put("relay.py", "def work():\n    from pkg import select\n    import rates\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)),
+                         [".agents/a/pkg/__init__.py", ".agents/a/pkg/select.py", SECOND])
 
     def test_published_name_can_reach_another_modules_loader(self):
         self.put(SECOND, RATES[SECOND])
