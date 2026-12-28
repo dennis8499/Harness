@@ -1,8 +1,8 @@
-# Verify Code Logic 2.3.3
+# Verify Code Logic 2.3.4
 
 用現行程式碼、測試斷言和已生效的規則做雙向對帳。適合剛接手缺少規格的專案，也能檢查既有測試遺漏的行為。可獨立使用，無須安裝 Harness、VS Code 擴充功能或建立開發計畫。
 
-[2.3.3 獨立安裝包](../dist/verify-code-logic-2.3.3.zip) · [SHA-256](../dist/verify-code-logic-2.3.3.sha256) · [迭代驗證與決議](../skills/verify-code-logic/references/cycle.md) · [2.3.1 修補驗證](verification-v7.0.2.md) · [2.3 原版驗收紀錄](verify-code-logic-v2.3-verification.md)
+[2.3.4 獨立安裝包](../dist/verify-code-logic-2.3.4.zip) · [SHA-256](../dist/verify-code-logic-2.3.4.sha256) · [迭代驗證與決議](../skills/verify-code-logic/references/cycle.md) · [2.3.1 修補驗證](verification-v7.0.2.md) · [2.3 原版驗收紀錄](verify-code-logic-v2.3-verification.md)
 
 ## 先對齊語言，再逐批驗證
 
@@ -13,6 +13,12 @@
 3. 同一根因合為一批，列觸發實例、獨立規則、預期、兩次乾淨副本實測與檔案影響。使用者可以核准該批修正、改規則或暫緩。核定規則不授權改程式。
 4. 先建立能重現問題的回歸測試。核准範圍內修正後，用 `cycle --targeted` 重放原反例及控制組。回報後自動 `cycle --resume` 增量重驗原全案。明說只重跑指定案例才限縮。
 5. `cycle` 的 `COMPLETED` 需要執行完整性、結構完整性、商業邏輯和測試防護都通過，原範圍非空且所有必要證據齊備。無法前進時保存缺口、解法和續跑條件。結果受版本、規則、資料域與迴圈、遞迴界限限制。
+
+## Python 相依檔與增量驗證
+
+隔離執行會依載入順序追蹤套件初始化、相對匯入、測試輔助檔，以及使用字面路徑載入的模組。例如主程式先把 `.agents/helpers` 加到搜尋路徑，再匯入 `shop.prices`，副本會保留 `shop/__init__.py` 和 `prices.py` 實際引用的相依檔。檔案仍須通過既有的路徑、大小及類型檢查。
+
+調整 `sys.path` 或使用動態載入器時，僅靠匯入名稱無法確定所有來源。執行 `full --incremental` 會把這些入口及相依的呼叫端，連同可能影響結果的 Python 來源一起核對。無關入口仍按原有指紋規則決定能否沿用。這項判斷採保守策略，可能增加重算量。靜態盤點無法展開任意執行期變數、分支或自訂匯入器。
 
 ## 引擎與舊版工作
 

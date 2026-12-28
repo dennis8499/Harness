@@ -1,0 +1,200 @@
+"""Compare the isolated driver's results and the exact inputs used to produce them."""
+
+import ast
+from unittest.mock import patch
+
+from test_full import Project
+import test_import_order as order
+import test_python_dependencies as dependencies
+import catalog
+from environment import support_files
+from python_links import PythonLinks
+
+
+FIRST = ".agents/a/rates.py"
+SECOND = ".agents/b/rates.py"
+RATES = {"rates.py": "RATE=3\n", FIRST: "RATE=5\n", SECOND: "RATE=7\n"}
+ADD = "import sys\nsys.path.insert(0, '.agents/a')\n"
+BOTH = ADD + "sys.path.insert(0, '.agents/b')\n"
+FEE = "from rates import RATE\ndef fee(n:int): return n * RATE\n"
+
+
+class ImportRegressions(Project):
+    def expect(self, code, value=20, *, extra=None, entry="app.py", include=(), tail=FEE):
+        files = {**RATES, **(extra or {}), entry: code + "\n" + tail}
+        expected = sorted([*include, *{12: [], 20: [FIRST], 28: [SECOND]}[value]])
+        self.assertEqual(order.ImportOrder.observe(self, files, "fee"), ([value], expected))
+
+    def test_module_eviction_and_reinitialization(self):
+        for remove in ("del sys.modules['rates']", "sys.modules.pop('rates', None)"):
+            with self.subTest(remove=remove):
+                self.expect("import rates, sys\n" + remove + "\n" + ADD)
+        self.expect("import rates\n" + ADD, 12)
+        self.expect(BOTH + "import boot\ndel sys.modules['boot']\nimport boot",
+                    12, extra={"boot.py": "import sys\nsys.path.pop(0)\n"})
+
+    def test_eviction_preserves_previously_bound_objects(self):
+        boot, other = ".agents/first/boot.py", ".agents/next/boot.py"
+        providers = {
+            boot: "import sys\ndef select():sys.path.insert(0,'.agents/a')\n",
+            other: "import sys\ndef select():sys.path.insert(0,'.agents/b')\n",
+        }
+        for initial, call in (("import boot as old", "old.select()"),
+                              ("from boot import select as first", "first()"),
+                              ("old=import_module('boot')", "old.select()")):
+            for remove in ("del sys.modules['boot']", "drop=sys.modules.pop\ndrop('boot')"):
+                with self.subTest(initial=initial, remove=remove):
+                    start = ("import sys\nfrom importlib import import_module\n"
+                             "sys.path.insert(0,'.agents/first')\n" + initial +
+                             "\nsys.path.insert(0,'.agents/next')\n" + remove + "\nimport boot as new\n")
+                    self.expect(start + call, extra=providers, include=(boot, other))
+                    self.expect(start + "new.select()", 28, extra=providers, include=(boot, other))
+
+    def test_runtime_guard_does_not_preload_type_only_imports(self):
+        for condition, header in (("TYPE_CHECKING", "from typing import TYPE_CHECKING"),
+                                  ("check", "from typing import TYPE_CHECKING as check"),
+                                  ("t.TYPE_CHECKING", "import typing as t"),
+                                  ("False", ""), ("__name__ == '__main__'", "")):
+            with self.subTest(condition=condition):
+                self.expect(header + "\nif " + condition + ":\n    import rates\n" + ADD)
+        self.expect("from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n    import rates\n" + ADD, 12)
+        self.expect("TYPE_CHECKING=True\nif TYPE_CHECKING:\n    import rates\n" + ADD, 12)
+
+    def test_entry_point_inherits_parent_package_initializers(self):
+        for prefix in ("", "src/"):
+            with self.subTest(prefix=prefix):
+                self.expect("import sys\nsys.path.insert(1,'.agents/a')", entry=prefix + "pkg/work.py",
+                            extra={prefix + "pkg/__init__.py": "import sys\nsys.path.insert(0,'extras')\n"})
+
+    def test_relative_class_export_is_not_a_submodule(self):
+        base = {"pkg/__init__.py": "from .config import Setup\n",
+                "pkg/config.py": "import sys\nclass Setup:\n    @staticmethod\n"
+                                 "    def configure(): sys.path.pop(0)\n"}
+        for code in ("from . import Setup\nSetup.configure()",
+                     "from .inner import one\none.Actor.configure()"):
+            with self.subTest(code=code):
+                self.expect(BOTH + "import pkg.start", extra={
+                    **base, "pkg/start.py": code + "\n", "pkg/inner/__init__.py": "",
+                    "pkg/inner/one.py": "from .. import Setup as Actor\n"})
+
+    def test_unpack_path_operations(self):
+        for expr in ("sys.path.pop(*(0,))", "pop=sys.path.pop\nargs=(0,)\npop(*args)",
+                     "args=[0]\nsys.path.pop(*args)"):
+            with self.subTest(expr=expr):
+                self.expect(BOTH + expr)
+        self.expect("import sys\nargs=(0,'.agents/a')\nsys.path.insert(*args)")
+
+    def test_keyword_expansion_reaches_standard_loaders(self):
+        for expr in ("import_module(**{'name':'boot'})", "run_path(**{'path_name':'boot.py'})",
+                     "def go(*args,**kw):return import_module(*args,**kw)\ngo(name='boot')",
+                     "import cfg\ncfg.go(**{'name':'boot'})"):
+            with self.subTest(expr=expr):
+                self.expect(BOTH + "from runpy import run_path\nfrom importlib import import_module\n" + expr,
+                            extra={"boot.py": "import sys\nsys.path.pop(0)\n",
+                                   "cfg.py": "from importlib import import_module\n"
+                                             "def go(*args,**kw):return import_module(*args,**kw)\n"})
+
+    def test_literal_module_names_at_call_time(self):
+        start = BOTH + "from importlib import import_module as load\n"
+        for expr in ("name='boot'\nload(name)\nname='other'",
+                     "def go(name):return load(name)\ngo('boot')"):
+            with self.subTest(expr=expr):
+                self.expect(start + expr, extra={"boot.py": "import sys\nsys.path.pop(0)\n"})
+
+    def test_builtin_and_driver_imports_precede_local_files(self):
+        for module in ("sys", "json"):
+            with self.subTest(module=module):
+                self.expect(ADD + "import " + module,
+                            extra={f".agents/a/{module}.py": "import sys\nsys.path.pop(0)\n"})
+
+    def test_context_enters_before_body_and_exits_after_it(self):
+        manager = ("import sys\nclass activate:\n"
+                   "    def __enter__(self):sys.path.insert(0,'.agents/a')\n"
+                   "    def __exit__(self,*args):sys.path.pop(0)\n")
+        self.expect(manager + "with activate():\n    from rates import RATE", tail=order.FEE)
+        self.expect(manager + "with activate():\n    pass", 12)
+
+    def test_generators_defer_edits_and_suspend_at_yield(self):
+        self.expect(ADD + "def go():\n    sys.path.pop(0)\n    yield 1\nitem=go()")
+        self.expect(ADD + "item=(sys.path.pop(0) for i in [1])")
+        self.expect(BOTH + "def go():\n    sys.path.pop(0)\n    yield 1\n    sys.path.pop(0)\nnext(go())")
+        context = ("import sys\nfrom contextlib import contextmanager\n@contextmanager\ndef activate():\n"
+                   "    sys.path.insert(0,'.agents/a')\n    try:\n        yield\n"
+                   "    finally:\n        sys.path.pop(0)\n")
+        self.expect(context + "with activate():\n    from rates import RATE", tail=order.FEE)
+        self.expect(context + "with activate():\n    pass", 12)
+
+    def test_decorator_factory_runs_once(self):
+        factory = BOTH + "def deco(i):\n    sys.path.pop(i)\n    return lambda fn:fn\n"
+        for target in ("def f(): pass", "class C: pass"):
+            with self.subTest(target=target):
+                self.expect(factory + "@deco(0)\n" + target)
+
+    def test_remove_matches_the_original_search_string(self):
+        self.expect(BOTH + "sys.path.insert(0,'.agents/a/')\nsys.path.remove('.agents/a')")
+        self.expect(BOTH + "sys.path.insert(0,'.agents/a/')\nsys.path.remove('.agents/a/')", 28)
+
+
+class IncrementalRegressions(Project):
+    def verify_change(self, header, file):
+        self.put("app.py", header + "\n" + order.FEE)
+        self.put(file, "RATE=3\n")
+        self.put("other.py", "def untouched(n:int): return n + 2\n")
+        self.put("verify-logic.json", dict(rules=[
+            dict(text="triple", target="app.py::fee", expect="n*3"),
+            dict(text="add two", target="other.py::untouched", expect="n+2")]))
+        self.cli()
+        self.assertEqual(dependencies.Dependencies.sample(self), 9)
+        self.put(file, "RATE=5\n")
+        result = self.cli("full", "--incremental")
+        self.assertEqual(dependencies.Dependencies.sample(self), 15)
+        self.assertEqual(result["state"], "CONFIRMED")
+        self.assertEqual(result["reused"], 1)
+        self.assertEqual(self.cli()["state"], result["state"])
+        self.assertEqual(dependencies.Dependencies.sample(self), 15)
+
+    def test_unshadowed_builtin_import_as_a_default(self):
+        self.verify_change("def load(import_module=__import__):return import_module('rates')\n"
+                           "RATE=load().RATE", "rates.py")
+
+    def test_starred_insert_rechecks_samples(self):
+        self.verify_change("import sys\nsys.path.insert(*(0,'lib'))\nfrom rates import RATE", "lib/rates.py")
+
+
+class AnalysisCost(Project):
+    @classmethod
+    def setUpClass(cls):
+        cls.z = None
+
+    def test_unrelated_edit_does_not_rewalk_static_chains(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        self.put("separate.py", "import sys\nsys.path.insert(0,'extras')\n")
+        count = 40
+        for i in range(count):
+            self.put(f"m{i:02}.py", (f"import m{i+1:02}\n" if i+1 < count else "") + "def f():return 1\n")
+        walk = catalog._walk_imports
+        visits = []
+
+        def measure(sources, visit, **kwargs):
+            def record(file, *args):
+                visits.append(file)
+                return visit(file, *args)
+            return walk(sources, record, **kwargs)
+
+        with patch.object(catalog, "_walk_imports", measure):
+            report = catalog.inspect_tree(self.root)
+        self.assertEqual(len(report["files"]), count + 1)
+        self.assertLessEqual(len(visits), 2 * (count + 1))
+
+    def test_ordinary_os_path_needs_no_module_variants(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        src = ("import os\ndef report():return os.path.basename(label)\n"
+               + "".join(f"label='Job {i}'\n" for i in range(40)))
+        self.put("app.py", src)
+        with patch.object(catalog, "python_aliases", wraps=catalog.python_aliases) as calls:
+            report = catalog.inspect_tree(self.root)
+        self.assertEqual(support_files(self.root, report), [])
+        self.assertLessEqual(calls.call_count, 2)
+        links = PythonLinks(["app.py", "other.py"])
+        links.scan("app.py", ast.parse(src))
+        self.assertEqual(links.dependencies("app.py"), [])

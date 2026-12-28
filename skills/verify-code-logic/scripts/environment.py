@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import json
 import re
 import subprocess
@@ -10,7 +9,7 @@ import tomllib
 import uuid
 from pathlib import Path
 
-from catalog import local, read, require, save, signature
+from catalog import local, python_references, read, require, save, signature
 from executor import IMAGES
 from frontends import EXT, tool
 from setup_env import HOME
@@ -104,55 +103,14 @@ def requirements(root, index):
 
 
 def support_files(root, index):
-    used = {p for p, i in index["files"].items() if i["role"] == "support" and p.endswith(".py")}
-    tests = {p for p, i in index["files"].items() if i["role"] == "test" and p.endswith(".py")}
-    if not tests:
-        return sorted(used)
-    pending = [p for p, i in index["files"].items() if i["role"] == "product" and p.endswith(".py")]
-    pending.extend(used)
-
-    def include(name):
-        # Loading a package also executes its initializers. Only stage files
-        # in the reviewed index, and follow each imported helper once.
-        path = name.replace(".", "/")
-        if path + ".py" not in tests and path + "/__init__.py" not in tests:
-            return
-        parts = name.split(".")
-        files = [path + ".py"]
-        files.extend("/".join(parts[:i]) + "/__init__.py" for i in range(1, len(parts) + 1))
-        for file in files:
+    files = index["files"]
+    used = {p for p, i in files.items() if i["role"] == "support" and p.endswith(".py")}
+    tests = {p for p, i in files.items() if i["role"] == "test" and p.endswith(".py")}
+    if tests:
+        sources = [p for p, i in files.items() if i["role"] in ("product", "support") and p.endswith(".py")]
+        for file in python_references(root, files, sources):
             if file in tests and file not in used:
                 used.add(file)
-                pending.append(file)
-
-    while pending:
-        path = pending.pop()
-        src = local(root, path).read_text("utf-8-sig")
-        if "tests" not in src and path not in used and "/" not in path:
-            continue
-        try:
-            tree = ast.parse(src)
-        except SyntaxError:
-            continue
-        via_path = "tests" in src or path.startswith("tests/")
-        for n in ast.walk(tree):
-            if isinstance(n, ast.ImportFrom):
-                package = path.split("/")[:-1]
-                if n.level > len(package):
-                    continue
-                base = package[:len(package) + 1 - n.level] if n.level else []
-                prefix = ".".join(filter(None, (*base, n.module)))
-                modules = [prefix, *(prefix + "." + x.name for x in n.names if x.name != "*")]
-            elif isinstance(n, ast.Import):
-                modules = [x.name for x in n.names]
-            else:
-                continue
-            for mod in modules:
-                include(mod)
-                if path.startswith("src/") and not mod.startswith("src."):
-                    include("src." + mod)
-                if via_path and not mod.startswith("tests.") and mod != "tests":
-                    include("tests." + mod)
     return sorted(used)
 
 
