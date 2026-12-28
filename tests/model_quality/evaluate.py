@@ -108,10 +108,12 @@ def score(out):
         offsets[key] += len(good)
         pairs = [tuple(project_value(key, run[i]) for run in receipt["runs"])
                  for i in range(start, start+len(good))]
+        # A reply can lack a verdict and still have valid replay probes.
+        verdict = a.get("verdict")
         if good:
-            result = grade(key, dict(probes=good, verdict=a["verdict"]), pairs, judgement["correct"])
+            result = grade(key, dict(probes=good, verdict=verdict), pairs, judgement["correct"])
         else:
-            result = dict(verdict=a.get("verdict"), root=judgement["correct"], hit=False, outcomes=[], control=False)
+            result = dict(verdict=verdict, root=judgement["correct"], hit=False, outcomes=[], control=False)
         row = {k: item.get(k) for k in ("id", "model", "repeat", "key", "status", "seconds", "usage")}
         row.update(result, target=GOLD[key], reason=a.get("reason", ""), note=judgement["note"],
                    exclusions=rejected, strict=result["hit"] and item["status"] == "OK",

@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark import collect, run, schedule
-from evaluate import report, sessions, summary
-from fixtures import GOLD, MODELS, ROOT, candidates, packet, read, save
+from evaluate import reason_key, report, sessions, summary
+from fixtures import GOLD, MODELS, ROOT, candidates, digest, packet, read, save
 from render import render
 from replay import answers, select
 from rubric import compare, expected, grade, valid_input
@@ -104,6 +104,38 @@ class Trials(unittest.TestCase):
             self.assertEqual(overall["detection"], [12, 14])
         with self.assertRaises(ValueError):
             summary(actual["rows"][:1])
+
+    def test_missing_verdict_keeps_replay_without_a_hit(self):
+        folder = ROOT/"docs/model-quality-v7.0"
+        rows = read(folder/"results.json")["rows"]
+        original = next(row for row in rows if row["strict"] and row["control"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/"copy"
+            shutil.copytree(folder, out)
+            run = out/"runs"/f"{original['id']}.json"
+            item = read(run)
+            old_reason_key = reason_key(item)
+            answer = item.pop("answer")
+            del answer["verdict"]
+            item.update(status="INVALID", response=json.dumps(answer))
+            save(run, item)
+
+            # The review and replay receipts must refer to this answer.
+            review_path = out/"review.json"
+            review = read(review_path)
+            review[reason_key(item)] = review.pop(old_reason_key)
+            save(review_path, review)
+            replay_path = out/"replay"/f"{item['key']}.json"
+            replay = read(replay_path)
+            replay["slots"][item["id"]]["source"] = digest(item)
+            save(replay_path, replay)
+
+            expected_rows = [
+                dict(row, status="INVALID", verdict=None, hit=False, strict=False)
+                if row["id"] == item["id"] else row
+                for row in rows
+            ]
+            self.assertEqual(report(out)["rows"], expected_rows)
 
     def test_replay_accepts_the_original_sealed_prompts(self):
         import replay
