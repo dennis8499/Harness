@@ -529,6 +529,10 @@ def python_aliases(tree, values=None, assignments=None, *, earlier=None, argumen
         owner = defaults.get(site)
         state = states[owner] if owner else snapshots[site][1]
         view = ChainMap(state, literals) if state else literals
+        if (values is not None and isinstance(site, ast.Call) and site.args
+                and python_name(site.func, aliases) == "sys.modules.update"):
+            # A stored mapping may have been edited since its assignment.
+            values[site.args[0]] = _mapping(_mapping_values(site.args[0], view))
         for expr in python_arguments(aliases.expanded.get(site, site)):
             if owner and expr in aliases.indexed:
                 aliases.expanded.setdefault(site, site)

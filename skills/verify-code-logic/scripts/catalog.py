@@ -144,7 +144,21 @@ def assertion_lines(path, text):
             if not line.lstrip().startswith(("#", "//", "*", "import ", "using ")) and ASSERT.search(line)]
 
 
-def _relative_path(node, variables=None):
+_PathObject = namedtuple("_PathObject", "path")
+
+
+def _path_object(node, aliases):
+    literal = aliases.constants.get(node, node)
+    if isinstance(literal, ast.Constant):
+        return isinstance(literal.value, _PathObject)
+    if isinstance(node, ast.Call):
+        return (python_name(node.func, aliases) in ("Path", "pathlib.Path")
+                or isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute", "joinpath"))
+    return (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
+            or isinstance(node, ast.Attribute) and node.attr == "parent")
+
+
+def _relative_path(node, variables=None, aliases=None):
     """Read a literal project-relative path from a sys.path expression."""
     variables = variables or {}
     if node in variables:
@@ -152,20 +166,26 @@ def _relative_path(node, variables=None):
     if isinstance(node, ast.Name):
         return variables.get(node.id)
     if isinstance(node, ast.Attribute) and node.attr == "parent":
-        path = _relative_path(node.value, variables)
+        path = _relative_path(node.value, variables, aliases)
         return path.parent if path is not None else None
     if isinstance(node, ast.Call):
-        if isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute") and not node.args:
-            return _relative_path(node.func.value, variables)
-        if isinstance(node.func, ast.Name) and node.func.id == "str" and len(node.args) == 1:
-            return _relative_path(node.args[0], variables)
-        if isinstance(node.func, ast.Name) and node.func.id == "Path" and len(node.args) == 1:
-            return _relative_path(node.args[0], variables)
+        if (isinstance(node.func, ast.Attribute) and not node.args
+                and node.func.attr in ("resolve", "absolute", "as_posix", "__fspath__")):
+            return _relative_path(node.func.value, variables, aliases)
+        function = python_name(node.func, aliases or {})
+        if function in ("str", "os.fspath") and len(node.args) == 1:
+            return _relative_path(node.args[0], variables, aliases)
+        if function in ("Path", "pathlib.Path", "os.path.join") and node.args:
+            parts = [_relative_path(arg, variables, aliases) for arg in node.args]
+            if all(part is not None for part in parts):
+                return Path(*parts)
         if isinstance(node.func, ast.Attribute) and node.func.attr == "joinpath":
-            base = _relative_path(node.func.value, variables)
-            parts = [_relative_path(arg, variables) for arg in node.args]
+            base = _relative_path(node.func.value, variables, aliases)
+            parts = [_relative_path(arg, variables, aliases) for arg in node.args]
             if all(part is not None for part in parts):
                 return (base or Path()).joinpath(*parts)
+    if isinstance(node, ast.Constant) and isinstance(node.value, _PathObject):
+        return node.value.path
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         raw = node.value.replace("\\", "/")
         path = Path(raw)
@@ -175,7 +195,7 @@ def _relative_path(node, variables=None):
             and all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in (node.left, node.right))):
         return _relative_path(ast.Constant(value=node.left.value + node.right.value))
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
-        left, right = _relative_path(node.left, variables), _relative_path(node.right, variables)
+        left, right = _relative_path(node.left, variables, aliases), _relative_path(node.right, variables, aliases)
         if right is not None:
             return (left or Path()) / right
         return left
@@ -185,25 +205,42 @@ def _relative_path(node, variables=None):
 def _path_variables(paths, values, aliases):
     """Resolve a path where it is read, before a later assignment can mask it."""
     for node, constant in aliases.constants.items():
-        if isinstance(constant.value, str):
+        if isinstance(constant.value, (str, _PathObject)):
             paths[node] = _relative_path(constant)
     # RHS reads precede their uses in the statement-ordered binding table.
     for node, value in values.items():
         if ((isinstance(node, ast.Name) or node in aliases.indexed)
                 and isinstance(value, (ast.Name, ast.Call, ast.Attribute, ast.BinOp))):
-            paths[node] = _relative_path(value, paths)
+            paths[node] = _relative_path(value, paths, aliases)
+            if paths[node] is not None and _path_object(value, aliases):
+                aliases.constants[node] = ast.Constant(_PathObject(paths[node]))
 
 
 # The driver places the project and src before the interpreter's libraries,
 # then adds tests. An appended helper cannot mask a standard library module.
 _STDLIB = object()
 _EVICTED = object()
-# native/driver.py imports these before putting the project on sys.path.
-# Other standard library names can still be shadowed by a prepended root.
-_DRIVER_IMPORTS = frozenset(
-    "contextlib asyncio builtins dataclasses datetime enum functools importlib inspect "
-    "json os runpy signal shutil sys tempfile types pathlib".split()
-)
+# The isolated native/driver.py startup imports these modules directly or
+# transitively before it prepends the project. Do not consult the coordinator's
+# sys.modules, which also contains the verifier and its dependencies.
+_DRIVER_IMPORTS = frozenset("""
+    abc ast asyncio base64 bisect bz2 codecs collections concurrent contextlib contextvars
+    copy copyreg dataclasses datetime dis encodings enum fnmatch functools genericpath heapq
+    importlib inspect io json keyword linecache locale logging lzma ntpath opcode operator os
+    pathlib posixpath random re reprlib runpy select selectors shutil signal site socket ssl
+    stat string struct subprocess tempfile textwrap threading token tokenize traceback types
+    warnings weakref zipimport math zlib binascii
+""".split())
+if sys.version_info < (3, 14):
+    _DRIVER_IMPORTS |= {"typing"}
+    if sys.platform.startswith("linux"):
+        _DRIVER_IMPORTS |= {"array"}
+else:
+    _DRIVER_IMPORTS |= {"annotationlib", "codeop", "compression"}
+if sys.version_info < (3, 13):
+    _DRIVER_IMPORTS |= {"ipaddress", "urllib"}
+else:
+    _DRIVER_IMPORTS |= {"glob"}
 
 
 class _SearchList(tuple):
@@ -221,7 +258,8 @@ def _search_string(path, literal):
 
 
 def _roots(paths):
-    return tuple(Path(p.replace("\\", "/")) if isinstance(p, str) else p for p in paths)
+    return tuple(Path(p.replace("\\", "/")) if isinstance(p, str) else p for p in paths
+                 if not isinstance(p, _PathObject))
 
 
 def _search_paths(directory, current, change, source, saved, imported):
@@ -310,8 +348,13 @@ def _search_paths(directory, current, change, source, saved, imported):
         else:
             literal = source.aliases.constants.get(node, node)
             path = (Path() if isinstance(literal, ast.Constant) and literal.value == ""
-                    else _relative_path(node, source.variables))
-            yield _search_string(directory(path), literal)
+                    else _relative_path(node, source.variables, source.aliases))
+            if _path_object(node, source.aliases):
+                # Import machinery skips non-strings, but list.pop/remove
+                # still see those entries at their original positions.
+                yield _PathObject(path)
+            else:
+                yield _search_string(directory(path), literal)
 
     try:
         if method in ("save", "assign"):
@@ -434,6 +477,12 @@ def _dotted_import(node, loader, aliases):
         items = aliases.argument(node, 3, "fromlist")
         if isinstance(items, (ast.List, ast.Tuple)):
             names = [s.value for s in items.elts if isinstance(s, ast.Constant) and isinstance(s.value, str)]
+        level = aliases.argument(node, 4, "level")
+        if isinstance(level, ast.Constant) and isinstance(level.value, int) and level.value > 0:
+            # Never allocate an unbounded prefix from an integer in source.
+            if level.value > 1024:
+                return None
+            return level.value, name, names
     if loader == "import_module" and name.startswith("."):
         package = aliases.argument(node, 1, "package")
         level = len(name) - len(name.lstrip("."))
@@ -516,7 +565,7 @@ def _resolver(available, exports):
         loader = python_loader(node, aliases)
         if loader == "run_path":
             argument = aliases.argument(node, 0, "path_name")
-            file = _relative_path(argument, variables)
+            file = _relative_path(argument, variables, aliases)
             if file is not None:
                 if not available(file.as_posix()):
                     yield (file / "__main__.py").as_posix(), _search_string(file, argument), None
@@ -528,6 +577,7 @@ def _resolver(available, exports):
         if not info:
             return
         level, module, names = info
+        binding = node.names[0] if isinstance(node, ast.Import) else node
         if level:
             # Resolve the qualified name against the same cached package
             # as an absolute import, even for a file loaded from elsewhere.
@@ -538,6 +588,8 @@ def _resolver(available, exports):
         registered = _registered_package(module, loaded) if not level else None
         if registered:
             parent, root = registered
+            if parent == module:
+                loaded[binding, module] = loaded[None, module]
             prefix, paths = parent + ".", (root,)
             module = module[len(prefix):]
         elif level:
@@ -558,6 +610,7 @@ def _resolver(available, exports):
             # Registered modules take precedence over a different file
             # of the same name. Reading them does not rerun their body.
             if (None, module) in loaded and loader != "run_module":
+                loaded[binding, module] = loaded[None, module]
                 return
             top = module.partition(".")[0]
             if top in sys.builtin_module_names or top in _DRIVER_IMPORTS and (_EVICTED, top) not in loaded:
@@ -576,6 +629,7 @@ def _resolver(available, exports):
             if item != "*" and item not in bound:
                 name = ".".join(filter(None, (module, item)))
                 if (None, prefix + name) in loaded:
+                    loaded[binding, prefix + name] = loaded[None, prefix + name]
                     continue
                 if level:
                     roots = loaded.setdefault((source, "." * level + name), paths)
@@ -672,7 +726,7 @@ def _loaded_module(expr, aliases, loader=None):
             level, module, names = info
             if loader == "__import__" and not names:
                 module = module.partition(".")[0]
-            if module:
+            if module or level:
                 return _Call("." * level + module, "", binding=expr)
 
 
@@ -974,12 +1028,12 @@ class _FileSource:
 
 _FILE_METHODS = ("exec_module", "load_module", "get_source", "get_code")
 _FileUse = namedtuple("_FileUse", "method via_loader", defaults=(False,))
-_Registration = namedtuple("_Registration", "name file")
+_Registration = namedtuple("_Registration", "name file preserve", defaults=(False,))
 
 
 def _file_location(call, loader, variables, aliases, method="", module=False):
     key = "location" if loader == "spec_from_file_location" else "path"
-    path = _relative_path(aliases.argument(call, 1, key), variables)
+    path = _relative_path(aliases.argument(call, 1, key), variables, aliases)
     if path is not None:
         label = aliases.argument(call, 0, "name" if loader == "spec_from_file_location" else "fullname")
         name = label.value if isinstance(label, ast.Constant) and isinstance(label.value, str) else ""
@@ -1227,9 +1281,9 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             if ref and ref.module and ref.function:
                 return ref
 
-    def registration(key, value=None):
-        # Follow explicit publication of a file-backed module, independent
-        # of the point at which the module's own code actually executes.
+    def registration(key, value=None, *, preserve=False):
+        # Resolve normal imports in the active frame. File-backed modules
+        # can be published before their own code actually executes.
         if events is not groups[0] and isinstance(key, ast.Name):
             path_args.add(id(events))
         label = aliases.constants.get(key, key)
@@ -1245,7 +1299,10 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                 return _Registration(name, None)
             location = _file_source(value, aliases, values, variables)
             if location and location.module:
-                return _Registration(name, location.file)
+                return _Registration(name, location.file, preserve)
+            ref = _loaded_module(value, aliases) or call_target(value, scope)
+            if ref and ref.module and not ref.instance:
+                return _Registration(name, ref, preserve)
 
     def file_action(call, scope):
         # A getter reads the file. Only a later exec of that returned
@@ -1728,13 +1785,29 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                         nodes.append(((update, None), events, scope))
         if isinstance(node, ast.Call):
             obj, method = aliases.method(node.func)
-            if method == "pop" and python_name(obj, aliases) == "sys.modules":
-                if update := registration(aliases.argument(node, 0, "key")):
-                    nodes.append(((update, None), events, scope))
+            if method in ("pop", "setdefault", "update") and python_name(obj, aliases) == "sys.modules":
+                if method == "pop":
+                    if update := registration(aliases.argument(node, 0, "key")):
+                        nodes.append(((update, None), events, scope))
+                elif method == "setdefault":
+                    default = aliases.argument(node, 1, "default")
+                    if default is not None and (update := registration(
+                            aliases.argument(node, 0, "key"), default, preserve=True)):
+                        nodes.append(((update, None), events, scope))
+                else:
+                    call = aliases.expanded.get(node, node)
+                    pairs = []
+                    if call.args:
+                        mapping = values.get(call.args[0], call.args[0])
+                        if isinstance(mapping, ast.Dict):
+                            pairs.extend(zip(mapping.keys, mapping.values))
+                    pairs.extend((ast.Constant(kw.arg), kw.value) for kw in call.keywords if kw.arg)
+                    for key, value in reversed(pairs):
+                        if update := registration(key, value):
+                            nodes.append(((update, None), events, scope))
         if node in assignments:
             for target, value in reversed(assignments[node]):
-                if (file_inputs and isinstance(target, ast.Subscript)
-                        and python_name(target.value, aliases) == "sys.modules"):
+                if isinstance(target, ast.Subscript) and python_name(target.value, aliases) == "sys.modules":
                     if update := registration(target.slice, value):
                         nodes.append(((update, None), events, scope))
                 key = class_fields.get(target) or field(target, scope)
@@ -2079,7 +2152,7 @@ def python_references(root, files, sources, *, discover=False):
                             arg = _symbol(key)
                             if isinstance(ref, ast.Constant):
                                 bindings[arg] = ref
-                                if isinstance(ref.value, str):
+                                if isinstance(ref.value, (str, _PathObject)):
                                     paths[arg] = _relative_path(ref)
                             elif ref.module == "sys" or forwarded_loader(ref.module + "." + ref.function):
                                 if ref.module == "sys" and ref.function.startswith("path."):
@@ -2382,12 +2455,13 @@ def python_references(root, files, sources, *, discover=False):
                     contents = saved[part]
                     if len(contents) == 1 and isinstance(contents[0], str):
                         value = ast.Constant(contents[0])
-                if isinstance(value, ast.Constant) and isinstance(value.value, (str, int)):
+                if isinstance(value, ast.Constant) and isinstance(value.value, (str, int, _PathObject)):
                     constants[key] = value
                 elif uses_path:
-                    path = _relative_path(value, where.variables)
+                    path = _relative_path(value, where.variables, where.aliases)
                     if path is not None:
-                        constants[key] = ast.Constant(path.as_posix())
+                        constants[key] = ast.Constant(_PathObject(path) if _path_object(value, where.aliases)
+                                                      else path.as_posix())
         if not known and not (uses_path and constants):
             return source
         # A forwarding function only needs literal values at its argument
@@ -2419,7 +2493,7 @@ def python_references(root, files, sources, *, discover=False):
         aliases = bound.aliases.with_constants(node.args, constants)
         paths = bound.variables.copy()
         for name, value in constants.items():
-            if isinstance(value.value, str):
+            if isinstance(value.value, (str, _PathObject)):
                 paths[name] = _relative_path(value)
         return bound._replace(aliases=aliases, variables=paths,
                               bound={**source.bound, node: {**known, **constants}})
@@ -2845,17 +2919,31 @@ def python_references(root, files, sources, *, discover=False):
             for context, node, change, origin in invoked(name, events, loaded, seen, saved, inputs, entry):
                 owner = context.name
                 if isinstance(node, _Registration):
+                    if node.preserve and ((None, node.name) in loaded
+                                          or any(node.name in labels for labels in seen.values())
+                                          or node.name in sys.builtin_module_names
+                                          or node.name in _DRIVER_IMPORTS and (_EVICTED, node.name) not in loaded):
+                        continue
+                    published = node.file
+                    if isinstance(published, _Call):
+                        label = published.module
+                        if published.function:
+                            label += ("" if label.endswith(".") else ".") + published.function
+                        label = _import_name(owner, origin, label)
+                        published = imported_file(label, loaded, seen, owner, published.binding)
+                        if not published:
+                            continue
                     # Invalidate just this name. Existing variables still
                     # refer to the object captured by their import statement.
                     loaded.pop(node.name, None)
                     for file, labels in seen.items():
                         if node.name in labels:
                             seen[file] = tuple(label for label in labels if label != node.name)
-                    if node.file is None:
+                    if published is None:
                         loaded.pop((None, node.name), None)
                         loaded[_EVICTED, node.name] = True
                     else:
-                        loaded[None, node.name] = node.file
+                        loaded[None, node.name] = published
                     continue
                 if isinstance(node, _Transfer):
                     node = transfer(node, change)

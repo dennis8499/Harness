@@ -138,10 +138,54 @@ class ImportRegressions(Project):
                                 extra={provider + ".py": "import sys\ndef setup(d):sys.path.insert(0,d)\n"})
 
     def test_builtin_and_driver_imports_precede_local_files(self):
-        for module in ("sys", "json"):
+        for module in ("sys", "json", "re", "ast", "collections", "logging", "copy"):
             with self.subTest(module=module):
                 self.expect(ADD + "import " + module,
                             extra={f".agents/a/{module}.py": "import sys\nsys.path.pop(0)\n"})
+
+    def test_imports_honor_the_registry_for_normal_modules(self):
+        for publish in ("sys.modules['boot']=cfg", "store=sys.modules\nstore['boot']=cfg",
+                        "sys.modules.setdefault('boot',cfg)", "sys.modules.update(boot=cfg)",
+                        "sys.modules.update({'boot':cfg})", "d={'boot':cfg}\nsys.modules.update(d)",
+                        "d={'boot':None}\nd['boot']=cfg\nsys.modules.update(d)",
+                        "from sys import modules\nmodules['boot']=cfg"):
+            with self.subTest(publish=publish):
+                self.expect(BOTH + "import cfg\n" + publish + "\nimport boot\nboot.select()",
+                            extra={"cfg.py": "import sys\ndef select():sys.path.pop(0)\n",
+                                   ".agents/b/boot.py": "def select(): pass\n"})
+        self.expect(BOTH + "import boot as first, cfg\nsys.modules.setdefault('boot',cfg)\nimport boot\nboot.select()",
+                    extra={"boot.py": "import sys\ndef select():sys.path.pop(0)\n",
+                           "cfg.py": "def select(): pass\n"})
+        for provider in ("cfg.py", "cfg/__init__.py"):
+            with self.subTest(provider=provider):
+                self.expect(BOTH + "import cfg\nsys.modules['boot']=cfg\nimport boot as saved\n"
+                            "del sys.modules['boot']\nimport boot\nsaved.select()",
+                            extra={provider: "import sys\ndef select():sys.path.pop(0)\n",
+                                   "boot.py": "def select(): pass\n"})
+
+    def test_relative_builtin_import_uses_the_calling_package(self):
+        for call in ("__import__('boot',globals(),locals(),[],1)",
+                     "__import__('boot',globals(),locals(),fromlist=['value'],level=1)",
+                     "__import__('',globals(),locals(),fromlist=('boot',),level=1)"):
+            with self.subTest(call=call):
+                self.expect(BOTH + "import pkg.worker", extra={
+                    "pkg/__init__.py": "", "pkg/worker.py": call + "\n",
+                    "pkg/boot.py": "import sys\nsys.path.pop(0)\nvalue=3\n",
+                    "boot.py": "pass\n"})
+
+    def test_search_list_distinguishes_paths_from_converted_strings(self):
+        start = ADD + "from pathlib import Path\nimport os\n"
+        for expr in ("Path('.agents/b')", "str(Path('.agents/b'))", "Path('.agents/b').as_posix()",
+                     "os.fspath(Path('.agents/b'))", "os.path.join('.agents','b')"):
+            for via in (False, True):
+                with self.subTest(expr=expr, variable=via):
+                    code = "d=" + expr + "\nsys.path.insert(0,d)" if via else "sys.path.insert(0," + expr + ")"
+                    self.expect(start + code, 20 if expr == "Path('.agents/b')" else 28)
+        for expr in ("Path('.agents')/'b'", "Path('.agents/b').resolve()", "Path('.agents').joinpath('b')"):
+            with self.subTest(forward=expr):
+                self.expect(start + f"def choose(d):sys.path.insert(0,d)\nchoose({expr})")
+        self.expect(start + "def choose(d):sys.path.insert(0,str(d))\nchoose(Path('.agents/b'))", 28)
+        self.expect(start + "sys.path.insert(0,Path('.agents/b'))\nsys.path.pop(0)")
 
     def test_context_enters_before_body_and_exits_after_it(self):
         manager = ("import sys\nclass activate:\n"
