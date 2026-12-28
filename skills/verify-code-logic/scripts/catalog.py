@@ -2162,7 +2162,9 @@ def python_references(root, files, sources, *, discover=False):
                 if isinstance(event.source, _Call):
                     event = event.source
                     if event.module and "." in event.function:
-                        connect(key, (None, event.function.partition(".")[0]))
+                        # Reading a factory result (e.g. subprocess.run(...).stdout)
+                        # depends on that module's factory, not every local run().
+                        link(key, event._replace(function=event.function.partition(".")[0], instance=False))
                 elif isinstance(event.source, _Field):
                     member = event.source.name
                     if member in live_fields:

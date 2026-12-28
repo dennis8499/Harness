@@ -525,3 +525,14 @@ class AnalysisCost(Project):
                     report = catalog.inspect_tree(self.root)
                 self.assertEqual(support_files(self.root, report), [])
                 self.assertEqual(calls.call_count, 3)
+
+    def test_returned_attribute_keeps_its_factory_module(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        self.put("side.py", "import sys\ndef run(d):sys.path.insert(0,d)\n")
+        self.put("app.py", "import subprocess\ndef output(*args):\n"
+                 "    result=subprocess.run(['git', *args])\n    return result.stdout\n"
+                 + "".join(f"output('job-{i}')\n" for i in range(24)))
+        with patch.object(catalog, "python_aliases", wraps=catalog.python_aliases) as calls:
+            report = catalog.inspect_tree(self.root)
+        self.assertEqual(support_files(self.root, report), [])
+        self.assertEqual(calls.call_count, 2)
