@@ -144,76 +144,136 @@ def assertion_lines(path, text):
             if not line.lstrip().startswith(("#", "//", "*", "import ", "using ")) and ASSERT.search(line)]
 
 
-_PathObject = namedtuple("_PathObject", "path")
+_PathObject = namedtuple("_PathObject", "path rooted", defaults=(False,))
+_Rooted = namedtuple("_Rooted", "text")
 
 
-def _path_object(node, aliases):
-    literal = aliases.constants.get(node, node)
-    if isinstance(literal, ast.Constant):
-        return isinstance(literal.value, _PathObject)
-    if isinstance(node, ast.Call):
-        return (python_name(node.func, aliases) in ("Path", "pathlib.Path")
-                or isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute", "joinpath"))
-    return (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
-            or isinstance(node, ast.Attribute) and node.attr == "parent")
+def _location(value):
+    """Only validated project-relative names can reach the file resolver."""
+    if isinstance(value, _PathObject):
+        return value.path
+    if isinstance(value, _Rooted):
+        value = value.text
+    if isinstance(value, str):
+        path = Path(value)
+        if not path.anchor and ".." not in path.parts:
+            return path
 
 
-def _relative_path(node, variables=None, aliases=None):
-    """Read a literal project-relative path from a sys.path expression."""
-    variables = variables or {}
+def _path_text(value):
+    if isinstance(value, _PathObject):
+        return str(value.path)
+    return value.text if isinstance(value, _Rooted) else value
+
+
+def _rooted(value):
+    return isinstance(value, _Rooted) or isinstance(value, _PathObject) and value.rooted
+
+
+def _join_path(parts, *, as_object=True):
+    # Keep the spelling for os.path.join, including empty trailing parts.
+    # An absolute path inside a disposable copy is anchored symbolically.
+    rooted, names = False, []
+    for part in parts:
+        if _location(part) is None:
+            return
+        if _rooted(part):
+            names.clear()
+            rooted = True
+        names.append(_path_text(part))
+    if as_object:
+        return _PathObject(Path(*names), rooted)
+    if names:
+        text = os.path.join(*names)
+        return _Rooted(text) if rooted else text
+
+
+def _parent_index(node):
+    return (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute)
+            and node.value.attr == "parents")
+
+
+def _path_value(node, variables, aliases):
+    """Preserve string equality, Path objects and the base of __file__."""
+    def value(part):
+        return _path_value(part, variables, aliases)
+
     if node in variables:
         return variables[node]
     if isinstance(node, ast.Name):
         return variables.get(node.id)
-    if isinstance(node, ast.Attribute) and node.attr == "parent":
-        path = _relative_path(node.value, variables, aliases)
-        return path.parent if path is not None else None
-    if isinstance(node, ast.Call):
-        if (isinstance(node.func, ast.Attribute) and not node.args
-                and node.func.attr in ("resolve", "absolute", "as_posix", "__fspath__")):
-            return _relative_path(node.func.value, variables, aliases)
-        function = python_name(node.func, aliases or {})
-        if function in ("str", "os.fspath") and len(node.args) == 1:
-            return _relative_path(node.args[0], variables, aliases)
-        if function in ("Path", "pathlib.Path", "os.path.join") and node.args:
-            parts = [_relative_path(arg, variables, aliases) for arg in node.args]
-            if all(part is not None for part in parts):
-                return Path(*parts)
-        if isinstance(node.func, ast.Attribute) and node.func.attr == "joinpath":
-            base = _relative_path(node.func.value, variables, aliases)
-            parts = [_relative_path(arg, variables, aliases) for arg in node.args]
-            if all(part is not None for part in parts):
-                return (base or Path()).joinpath(*parts)
-    if isinstance(node, ast.Constant) and isinstance(node.value, _PathObject):
-        return node.value.path
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        raw = node.value.replace("\\", "/")
-        path = Path(raw)
-        if raw and not path.is_absolute() and all(p not in ("", ".", "..") for p in path.parts):
-            return path
-    if (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add)
-            and all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in (node.left, node.right))):
-        return _relative_path(ast.Constant(value=node.left.value + node.right.value))
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
-        left, right = _relative_path(node.left, variables, aliases), _relative_path(node.right, variables, aliases)
-        if right is not None:
-            return (left or Path()) / right
-        return left
-    return None
+    if isinstance(node, ast.Constant) and isinstance(node.value, (str, _PathObject, _Rooted)):
+        return node.value
+    indexed = _parent_index(node)
+    if indexed or isinstance(node, ast.Attribute) and node.attr == "parent":
+        base = value(node.value.value if indexed else node.value)
+        if not isinstance(base, _PathObject):
+            return
+        if not indexed and not base.rooted:
+            return _PathObject(base.path.parent)
+        index = aliases.constants.get(node.slice, node.slice) if indexed else ast.Constant(0)
+        if (isinstance(index, ast.Constant) and isinstance(index.value, int)
+                and 0 <= index.value < len(base.path.parts)):
+            return _PathObject(base.path.parents[index.value], base.rooted)
+        return
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Div):
+            return _join_path((value(node.left), value(node.right)))
+        if (isinstance(node.op, ast.Add) and all(isinstance(n, ast.Constant) and isinstance(n.value, str)
+                                                for n in (node.left, node.right))):
+            return node.left.value + node.right.value
+        return
+    if not isinstance(node, ast.Call):
+        return
+    func = python_name(node.func, aliases)
+    if func in ("Path", "pathlib.Path", "os.path.join"):
+        return _join_path(map(value, node.args), as_object=func != "os.path.join")
+    if func == "pathlib.Path.cwd" and not node.args:
+        return _PathObject(Path(), True)
+    if len(node.args) == 1 and func in ("str", "os.fspath", "os.path.dirname", "os.path.abspath",
+                                        "os.path.realpath", "os.path.normpath"):
+        part = value(node.args[0])
+        if _location(part) is None:
+            return
+        text = _path_text(part)
+        if func == "os.path.dirname":
+            text = os.path.dirname(text)
+        elif func.startswith("os.path."):
+            text = os.path.normpath(text)
+        return _Rooted(text) if _rooted(part) or func in ("os.path.abspath", "os.path.realpath") else text
+    if not isinstance(node.func, ast.Attribute) or node.func.attr not in (
+            "resolve", "absolute", "as_posix", "__fspath__", "joinpath", "with_name"):
+        return
+    base = value(node.func.value)
+    if not isinstance(base, _PathObject):
+        return
+    method = node.func.attr
+    if method == "joinpath":
+        return _join_path((base, *map(value, node.args)))
+    if method == "with_name" and len(node.args) == 1:
+        name = value(node.args[0])
+        if isinstance(name, str) and name not in ("", ".", "..") and Path(name).name == name and base.path.parts:
+            return _PathObject(base.path.with_name(name), base.rooted)
+    if not node.args:
+        if method in ("resolve", "absolute"):
+            return _PathObject(base.path, True)
+        if method in ("as_posix", "__fspath__"):
+            text = base.path.as_posix() if method == "as_posix" else str(base.path)
+            return _Rooted(text) if base.rooted else text
 
 
 def _path_variables(paths, values, aliases):
     """Resolve a path where it is read, before a later assignment can mask it."""
     for node, constant in aliases.constants.items():
-        if isinstance(constant.value, (str, _PathObject)):
-            paths[node] = _relative_path(constant)
+        if isinstance(constant.value, (str, _PathObject, _Rooted)):
+            paths[node] = constant.value
     # RHS reads precede their uses in the statement-ordered binding table.
     for node, value in values.items():
         if ((isinstance(node, ast.Name) or node in aliases.indexed)
-                and isinstance(value, (ast.Name, ast.Call, ast.Attribute, ast.BinOp))):
-            paths[node] = _relative_path(value, paths, aliases)
-            if paths[node] is not None and _path_object(value, aliases):
-                aliases.constants[node] = ast.Constant(_PathObject(paths[node]))
+                and isinstance(value, (ast.Name, ast.Call, ast.Attribute, ast.BinOp, ast.Subscript))):
+            part = paths[node] = _path_value(value, paths, aliases)
+            if part is not None:
+                aliases.constants[node] = ast.Constant(part)
 
 
 # The driver places the project and src before the interpreter's libraries,
@@ -248,17 +308,8 @@ class _SearchList(tuple):
     __slots__ = ()
 
 
-def _search_string(path, literal):
-    # list.remove, sorting and string edits compare the original values.
-    # Only the filesystem lookup may collapse '.', trailing slashes, etc.
-    if path is not None:
-        if isinstance(literal, ast.Constant) and isinstance(literal.value, str):
-            return literal.value
-        return path.as_posix()
-
-
 def _roots(paths):
-    return tuple(Path(p.replace("\\", "/")) if isinstance(p, str) else p for p in paths
+    return tuple(_location(p) if isinstance(p, (str, _Rooted)) else p for p in paths
                  if not isinstance(p, _PathObject))
 
 
@@ -314,7 +365,7 @@ def _search_paths(directory, current, change, source, saved, imported):
             yield from entries(source.aliases.indexed[node], (*seen, node))
         elif node in source.lists and node not in seen and not isinstance(source.lists[node], str):
             yield from entries(source.lists[node], (*seen, node))
-        elif isinstance(node, ast.Subscript):
+        elif isinstance(node, ast.Subscript) and not _parent_index(node):
             # Slices can be chained or applied to a list copy.
             values = list(entries(node.value, seen))
             key = position(node.slice)
@@ -346,15 +397,10 @@ def _search_paths(directory, current, change, source, saved, imported):
             parts = list(entries(node.args[0], seen))
             yield from reversed(parts) if python_name(node.func, source.aliases) == "reversed" else parts
         else:
-            literal = source.aliases.constants.get(node, node)
-            path = (Path() if isinstance(literal, ast.Constant) and literal.value == ""
-                    else _relative_path(node, source.variables, source.aliases))
-            if _path_object(node, source.aliases):
-                # Import machinery skips non-strings, but list.pop/remove
-                # still see those entries at their original positions.
-                yield _PathObject(path)
-            else:
-                yield _search_string(directory(path), literal)
+            # Import machinery skips non-strings, but pop and remove still
+            # see those entries in their original positions.
+            item = _path_value(node, source.variables, source.aliases)
+            yield item if directory(_location(item)) is not None else None
 
     try:
         if method in ("save", "assign"):
@@ -575,10 +621,11 @@ def _resolver(available, exports):
         loader = python_loader(node, aliases)
         if loader == "run_path":
             argument = aliases.argument(node, 0, "path_name")
-            file = _relative_path(argument, variables, aliases)
+            item = _path_value(argument, variables, aliases)
+            file = _location(item)
             if file is not None:
                 if not available(file.as_posix()):
-                    yield (file / "__main__.py").as_posix(), _search_string(file, argument), None
+                    yield (file / "__main__.py").as_posix(), item, None
                 else:
                     yield file.as_posix(), None, None
             return
@@ -772,7 +819,7 @@ def _path_bindings(nodes, aliases, values, members, modules, directory_calls):
                 values[part] = name
 
     def operands(expr):
-        # Path construction is handled by _relative_path. A function name
+        # Path construction is handled by _path_value. A function name
         # in e.g. str(Path(...)) is not itself a saved search list.
         pending, seen = [expr], set()
         while pending:
@@ -1043,7 +1090,7 @@ _Registration = namedtuple("_Registration", "name file preserve", defaults=(Fals
 
 def _file_location(call, loader, variables, aliases, method="", module=False):
     key = "location" if loader == "spec_from_file_location" else "path"
-    path = _relative_path(aliases.argument(call, 1, key), variables, aliases)
+    path = _location(_path_value(aliases.argument(call, 1, key), variables, aliases))
     if path is not None:
         label = aliases.argument(call, 0, "name" if loader == "spec_from_file_location" else "fullname")
         name = label.value if isinstance(label, ast.Constant) and isinstance(label.value, str) else ""
@@ -2202,7 +2249,7 @@ def python_references(root, files, sources, *, discover=False):
 
             def compile_source(earlier=None, bound=None):
                 values, assignments, arguments = {}, {}, {}
-                paths = {"__file__": Path(name)}
+                paths = {"__file__": _Rooted(str(Path(name)))}
                 if bound:
                     for node, params in bound.items():
                         bindings = arguments[node] = _pack_arguments(params)
@@ -2210,8 +2257,8 @@ def python_references(root, files, sources, *, discover=False):
                             arg = _symbol(key)
                             if isinstance(ref, ast.Constant):
                                 bindings[arg] = ref
-                                if isinstance(ref.value, (str, _PathObject)):
-                                    paths[arg] = _relative_path(ref)
+                                if isinstance(ref.value, (str, _PathObject, _Rooted)):
+                                    paths[arg] = ref.value
                             elif ref.module == "sys" or forwarded_loader(ref.module + "." + ref.function):
                                 if ref.module == "sys" and ref.function.startswith("path."):
                                     bindings[arg] = ref.receiver or "sys.path", ref.function[5:]
@@ -2513,13 +2560,12 @@ def python_references(root, files, sources, *, discover=False):
                     contents = saved[part]
                     if len(contents) == 1 and isinstance(contents[0], str):
                         value = ast.Constant(contents[0])
-                if isinstance(value, ast.Constant) and isinstance(value.value, (str, int, _PathObject)):
+                if isinstance(value, ast.Constant) and isinstance(value.value, (str, int, _PathObject, _Rooted)):
                     constants[key] = value
                 elif uses_path:
-                    path = _relative_path(value, where.variables, where.aliases)
+                    path = _path_value(value, where.variables, where.aliases)
                     if path is not None:
-                        constants[key] = ast.Constant(_PathObject(path) if _path_object(value, where.aliases)
-                                                      else path.as_posix())
+                        constants[key] = ast.Constant(path)
         if not known and not (uses_path and constants):
             return source
         # A forwarding function only needs literal values at its argument
@@ -2551,8 +2597,8 @@ def python_references(root, files, sources, *, discover=False):
         aliases = bound.aliases.with_constants(node.args, constants)
         paths = bound.variables.copy()
         for name, value in constants.items():
-            if isinstance(value.value, (str, _PathObject)):
-                paths[name] = _relative_path(value)
+            if isinstance(value.value, (str, _PathObject, _Rooted)):
+                paths[name] = value.value
         return bound._replace(aliases=aliases, variables=paths,
                               bound={**source.bound, node: {**known, **constants}})
 

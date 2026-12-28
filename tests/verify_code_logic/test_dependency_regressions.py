@@ -1,6 +1,7 @@
 """Compare the isolated driver's results and the exact inputs used to produce them."""
 
 import ast
+import os
 from unittest.mock import patch
 
 from test_full import Project
@@ -201,6 +202,45 @@ class ImportRegressions(Project):
                 self.expect(start + f"def choose(d):sys.path.insert(0,d)\nchoose({expr})")
         self.expect(start + "def choose(d):sys.path.insert(0,str(d))\nchoose(Path('.agents/b'))", 28)
         self.expect(start + "sys.path.insert(0,Path('.agents/b'))\nsys.path.pop(0)")
+
+    def test_search_roots_relative_to_the_defining_file(self):
+        start = "import sys, os\nfrom pathlib import Path\n"
+        for expr in ("os.path.join(os.path.dirname(__file__),'.agents','a')",
+                     "os.path.join(os.path.dirname(os.path.abspath(__file__)),'.agents','a')",
+                     "str(Path(__file__).resolve().parents[0]/'.agents'/'a')",
+                     "str(Path(__file__).with_name('.agents')/'a')",
+                     "str(Path(__file__).parent.joinpath('.agents','a'))"):
+            with self.subTest(expr=expr):
+                self.expect("import pkg", 12, extra={
+                    "pkg/__init__.py": start + f"d={expr}\nsys.path.insert(0,d)\n",
+                    "pkg/.agents/a/rates.py": "RATE=3\n"}, include=("pkg/.agents/a/rates.py",))
+        self.expect("import pkg.worker", 12, extra={
+            "pkg/__init__.py": "", "pkg/worker/__init__.py": start +
+            "base=Path(__file__).resolve().parents[1]\nsys.path.insert(0,str(base/'.agents'/'a'))\n",
+            "pkg/.agents/a/rates.py": "RATE=3\n"}, include=("pkg/.agents/a/rates.py",))
+
+    def test_constructed_search_strings_keep_their_runtime_spelling(self):
+        start = BOTH + "from pathlib import Path\nimport os\n"
+        for expr, equivalent in (("os.path.join('.agents','a','')", False),
+                                 ("os.path.join('.agents','.','a')", False),
+                                 ("os.path.abspath('.agents/a')", False),
+                                 ("os.path.realpath('.agents/a')", False),
+                                 ("os.path.normpath('.agents/a')", os.sep == "/"),
+                                 ("str(Path('.agents/a'))", os.sep == "/"),
+                                 ("os.fspath(Path('.agents/a'))", os.sep == "/")):
+            with self.subTest(expr=expr):
+                code = start + f"d={expr}\nsys.path.insert(0,d)\n"
+                self.expect(code + "sys.path.remove('.agents/a')", 28 if equivalent else 20)
+                self.expect(code + "sys.path.remove(d)", 28)
+
+    def test_path_conversions_capture_the_value_at_each_call(self):
+        for template in ("Path('.agents/{}').as_posix()", "Path('.agents/{}').__fspath__()",
+                         "Path('.agents/{}/unit.py').parents[0]", "Path('.agents/tmp').with_name('{}')"):
+            with self.subTest(template=template):
+                start = ("import sys\nfrom pathlib import Path\nd=" + template.format("a") +
+                         "\ndef go():sys.path.insert(0,str(d))\n")
+                self.expect(start + "go()\nd=" + template.format("b"))
+                self.expect(start + "d=" + template.format("b") + "\ngo()", 28)
 
     def test_context_enters_before_body_and_exits_after_it(self):
         manager = ("import sys\nclass activate:\n"

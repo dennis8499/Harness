@@ -201,9 +201,11 @@ def python_aliases(tree, values=None, assignments=None, *, earlier=None, argumen
                 isinstance(ref, ast.Constant) and isinstance(ref.value, str)
                 or isinstance(ref, ast.BinOp) and isinstance(ref.op, (ast.Div, ast.Add))
                 or isinstance(ref, ast.Attribute) and ref.attr == "parent"
+                or isinstance(ref, ast.Subscript) and isinstance(ref.value, ast.Attribute) and ref.value.attr == "parents"
                 or isinstance(ref, ast.Call) and (
                     isinstance(ref.func, ast.Name) and ref.func.id in ("Path", "str")
-                    or isinstance(ref.func, ast.Attribute) and ref.func.attr in ("joinpath", "resolve", "absolute"))):
+                    or isinstance(ref.func, ast.Attribute) and ref.func.attr in (
+                        "joinpath", "resolve", "absolute", "as_posix", "__fspath__", "with_name"))):
             return True
         if isinstance(ref, (ast.Dict, ast.List, ast.Tuple)):
             leaves, _ = _container_items(ref, literals)
