@@ -71,6 +71,11 @@ class ImportRegressions(Project):
             with self.subTest(indent=where):
                 self.expect(BOTH + "from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n"
                             "    def select():sys.path.pop(0)\n" + where + "select()")
+        self.expect(BOTH + "class T:\n    TYPE_CHECKING=True\ntyping=T()\n"
+                    "debug=typing.TYPE_CHECKING\nif debug:sys.path.pop(0)")
+        self.expect(BOTH + "if __name__ != '__main__':\n    def select():sys.path.pop(0)\nselect()")
+        self.expect(BOTH + "if __name__ == '__main__':\n    pass\n"
+                    "else:\n    def select():sys.path.pop(0)\n    select()")
 
     def test_runpy_uses_the_requested_script_name(self):
         boot = {"boot.py": "import sys\nif __name__=='__main__':\n    sys.path.pop(0)\n"
@@ -157,6 +162,17 @@ class ImportRegressions(Project):
         self.expect(start + "it=go()\nfor n in it:\n    break\nnext(it)", 12)
         self.expect(start + "it=go()\nnext(it)\nlist(it)", 12)
         self.expect(start + "data=[n for n in [] if next(go())]", 28)
+
+    def test_generator_delegation_and_repeated_construction(self):
+        for expr in ("def outer():yield from go()\nnext(outer())",
+                     "it=(x for x in go())\nnext(it)", "it=go()\nit.__next__()", "next(iter(go()))"):
+            with self.subTest(expr=expr):
+                self.expect(BOTH + "def go():\n    sys.path.pop(0)\n    yield 1\n" + expr)
+        self.expect(BOTH + "list(sys.path.pop(0) for x in [1,2] if False)", 28)
+        self.expect(BOTH + "def consume():\n    for x in (1 for y in [1]):sys.path.pop(0)\n"
+                    "consume()\nconsume()", 12)
+        self.expect(BOTH + "from work import go\nfor x in go():sys.path.pop(0)", 12,
+                    extra={"work.py": "def go():\n    yield 1\n    yield 2\n"})
 
     def test_decorator_factory_runs_once(self):
         factory = BOTH + "def deco(i):\n    sys.path.pop(i)\n    return lambda fn:fn\n"

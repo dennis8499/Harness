@@ -341,7 +341,10 @@ def python_aliases(tree, values=None, assignments=None, *, earlier=None, argumen
                 obj, method = aliases.method(expr)
                 if method in PATH_METHODS:
                     bindings[name] = aliases.indexed.get(obj, obj), method
-                elif original in modules or original in ("__import__", "typing.TYPE_CHECKING") or forwarded_loader(original):
+                elif (original in modules or original == "__import__" or forwarded_loader(original)
+                      or original == "typing.TYPE_CHECKING" and (
+                          aliases.get(expr) == original or isinstance(expr, ast.Attribute)
+                          and aliases.get(expr.value) == "typing")):
                     bindings[name] = original
                 elif expr in literals:
                     bindings[name] = literals[expr]

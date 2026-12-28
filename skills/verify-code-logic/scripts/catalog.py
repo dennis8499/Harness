@@ -657,7 +657,7 @@ def _effects(events):
             yield from _effects(event.script)
         elif isinstance(event, _Iteration):
             yield from _effects(event.body)
-        elif event is not _SUSPEND:
+        elif event is not _SUSPEND and not isinstance(event, ast.GeneratorExp):
             yield event, change
 
 
@@ -1399,7 +1399,7 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         # A nested definition can hide a function with the same short name.
         # Its body may also refer to a sibling defined later in this scope.
         scope = outer.copy()
-        if aliases.branches:
+        if aliases.branches or any(isinstance(s, ast.If) and _main_guard(s.test) is not None for s in stmts):
             # A known branch executes in the surrounding scope. Definitions
             # inside it remain visible to calls both inside and after the if.
             pending, stmts = list(reversed(stmts)), []
@@ -1407,6 +1407,8 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                 part = pending.pop()
                 if part in aliases.branches:
                     pending.extend(reversed(aliases.branches[part]))
+                elif isinstance(part, ast.If) and (main := _main_guard(part.test)) is not None:
+                    pending.extend(reversed(part.orelse if main else part.body))
                 else:
                     stmts.append(part)
 
@@ -1497,6 +1499,9 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
 
     def resume(expr, scope, phase):
         # Constructing an iterator and advancing it are separate operations.
+        if (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id == "iter"
+                and "iter" not in scope and len(expr.args) == 1):
+            expr = expr.args[0]
         ref = call_target(expr, scope)
         if ref and ref.instance and ref.created:
             return ref._replace(site=ref.created, instance=False, phase=phase)
@@ -1543,7 +1548,8 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                     # Collect script dependencies in isolation. They cannot
                     # populate the import cache of another module.
                     groups.append(branch.script)
-                    nodes.extend((child, branch.script, scope) for child in reversed(script))
+                    inner = bindings(script, scope, f"<main:{node.lineno}>.")
+                    nodes.extend((child, branch.script, inner) for child in reversed(script))
                 nodes.extend((child, branch.normal, scope) for child in reversed(normal))
                 continue
         if isinstance(node, ast.With):
@@ -1565,16 +1571,29 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         if isinstance(node, ast.GeneratorExp):
             # Only the outermost iterable runs at construction time.
             body = []
-            groups.append(body)
             bodies[call_target(node, scope).function] = body
+            events.append((node, None))
+            outer = node.generators[0].iter
+            advance = resume(outer, scope, "next")
+            if advance:
+                nodes.append(((advance._replace(phase="consume"), None), body, scope))
             nodes.append(((_SUSPEND, None), body, scope))
             nodes.append((node.elt, body, scope))
             for item in reversed(node.generators):
                 nodes.extend((test, body, scope) for test in reversed(item.ifs))
-                nodes.append((item.iter, events if item is node.generators[0] else body, scope))
+                if item.iter is not outer:
+                    nodes.append((item.iter, body, scope))
+            if advance:
+                nodes.append(((advance, None), body, scope))
+            nodes.append((outer, events, scope))
             continue
         if isinstance(node, (ast.Yield, ast.YieldFrom)):
+            advance = resume(node.value, scope, "next") if isinstance(node, ast.YieldFrom) else None
+            if advance:
+                nodes.append(((advance._replace(phase="consume"), None), events, scope))
             nodes.append(((_SUSPEND, None), events, scope))
+            if advance:
+                nodes.append(((advance, None), events, scope))
         if isinstance(node, (ast.For, ast.ListComp, ast.SetComp, ast.DictComp)):
             loop = isinstance(node, ast.For)
             iterable = node.iter if loop else node.generators[0].iter
@@ -1605,6 +1624,9 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             if name not in scope and name in ("next", "list", "tuple", "set", "dict", "sorted", "sum"):
                 if ref := resume(node.args[0], scope, "next" if name == "next" else "consume"):
                     nodes.append(((ref, None), events, scope))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "__next__":
+            if ref := resume(node.func.value, scope, "next"):
+                nodes.append(((ref, None), events, scope))
         if (isinstance(node, ast.For) and isinstance(node.iter, (ast.List, ast.Tuple))
                 and isinstance(node.target, ast.Name)):
             # A literal list of initialization steps is a fixed sequence.
@@ -2425,6 +2447,11 @@ def python_references(root, files, sources, *, discover=False):
             event, change = item
             if event is _SUSPEND:
                 continue
+            if isinstance(event, ast.GeneratorExp):
+                # Each evaluation constructs a fresh iterator, even at
+                # a previously exhausted site in a repeated function call.
+                inputs.pop((_SUSPEND, event), None)
+                continue
             if isinstance(event, _MainBranch):
                 selected = event.script if script and owner == name else event.normal
                 stack[-1] = owner, body, chain(selected, pending), original, site, instance, namespace
@@ -2501,7 +2528,7 @@ def python_references(root, files, sources, *, discover=False):
                 if module and module not in module_names:
                     continue
                 key = event.function.rpartition(".")[2]
-                if ((None, key) not in relevant and key not in parameterized and not supplied
+                if (not event.phase and (None, key) not in relevant and key not in parameterized and not supplied
                         and key not in constructors and not directory_call):
                     continue
                 target = definition(owner, event, loaded, seen, namespace=namespace)
@@ -2585,6 +2612,11 @@ def python_references(root, files, sources, *, discover=False):
                 if position == -1:
                     continue
                 expr = event.site
+                if isinstance(expr, ast.GeneratorExp) and any(
+                        isinstance(test, ast.Constant) and not test.value
+                        for item in expr.generators for test in item.ifs):
+                    inputs[key] = -1
+                    continue
                 if (isinstance(expr, ast.GeneratorExp) and len(expr.generators) == 1
                         and isinstance(expr.generators[0].iter, (ast.List, ast.Tuple))):
                     remaining = len(expr.generators[0].iter.elts) - position
@@ -2901,7 +2933,9 @@ def python_references(root, files, sources, *, discover=False):
                            or forwarded_loader(ref.module + "." + ref.function) for ref in source.arguments.values())
                     or any(forwarded_loader(ref) for ref in source.aliases.public.values())
                     or any(change or isinstance(node, (_FileSource, _Registration)) or python_loader(node, source.aliases)
-                           for group in source.groups for node, change in _effects(group))):
+                           for group in chain(source.groups, (body for key, body in source.functions.items()
+                                                              if key.startswith("<genexpr:")))
+                           for node, change in _effects(group))):
                 fixed = False
     if fixed:
         fixed = not exported_inputs((s.name, s.aliases, s.arguments.values()) for s in parsed.values() if s)
