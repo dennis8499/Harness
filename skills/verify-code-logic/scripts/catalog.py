@@ -123,8 +123,8 @@ def paths(root, *, support_roots=None):
                 for subpath in paths(here, support_roots=support_roots):
                     yield (here.relative_to(root)/subpath).as_posix()
                 continue
-            if support_roots is not None and any(d.lower() == ".agents" for d in dirs):
-                support_roots.add(here)
+            if support_roots is not None:
+                support_roots.update(here / d for d in dirs if d.lower() == ".agents")
             dirs[:] = sorted(d for d in dirs if d.lower() not in IGNORE and (here/d).resolve() == here/d)
             for name in sorted(files):
                 yield (here/name).relative_to(root).as_posix()
@@ -3304,6 +3304,35 @@ def python_references(root, files, sources, *, discover=False):
     return referenced
 
 
+def _may_have_helpers(roots):
+    """Skip dependency discovery only when no .agents Python file is possible."""
+    # A Git listing can omit an entire ignored parent of .agents. Check
+    # directory entries only, never open or stage unreferenced helpers.
+    # Fall back to the resolver on incomplete or expensive directory walks.
+    pending = [(folder, folder.name.lower() == ".agents") for folder in roots]
+    budget = 8192
+    try:
+        while pending:
+            folder, inside = pending.pop()
+            if folder.resolve() != folder:
+                continue
+            with os.scandir(folder) as listing:
+                for entry in listing:
+                    budget -= 1
+                    if budget < 0:
+                        return True
+                    name = entry.name.lower()
+                    if inside and name.endswith(".py"):
+                        return True
+                    if name in IGNORE and name != ".agents":
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append((Path(entry.path), inside or name == ".agents"))
+    except (OSError, RuntimeError):
+        return True
+    return False
+
+
 def _import_support(root, files):
     sources = [name for name, info in files.items()
                if info["role"] in ("product", "test") and name.endswith(".py")]
@@ -3351,7 +3380,7 @@ def inspect_tree(root):
         files[name] = info
     # This pass can only add files beneath .agents. Ordinary imports
     # and test helpers are resolved separately against the finished index.
-    if support_roots:
+    if support_roots and _may_have_helpers(support_roots):
         _import_support(root, files)
     return dict(files=files, skipped=skipped, revision=signature(files))
 

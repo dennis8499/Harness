@@ -2,6 +2,9 @@
 
 import ast
 import os
+import shutil
+import subprocess
+import unittest
 from unittest.mock import patch
 
 from test_full import Project
@@ -23,7 +26,7 @@ FEE = "from rates import RATE\ndef fee(n:int): return n * RATE\n"
 class ImportRegressions(Project):
     def expect(self, code, value=20, *, extra=None, entry="app.py", include=(), tail=FEE):
         files = {**RATES, **(extra or {}), entry: code + "\n" + tail}
-        expected = sorted([*include, *{12: [], 20: [FIRST], 28: [SECOND]}[value]])
+        expected = sorted([*include, *{12: [], 20: [FIRST], 28: [SECOND], 44: []}[value]])
         self.assertEqual(order.ImportOrder.observe(self, files, "fee"), ([value], expected))
 
     def test_module_eviction_and_reinitialization(self):
@@ -232,13 +235,13 @@ class ImportRegressions(Project):
                      "str(Path(__file__).with_name('.agents')/'a')",
                      "str(Path(__file__).parent.joinpath('.agents','a'))"):
             with self.subTest(expr=expr):
-                self.expect("import pkg", 12, extra={
+                self.expect("import pkg", 44, extra={
                     "pkg/__init__.py": start + f"d={expr}\nsys.path.insert(0,d)\n",
-                    "pkg/.agents/a/rates.py": "RATE=3\n"}, include=("pkg/.agents/a/rates.py",))
-        self.expect("import pkg.worker", 12, extra={
+                    "pkg/.agents/a/rates.py": "RATE=11\n"}, include=("pkg/.agents/a/rates.py",))
+        self.expect("import pkg.worker", 44, extra={
             "pkg/__init__.py": "", "pkg/worker/__init__.py": start +
             "base=Path(__file__).resolve().parents[1]\nsys.path.insert(0,str(base/'.agents'/'a'))\n",
-            "pkg/.agents/a/rates.py": "RATE=3\n"}, include=("pkg/.agents/a/rates.py",))
+            "pkg/.agents/a/rates.py": "RATE=11\n"}, include=("pkg/.agents/a/rates.py",))
 
     def test_constructed_search_strings_keep_their_runtime_spelling(self):
         start = BOTH + "from pathlib import Path\nimport os\n"
@@ -361,6 +364,35 @@ class AnalysisCost(Project):
     @classmethod
     def setUpClass(cls):
         cls.z = None
+
+    def test_document_only_skill_tree_needs_no_import_walk(self):
+        self.put("app.py", ADD + FEE)
+        self.put("rates.py", "RATE=3\n")
+        self.put(".agents/skills/example/SKILL.md", "Local instructions\n")
+        self.put(".agents/skills/example/.venv/noise.py", "pass\n")
+        with patch.object(catalog, "python_references", wraps=catalog.python_references) as references:
+            index = catalog.inspect_tree(self.root)
+            self.assertEqual(set(index["files"]), {"app.py", "rates.py"})
+            references.assert_not_called()
+        self.put(FIRST, "RATE=5\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [FIRST])
+
+    def test_incomplete_directory_check_keeps_import_discovery_enabled(self):
+        with patch.object(catalog.os, "scandir", side_effect=PermissionError()):
+            self.assertTrue(catalog._may_have_helpers([self.root]))
+
+    @unittest.skipUnless(shutil.which("git"), "Git unavailable")
+    def test_ignored_support_tree_under_an_unlisted_parent(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        self.put(".gitignore", "plugins/\n")
+        self.put("app.py", ADD.replace(".agents/a", "plugins/.agents/a") + FEE)
+        self.put("rates.py", "RATE=3\n")
+        with patch.object(catalog, "python_references", wraps=catalog.python_references) as references:
+            catalog.inspect_tree(self.root)
+            references.assert_not_called()
+        self.put("plugins/" + FIRST, "RATE=5\n")
+        self.put("plugins/.agents/a/unused.py", "raise AssertionError()\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), ["plugins/" + FIRST])
 
     def test_recursive_generator_stops_when_the_frame_cannot_advance(self):
         self.put(FIRST, "RATE=5\n")
