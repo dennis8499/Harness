@@ -209,6 +209,24 @@ class AnalysisCost(Project):
     def setUpClass(cls):
         cls.z = None
 
+    def test_recursive_generator_stops_when_the_frame_cannot_advance(self):
+        self.put(FIRST, "RATE=5\n")
+        self.put("app.py", "def flatten(rows):\n    for values in rows:\n"
+                 "        for row in flatten(values):\n            yield row\n    yield 1\n"
+                 "for x in flatten([]):pass\n" + ADD + FEE)
+        # Abort a regression before it can allocate an unbounded event queue.
+        chain, calls = catalog.chain, 0
+
+        def checked(*iterables):
+            nonlocal calls
+            calls += 1
+            self.assertLess(calls, 40)
+            return chain(*iterables)
+
+        with patch.object(catalog, "chain", checked):
+            report = catalog.inspect_tree(self.root)
+        self.assertEqual(support_files(self.root, report), [FIRST])
+
     def test_unrelated_edit_does_not_rewalk_static_chains(self):
         self.put(".agents/unused.py", "raise AssertionError()\n")
         self.put("separate.py", "import sys\nsys.path.insert(0,'extras')\n")

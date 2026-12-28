@@ -2382,6 +2382,20 @@ def python_references(root, files, sources, *, discover=False):
                               bound={**source.bound, node: {**known, **constants}})
 
     def invoked(name, events, loaded, seen, saved, inputs, entry):
+        def iterate(step):
+            # A recursive generator can encounter its own call site while
+            # its frame is active. Only a new yield may start another pass.
+            previous = 0
+            while True:
+                position = inputs.get((_SUSPEND, step.advance.site))
+                if position is not None and position <= previous:
+                    return
+                yield from step.body
+                if position is None or step.stop:
+                    return
+                previous = position
+                yield step.advance, None
+
         def lookup(value):
             if not isinstance(value, _Lookup):
                 return value
@@ -2416,13 +2430,7 @@ def python_references(root, files, sources, *, discover=False):
                 stack[-1] = owner, body, chain(selected, pending), original, site, instance, namespace
                 continue
             if isinstance(event, _Iteration):
-                # Once per actual yield. Preserve the single conservative
-                # pass for an iterable whose implementation is unavailable.
-                position = inputs.get((_SUSPEND, event.advance.site))
-                if position != -1:
-                    again = () if event.stop or position is None else ((event.advance, None), item)
-                    pending = chain(event.body, again, pending)
-                    stack[-1] = owner, body, pending, original, site, instance, namespace
+                stack[-1] = owner, body, chain(iterate(event), pending), original, site, instance, namespace
                 continue
             # Transfer events retain only the object observed at this
             # particular call. Distinct instances have distinct field keys.
