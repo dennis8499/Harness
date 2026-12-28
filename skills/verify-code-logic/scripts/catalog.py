@@ -2019,7 +2019,7 @@ def _class_order(root, parents):
 _DEFAULT_PATHS = _SearchList((".", "src", _STDLIB, "tests"))
 
 
-_ALL_KEYS, _ABSENT = object(), object()
+_ALL_KEYS, _ABSENT, _REDIRECTS = object(), object(), object()
 _Reads = namedtuple("_Reads", "bindings files inputs")
 
 
@@ -2056,12 +2056,21 @@ class _ImportView(dict):
         return dict.values(self)
 
 
+def _redirects(values):
+    """Only published names and supplied callables can bypass ordinary import names."""
+    if isinstance(values, _ImportView):
+        values.reads.add(_REDIRECTS)
+    return {key: value for key, value in dict.items(values)
+            if isinstance(value, _Call) or isinstance(key, tuple) and key[0] in (None, _EVICTED)}
+
+
 def _observed(values, keys):
     # Reading a child snapshot also records its transitive dependencies
     # on a parent view. Distinguish a missing key from a blocked import.
     if _ALL_KEYS in keys:
         return dict(values.items())
-    return {key: values.get(key, _ABSENT) for key in keys}
+    return {key: _redirects(values) if key is _REDIRECTS else values.get(key, _ABSENT)
+            for key in keys}
 
 
 def _walk_imports(sources, visit, *, fixed, start):
@@ -2098,9 +2107,99 @@ def _walk_imports(sources, visit, *, fixed, start):
                 result = None
 
 
-def python_references(root, files, sources, *, discover=False):
+def _fixed_spec(tree, source, call):
+    """Accept a direct file spec only where a caller cannot supply the path."""
+    if source.aliases.epochs or source.aliases.earlier_inputs:
+        return
+    definitions = (ast.FunctionDef, ast.AsyncFunctionDef)
+    for fn in tree.body:
+        if not isinstance(fn, definitions) or any(isinstance(arg, ast.arg)
+                                                  for arg in ast.iter_child_nodes(fn.args)):
+            continue
+        if call not in ast.walk(fn):
+            continue
+        if any(isinstance(part, (*definitions, ast.Lambda)) and part is not fn for part in ast.walk(fn)):
+            return
+        return _file_location(call, "spec_from_file_location", source.variables, source.aliases)
+
+
+def _import_names(tree, source):
+    """Overestimate possible module basenames without assuming a search order."""
+    names, specs = set(), {}
+    # A loader supplied as a parameter, an alias or a registry entry can
+    # select a file whose name occurs in a different module.
+    unknown = {"__import__", "import_module", "run_path", "run_module", "SourceFileLoader",
+               "modules", "*"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            if node.level:
+                return
+            names.update(node.module.split("."))
+        elif isinstance(node, ast.alias):
+            names.update(node.name.split("."))
+        elif isinstance(node, (ast.Attribute, ast.Name)):
+            word = node.attr if isinstance(node, ast.Attribute) else node.id
+            if word in unknown:
+                return
+            if word == "spec_from_file_location":
+                if node not in specs:
+                    return
+                names.add(specs[node])
+        elif isinstance(node, ast.Call) and (loader := python_loader(node, source.aliases)):
+            if loader != "spec_from_file_location":
+                return
+            location = _fixed_spec(tree, source, node)
+            if location is None:
+                return
+            specs[node.func] = Path(location.file).stem
+    if not names.intersection(unknown | {"spec_from_file_location"}):
+        return names
+
+
+def _covered_imports(candidates, bounds, referenced):
+    """Check that every possible file in an ordinary import cycle is already known."""
+    by_name, checked = {}, {}
+    for file in candidates:
+        path = Path(file)
+        if path.suffix.lower() == ".py":
+            by_name.setdefault(path.stem.casefold(), set()).add(file)
+            if path.stem.casefold() == "__init__":
+                by_name.setdefault(path.parent.name.casefold(), set()).add(file)
+
+    def covered(name):
+        version = len(bounds), len(referenced)
+        if name in checked and checked[name][0] == version:
+            return checked[name][1]
+        pending, seen = [name], set()
+        while pending:
+            file = pending.pop()
+            if file in seen:
+                continue
+            seen.add(file)
+            names = bounds.get(file)
+            if names is None:
+                checked[name] = version, False
+                return False
+            for word in names:
+                targets = by_name.get(word.casefold())
+                if targets:
+                    if not targets.issubset(referenced):
+                        checked[name] = version, False
+                        return False
+                    pending.extend(targets - seen)
+        checked[name] = version, True
+        return True
+
+    return covered
+
+
+def python_references(root, files, sources, *, discover=False, candidates=None):
     """Discover eligible .agents helpers or follow only files in a reviewed index."""
     parsed, helpers, referenced = {}, {}, set()
+    bounds = {}
+    covered = None
+    if not discover or candidates is not None:
+        covered = _covered_imports(chain(files, candidates or ()), bounds, referenced)
     exports = {}
     callers, relevant = {}, set()
     module_names, waiting = set(), {}
@@ -2330,6 +2429,8 @@ def python_references(root, files, sources, *, discover=False):
                 return source
 
             parsed[name] = compile_source()
+            if covered:
+                bounds[name] = _import_names(tree, parsed[name])
             for key, bindings in parsed[name].aliases.variants.items():
                 versions[name, key] = compile_source(bindings)
         return parsed[name]
@@ -3079,10 +3180,18 @@ def python_references(root, files, sources, *, discover=False):
                 return file
             return _ABSENT
 
+        def complete():
+            # Initializers must propagate their edits. Isolated deferred
+            # bodies only contribute files. Once every possible search
+            # root is covered, another import order adds nothing.
+            return covered and covered(name) and not _redirects(imported) and not _redirects(module_inputs)
+
         # The fixed-path walker already visits each file at most once.
         track = not fixed and len(source.groups) > 1
         for index, events in enumerate(source.groups):
             if track and index == 1:
+                if complete():
+                    return initial
                 state = (initial, entry, saved_state(initial, module_lists),
                          len(parsed), len(live_fields), len(directory_calls), len(relevant), len(path_inputs))
                 cached = deferred.get(name)
@@ -3207,6 +3316,8 @@ def python_references(root, files, sources, *, discover=False):
                     if isinstance(seen, _ImportView):
                         seen.reads.add(file)
                     paths = yield file, paths, loaded, seen, saved, inputs, target
+                    if track and index and complete():
+                        return initial
                     if temporary is not None and temporary in paths:
                         # run_path removes its first matching entry, keeping
                         # other edits made by __main__ or its imports.
@@ -3306,12 +3417,13 @@ def python_references(root, files, sources, *, discover=False):
     return referenced
 
 
-def _may_have_helpers(roots):
-    """Skip dependency discovery only when no .agents Python file is possible."""
+def _helper_candidates(root, roots):
+    """Return possible .agents Python file names, or None for an incomplete listing."""
     # A Git listing can omit an entire ignored parent of .agents. Check
     # directory entries only, never open or stage unreferenced helpers.
     # Fall back to the resolver on incomplete or expensive directory walks.
     pending = [(folder, folder.name.lower() == ".agents") for folder in roots]
+    candidates = set()
     budget = 8192
     try:
         while pending:
@@ -3322,23 +3434,23 @@ def _may_have_helpers(roots):
                 for entry in listing:
                     budget -= 1
                     if budget < 0:
-                        return True
+                        return None
                     name = entry.name.lower()
                     if inside and name.endswith(".py"):
-                        return True
+                        candidates.add(Path(entry.path).relative_to(root).as_posix())
                     if name in IGNORE and name != ".agents":
                         continue
                     if entry.is_dir(follow_symlinks=False):
                         pending.append((Path(entry.path), inside or name == ".agents"))
     except (OSError, RuntimeError):
-        return True
-    return False
+        return None
+    return candidates
 
 
-def _import_support(root, files):
+def _import_support(root, files, candidates):
     sources = [name for name, info in files.items()
                if info["role"] in ("product", "test") and name.endswith(".py")]
-    python_references(root, files, sources, discover=True)
+    python_references(root, files, sources, discover=True, candidates=candidates)
     return files
 
 
@@ -3382,8 +3494,10 @@ def inspect_tree(root):
         files[name] = info
     # This pass can only add files beneath .agents. Ordinary imports
     # and test helpers are resolved separately against the finished index.
-    if support_roots and _may_have_helpers(support_roots):
-        _import_support(root, files)
+    if support_roots:
+        candidates = _helper_candidates(root, support_roots)
+        if candidates is None or candidates:
+            _import_support(root, files, candidates)
     return dict(files=files, skipped=skipped, revision=signature(files))
 
 

@@ -379,7 +379,7 @@ class AnalysisCost(Project):
 
     def test_incomplete_directory_check_keeps_import_discovery_enabled(self):
         with patch.object(catalog.os, "scandir", side_effect=PermissionError()):
-            self.assertTrue(catalog._may_have_helpers([self.root]))
+            self.assertIsNone(catalog._helper_candidates(self.root, [self.root]))
 
     @unittest.skipUnless(shutil.which("git"), "Git unavailable")
     def test_ignored_support_tree_under_an_unlisted_parent(self):
@@ -452,6 +452,44 @@ class AnalysisCost(Project):
                         for name in ("f", "g")))
                 report = self.bounded_walk(4 * count * count)
                 self.assertEqual(support_files(self.root, report), [FIRST])
+
+    def test_closed_cycles_do_not_enumerate_every_import_order(self):
+        self.put("app.py", ADD + "import m0\n")
+        count = 9
+        modules = [f".agents/a/m{i}.py" for i in range(count)]
+        for i, file in enumerate(modules):
+            self.put(file, "".join(
+                f"def f{j}():\n    import m{(i+j)%count}\n    return m{(i+j)%count}.f{j}()\n"
+                for j in (1, 2)))
+        self.put(".agents/a/unused.py", "raise AssertionError()\n")
+        report = self.bounded_walk(4 * count)
+        self.assertEqual(support_files(self.root, report), modules)
+
+    def test_covered_imports_still_check_other_search_roots(self):
+        self.put(FIRST, RATES[FIRST])
+        self.put(SECOND, RATES[SECOND])
+        self.put("a.py", ADD + "import relay\n")
+        self.put("b.py", BOTH + "import relay\n")
+        self.put("relay.py", "def work():\n    import rates\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [FIRST, SECOND])
+
+    def test_published_name_can_reach_another_modules_loader(self):
+        self.put(SECOND, RATES[SECOND])
+        self.put("app.py", "import sys, cfg\nsys.modules['provider']=cfg\nimport relay\n")
+        self.put("cfg.py", "import runpy\ndef execute(path):runpy.run_path(path)\n")
+        self.put("relay.py", "def work():\n    import provider\n    provider.execute('.agents/b/rates.py')\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [SECOND])
+
+    def test_file_specs_in_deferred_calls_with_fixed_and_supplied_locations(self):
+        self.put(FIRST, RATES[FIRST])
+        self.put(SECOND, RATES[SECOND])
+        for signature, call, expected in (("():\n    path='.agents/a/rates.py'", "", FIRST),
+                                          ("(path):", "def run():load('.agents/b/rates.py')\n", SECOND)):
+            with self.subTest(signature=signature):
+                self.put("app.py", "import importlib.util as u\ndef load" + signature + "\n"
+                         "    spec=u.spec_from_file_location('rates',path)\n"
+                         "    spec.loader.exec_module(u.module_from_spec(spec))\n" + call)
+                self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [expected])
 
     def test_deferred_reads_distinguish_prior_imports_and_registrations(self):
         for prelude in ("import rates\n", "import sys\nsys.modules['rates']=sys\n"):
