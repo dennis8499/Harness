@@ -104,19 +104,34 @@ PATH_METHODS = {"insert", "append", "extend", "remove", "pop", "sort", "reverse"
 
 def _runtime_guard(test, bindings, aliases):
     """Only fold constants and type guards whose imports are still in scope."""
-    invert = False
-    while isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
-        test = test.operand
-        invert = not invert
     if isinstance(test, ast.Constant):
-        return bool(test.value) != invert
+        return bool(test.value)
     if isinstance(test, ast.Name):
         ref = bindings.get(test.id)
-        if isinstance(ref, ast.alias) and aliases.get(ref) == "typing.TYPE_CHECKING":
-            return invert
+        if isinstance(ref, ast.Constant) and isinstance(ref.value, bool):
+            return ref.value
+        if ref == "typing.TYPE_CHECKING" or aliases.get(ref) == "typing.TYPE_CHECKING":
+            return False
     if (isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
             and isinstance(test.value, ast.Name) and bindings.get(test.value.id) == "typing"):
-        return invert
+        return False
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        value = _runtime_guard(test.operand, bindings, aliases)
+        return None if value is None else not value
+    if isinstance(test, ast.BoolOp):
+        stop = isinstance(test.op, ast.Or)
+        for part in test.values:
+            value = _runtime_guard(part, bindings, aliases)
+            if value is None or value == stop:
+                return value
+        return not stop
+    if (isinstance(test, ast.Compare) and len(test.ops) == 1
+            and isinstance(test.ops[0], (ast.Is, ast.IsNot, ast.Eq, ast.NotEq))
+            and isinstance(test.comparators[0], ast.Constant) and isinstance(test.comparators[0].value, bool)
+            and isinstance(test.left, (ast.Name, ast.Attribute))):
+        value = _runtime_guard(test.left, bindings, aliases)
+        if value is not None:
+            return (value == test.comparators[0].value) == isinstance(test.ops[0], (ast.Is, ast.Eq))
 
 
 def python_aliases(tree, values=None, assignments=None, *, earlier=None, arguments=None):
@@ -326,7 +341,7 @@ def python_aliases(tree, values=None, assignments=None, *, earlier=None, argumen
                 obj, method = aliases.method(expr)
                 if method in PATH_METHODS:
                     bindings[name] = aliases.indexed.get(obj, obj), method
-                elif original in modules or original == "__import__" or forwarded_loader(original):
+                elif original in modules or original in ("__import__", "typing.TYPE_CHECKING") or forwarded_loader(original):
                     bindings[name] = original
                 elif expr in literals:
                     bindings[name] = literals[expr]

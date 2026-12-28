@@ -6,6 +6,7 @@ from collections import namedtuple
 from dataclasses import dataclass
 from functools import lru_cache
 import hashlib
+from itertools import chain, repeat
 import json
 import os
 from pathlib import Path
@@ -629,7 +630,7 @@ def _exports(tree):
                 yield item.asname or item.name.partition(".")[0]
 
 
-_Source = namedtuple("_Source", "name aliases variables groups lists functions suspensions members relays forwarded "
+_Source = namedtuple("_Source", "name aliases variables groups lists functions suspensions decorators members relays forwarded "
                      "arguments signatures sites path_args constructors factories bases compile earlier bound")
 _Call = namedtuple("_Call", "module function instance site created origin receiver implicit namespace binding phase",
                    defaults=(False, None, None, None, None, False, None, None, None))
@@ -642,7 +643,22 @@ _Field = namedtuple("_Field", "instance cls name")
 _Transfer = namedtuple("_Transfer", "key source")
 _Invoke = namedtuple("_Invoke", "site")
 _Directory = namedtuple("_Directory", "expr")
+_Script = namedtuple("_Script", "module")
+_MainBranch = namedtuple("_MainBranch", "normal script")
+_Iteration = namedtuple("_Iteration", "advance body stop")
 _RETURN, _SELF, _SUSPEND = object(), object(), object()
+
+
+def _effects(events):
+    """Inspect both arms for potential dependencies without executing either."""
+    for event, change in events:
+        if isinstance(event, _MainBranch):
+            yield from _effects(event.normal)
+            yield from _effects(event.script)
+        elif isinstance(event, _Iteration):
+            yield from _effects(event.body)
+        elif event is not _SUSPEND:
+            yield event, change
 
 
 def _loaded_module(expr, aliases, loader=None):
@@ -1045,7 +1061,7 @@ def _main_guard(test):
 
 def _events(tree, aliases, values, assignments, bound, directory_calls, variables):
     """Separate initialization, including defaults, from deferred function bodies."""
-    groups, bodies = [[]], {}
+    groups, bodies, returned = [[]], {}, {}
     names, methods, modules = {}, {}, set()
     forwarded = {}
     arguments, signatures, path_args = {}, {}, set()
@@ -1383,6 +1399,16 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         # A nested definition can hide a function with the same short name.
         # Its body may also refer to a sibling defined later in this scope.
         scope = outer.copy()
+        if aliases.branches:
+            # A known branch executes in the surrounding scope. Definitions
+            # inside it remain visible to calls both inside and after the if.
+            pending, stmts = list(reversed(stmts)), []
+            while pending:
+                part = pending.pop()
+                if part in aliases.branches:
+                    pending.extend(reversed(aliases.branches[part]))
+                else:
+                    stmts.append(part)
 
         changes = {}
 
@@ -1417,7 +1443,11 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                     if stmt.bases:
                         refs = (call_target(base.value if isinstance(base, ast.Subscript) else base, scope)
                                 for base in stmt.bases)
-                        bases[names[stmt]] = tuple(ref for ref in refs if ref)
+                        # An unresolved builtin base such as Exception cannot
+                        # dispatch super().__init__ to a project class.
+                        parents = tuple(ref for ref in refs if ref)
+                        if parents:
+                            bases[names[stmt]] = parents
                 expose(stmt.name, _Call("", names[stmt]))
                 if owner and isinstance(stmt, ast.FunctionDef):
                     methods[stmt] = (owner, outer)
@@ -1471,6 +1501,17 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         if ref and ref.instance and ref.created:
             return ref._replace(site=ref.created, instance=False, phase=phase)
 
+    def apply_decorators(decorators, scope, events):
+        for decorator in decorators:
+            ref = call_target(decorator, scope)
+            if ref:
+                # A factory can either construct a callable object or
+                # return a closure. Apply the result after the defaults.
+                nodes.append(((ref, None), events, scope))
+                if isinstance(decorator, ast.Call):
+                    apply = ref._replace(instance=False, site=decorator, phase="decorate")
+                    nodes.append(((apply, None), events, scope))
+
     captures = {}
     # A stored list may be returned or invoked through a later item
     # read. Preserve copies at construction, even if the read is deferred.
@@ -1496,13 +1537,14 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             main = _main_guard(node.test)
             if main is not None:
                 script, normal = (node.body, node.orelse) if main else (node.orelse, node.body)
+                branch = _MainBranch([], [])
+                events.append((branch, None))
                 if script:
                     # Collect script dependencies in isolation. They cannot
                     # populate the import cache of another module.
-                    separate = []
-                    groups.append(separate)
-                    nodes.extend((child, separate, scope) for child in reversed(script))
-                nodes.extend((child, events, scope) for child in reversed(normal))
+                    groups.append(branch.script)
+                    nodes.extend((child, branch.script, scope) for child in reversed(script))
+                nodes.extend((child, branch.normal, scope) for child in reversed(normal))
                 continue
         if isinstance(node, ast.With):
             # Managers enter left to right and unwind in reverse order.
@@ -1533,6 +1575,31 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             continue
         if isinstance(node, (ast.Yield, ast.YieldFrom)):
             nodes.append(((_SUSPEND, None), events, scope))
+        if isinstance(node, (ast.For, ast.ListComp, ast.SetComp, ast.DictComp)):
+            loop = isinstance(node, ast.For)
+            iterable = node.iter if loop else node.generators[0].iter
+            if isinstance(iterable, (ast.Tuple, ast.List)) and not iterable.elts:
+                if loop:
+                    nodes.extend((child, events, scope) for child in reversed(node.orelse))
+                continue
+            if advance := resume(iterable, scope, "next"):
+                if loop:
+                    statements = node.body
+                else:
+                    expressions = [node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt]
+                    statements = node.generators[0].ifs + node.generators[1:] + expressions
+                stop = next((i for i, part in enumerate(statements) if isinstance(part, ast.Break)), None)
+                if loop and stop is None:
+                    nodes.extend((child, events, scope) for child in reversed(node.orelse))
+                step = _Iteration(advance, [], stop is not None)
+                nodes.append(((step, None), events, scope))
+                nodes.extend((child, step.body, scope) for child in reversed(statements[:stop]))
+                nodes.append(((advance, None), events, scope))
+                nodes.append((iterable, events, scope))
+                continue
+        if isinstance(node, ast.Starred) and isinstance(node.ctx, ast.Load):
+            if ref := resume(node.value, scope, "consume"):
+                nodes.append(((ref, None), events, scope))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args:
             name = node.func.id
             if name not in scope and name in ("next", "list", "tuple", "set", "dict", "sorted", "sum"):
@@ -1562,10 +1629,7 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             nodes.extend(((edit, None), events, scope) for edit in reversed(updates[node]))
         if isinstance(node, ast.ClassDef):
             # Decorator expressions run before the body, applications after.
-            for decorator in node.decorator_list:
-                ref = call_target(decorator, scope)
-                if ref:
-                    nodes.append(((ref, None), events, scope))
+            apply_decorators(node.decorator_list, scope, events)
             cls = names.get(node, node.name)
             inner = bindings(node.body, scope, cls + ".", owner=cls)
             nodes.extend((child, events, inner) for child in reversed(node.body))
@@ -1579,10 +1643,7 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             if function:
                 bodies[function] = body
             decorators = getattr(node, "decorator_list", ())
-            for decorator in decorators:
-                ref = call_target(decorator, scope)
-                if ref:
-                    nodes.append(((ref, None), events, scope))
+            apply_decorators(decorators, scope, events)
             nodes.append((node.args, events, scope))
             nodes.extend((child, events, scope) for child in reversed(decorators))
             params = {arg.arg for arg in ast.iter_child_nodes(node.args) if isinstance(arg, ast.arg)}
@@ -1631,6 +1692,10 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         # Record writes after evaluating their operands. For a return,
         # the receiving call site is known only on entry to the body.
         if isinstance(node, ast.Return) and node.value is not None:
+            if isinstance(node.value, (ast.Name, ast.Lambda)):
+                ref = call_target(node.value, scope)
+                if ref and not ref.module and not ref.instance:
+                    returned[id(events)] = ref.function
             result = return_ref(node.value, scope)
             if result is not None:
                 nodes.append(((_Transfer(_RETURN, result), None), events, scope))
@@ -1702,12 +1767,17 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             location = _file_source(expr, aliases, values, variables)
             if location:
                 forwarded[name] = _file_ref(location)
-    suspensions = {}
+    suspensions, decorators = {}, {}
     for name, body in bodies.items():
+        apply = returned.get(id(body))
+        if apply in bodies:
+            decorators[name] = apply
+            if id(bodies[apply]) in path_args:
+                path_args.add(id(body))
         stops = [i for i, (event, _) in enumerate(body) if event is _SUSPEND]
         if stops:
             suspensions[name] = stops
-    return (groups, lists, bodies, suspensions, members, relays, forwarded, arguments,
+    return (groups, lists, bodies, suspensions, decorators, members, relays, forwarded, arguments,
             signatures, sites, path_args, constructors, factories, bases)
 
 
@@ -1921,7 +1991,9 @@ def python_references(root, files, sources, *, discover=False):
                 if value in source.arguments:
                     link((owner, name), source.arguments[value])
         for name, events in source.functions.items():
-            for event, _ in events:
+            if name in source.decorators:
+                link((owner, name), _Call("", source.decorators[name]))
+            for event, _ in _effects(events):
                 link((owner, name), event)
                 if isinstance(event, _Call) and event.site in source.sites:
                     for value in python_arguments(event.site, source.aliases):
@@ -2324,7 +2396,9 @@ def python_references(root, files, sources, *, discover=False):
         # must both apply any list edits made inside its nested functions.
         # The same file can define functions in different packages. Carry
         # the actual module name with the invocation, including nested calls.
-        stack, active = [(name, None, iter(events), parsed[name], None, None, entry)], {None}
+        script = isinstance(entry, _Script)
+        namespace = entry.module if script else entry
+        stack, active = [(name, None, iter(events), parsed[name], None, None, namespace)], {None}
         bound, frames = {}, {}
         while stack:
             owner, body, pending, original, site, instance, namespace = stack[-1]
@@ -2336,6 +2410,19 @@ def python_references(root, files, sources, *, discover=False):
                 continue
             event, change = item
             if event is _SUSPEND:
+                continue
+            if isinstance(event, _MainBranch):
+                selected = event.script if script and owner == name else event.normal
+                stack[-1] = owner, body, chain(selected, pending), original, site, instance, namespace
+                continue
+            if isinstance(event, _Iteration):
+                # Once per actual yield. Preserve the single conservative
+                # pass for an iterable whose implementation is unavailable.
+                position = inputs.get((_SUSPEND, event.advance.site))
+                if position != -1:
+                    again = () if event.stop or position is None else ((event.advance, None), item)
+                    pending = chain(event.body, again, pending)
+                    stack[-1] = owner, body, pending, original, site, instance, namespace
                 continue
             # Transfer events retain only the object observed at this
             # particular call. Distinct instances have distinct field keys.
@@ -2440,7 +2527,10 @@ def python_references(root, files, sources, *, discover=False):
                 continue
             owner, method = target
             original = frames.get(owner, parsed[owner])
-            if method in original.suspensions:
+            if event.phase == "decorate":
+                if method not in original.decorators:
+                    continue
+            elif method in original.suspensions:
                 if not event.phase:
                     inputs.pop((_SUSPEND, event.site), None)
                     continue
@@ -2453,7 +2543,7 @@ def python_references(root, files, sources, *, discover=False):
                 # A top-level callee cannot see its caller's local data.
                 # Explicit arguments still come from the caller below.
                 lexical = parsed[owner]
-            affected = directory_call or target in relevant or lexical.bound and ".<locals>." in method
+            affected = event.phase or directory_call or target in relevant or lexical.bound and ".<locals>." in method
             data = parsed[owner].aliases
             if (owner == caller.name and event.site in data.call_views
                     and (affected or supplied or data.earlier_inputs or derived)):
@@ -2472,22 +2562,37 @@ def python_references(root, files, sources, *, discover=False):
             context = specialization(lexical, method, event.site, caller, saved, implicit, inputs, derived, stack)
             if not affected and context is lexical:
                 continue
+            if event.phase == "decorate":
+                method = context.decorators[method]
+                target = owner, method
+                if target in active:
+                    continue
             calls = context.functions.get(method)
-            if calls and event.phase:
+            if calls and event.phase and event.phase != "decorate":
                 # The iterator object retains its position between calls.
                 # A contextmanager advances to yield, then finishes on exit.
                 stops = context.suspensions[method]
                 key = _SUSPEND, event.site
                 position = inputs.get(key, 0)
-                if position > len(stops):
+                if position == -1:
                     continue
-                start = stops[position - 1] + 1 if position else 0
-                if event.phase in ("enter", "next") and position < len(stops):
-                    calls = calls[start:stops[position]]
-                    inputs[key] = position + 1
+                expr = event.site
+                if (isinstance(expr, ast.GeneratorExp) and len(expr.generators) == 1
+                        and isinstance(expr.generators[0].iter, (ast.List, ast.Tuple))):
+                    remaining = len(expr.generators[0].iter.elts) - position
+                    if event.phase == "next" and remaining > 0:
+                        inputs[key] = position + 1
+                    else:
+                        inputs[key] = -1
+                        calls = chain.from_iterable(repeat(calls, remaining))
                 else:
-                    calls = calls[start:]
-                    inputs[key] = len(stops) + 1
+                    start = stops[position - 1] + 1 if position else 0
+                    if event.phase in ("enter", "next") and position < len(stops):
+                        calls = calls[start:stops[position]]
+                        inputs[key] = position + 1
+                    else:
+                        calls = calls[start:]
+                        inputs[key] = -1
             if calls:
                 if directory_call:
                     # Forward the demand through helpers returning another call.
@@ -2724,7 +2829,13 @@ def python_references(root, files, sources, *, discover=False):
                         seen[file] = (*names, module)
                     if temporary is not None:
                         paths = _edit_list(paths, (temporary, *paths), saved)
-                    paths = yield file, paths, loaded, seen, saved, inputs, module
+                    target = module
+                    if (not isinstance(node, _FileSource) and loader in ("run_path", "run_module")
+                            and (loader == "run_path" or not file.endswith("/__init__.py"))):
+                        run_name = context.aliases.argument(node, 2, "run_name")
+                        if isinstance(run_name, ast.Constant) and run_name.value == "__main__":
+                            target = _Script(module)
+                    paths = yield file, paths, loaded, seen, saved, inputs, target
                     if temporary is not None and temporary in paths:
                         # run_path removes its first matching entry, keeping
                         # other edits made by __main__ or its imports.
@@ -2782,7 +2893,7 @@ def python_references(root, files, sources, *, discover=False):
                            or forwarded_loader(ref.module + "." + ref.function) for ref in source.arguments.values())
                     or any(forwarded_loader(ref) for ref in source.aliases.public.values())
                     or any(change or isinstance(node, (_FileSource, _Registration)) or python_loader(node, source.aliases)
-                           for group in source.groups for node, change in group)):
+                           for group in source.groups for node, change in _effects(group))):
                 fixed = False
     if fixed:
         fixed = not exported_inputs((s.name, s.aliases, s.arguments.values()) for s in parsed.values() if s)

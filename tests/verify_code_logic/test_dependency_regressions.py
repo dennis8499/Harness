@@ -60,6 +60,28 @@ class ImportRegressions(Project):
         self.expect("from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n    import rates\n" + ADD, 12)
         self.expect("TYPE_CHECKING=True\nif TYPE_CHECKING:\n    import rates\n" + ADD, 12)
 
+    def test_guarded_imports_keep_only_the_runtime_bindings(self):
+        for condition in ("TYPE_CHECKING and True", "TYPE_CHECKING is True", "flag", "flag == True"):
+            with self.subTest(condition=condition):
+                self.expect("from typing import TYPE_CHECKING\nflag=TYPE_CHECKING\n"
+                            f"if {condition}:\n    import rates\n" + ADD)
+        self.expect("flag=False\nif flag:\n    import rates\n" + ADD)
+        self.expect("flag=False\nif not flag:\n    import rates\n" + ADD, 12)
+        for where in ("    ", ""):
+            with self.subTest(indent=where):
+                self.expect(BOTH + "from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n"
+                            "    def select():sys.path.pop(0)\n" + where + "select()")
+
+    def test_runpy_uses_the_requested_script_name(self):
+        boot = {"boot.py": "import sys\nif __name__=='__main__':\n    sys.path.pop(0)\n"
+                           "else:\n    sys.path.insert(0,'.agents/b')\n"}
+        for method, name in (("run_module", "boot"), ("run_path", "boot.py")):
+            call = BOTH + f"import runpy\nrunpy.{method}('{name}'"
+            with self.subTest(method=method):
+                self.expect(call + ",run_name='__main__')", extra=boot)
+                self.expect(call + ")", 28, extra=boot)
+                self.expect(call + ",run_name='other')", 28, extra=boot)
+
     def test_entry_point_inherits_parent_package_initializers(self):
         for prefix in ("", "src/"):
             with self.subTest(prefix=prefix):
@@ -124,11 +146,32 @@ class ImportRegressions(Project):
         self.expect(context + "with activate():\n    from rates import RATE", tail=order.FEE)
         self.expect(context + "with activate():\n    pass", 12)
 
+    def test_iteration_resumes_the_iterator_in_statement_order(self):
+        start = BOTH + "def go():\n    sys.path.pop(0)\n    yield 1\n    sys.path.pop(0)\n    yield 2\n"
+        for expr in ("for n in go():pass", "data=[n for n in go()]", "data=[*go()]",
+                     "it=go()\nnext(it)\nnext(it)", "list(sys.path.pop(0) for _ in [1, 2])"):
+            with self.subTest(expr=expr):
+                self.expect(start + expr, 12)
+        self.expect(start + "for n in go():break")
+        self.expect(start + "it=go()\nfor n in it:\n    from rates import RATE", tail=order.FEE)
+        self.expect(start + "it=go()\nfor n in it:\n    break\nnext(it)", 12)
+        self.expect(start + "it=go()\nnext(it)\nlist(it)", 12)
+        self.expect(start + "data=[n for n in [] if next(go())]", 28)
+
     def test_decorator_factory_runs_once(self):
         factory = BOTH + "def deco(i):\n    sys.path.pop(i)\n    return lambda fn:fn\n"
         for target in ("def f(): pass", "class C: pass"):
             with self.subTest(target=target):
                 self.expect(factory + "@deco(0)\n" + target)
+
+    def test_apply_returned_decorator_after_definition(self):
+        factory = ("def deco(i):\n    def apply(f):\n        sys.path.pop(i)\n"
+                   "        return f\n    return apply\n")
+        for target in ("def f(): pass", "class C: pass"):
+            with self.subTest(target=target):
+                self.expect(BOTH + factory + "@deco(0)\n" + target)
+                self.expect(BOTH + "from boot import deco\n@deco(0)\n" + target,
+                            extra={"boot.py": "import sys\n" + factory})
 
     def test_remove_matches_the_original_search_string(self):
         self.expect(BOTH + "sys.path.insert(0,'.agents/a/')\nsys.path.remove('.agents/a')")
@@ -198,3 +241,14 @@ class AnalysisCost(Project):
         links = PythonLinks(["app.py", "other.py"])
         links.scan("app.py", ast.parse(src))
         self.assertEqual(links.dependencies("app.py"), [])
+
+    def test_builtin_base_cannot_call_an_unrelated_project_constructor(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        self.put("boot.py", "import sys\nclass Activate:\n    def __init__(self, d):sys.path.insert(0,d)\n")
+        self.put("app.py", "class ReportError(Exception):\n    def __init__(self,msg):super().__init__(msg)\n"
+                 "def check(items, label):\n    if not items:raise ReportError(label)\n"
+                 + "".join(f"check(('one', 'two'),'job-{i}')\n" for i in range(32)))
+        with patch.object(catalog, "python_aliases", wraps=catalog.python_aliases) as calls:
+            report = catalog.inspect_tree(self.root)
+        self.assertEqual(support_files(self.root, report), [])
+        self.assertEqual(calls.call_count, 2)
