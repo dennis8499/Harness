@@ -475,8 +475,18 @@ def _dotted_import(node, loader, aliases):
     name, names = module.value, []
     if loader == "__import__":
         items = aliases.argument(node, 3, "fromlist")
-        if isinstance(items, (ast.List, ast.Tuple)):
-            names = [s.value for s in items.elts if isinstance(s, ast.Constant) and isinstance(s.value, str)]
+        if items in aliases.containers:
+            # Use the contents at this call, including prior list edits.
+            members, _ = aliases.containers[items]
+            positions = {key[0][0]: value for key, value in members.items()
+                         if len(key) == 1 and key[0][1] is not None}
+            elements = [positions[index] for index in sorted(positions)]
+        else:
+            elements = items.elts if isinstance(items, (ast.List, ast.Tuple)) else ()
+        for item in elements:
+            literal = aliases.constants.get(item, item)
+            if isinstance(literal, ast.Constant) and isinstance(literal.value, str):
+                names.append(literal.value)
         level = aliases.argument(node, 4, "level")
         if isinstance(level, ast.Constant) and isinstance(level.value, int) and level.value > 0:
             # Never allocate an unbounded prefix from an integer in source.
@@ -1296,7 +1306,10 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             return
         if name:
             if value is None:
-                return _Registration(name, None)
+                return _Registration(name, _EVICTED)
+            literal = aliases.constants.get(value, value)
+            if isinstance(literal, ast.Constant) and literal.value is None:
+                return _Registration(name, None, preserve)
             location = _file_source(value, aliases, values, variables)
             if location and location.module:
                 return _Registration(name, location.file, preserve)
@@ -2931,7 +2944,7 @@ def python_references(root, files, sources, *, discover=False):
                             label += ("" if label.endswith(".") else ".") + published.function
                         label = _import_name(owner, origin, label)
                         published = imported_file(label, loaded, seen, owner, published.binding)
-                        if not published:
+                        if not published and label.partition(".")[0] not in sys.stdlib_module_names:
                             continue
                     # Invalidate just this name. Existing variables still
                     # refer to the object captured by their import statement.
@@ -2939,10 +2952,12 @@ def python_references(root, files, sources, *, discover=False):
                     for file, labels in seen.items():
                         if node.name in labels:
                             seen[file] = tuple(label for label in labels if label != node.name)
-                    if published is None:
+                    if published is _EVICTED:
                         loaded.pop((None, node.name), None)
                         loaded[_EVICTED, node.name] = True
                     else:
+                        # Both an external module and an explicit None block
+                        # filesystem lookup until the key is removed.
                         loaded[None, node.name] = published
                     continue
                 if isinstance(node, _Transfer):

@@ -163,9 +163,24 @@ class ImportRegressions(Project):
                             extra={provider: "import sys\ndef select():sys.path.pop(0)\n",
                                    "boot.py": "def select(): pass\n"})
 
+    def test_registry_entries_without_a_project_file_mask_local_modules(self):
+        shadow = {".agents/b/boot.py": "import sys\nsys.path.pop(0)\n"}
+        for code in ("sys.modules['boot']=sys\nimport boot",
+                     "import os\nsys.modules.update(boot=os)\nimport boot",
+                     "import math\nsys.modules.setdefault('boot',math)\nimport boot",
+                     "sys.modules['boot']=None\ntry:import boot\nexcept ImportError:pass"):
+            with self.subTest(code=code):
+                self.expect(BOTH + code, 28, extra=shadow)
+        self.expect(BOTH + "import os\nsys.modules['boot']=os\nsys.modules.pop('boot')\nimport boot",
+                    extra=shadow, include=tuple(shadow))
+
     def test_relative_builtin_import_uses_the_calling_package(self):
         for call in ("__import__('boot',globals(),locals(),[],1)",
                      "__import__('boot',globals(),locals(),fromlist=['value'],level=1)",
+                     "names=['boot']\n__import__('',globals(),locals(),fromlist=names,level=1)",
+                     "names=('boot',)\n__import__('',globals(),locals(),names,1)",
+                     "names=['other']\nnames[0]='boot'\n__import__('',globals(),locals(),names,1)",
+                     "child='boot'\n__import__('',globals(),locals(),(child,),1)",
                      "__import__('',globals(),locals(),fromlist=('boot',),level=1)"):
             with self.subTest(call=call):
                 self.expect(BOTH + "import pkg.worker", extra={
