@@ -1926,6 +1926,50 @@ def _class_order(root, parents):
 _DEFAULT_PATHS = _SearchList((".", "src", _STDLIB, "tests"))
 
 
+_ALL_KEYS, _ABSENT = object(), object()
+
+
+class _ImportView(dict):
+    """Record which inherited bindings a deferred body actually consults."""
+    __slots__ = ("reads",)
+
+    def __init__(self, source, reads):
+        super().__init__(source)
+        self.reads = reads
+
+    def __contains__(self, key):
+        self.reads.add(key)
+        return dict.__contains__(self, key)
+
+    def __getitem__(self, key):
+        self.reads.add(key)
+        return dict.__getitem__(self, key)
+
+    def get(self, key, default=None):
+        self.reads.add(key)
+        return dict.get(self, key, default)
+
+    def setdefault(self, key, default=None):
+        self.reads.add(key)
+        return dict.setdefault(self, key, default)
+
+    def items(self):
+        self.reads.add(_ALL_KEYS)
+        return dict.items(self)
+
+    def values(self):
+        self.reads.add(_ALL_KEYS)
+        return dict.values(self)
+
+
+def _observed(values, keys):
+    # Reading a child snapshot also records its transitive dependencies
+    # on a parent view. Distinguish a missing key from a blocked import.
+    if _ALL_KEYS in keys:
+        return dict(values.items())
+    return {key: values.get(key, _ABSENT) for key in keys}
+
+
 def _walk_imports(sources, visit, *, fixed, start):
     """Pass search paths and the module cache through initializers.
 
@@ -2778,8 +2822,8 @@ def python_references(root, files, sources, *, discover=False):
                             else event.created or (instance if implicit else None))
                 stack.append((owner, target, iter(calls), original, event.site, receiver, namespace))
 
-    # A deferred body runs against a copy. Reuse its discoveries only when
-    # all import state matches, retaining at most one such state per module.
+    # Keep one snapshot per module. Unrelated ancestors should not force
+    # another traversal of every path through a graph of deferred calls.
     deferred = {}
 
     def saved_state(paths, saved):
@@ -2915,19 +2959,34 @@ def python_references(root, files, sources, *, discover=False):
         source = parse_source(name)
         if source is None:
             return initial
+
+        def observed(keys, names):
+            return (_observed(imported, keys), _observed(initialized, names),
+                    active.copy() if _ALL_KEYS in names else active.intersection(names))
+
+        # The fixed-path walker already visits each file at most once.
+        track = not fixed and len(source.groups) > 1
         for index, events in enumerate(source.groups):
-            if index == 1:
-                state = entry, saved_state(initial, module_lists), module_inputs.copy()
-                if deferred.get(name) == (initial, imported, initialized, active, state):
+            if track and index == 1:
+                state = (initial, entry, saved_state(initial, module_lists), module_inputs.copy(),
+                         len(parsed), len(live_fields), len(directory_calls), len(relevant), len(path_inputs))
+                cached = deferred.get(name)
+                if cached and cached[0] == state and cached[3] == observed(cached[1], cached[2]):
                     return initial
-                deferred[name] = initial, imported.copy(), initialized.copy(), active.copy(), state
+                bindings_read, files_read = set(), set()
             if not events:
                 continue
             # Direct calls and imports share edits. Deferred entry points
             # inherit module bindings but cannot mutate their siblings.
             paths = initial
             saved = module_lists.copy() if index else module_lists
-            loaded, seen = (imported.copy(), initialized.copy()) if index else (imported, initialized)
+            if index and track:
+                loaded = _ImportView(imported, bindings_read)
+                seen = _ImportView(initialized, files_read)
+            elif index:
+                loaded, seen = imported.copy(), initialized.copy()
+            else:
+                loaded, seen = imported, initialized
             inputs = module_inputs.copy() if index else module_inputs
             for context, node, change, origin in invoked(name, events, loaded, seen, saved, inputs, entry):
                 owner = context.name
@@ -3025,6 +3084,10 @@ def python_references(root, files, sources, *, discover=False):
                         run_name = context.aliases.argument(node, 2, "run_name")
                         if isinstance(run_name, ast.Constant) and run_name.value == "__main__":
                             target = _Script(module)
+                    # The import walker checks this file against the active
+                    # stack even for loaders that bypass the module cache.
+                    if isinstance(seen, _ImportView):
+                        seen.reads.add(file)
                     paths = yield file, paths, loaded, seen, saved, inputs, target
                     if temporary is not None and temporary in paths:
                         # run_path removes its first matching entry, keeping
@@ -3042,7 +3105,31 @@ def python_references(root, files, sources, *, discover=False):
                                 saved[item] = obj
             if index == 0:
                 initial = paths
+        if track:
+            deferred[name] = state, bindings_read, files_read, observed(bindings_read, files_read)
         return initial
+
+    def static_imports(source):
+        # A call within a closed graph of ordinary imports cannot change
+        # their resolution. Still inspect the imports in every deferred body.
+        if (source.aliases.epochs or source.aliases.earlier_inputs or source.sites or source.path_args
+                or any(ref.partition(".")[0] in ("sys", "builtins", "importlib", "runpy")
+                       for ref in source.aliases.public.values())):
+            return
+        imports = []
+        for group in source.groups:
+            for node, change in group:
+                if change:
+                    return
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    imports.append(node)
+                elif isinstance(node, _Call):
+                    if (node.phase or node.instance or node.origin or node.created or not node.function.isidentifier()
+                            or node.module in ("sys", "builtins", "importlib", "runpy")):
+                        return
+                elif not (isinstance(node, _Transfer) and node.key is _RETURN and isinstance(node.source, ast.Call)):
+                    return
+        return imports
 
     def static_entries():
         # An unrelated path edit must not turn every static chain into a
@@ -3051,8 +3138,8 @@ def python_references(root, files, sources, *, discover=False):
         for name, source in parsed.items():
             if not source:
                 continue
-            imports = [event for group in source.groups for event in group]
-            if any(change or not isinstance(node, (ast.Import, ast.ImportFrom)) for node, change in imports):
+            imports = static_imports(source)
+            if imports is None:
                 continue
             chain = entry_modules(name)
             if not chain[-1].name:
@@ -3060,7 +3147,7 @@ def python_references(root, files, sources, *, discover=False):
             static.add(name)
             for parent in chain[:-1]:
                 parents.setdefault(parent.file, set()).add(name)
-            for node, _ in imports:
+            for node in imports:
                 for file, _, _ in references(node, _DEFAULT_PATHS, name, source.variables,
                                              source.aliases, {}, chain[-1].name):
                     parents.setdefault(file, set()).add(name)
@@ -3093,7 +3180,9 @@ def python_references(root, files, sources, *, discover=False):
         _walk_imports(sources, visit, fixed=True, start=start)
     else:
         static = static_entries()
+        fixed = True
         _walk_imports([s for s in sources if s in static], visit, fixed=True, start=start)
+        fixed = False
         _walk_imports([s for s in sources if s not in static], visit, fixed=False, start=start)
     return referenced
 

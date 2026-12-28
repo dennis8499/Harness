@@ -319,25 +319,58 @@ class AnalysisCost(Project):
             report = catalog.inspect_tree(self.root)
         self.assertEqual(support_files(self.root, report), [FIRST])
 
-    def test_unrelated_edit_does_not_rewalk_static_chains(self):
-        self.put(".agents/unused.py", "raise AssertionError()\n")
-        self.put("separate.py", "import sys\nsys.path.insert(0,'extras')\n")
-        count = 40
-        for i in range(count):
-            self.put(f"m{i:02}.py", (f"import m{i+1:02}\n" if i+1 < count else "") + "def f():return 1\n")
+    def bounded_walk(self, limit):
         walk = catalog._walk_imports
         visits = []
 
         def measure(sources, visit, **kwargs):
             def record(file, *args):
                 visits.append(file)
+                self.assertLessEqual(len(visits), limit)
                 return visit(file, *args)
             return walk(sources, record, **kwargs)
 
         with patch.object(catalog, "_walk_imports", measure):
-            report = catalog.inspect_tree(self.root)
-        self.assertEqual(len(report["files"]), count + 1)
-        self.assertLessEqual(len(visits), 2 * (count + 1))
+            return catalog.inspect_tree(self.root)
+
+    def test_unrelated_edit_does_not_rewalk_static_chains(self):
+        self.put(".agents/unused.py", "raise AssertionError()\n")
+        self.put("separate.py", "import sys\nsys.path.insert(0,'extras')\n")
+        count = 40
+        for template in ("import {next}\ndef f():return 1\n",
+                         "import {next}\ndef f():return {next}.f()\n",
+                         "def f():\n    import {next}\n    return {next}.f()\n"):
+            with self.subTest(template=template):
+                for i in range(count):
+                    self.put(f"m{i:02}.py", template.format(next=f"m{i+1:02}") if i+1 < count else "def f():return 1\n")
+                report = self.bounded_walk(2 * (count + 1))
+                self.assertEqual(len(report["files"]), count + 1)
+
+    def test_deferred_calls_do_not_multiply_the_same_import_tree(self):
+        count = 20
+        for i in range(count - 1):
+            self.put(f"m{i:02}.py", "".join(
+                f"def {name}():\n    import m{i+1:02}\n    return m{i+1:02}.{name}()\n" for name in ("f", "g")))
+        self.put(f"m{count-1:02}.py", "import sys\ndef f():\n    sys.path.insert(0,'.agents/a')\n"
+                 "    import rates\n    return rates.RATE\ndef g():return 2\n")
+        self.put(FIRST, "RATE=5\n")
+        report = self.bounded_walk(4 * count * count)
+        self.assertEqual(support_files(self.root, report), [FIRST])
+
+    def test_deferred_reads_distinguish_prior_imports_and_registrations(self):
+        for prelude in ("import rates\n", "import sys\nsys.modules['rates']=sys\n"):
+            with self.subTest(prelude=prelude):
+                sources = {"a.py": prelude + ADD + "import relay\n", "b.py": ADD + "import relay\n",
+                           "relay.py": "def f():\n    import worker\n    return worker.f()\n",
+                           "worker.py": "def f():\n    import rates\n    return rates.RATE\n",
+                           "rates.py": "RATE=3\n"}
+                for path, text in sources.items():
+                    self.put(path, text)
+                self.put(FIRST, "RATE=5\n")
+                for roots in (["a.py"], ["a.py", "b.py"], ["b.py", "a.py"]):
+                    files = dict.fromkeys(sources)
+                    referenced = catalog.python_references(self.root, files, roots, discover=True)
+                    self.assertEqual(FIRST in referenced, "b.py" in roots)
 
     def test_ordinary_os_path_needs_no_module_variants(self):
         self.put(".agents/unused.py", "raise AssertionError()\n")
