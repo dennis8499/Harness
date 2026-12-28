@@ -32,6 +32,7 @@ import gate
 import guards
 import static_checks
 import layout
+import phase_evidence as phases
 import insights
 import preflight
 import plan_checks
@@ -58,6 +59,8 @@ def input_hashes(work, ledger):
     for name in ("scenarios.feature", "scenarios.json"):
         inputs["verification/" + name] = current_hash(child(work,"verification/"+name))
     inputs["proofs"] = evidence_files(work, ledger)[1]
+    if child(work,phases.POLICY).is_file():
+        inputs[phases.POLICY] = file_hash(child(work,phases.POLICY))
     for f in sorted(HERE.glob("*.py")):
         inputs["tool/" + f.name] = file_hash(f)
     return inputs
@@ -206,7 +209,57 @@ def result(phase, state, *, can_begin=False, **details):
 
 
 def workflow(root, args):
+    op=args.command
+    if op=="guide":
+        return phases.guide(root,args)
+    work=child(root,f"{layout.SPECS}/{identifier(args.work)}") if hasattr(args,"work") else None
+    if op in phases.COMMANDS:
+        require(work.is_dir(),"找不到工作目錄")
+        require(op=="audit" or not phases.paused(work) or
+                int(getattr(args,"through",None) or getattr(args,"phase",None) or 11)<=6,"授權已撤銷")
+        return phases.execute(work,args)
+    mode = None
+    if work and op not in ("init","preview","example","member-example","retry-example") and work.is_dir():
+        mode=phases.mode(work)
+        if mode=="legacy" and (op not in ("status","summary","doctor","trace","gate","preflight","explore")
+                               or getattr(args,"write",False)):
+            raise ValueError("舊工作只可分析，v7 以前請使用原版，或另建新版工作")
+        if mode=="legacy" and op=="gate":
+            require_v7(work)
+            return gate.response(work.name,args.target,2,reason="LEGACY_READ_ONLY")
+        if mode=="legacy" and op in ("status","summary"):
+            historical=read_json(child(work,"plan.json"))
+            if historical.get("version")==7:
+                return result("legacy","READ_ONLY",work=work.name,version=7,verdict="UNVERIFIED",
+                              title=historical.get("request","")[:160],next=f"audit {work.name} --explain")
+        if mode=="strict":
+            if op=="review-statement":
+                import review_trust
+                return review_trust.statement(work,read_json(child(work,args.file)),args.stage)
+            if op=="revoke":
+                return phases.withdraw(work,args.quote)
+            pause=phases.paused(work)
+            if pause and op not in ("baseline","plan","review-plan","explore","follow-up","resolve","doctor","trace"):
+                if op=="gate":
+                    return gate.response(work.name,args.target,3,reason="AUTHORIZATION_REVOKED")
+                if op in ("status","summary"):
+                    return result("implementation","WAITING_DECISION",work=work.name,revision=pause.get("revision"),
+                                  reason="已撤銷授權",next="須取得本版新的明確實作指示")
+                require(op=="authorize" and args.source=="reply","已撤銷授權，請先提供本版明確指示")
+                events=journal(work)
+                first=last(events,"plan")
+                require(first and first["revision"]==args.revision,"授權範圍已變動")
+                quote=intake.implementation_instruction(work,"reply",args.quote)
+                phases.ensure(work,6)
+                append(work,events,"resume-grant",revision=args.revision,quote=quote,revoked=pause["digest"])
+                if last(events,"begin",revision=args.revision):
+                    return phases.raw_status(work)
+            phases.protect(work,args)
     data = _dispatch(root, args)
+    if mode=="strict" and op!="gate":
+        data=phases.capture(work,args,data)
+    if mode=="practice" and op=="gate":
+        data["practice"]=True
     # Markdown summarizes the full report itself. A single requested change
     # is already scoped and must retain the original and candidate text.
     if args.command == "trace" and (getattr(args, "format", None) == "markdown" or getattr(args, "change", None)):
@@ -506,7 +559,7 @@ def _workflow(work, args):
                                     baselines=frozen.get("baselines"), scope=frozen.get("replan"))
             if verdict == "PASS":
                 prior_grant = replan.renewable_grant(work,events,frozen)
-                if prior_grant:
+                if prior_grant and not phases.paused(work):
                     append(work,events,"authorize",revision=rev,review=reviewed["digest"],
                            source=prior_grant["source"],quote=prior_grant["quote"],
                            renewed_from=prior_grant["digest"])
@@ -517,6 +570,10 @@ def _workflow(work, args):
         if op == "authorize":
             require(ready and args.revision == rev, "須有本版審查通過與正確版本才能登錄指示")
             require(args.source != "request" or plan["version"] == 7, "此版本須引用實際對話指示")
+            if args.source=="request" and plan.get("evidence_version")==8:
+                require(not last(events,"revoke") and
+                        (not frozen.get("replan") or replan.renewable_grant(work,events,frozen)),
+                        "原始授權已撤銷或範圍變動，須取得本版明確回覆")
             quote = intake.implementation_instruction(work, args.source, getattr(args, "quote", None))
             if not grant or (grant["source"],grant["quote"]) != (args.source,quote):
                 grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
@@ -611,6 +668,9 @@ def _workflow(work, args):
                     else run_product(c, roots[c["repo"]]))
             if stage in ("red","baseline","green"):
                 try:
+                    if stage!="green" and plan.get("evidence_version")==8:
+                        from isolated_replay import preserve_before
+                        info["before_snapshot"]=preserve_before(work,roots,frozen["origin"],after)
                     info["assertions"] = challenges.anchors(c, roots[c["repo"]])
                     if stage != "green":
                         info["context"] = tdd.context(work, frozen, c)
@@ -759,11 +819,31 @@ class WorkflowParser(argparse.ArgumentParser):
 def main():
     parser = WorkflowParser(description=__doc__)
     verbs = parser.add_subparsers(dest="command", required=True)
+    guide=verbs.add_parser("guide", help="定位工作、查進度與下一步，不代替授權")
+    guide.add_argument("work",nargs="?")
+    guide.add_argument("--message",default="$harness")
+    guide.add_argument("--view",choices=("精簡","標準","詳細"))
     for name in ("supplement","review-save","review-check","guard","lint","gate","glossary", "doctor", "scaffold", "explore", "follow-up", "resolve", "init", "preview", "example", "member-example", "retry-example", "status", "summary", "trace", "review-template",
                  "revision-template", "preflight", "baseline", "plan", "review-plan", "authorize", "begin", "test",
-                 "replan", "observe", "review-implementation", "accept", "retro"):
+                 "replan", "observe", "review-implementation", "accept", "retro","review-statement","revoke", *phases.COMMANDS):
         p = verbs.add_parser(name)
         p.add_argument("work", help=f"工作代號，工作區根目錄下的 {layout.SPECS}/<id>")
+        if name=="review-statement":
+            p.add_argument("--file",required=True)
+            p.add_argument("--stage",choices=("plan-review","implementation-review"),required=True)
+            continue
+        if name=="revoke":
+            p.add_argument("--quote",required=True)
+            continue
+        if name in phases.COMMANDS:
+            group=p.add_mutually_exclusive_group(required=name!="audit")
+            group.add_argument("--phase",choices=[f"{i:02d}" for i in range(1,12)])
+            if name=="replay":
+                group.add_argument("--through",choices=("06","11"))
+            if name=="audit":
+                p.add_argument("--explain",action="store_true")
+                p.add_argument("--write",action="store_true")
+            continue
         if name in ("status","explore","follow-up","resolve","preflight","doctor","scaffold","test","summary","trace","replan"):
             p.add_argument("--compact", action="store_true", help="僅顯示續作需要的資訊")
         if name == "supplement":
@@ -832,11 +912,17 @@ def main():
     args = parser.parse_args()
     try:
         data = workflow(Path.cwd().resolve(), args)
-    except insights.ERRORS as ex:
+    except phases.ERRORS as ex:
         if args.command=="gate":
             data = gate.invalid(args.work,args.target,ex)
         else:
             data = result("recheck","BLOCKED",work=args.work,reason=str(ex))
+    if args.command=="review-statement":
+        sys.stdout.buffer.write(encode(data))
+        return 0 if data.get("sha256") else 2
+    if args.command in phases.COMMANDS:
+        sys.stdout.buffer.write(encode(data))
+        return {"PASS":0,"PASS_WITH_EXCLUSIONS":0,"FAIL":1,"WAITING_DECISION":3}.get(data["state"],2)
     if args.command=="gate":
         sys.stdout.buffer.write(encode(data))
         return data["exit_code"]

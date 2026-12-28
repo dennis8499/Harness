@@ -71,7 +71,7 @@ def _stored(work, events, stage, subject):
     for e in events:
         if e["event"] == "review-save" and e["stage"] == stage and e["subject"] == subject:
             batch = delivery.archived(work,e["proof"])
-            independent.validate(batch, stage, subject, read_json(child(work,"plan.json")))
+            independent.validate(batch, stage, subject, read_json(child(work,"plan.json")), work)
             require(batch["subject"] == subject, "分批覆核版本不符")
             for key,note in batch["groups"].items():
                 saved[key] = dict(note=note,by=batch["by"],mode=batch["mode"],reason=batch.get("reason"),
@@ -244,9 +244,9 @@ def action(work,status,args):
         fields(batch,"subject","by","mode")
         require(batch["subject"]==subject and batch["mode"] in ("self","independent"),
                 "分批覆核版本或方式不符")
-        independent.validate(batch, stage, subject, frozen["plan"])
+        independent.validate(batch, stage, subject, frozen["plan"], work)
         require(isinstance(batch.get("groups"),dict) and batch["groups"]
-                and not batch.keys()-{"subject","by","mode","reason","groups","delegation"},
+                and not batch.keys()-{"subject","by","mode","reason","groups","delegation","signature"},
                 "分批只保存判斷，不可省略群組或夾帶正式結論")
         saved.update({k:dict(note=v) for k,v in batch["groups"].items()})
     errors = _validate(groups,saved,implementation)

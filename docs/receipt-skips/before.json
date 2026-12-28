@@ -1,0 +1,67 @@
+{
+  "checker_sha256": "3049ddd308e0a28f5234e1b6d65af08a13418b5a6af4ec24eae73fe9f50a661e",
+  "driver_sha256": "1ad0eab7932102569a9315bab5d1f8e6d6f39e2139736e15975d96f50069cb20",
+  "receipt_sha256": "4bb9cdf1cffa2de486693335995c9beaf8b7650f9f2de57becd84bf652d01c59",
+  "results": [
+    {
+      "action": "erase",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 367 passed, 0 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "swap",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "footer",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "line",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "original",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "zero",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 367 passed, 0 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "offset",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "reason",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 365 passed, 2 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "reverse",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 364 passed, 3 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "action": "multi",
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 364 passed, 3 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    }
+  ]
+}

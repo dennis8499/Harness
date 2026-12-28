@@ -1,0 +1,60 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "2e8d899996804c2b9bd69bb8f5934caa",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "02",
+      "name": "上下文工程",
+      "inputs": {
+        "context": "fe7f2f01633ed55e1992a707368e2af759032309de39cc20c6db37a48f8e5095",
+        "base": "5d6c7732bfdacb9b160704024b6d19e182fc3a68bf84f147d58be8a0c47b9cdd",
+        "observations": "26d9549c1abd2daeb6b2b009d038823c5fdff10a756475750c9aa4a90a22777d",
+        "language": "afa5dc6ff5fa148d91fdf4352a2c32a3f3c55eca1c00031b665a05d87e35c76b",
+        "repos": "e88c65b7779e6c00d530b3d733c2d821fa93c2079a688f272374f1e26aa00764"
+      },
+      "expected": {
+        "上下文": true,
+        "基準": [
+          "app"
+        ]
+      },
+      "observed": {
+        "上下文": true,
+        "基準": [
+          "app"
+        ]
+      },
+      "counterexample": {
+        "fault": "移除上下文",
+        "assertion": "上下文",
+        "mutated": {
+          "上下文": false,
+          "基準": [
+            "app"
+          ]
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/4ec32b731ef404dcb515eabf0c9a473a43b4e52b31ff5a9cf78ce854d5e1752f.json"
+  }
+}

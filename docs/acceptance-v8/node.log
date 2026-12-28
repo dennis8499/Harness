@@ -1,0 +1,18 @@
+✔ restricted workspaces block every workflow command before running Python or writing files (144.3123ms)
+✔ specification command: cancel, run, retain historical work and fail closed at preflight (221141.7594ms)
+✔ intake panel previews multiple sources, rejects stale content and hands off by ID (5069.007ms)
+✔ explicit grant, replan preview and product test stages stay separate (609.7652ms)
+✔ workspace IDs must be single safe components (10.2025ms)
+✔ workspace IDs agree with the Python CLI on reserved names and boundaries (766.6808ms)
+✔ preflight, install, create fixture and read status in real Python (18442.109ms)
+✔ package declares a matching handler for each palette command (30.6489ms)
+✔ read-only diagnostics return blocked reports without enabling a write command (15247.893ms)
+✔ X02 gate validates identity, schema, verdict and exit code (4159.4445ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227266.8408

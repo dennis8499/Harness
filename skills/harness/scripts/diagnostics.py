@@ -260,4 +260,6 @@ def compact(data):
         if "questions" in data:
             minimal["questions"]=[dict(id=q["id"]) for q in data["questions"][:5]]
         return minimal
+    if "audit" in data:
+        small["audit"] = data["audit"]
     return small

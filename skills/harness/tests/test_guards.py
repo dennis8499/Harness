@@ -1,5 +1,6 @@
 """6.2 A → B with independent reports and real in-memory SQLite transactions."""
 from copy import deepcopy
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -24,6 +25,11 @@ class Regression(unittest.TestCase):
         self.catalog = self.root/guards.CATALOG
 
     def test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow(self):
+        events=tempfile.TemporaryDirectory(prefix="synthetic-host-events-")
+        self.addCleanup(events.cleanup)
+        host=patch.dict(os.environ,HARNESS_HOST_EVENTS=str(Path(events.name).resolve()/"events.jsonl"))
+        host.start()
+        self.addCleanup(host.stop)
         a = fixture.Notification(self.root)
         a.launch(a.prepare())
         self.assertEqual(a.op("test",only=None,stage="red")["state"],"RECORDED")
@@ -34,7 +40,7 @@ class Regression(unittest.TestCase):
         a.fix()
         a.op("test",only=None,stage="green")
         info = a.op("test",only=None)
-        proof = delivery.archived(a.work,tw.journal(a.work)[-1]["proof"])
+        proof = delivery.archived(a.work,delivery.last(tw.journal(a.work),"check",stage="final")["proof"])
         self.assertEqual((proof["count"],proof["fault_results"][a.fault]["result"]),(37,"PASS"))
         self.assertTrue(proof["control_sha256"])
         roots = dict(member=a.repo)
@@ -55,7 +61,9 @@ class Regression(unittest.TestCase):
             self.assertEqual(a.op("status")["state"],"ACCEPTED")
         a.save([dict(source=item["source"],kind="manual",reason="外部郵件由隔離人員抽查",
                      owner="練習測試員",evidence="人工觀測通知次數為零",recheck="每次更動寄送介面") for item in a.items])
-        self.assertEqual(a.op("retro")["state"],"COMPLETE")
+        self.assertEqual(a.op("retro")["state"],"UNVERIFIED")
+        a.replay(11)
+        self.assertEqual(a.op("status")["state"],"COMPLETE")
         with self.assertRaises(ValueError):
             a.op("guard",publish=fixture.RULE)
         a.save(a.items)
@@ -64,6 +72,7 @@ class Regression(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.op("guard",publish=fixture.RULE)
         a.op("retro")
+        a.replay(11)
         self.assertEqual(a.op("gate",target="complete")["exit_code"],0)
         # A clean Git object store is required, even when the current product is present.
         begin = delivery.last(tw.journal(a.work),"begin")

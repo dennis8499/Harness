@@ -1,0 +1,94 @@
+{
+  "requirements": "bec28035c74ea730c3c8a0636c7a54f88bfbae2b026a40981f10945a5ad82cbe",
+  "platform": "Windows",
+  "python": "3.14.7",
+  "input": "zip",
+  "review_source": "synthetic test doubles",
+  "zip": "df19e445274e730a2d9d4a5c818dacb87a49725df17283f8990ae286014bb733",
+  "suites": [
+    {
+      "modules": [
+        "test_architecture",
+        "test_empty_decisions",
+        "test_guards",
+        "test_product_evidence",
+        "test_v5",
+        "test_workflow"
+      ],
+      "exit": 0,
+      "tests": 76,
+      "skipped": [
+        "test_R12_symlink (test_guards.Regression.test_R12_symlink) ... skipped 'symlinks unavailable on host'"
+      ],
+      "log": "python-0.log"
+    },
+    {
+      "modules": [
+        "test_bootstrap",
+        "test_environment",
+        "test_instruction_context",
+        "test_recovery65",
+        "test_v7"
+      ],
+      "exit": 0,
+      "tests": 89,
+      "skipped": [
+        "test_shared_cache_directory_is_rejected (test_bootstrap.Setup.test_shared_cache_directory_is_rejected) ... skipped 'POSIX permissions'"
+      ],
+      "log": "python-1.log"
+    },
+    {
+      "modules": [
+        "test_chinese_instruction",
+        "test_evidence_gate",
+        "test_language",
+        "test_start_instruction",
+        "test_v8"
+      ],
+      "exit": 0,
+      "tests": 51,
+      "skipped": [],
+      "log": "python-2.log"
+    },
+    {
+      "modules": [
+        "test_cli_review",
+        "test_feature_map",
+        "test_layout",
+        "test_static_checks",
+        "test_v8_flow"
+      ],
+      "exit": 0,
+      "tests": 31,
+      "skipped": [],
+      "log": "python-3.log"
+    },
+    {
+      "modules": [
+        "test_consistency",
+        "test_gate",
+        "test_maintenance",
+        "test_v2",
+        "test_v8_trust"
+      ],
+      "exit": 0,
+      "tests": 33,
+      "skipped": [],
+      "log": "python-4.log"
+    },
+    {
+      "modules": [
+        "test_contract4",
+        "test_grant_history",
+        "test_planning_recovery",
+        "test_v3",
+        "test_verify"
+      ],
+      "exit": 0,
+      "tests": 86,
+      "skipped": [],
+      "log": "python-5.log"
+    }
+  ],
+  "sources_unchanged": false
+}

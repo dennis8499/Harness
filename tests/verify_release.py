@@ -252,7 +252,7 @@ def check_examples():
 def check_published_example():
     """Reopen the completed member example with its original, path-bound local baseline."""
     # Each series keeps the snapshot made by its first release, even after patch updates.
-    for series in dict.fromkeys(("6.2","6.4","6.5",SERIES)):
+    for series in dict.fromkeys(("6.2","6.4","6.5","7.0",SERIES)):
         _check_completed_member(series)
 
 
@@ -281,7 +281,7 @@ def _check_completed_member(series):
         assert lost["state"]=="BLOCKED" and "開工基準" in lost["reason"],lost
         # Recover only the four original synthetic files from the pending archive.
         # The CLI independently checks their hashes against the original snapshot.
-        location=cache/("Harness/v7" if series=="7.0" else "Harness/v6")/hashlib.sha256(str(work).encode()).hexdigest()
+        location=cache/("Harness/v7" if series in ("7.0","8.0") else "Harness/v6")/hashlib.sha256(str(work).encode()).hexdigest()
         location.mkdir(parents=True,exist_ok=True)
         with ZipFile(DIST/f"harness-example-{sample_version}.zip") as z:
             for filename in ("member.py","profile.html","schema.sql","test_current.py"):
@@ -295,7 +295,7 @@ def _check_completed_member(series):
         assert trace["regressions"]["DEC-01"]["verified"]
         assert all(received==expected for received,expected in trace["metrics"].values())
         assert snapshot(work)==before
-        if series in ("6.5", "7.0"):
+        if series in ("6.5", "7.0","8.0"):
             assert trace["metrics"]["language"] == [4,4]
             reviewed = trace["implementation-review"]["test_protection"]
             assert len(reviewed) == 4 and reviewed.keys() == trace["test_protection"].keys()

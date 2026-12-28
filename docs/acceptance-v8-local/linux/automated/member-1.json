@@ -1,0 +1,553 @@
+{
+  "original": {
+    "mismatches": [],
+    "readings": [
+      {
+        "case": "CASE-01",
+        "expected": [
+          200,
+          "\u6797",
+          1,
+          {
+            "1": "\u6797",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u6797",
+          1,
+          {
+            "1": "\u6797",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-02",
+        "expected": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eZ",
+          1,
+          {
+            "1": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eZ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eZ",
+          1,
+          {
+            "1": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eZ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-03",
+        "expected": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eaZ",
+          1,
+          {
+            "1": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eaZ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eaZ",
+          1,
+          {
+            "1": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674eaZ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-04",
+        "expected": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7Z",
+          1,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7Z"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7Z",
+          1,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7\u674ea7Z"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-05",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-06",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-07",
+        "expected": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-08",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-09",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-10",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-11",
+        "expected": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-12",
+        "expected": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          403,
+          "FORBIDDEN",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-14",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-15",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-16",
+        "expected": [
+          200,
+          " \u6797 ",
+          1,
+          {
+            "1": " \u6797 ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          " \u6797 ",
+          1,
+          {
+            "1": " \u6797 ",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-17",
+        "expected": [
+          200,
+          "\u674e\u6797",
+          1,
+          {
+            "1": "\u674e\u6797",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u674e\u6797",
+          1,
+          {
+            "1": "\u674e\u6797",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-18",
+        "expected": [
+          200,
+          "\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e",
+          1,
+          {
+            "1": "\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e",
+          1,
+          {
+            "1": "\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e\u674e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-19",
+        "expected": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          422,
+          "INVALID_NAME",
+          0,
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "CASE-13",
+        "expected": [
+          "rollback",
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          "rollback",
+          {
+            "1": "\u5c0f\u660e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      },
+      {
+        "case": "INTERNAL-SPACE",
+        "expected": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      }
+    ]
+  },
+  "api": {
+    "mismatches": [
+      "INTERNAL-SPACE"
+    ],
+    "readings": [
+      {
+        "case": "INTERNAL-SPACE",
+        "expected": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u6797 \u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      }
+    ]
+  },
+  "db": {
+    "mismatches": [
+      "INTERNAL-SPACE"
+    ],
+    "readings": [
+      {
+        "case": "INTERNAL-SPACE",
+        "expected": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797 \u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      }
+    ]
+  },
+  "both": {
+    "mismatches": [
+      "INTERNAL-SPACE"
+    ],
+    "readings": [
+      {
+        "case": "INTERNAL-SPACE",
+        "expected": [
+          200,
+          "\u6797\u3000\u7f8e",
+          1,
+          {
+            "1": "\u6797\u3000\u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ],
+        "observed": [
+          200,
+          "\u6797 \u7f8e",
+          1,
+          {
+            "1": "\u6797 \u7f8e",
+            "2": "\u5c0f\u7f8e"
+          },
+          false
+        ]
+      }
+    ]
+  }
+}

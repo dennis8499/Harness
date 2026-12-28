@@ -1,0 +1,87 @@
+[
+  {
+    "operation": "original",
+    "exit": 0,
+    "response": "PASS automated receipt consistency | 367 passed, 0 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval."
+  },
+  {
+    "operation": "synthetic/evidence/c14cbbf425fe6a7b709a49e8cbcd52fe6cee7aa9cfcf3950bd2cc872eaa37aa2.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/c14cbbf425fe6a7b709a49e8cbcd52fe6cee7aa9cfcf3950bd2cc872eaa37aa2.json"
+  },
+  {
+    "operation": "synthetic/evidence/6042a9e3f05404f73ddc8f27b98517102622f0096d8e938ceaa686ca56156c16.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/6042a9e3f05404f73ddc8f27b98517102622f0096d8e938ceaa686ca56156c16.json"
+  },
+  {
+    "operation": "synthetic/evidence/5ebed6e38f80ab2fbe7a425488b1b0e931fbce80730609e9e67d3ec0d970cf68.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/5ebed6e38f80ab2fbe7a425488b1b0e931fbce80730609e9e67d3ec0d970cf68.json"
+  },
+  {
+    "operation": "synthetic/evidence/affec3c59eb741286388eba86eb0dce7412eb626efffd1cb2a4efd7fa924992f.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/affec3c59eb741286388eba86eb0dce7412eb626efffd1cb2a4efd7fa924992f.json"
+  },
+  {
+    "operation": "synthetic/evidence/53e05695315fd037c6fcf08b6f4bf59a6b4f0c45e5d67bb551ade56d5491dc0f.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/53e05695315fd037c6fcf08b6f4bf59a6b4f0c45e5d67bb551ade56d5491dc0f.json"
+  },
+  {
+    "operation": "synthetic/evidence/e3034c3088c5e6de90ce49d136c29ad2940657547a94cb6ec70fc103d402bff7.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/e3034c3088c5e6de90ce49d136c29ad2940657547a94cb6ec70fc103d402bff7.json"
+  },
+  {
+    "operation": "synthetic/evidence/006494aab91466bbcaf95eec36bcc9f7d865639aba50edabaf1bbd9722ab0294.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/006494aab91466bbcaf95eec36bcc9f7d865639aba50edabaf1bbd9722ab0294.json"
+  },
+  {
+    "operation": "synthetic/evidence/fbb73bfd32e845a95bbbd30a6346cdec8e3da8bc50fd20c63b5f56aba9187a07.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/fbb73bfd32e845a95bbbd30a6346cdec8e3da8bc50fd20c63b5f56aba9187a07.json"
+  },
+  {
+    "operation": "synthetic/evidence/9ec72727f7aab0aa065a7a2c86eeef19dba907c43a379b0feeb451bcc4d788ef.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/9ec72727f7aab0aa065a7a2c86eeef19dba907c43a379b0feeb451bcc4d788ef.json"
+  },
+  {
+    "operation": "synthetic/evidence/68c912ac7c7dc47a7a49a95c9cdbba3b7fe0a944bff09b92b384bb7f2465229d.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/68c912ac7c7dc47a7a49a95c9cdbba3b7fe0a944bff09b92b384bb7f2465229d.json"
+  },
+  {
+    "operation": "synthetic/evidence/51ef2fb9d306ebc1ff071a21d682b3249f198ea683918cd4884b3aa9ffc384ab.json",
+    "exit": 2,
+    "response": "UNVERIFIED evidence/51ef2fb9d306ebc1ff071a21d682b3249f198ea683918cd4884b3aa9ffc384ab.json"
+  },
+  {
+    "operation": "matrix.json",
+    "exit": 2,
+    "response": "UNVERIFIED missing matrix cells"
+  },
+  {
+    "operation": "replay-11.json",
+    "exit": 2,
+    "response": "UNVERIFIED replay 11"
+  },
+  {
+    "operation": "faults.json",
+    "exit": 2,
+    "response": "UNVERIFIED faults"
+  },
+  {
+    "operation": "member-1.json",
+    "exit": 2,
+    "response": "UNVERIFIED member regression"
+  },
+  {
+    "operation": "restored",
+    "exit": 0,
+    "response": "PASS automated receipt consistency | 367 passed, 0 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval."
+  }
+]

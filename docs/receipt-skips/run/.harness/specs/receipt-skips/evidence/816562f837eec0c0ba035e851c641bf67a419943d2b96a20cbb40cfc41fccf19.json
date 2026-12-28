@@ -1,0 +1,52 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "3061d7c34b624b469b14e3db205d1697",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "04",
+      "name": "架構設計",
+      "inputs": {
+        "architecture": "ac6f0bb1e37d418be9ebbd1becd6c598353fc413eae4bbb50fb202299dfa8ef9",
+        "designs": "4e61556c9252a8b37c815d5e2872ddb2da99985572f283548572611628447344"
+      },
+      "expected": {
+        "元件設計": [
+          "BE-1"
+        ]
+      },
+      "observed": {
+        "元件設計": [
+          "BE-1"
+        ]
+      },
+      "counterexample": {
+        "fault": "移除元件",
+        "assertion": "元件設計",
+        "mutated": {
+          "元件設計": []
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/c549d016d17b60404cad4683eeb3f14e391e701e6b9f4c2aeced5e277cf86d90.json"
+  }
+}

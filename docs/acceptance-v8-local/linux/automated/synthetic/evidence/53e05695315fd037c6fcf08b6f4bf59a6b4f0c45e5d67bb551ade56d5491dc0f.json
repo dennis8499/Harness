@@ -1,0 +1,55 @@
+{
+  "schema": 8,
+  "work": "demo",
+  "run": "6013284e6f084ffcb76c500b02c24d10",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "tools": {
+      "python": "3.14.11",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "05",
+      "name": "執行規劃",
+      "inputs": {
+        "plan": "4bd02c4eecb82a23d2d1fffb1a8ff971de45e8d273aca2970a52af44b9cf93a8",
+        "ledger": "69486b09d604bcea60afc2b2767ab9e76ed75f48116b056a7063ea0df21b0351",
+        "order": [
+          "TASK-1"
+        ]
+      },
+      "expected": {
+        "任務": [
+          "TASK-1"
+        ]
+      },
+      "observed": {
+        "任務": [
+          "TASK-1"
+        ]
+      },
+      "counterexample": {
+        "fault": "移除任務",
+        "assertion": "任務",
+        "mutated": {
+          "任務": []
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/affec3c59eb741286388eba86eb0dce7412eb626efffd1cb2a4efd7fa924992f.json"
+  }
+}

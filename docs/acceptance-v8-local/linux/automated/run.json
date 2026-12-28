@@ -1,0 +1,66 @@
+{
+  "requirements": "bec28035c74ea730c3c8a0636c7a54f88bfbae2b026a40981f10945a5ad82cbe",
+  "platform": "Linux",
+  "python": "3.14.11",
+  "input": "zip",
+  "review_source": "synthetic test doubles",
+  "zip": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+  "suites": [
+    {
+      "modules": [
+        "test_architecture",
+        "test_cli_review",
+        "test_empty_decisions",
+        "test_feature_map",
+        "test_guards",
+        "test_layout",
+        "test_product_evidence",
+        "test_static_checks",
+        "test_v5",
+        "test_v8_flow",
+        "test_workflow"
+      ],
+      "exit": 0,
+      "tests": 107,
+      "skipped": [],
+      "log": "python-0.log"
+    },
+    {
+      "modules": [
+        "test_bootstrap",
+        "test_consistency",
+        "test_environment",
+        "test_gate",
+        "test_instruction_context",
+        "test_maintenance",
+        "test_recovery65",
+        "test_v2",
+        "test_v7",
+        "test_v8_trust"
+      ],
+      "exit": 0,
+      "tests": 122,
+      "skipped": [],
+      "log": "python-1.log"
+    },
+    {
+      "modules": [
+        "test_chinese_instruction",
+        "test_contract4",
+        "test_evidence_gate",
+        "test_grant_history",
+        "test_language",
+        "test_planning_recovery",
+        "test_start_instruction",
+        "test_v3",
+        "test_v8",
+        "test_verify"
+      ],
+      "exit": 0,
+      "tests": 138,
+      "skipped": [],
+      "log": "python-2.log"
+    }
+  ],
+  "sources_unchanged": true
+}

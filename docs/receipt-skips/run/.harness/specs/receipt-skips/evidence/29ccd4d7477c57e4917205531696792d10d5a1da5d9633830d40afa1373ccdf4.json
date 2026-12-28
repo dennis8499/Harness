@@ -1,0 +1,49 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "d54bdfa59e8d4a5ba9676319b2c664ae",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "10",
+      "name": "驗收",
+      "inputs": {
+        "event": "c887c5547f22aee1be2f4f11f6d0e9e2891fcb9d0d670b17c61636cabddc9f0e",
+        "review": "1dc1a51b6578c2395b19bf2c10a026001751106e000abbe114a62429a42b722a",
+        "exclusions": []
+      },
+      "expected": {
+        "驗收版本": "f385ba6199236ffa3c35c0da3a4677adda481974a456a4fbd620d79367d7d3bf"
+      },
+      "observed": {
+        "驗收版本": "f385ba6199236ffa3c35c0da3a4677adda481974a456a4fbd620d79367d7d3bf"
+      },
+      "counterexample": {
+        "fault": "替換驗收版本",
+        "assertion": "驗收版本",
+        "mutated": {
+          "驗收版本": "expired"
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/5b41e4b3f1a6e8b0cfce9b371d2fb1a12a000c14ccba05d6851586df638e6fd5.json"
+  }
+}

@@ -81,6 +81,11 @@ def initialize(work, title, kind, example=False, request=None, sample=False):
                                                        containers=[],components=[],relationships=[]),
                     tasks=[], checks=[])
         write(v / "ledger.json", encode(data))
+        if not sample:
+            import uuid
+            plan["evidence_version"] = 8
+            write(work/"evidence-policy.json", encode(dict(version=8, work=work.name,
+                  instance=uuid.uuid4().hex, request_sha256=hash_object(request))))
         save_plan(work,plan)
         context = ""
     write(work / "context.md", (context + "\n").encode())

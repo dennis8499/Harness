@@ -1,0 +1,91 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "b308602be6194362acd481f2b40e6612",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "03",
+      "name": "規格定義",
+      "inputs": {
+        "rules": "2124687823c1b36244900bd7cef17eda2f34ee2649c2ee5833089ff3926e3227",
+        "report": "8db04f8b8e5bb5972697d9c5ab39f532875df8be778585bf0b134caf58b921a6",
+        "model": "d89d35afde45a78dc5dbdcf3ed8df0a6194c5e6288f09b778db781c401138f5d"
+      },
+      "expected": {
+        "案例預期": {
+          "CASE-01": 2,
+          "CASE-02": 2,
+          "CASE-03": 2,
+          "CASE-04": 2,
+          "CASE-07": 2,
+          "CASE-08": 2,
+          "CASE-09": 2,
+          "CASE-05": [
+            365,
+            2
+          ],
+          "CASE-06": [
+            367,
+            0
+          ],
+          "CASE-10": [
+            364,
+            3
+          ]
+        }
+      },
+      "observed": {
+        "案例預期": {
+          "CASE-01": 2,
+          "CASE-02": 2,
+          "CASE-03": 2,
+          "CASE-04": 2,
+          "CASE-07": 2,
+          "CASE-08": 2,
+          "CASE-09": 2,
+          "CASE-05": [
+            365,
+            2
+          ],
+          "CASE-06": [
+            367,
+            0
+          ],
+          "CASE-10": [
+            364,
+            3
+          ]
+        }
+      },
+      "counterexample": {
+        "fault": "變更模型預期",
+        "assertion": "案例預期",
+        "mutated": {
+          "案例預期": {
+            "unknown": null
+          }
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/558bbb5eb06415a587163a876e70db7ccd26862a36bed13296b501adee1bfb22.json"
+  }
+}

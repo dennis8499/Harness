@@ -1,0 +1,52 @@
+{
+  "vscode": "1.151.1",
+  "extension": "8.0.0",
+  "trusted": true,
+  "commands": 41,
+  "install": "install",
+  "engines": [
+    "reconcile PASS",
+    "z3 PASS",
+    "hypothesis PASS",
+    "crosshair PASS",
+    "mutation PASS",
+    "mutation PASS",
+    "mutation PASS",
+    "mutation PASS",
+    "contract PASS",
+    "contract PASS",
+    "contract PASS",
+    "architecture PASS",
+    "architecture PASS",
+    "architecture PASS",
+    "architecture PASS",
+    "semantics PASS"
+  ],
+  "plan": "PENDING",
+  "delivery": "DRAFT",
+  "pendingGroups": 17,
+  "checklist": 38,
+  "language": 3,
+  "scenarios": 5,
+  "newCommands": {
+    "guards": true,
+    "publishPreview": true,
+    "gate": "UNVERIFIED",
+    "lint": "TECH"
+  },
+  "contracts": {
+    "FE-1": "PASS",
+    "BE-1": "PASS",
+    "DB-1": "PASS"
+  },
+  "memberCases": 19,
+  "audit": {
+    "phase": "01",
+    "verdict": "UNVERIFIED",
+    "report": true,
+    "phases": 11
+  },
+  "ok": true,
+  "vsix_sha256": "e0763e5b090b519234ac35470ae79ea8379b32cf2d587062005d39163761b87a",
+  "exit": 0
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "work": "receipt-skips",
+  "target": "plan",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "phase": "plan-review",
+  "state": "READY",
+  "revision": "895236529b0624f20fdaffe2fa79b4918e57e61d3acad314438abcdb77d82964",
+  "subject": null,
+  "reasons": [],
+  "next": null
+}

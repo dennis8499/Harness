@@ -1,10 +1,13 @@
 """An isolated SQLite member exercise. No network, real users, or real approvals."""
 import argparse
+import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 
 import test_workflow as tw
+import review_trust
 import glossary
 import guards
 import planning
@@ -108,6 +111,16 @@ class Notification(tw.Case):
                 base["publication"] = dict(work="fixture",quote=glossary.CONSENT)
                 tw.write(root/glossary.CATALOG,tw.encode(base))
         test = (ASSETS/"sample/accept_profile.py").read_text("utf8")
+        if not sample:
+            p["evidence_version"]=8
+            for case,names in c["case_tests"].items():
+                c["runtime"].append(dict(test=names[0],channel="原文與持久化一致",expected=True))
+            test=test.replace("        self.assertEqual(self.names(), expected,",
+                 '        record(self,"原文與持久化一致",self.names()==expected and (status!=200 or body==value))\n'
+                 '        self.assertEqual(self.names(), expected,')
+            test=test.replace("        self.assertEqual((self.names(), self.db.in_transaction)",
+                 '        record(self,"原文與持久化一致",self.names()==original and not self.db.in_transaction)\n'
+                 '        self.assertEqual((self.names(), self.db.in_transaction)')
         test = test.replace("../scenarios.json",f"../.harness/specs/{key}/scenarios.json")
         marker = "    def test_rollback(self):"
         (self.repo/"accept_profile.py").write_bytes(test.replace(marker,TEST.replace("SELECTED",self.case)+marker).encode())
@@ -130,8 +143,22 @@ class Notification(tw.Case):
         tw.write(self.work/"context.md",("合成會員練習，sample 為本次輸入快照。SQLite 記憶體資料庫。"+SENTENCE).encode())
 
     def op(self,command,**kwargs):
+        if command in ("review-plan","review-implementation") and self.plan.get("evidence_version")==8:
+            file=self.work/kwargs["file"]
+            record=tw.read_json(file)
+            if record["verdict"]=="PASS":
+                record["by"]="notification test reviewer"
+                record["delegation"].update(agent_id=record["by"],dispatch_id="test-"+record["subject"])
+                tw.write(file,tw.encode(record))
+                stage=record["delegation"]["stage"]
+                with Path(os.environ["HARNESS_HOST_EVENTS"]).open("a",encoding="utf8") as output:
+                    output.write(json.dumps(review_trust.statement(self.work,record,stage))+"\n")
         return tw.workflow(self.root,argparse.Namespace(command=command,work=self.work.name,
                           title=self.plan["request"],kind="feature",**kwargs))
+
+    def replay(self,through):
+        result=self.op("replay",through=str(through).zfill(2))
+        self.assertEqual(result["state"],"PASS",result)
 
     def prepare(self):
         self.op("baseline")
@@ -149,6 +176,8 @@ class Notification(tw.Case):
         fixes = {i["id"]:dict(fix="增加防護",verification="核對通知與匯入規則",
                  evidence=dict(file="plan.json",quote=value)) for i,value in zip(issues,(MESSAGE,SENTENCE if self.b else "REG-IO"))}
         self.review(info,resolutions=fixes)
+        if self.plan.get("evidence_version")==8:
+            self.replay(6)
         self.op("authorize",revision=info["revision"],source="reply",quote="請實作合成練習")
         self.op("begin",revision=info["revision"])
         if self.b:

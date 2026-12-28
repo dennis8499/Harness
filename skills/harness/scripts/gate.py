@@ -134,6 +134,13 @@ def check(work, args, inspect):
     status = inspect(work,Namespace(command="status",work=work.name))
     trace = tracing.matrix(work,status)
     code,reason,ids = decide(args.target,status,events,trace)
+    import phase_evidence as phases
+    if not code and phases.mode(work)=="strict":
+        view=phases.inspect(work,limit=phases.LIMITS[args.target],status=status)
+        if view["verdict"]=="FAIL":
+            code,reason,ids=1,"PHASE_FAILED",[view["next_phase"]]
+        elif view["verdict"] not in ("PASS","PASS_WITH_EXCLUSIONS"):
+            code,reason,ids=2,"PHASE_EVIDENCE_MISSING",[view["next_phase"]]
     require(events==journal(work) and before==stamp(work),"查驗期間版本異動")
     if staged and code == 0:
         differences.update(unstaged(work))

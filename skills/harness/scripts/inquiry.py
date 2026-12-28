@@ -277,7 +277,9 @@ def resolve(work, filename):
         issued=read_json(child(work,"verification/issued-language/"+revision+".json"))
         require(issued and issued==info["language"]["questions"], "詞彙清單已變動，請核對本版題目")
         quote=batch.get("quote")
-        require(text(quote) and re.fullmatch(
+        friendly = (read_json(child(work,"plan.json")).get("evidence_version")==8 and text(quote)
+                    and re.fullmatch(r"(?:這些|這批|以上)?(?:業務詞彙|詞彙|用語)(?:與別名)?(?:全部|都)(?:同意|核定|確認通過)[。.]?",quote.strip()))
+        require(friendly or text(quote) and re.fullmatch(
             rf"(?:-\s*)?(?:是[，,]\s*)?{len(issued)}\s*項(?:(?:業務詞彙)?全部核定\s*A|(?:業務詞彙|業務用語|詞彙)(?:與別名)?(?:全部|都)(?:核定|同意|確認通過))[。.]?",quote.strip()),
             "請核對已展示的詞彙總數與整批核定原文")
         requested=[dict(id=q["id"],source="reply",choice="A",quote=quote) for q in issued]

@@ -1,0 +1,17 @@
+{
+  "request": "會員顯示名稱必填，最多 100 字。未授權、空值或超長時拒絕且不能改變資料。",
+  "sources": [
+    {
+      "name": "輸入文字",
+      "kind": "text",
+      "sha256": "8d482bdc3a85bec4bd5d3ae8adfdf5c92cf24c76a0789693f447cd323a27e214",
+      "spans": [
+        {
+          "at": "L1",
+          "start": 0,
+          "end": 38
+        }
+      ]
+    }
+  ]
+}

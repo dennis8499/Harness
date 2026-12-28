@@ -1,0 +1,77 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "0225175a91864d4d97de6d0725fa9458",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "03",
+      "name": "規格定義",
+      "inputs": {
+        "rules": "2124687823c1b36244900bd7cef17eda2f34ee2649c2ee5833089ff3926e3227",
+        "report": "3bfa37b6ca7597e6758bd12e511d3b3e645af96c0354bb56ccd28e3f5fa58e0a",
+        "model": "f1c105eec060d1281ca802fd5849d5822431b4b1df46e421908600fabfa6b151"
+      },
+      "expected": {
+        "案例預期": {
+          "CASE-01": 2,
+          "CASE-02": 2,
+          "CASE-03": 2,
+          "CASE-04": 2,
+          "CASE-05": [
+            365,
+            2
+          ],
+          "CASE-06": [
+            367,
+            0
+          ]
+        }
+      },
+      "observed": {
+        "案例預期": {
+          "CASE-01": 2,
+          "CASE-02": 2,
+          "CASE-03": 2,
+          "CASE-04": 2,
+          "CASE-05": [
+            365,
+            2
+          ],
+          "CASE-06": [
+            367,
+            0
+          ]
+        }
+      },
+      "counterexample": {
+        "fault": "變更模型預期",
+        "assertion": "案例預期",
+        "mutated": {
+          "案例預期": {
+            "unknown": null
+          }
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/265fd8e5b44e6829c3f23a7da765c95e1a2dd1f187881aa95bebc5f9d03ce0b6.json"
+  }
+}

@@ -1,0 +1,487 @@
+{
+  "version": 7,
+  "kind": "bugfix",
+  "title": "逐批核對 Harness 收據裡的跳過測試",
+  "goal": "辨認漏列、冒名、明細與結尾矛盾，保留正常批次統計。",
+  "current": "舊版 verify 只累加 run.json 的 skipped 長度，原本 365 通過、2 跳過，清空後誤報 367 通過。",
+  "scope": "以現存五個 unittest 批次驗證清單、跳過明細與 OK 結尾之間的一致性。",
+  "design": "沿用命令列與套件檢查。逐批核對完整明細及統計，矛盾直接拒絕，全部一致才輸出合計。",
+  "limits": "限 run.py 的 verbose unittest 格式。這是內部一致性檢查，所有輸入遭同步等價改寫時無法證明來源真實性。",
+  "language": {
+    "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+    "reviewed": true,
+    "items": [
+      {
+        "id": "TECH-001",
+        "name": "verify",
+        "role": "function",
+        "owner": "tests/v8/check_receipts.py",
+        "source": "context.md",
+        "quote": "verify(folder)"
+      }
+    ],
+    "none": "僅核對既有 unittest 輸出與技術檔案格式，沒有新增或變更業務概念。"
+  },
+  "sources": [
+    "request.json",
+    "context.md",
+    "../../../candidate/baseline_probe.py",
+    "../../../candidate/docs/acceptance-v8/automated/run.json",
+    "../../../candidate/tests/v8/check_receipts.py",
+    "../../../candidate/run_check.py"
+  ],
+  "decisions": [],
+  "questions": [],
+  "rules": [
+    {
+      "id": "RULE-1",
+      "source": "SRC-1",
+      "quote": "請修正隔離副本中 Harness 驗收工具漏報跳過測試的問題。比對每批的清單、原始紀錄及結尾統計，矛盾時拒絕通過",
+      "claims": [
+        "CLAIM-1"
+      ],
+      "when": "三種跳過資訊有矛盾",
+      "then": "回傳 2，標示跳過差異且沒有成功輸出。",
+      "forbidden": "將不符的批次認為通過或印出成功合計"
+    },
+    {
+      "id": "RULE-2",
+      "source": "SRC-2",
+      "quote": "一致時保留正確數量",
+      "claims": [
+        "CLAIM-2"
+      ],
+      "when": "五批清單、跳過明細、結尾及其他查驗全數相符",
+      "then": "回傳 0，通過數為總數扣掉跳過，另列跳過數。",
+      "forbidden": "誤拒合規資料或誤算跳過"
+    }
+  ],
+  "probes": [
+    {
+      "id": "PROBE-1",
+      "kind": "erase",
+      "rule": "RULE-1",
+      "case": "CASE-01",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-2",
+      "kind": "swap",
+      "rule": "RULE-1",
+      "case": "CASE-02",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-3",
+      "kind": "footer",
+      "rule": "RULE-1",
+      "case": "CASE-03",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-4",
+      "kind": "detail",
+      "rule": "RULE-1",
+      "case": "CASE-04",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-5",
+      "kind": "zero",
+      "rule": "RULE-2",
+      "case": "CASE-06",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-6",
+      "kind": "offset",
+      "rule": "RULE-1",
+      "case": "CASE-07",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-7",
+      "kind": "reason",
+      "rule": "RULE-1",
+      "case": "CASE-08",
+      "control": "CASE-05"
+    },
+    {
+      "id": "PROBE-8",
+      "kind": "reverse",
+      "rule": "RULE-1",
+      "case": "CASE-09",
+      "control": "CASE-10"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "逐批比對 run.json 的 skipped、原始跳過行和 OK 統計，任一矛盾須拒絕且不輸出通過。",
+      "source": "SRC-1",
+      "terms": []
+    },
+    {
+      "id": "REQ-2",
+      "text": "三者一致且其他查驗通過時保留通過數和跳過數，含零跳過。",
+      "source": "SRC-2",
+      "terms": []
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "role": "reproduce",
+      "check": "verdict",
+      "baseline": "context.md",
+      "given": "三種跳過資訊有矛盾",
+      "when": "對收據目錄執行 --automated",
+      "then": "回傳 2，標示跳過差異且沒有成功輸出。",
+      "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+      "transfer": false,
+      "examples": [
+        {
+          "id": "CASE-01",
+          "title": "清空兩批跳過清單",
+          "given": "兩筆真實跳過仍在紀錄中",
+          "when": "將各批 skipped 設為空陣列後執行 --automated 查驗",
+          "args": [
+            0,
+            2,
+            2,
+            2,
+            0
+          ],
+          "expect": 2,
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "risk": "漏列造成全通過",
+          "before": 0
+        },
+        {
+          "id": "CASE-02",
+          "title": "同數量互換清單",
+          "given": "兩批各跳過不同測試",
+          "when": "交換第二與第三批的清單後執行 --automated 查驗",
+          "args": [
+            2,
+            2,
+            2,
+            2,
+            0
+          ],
+          "expect": 2,
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "risk": "只核對總數",
+          "before": 0
+        },
+        {
+          "id": "CASE-03",
+          "title": "結尾漏報",
+          "given": "第二批明細和清單各有一筆",
+          "when": "只把該批結尾改為 OK後執行 --automated 查驗",
+          "args": [
+            2,
+            2,
+            1,
+            0,
+            1
+          ],
+          "expect": 2,
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "risk": "未對照 OK 行",
+          "before": 0
+        },
+        {
+          "id": "CASE-04",
+          "title": "原始明細漏列",
+          "given": "第二批保留跳過統計與清單",
+          "when": "只將該批跳過明細改成 ok後執行 --automated 查驗",
+          "args": [
+            2,
+            1,
+            2,
+            1,
+            1
+          ],
+          "expect": 2,
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "risk": "忽略逐行紀錄",
+          "before": 0
+        },
+        {
+          "id": "CASE-07",
+          "title": "兩批結尾數字互相抵銷",
+          "given": "第二與第三批各有一筆跳過，清單和原始明細都保留",
+          "when": "將兩批結尾由 1、1 改成 0、2，再用 --automated 送驗",
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "args": [
+            2,
+            2,
+            2,
+            0,
+            2
+          ],
+          "expect": 2,
+          "before": 0,
+          "risk": "只比摘要總數會漏掉同時多報和少報。"
+        },
+        {
+          "id": "CASE-08",
+          "title": "只改理由",
+          "given": "第二批原始行仍標示 POSIX permissions",
+          "when": "只把清單的理由改為 changed reason再送驗",
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "args": [
+            2,
+            2,
+            2,
+            1,
+            0
+          ],
+          "expect": 2,
+          "before": 0,
+          "risk": "只核對測試名稱會漏掉理由錯誤。"
+        },
+        {
+          "id": "CASE-09",
+          "title": "同批清單順序反轉",
+          "given": "同批兩筆的原始行和結尾正確",
+          "when": "只反轉 CASE-10 中的兩筆清單再送驗",
+          "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+          "args": [
+            3,
+            3,
+            3,
+            1,
+            0
+          ],
+          "expect": 2,
+          "before": 0,
+          "risk": "只比較集合會接受錯序。"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-1",
+          "function": "totals_only",
+          "risk": "只比總數"
+        },
+        {
+          "id": "MUT-2",
+          "function": "trust_manifest",
+          "risk": "照單全收"
+        },
+        {
+          "id": "MUT-3",
+          "function": "ignore_footer",
+          "risk": "忽略結尾數字"
+        },
+        {
+          "id": "MUT-4",
+          "function": "omit_details",
+          "risk": "忽略明細"
+        },
+        {
+          "id": "MUT-7",
+          "function": "aggregate_footer",
+          "risk": "只比對結尾合計，未逐批比對。"
+        }
+      ],
+      "no_fields": "只驗證既有 CLI 文字與狀態碼，沒有新增資料結構。"
+    },
+    {
+      "id": "AC-2",
+      "req": [
+        "REQ-2"
+      ],
+      "role": "preserve",
+      "check": "counts",
+      "baseline": "context.md",
+      "given": "五批清單、跳過明細、結尾及其他查驗全數相符",
+      "when": "對收據目錄執行 --automated",
+      "then": "回傳 0，通過數為總數扣掉跳過，另列跳過數。",
+      "basis": "將五個 Ran 的 98、56、49、71、93 相加。以 367 和跳過數為引數，原始逐批通過數為 98、55、48、71、93。控制組只有副本改成零跳過。 當副本額外增加一筆跳過時，合規的通過數為 364。",
+      "transfer": false,
+      "examples": [
+        {
+          "id": "CASE-05",
+          "title": "原始收據",
+          "given": "五批原始收據完全一致",
+          "when": "不做改動後執行 --automated 查驗",
+          "args": [
+            367,
+            2
+          ],
+          "expect": [
+            365,
+            2
+          ],
+          "then": "退出 0，顯示 365 通過及 2 跳過",
+          "risk": "把真實跳過算成通過"
+        },
+        {
+          "id": "CASE-06",
+          "title": "零跳過控制組",
+          "given": "從原始資料複製五批",
+          "when": "在副本把兩筆跳過一起改成 ok 並同步清單及結尾後執行 --automated 查驗",
+          "args": [
+            367,
+            0
+          ],
+          "expect": [
+            367,
+            0
+          ],
+          "then": "退出 0，顯示 367 通過及 0 跳過",
+          "risk": "零跳過遭誤拒"
+        },
+        {
+          "id": "CASE-10",
+          "title": "同批兩筆跳過的對照組",
+          "given": "第二批原本有一筆跳過",
+          "when": "在副本把同批首筆成功改為跳過並依序更新清單與結尾後送驗",
+          "then": "退出 0，顯示 364 通過及 3 跳過",
+          "args": [
+            367,
+            3
+          ],
+          "expect": [
+            364,
+            3
+          ],
+          "risk": "同批多筆遭誤拒。"
+        }
+      ],
+      "mutations": [
+        {
+          "id": "MUT-5",
+          "function": "credit_all",
+          "risk": "把跳過算成通過"
+        },
+        {
+          "id": "MUT-6",
+          "function": "assume_one",
+          "risk": "零跳過時硬扣一項"
+        }
+      ],
+      "no_fields": "只驗證既有 CLI 文字與狀態碼，沒有新增資料結構。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-1",
+      "ac": "AC-1",
+      "req": [
+        "REQ-1"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09"
+      ],
+      "when": "三種跳過資訊有矛盾",
+      "then": "回傳 2，標示跳過差異且沒有成功輸出。",
+      "forbidden": "將不符的批次認為通過或印出成功合計",
+      "risk": "critical",
+      "method": "以原 CLI 子程序讀退出碼、標準輸出與錯誤，逐例斷言。"
+    },
+    {
+      "id": "CLAIM-2",
+      "ac": "AC-2",
+      "req": [
+        "REQ-2"
+      ],
+      "cases": [
+        "CASE-05",
+        "CASE-06",
+        "CASE-10"
+      ],
+      "when": "五批清單、跳過明細、結尾及其他查驗全數相符",
+      "then": "回傳 0，通過數為總數扣掉跳過，另列跳過數。",
+      "forbidden": "誤拒合規資料或誤算跳過",
+      "risk": "critical",
+      "method": "以原 CLI 子程序讀退出碼、標準輸出與錯誤，逐例斷言。"
+    }
+  ],
+  "development": {
+    "frontend": [
+      {
+        "id": "FE-1",
+        "name": "命令列工具",
+        "mode": "na",
+        "reason": "沒有畫面，所有使用者輸出由 CLI 回傳。"
+      }
+    ],
+    "backend": [
+      {
+        "id": "BE-1",
+        "mode": "change",
+        "name": "逐批檢查跳過明細",
+        "reason": "舊版累加未經核對的清單。",
+        "repo": "app",
+        "path": "tests/v8/check_receipts.py",
+        "symbol": "verify",
+        "ac": [
+          "AC-1",
+          "AC-2"
+        ],
+        "fields": [],
+        "technical": [
+          "TECH-001"
+        ],
+        "endpoint": "verify(folder) 經既有 --automated 呼叫",
+        "request": "沿用 run.json 與各批 unittest 的 verbose log。",
+        "response": "一致才列印通過和跳過總數並退出 0。",
+        "logic": "按 run.py 相同規則擷取每批完整跳過行，核對原清單順序、結尾 OK 的跳過數及總量上限，累加確認過的數目。",
+        "access": "由本機擁有讀取權的維護者呼叫。",
+        "errors": "清單、明細或結尾不合，訊息含 skipped，退出 2，不印成功合計。",
+        "transaction": "單次唯讀程序，不需要交易。",
+        "persistence": "所有輸入均為唯讀。",
+        "bindings": {
+          "endpoint": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "request": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "response": [
+            "CLAIM-2"
+          ],
+          "logic": [
+            "CLAIM-1",
+            "CLAIM-2"
+          ],
+          "access": {
+            "context": "沿用本機讀取檔案權限。"
+          },
+          "errors": [
+            "CLAIM-1"
+          ],
+          "transaction": {
+            "context": "不涉及交易或提交。"
+          },
+          "persistence": {
+            "context": "無持久化資料層。"
+          }
+        }
+      }
+    ],
+    "database": [
+      {
+        "id": "DB-1",
+        "name": "檔案查驗",
+        "mode": "na",
+        "reason": "僅讀取既有收據，沒有資料表。"
+      }
+    ]
+  }
+}

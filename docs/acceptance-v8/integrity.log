@@ -1,0 +1,16 @@
+test_actions_use_consistent_full_commits_in_ci_and_templates (__main__.ReleaseIntegrity.test_actions_use_consistent_full_commits_in_ci_and_templates) ... ok
+test_bootstrap_lock_matches_both_standalone_installers (__main__.ReleaseIntegrity.test_bootstrap_lock_matches_both_standalone_installers) ... ok
+test_historical_logic_archive_needs_matching_checksum (__main__.ReleaseIntegrity.test_historical_logic_archive_needs_matching_checksum) ... ok
+test_logic_duplicate_members_are_rejected (__main__.ReleaseIntegrity.test_logic_duplicate_members_are_rejected) ... ok
+3ce88a763eea81f641ed0931d9657f3a6d566f9412eb8f1936c0176b417e8b93  verify-code-logic-2.3.4.zip
+test_logic_source_order_is_platform_independent (__main__.ReleaseIntegrity.test_logic_source_order_is_platform_independent) ... ok
+test_missing_example_even_with_regenerated_manifest (__main__.ReleaseIntegrity.test_missing_example_even_with_regenerated_manifest) ... ok
+test_offline_pip_rejects_wheel_with_matching_name_and_wrong_digest (__main__.ReleaseIntegrity.test_offline_pip_rejects_wheel_with_matching_name_and_wrong_digest) ... ok
+test_profile_paths_in_index_and_worktree (__main__.ReleaseIntegrity.test_profile_paths_in_index_and_worktree) ... ok
+test_retained_releases_survive_checksum_regeneration (__main__.ReleaseIntegrity.test_retained_releases_survive_checksum_regeneration) ... ok
+test_vsix_media_must_match_source_even_with_valid_checksum (__main__.ReleaseIntegrity.test_vsix_media_must_match_source_even_with_valid_checksum) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 9.766s
+
+OK

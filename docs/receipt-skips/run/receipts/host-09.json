@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "source": "Codex app-server thread/read + thread/turns/list + thread/items/list",
+  "origin": "orca_desktop",
+  "host_version": "0.180.0",
+  "thread_sha256": "2cf869ed5f16077440814007a9ddffca6ac89ca31a9602d75a12f1f57ebb9af4",
+  "signed": false,
+  "events": [
+    {
+      "phase": "06",
+      "reviewer": "/root/receipt_plan",
+      "dispatch": "call_d8caa0ca23fd4b9493c6410401ce5904",
+      "kind": "started",
+      "agent_thread_sha256": "9849661728f8291eed865a056fa4ad619500134074ff1148cd1ff7a36fe0e8b7",
+      "turn_sha256": "c00234a614d4bc41aafecd0a7896d80138ab0fafa27cd13686888fc249da895e",
+      "started_ms": 1798464010788,
+      "completed_ms": 1798464205350,
+      "message_id_sha256": "26d3ac152efb6f103ac48153ddfe5ef250f9b60ce1f019a1511103b6c4d5bcd0",
+      "verdict": "FAIL",
+      "answer_sha256": "9ece86e267f9d2e9b84c15dd71161c0eb99d964742967eb1e10eec845372058f",
+      "answer": "FAIL\n{\"schema\":1,\"work\":\"receipt-skips\",\"instance\":\"0c4c207af3134b2bb91fdaf259f03cad\",\"stage\":\"plan-review\",\"subject\":\"7ee13f6e0fb1e5ecbe4c5ed2a8ef6afbc0f467839a9ebabbfc666db966e66338\",\"by\":\"/root/receipt_plan\",\"dispatch_id\":\"call_d8caa0ca23fd4b9493c6410401ce5904\",\"sha256\":\"971b476bf00206fe31d2340f43617374d7a6107dc42bb2850ad83cdf8372a8af\"}\n第二、三批結尾從各 1 改成 0 和 2 後，逐批查驗應拒絕，現有模型實測卻回傳 0。`review06.json` 已通過 41 項審查格式驗證，記錄一項阻擋缺陷與一項非阻擋建議。"
+    },
+    {
+      "phase": "06",
+      "reviewer": "/root/receipt_plan",
+      "dispatch": "call_763c086556994ee1a179e2182f505b9b",
+      "kind": "interacted",
+      "agent_thread_sha256": "9849661728f8291eed865a056fa4ad619500134074ff1148cd1ff7a36fe0e8b7",
+      "turn_sha256": "529a37c8f069b89329e7715438bfe3b8f808838c42ad91da086c7316e5c21130",
+      "started_ms": 1798464251791,
+      "completed_ms": 1798464417457,
+      "message_id_sha256": "b701f20923cf668ef765ba68dc47afab09dbb941b36df6845317abc641f66aaa",
+      "verdict": "PASS",
+      "answer_sha256": "ed1524386bec6ae632f493ffb7af1d8960ce6c0bf0d75deb803a1c4a38929803",
+      "answer": "PASS\n{\"schema\":1,\"work\":\"receipt-skips\",\"instance\":\"0c4c207af3134b2bb91fdaf259f03cad\",\"stage\":\"plan-review\",\"subject\":\"895236529b0624f20fdaffe2fa79b4918e57e61d3acad314438abcdb77d82964\",\"by\":\"/root/receipt_plan\",\"dispatch_id\":\"call_763c086556994ee1a179e2182f505b9b\",\"sha256\":\"cba434a8515ad1399e69516291c3d5b66c53ba49b7641632850fd3d102559037\"}\n新版模型在 243 組結尾中只接受逐批相符的一組，並能區分理由改寫、同批反序與合法雙筆對照。PC-1、PC-2 均已結案，52 項審查格式驗證通過。此結論限於計畫，產品實測仍待後續階段完成。"
+    },
+    {
+      "phase": "09",
+      "reviewer": "/root/receipt_impl",
+      "dispatch": "call_181cb17c57994c669a472d89ef8a9615",
+      "kind": "started",
+      "agent_thread_sha256": "f5c823bedb8c7a005f115bcf4c87005cc4a7234de7d259cd72690d1a078f1937",
+      "turn_sha256": "9d1b64cb72c5c4b713bc2fe131b9689c48a6dca6f7d9665ae6225a05deaa194f",
+      "started_ms": 1798464551020,
+      "completed_ms": 1798464870596,
+      "message_id_sha256": "0fec05207b8abbc06fc673a2715fc360afc30088295761ce4280409a9ddbee0d",
+      "verdict": "PASS",
+      "answer_sha256": "96cc52f84c4cdf36e79cb84cb4f7ed984a383b47410e4cdf29a86249a5d6dbde",
+      "answer": "PASS\n{\"schema\":1,\"work\":\"receipt-skips\",\"instance\":\"0c4c207af3134b2bb91fdaf259f03cad\",\"stage\":\"implementation-review\",\"subject\":\"f831d61bf82af263190e0560f0bca3cf32bf5bca0547198e28aa0f08e8614e8a\",\"by\":\"/root/receipt_impl\",\"dispatch_id\":\"call_181cb17c57994c669a472d89ef8a9615\",\"sha256\":\"808939cbae172fa98800d93a187b396d4b46e55491e0dcd6921c9321c02e563c\"}\n獨立重跑十例，50 筆讀值全部吻合，六種錯誤版本均觸發指定斷言。已將 52 項判斷、四段差異、測試保護及 C4 核對結果存入 `review09.json`，尚未提交審查或驗證宿主身分。"
+    }
+  ]
+}

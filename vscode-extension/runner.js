@@ -15,6 +15,20 @@ function run(python, root, scripts, name, args, log, input='') {
     const proc = execFile(python, cmd, {cwd:root, windowsHide:true, shell:false,
       encoding:'utf8', timeout:900000, maxBuffer:4*1024*1024}, (err, stdout, stderr) => {
       if (stdout && args[0]!=='preview') log(stdout.trim());
+      if(name==='workflow' && ['audit','replay'].includes(args[0])) {
+        try {
+          const r=JSON.parse(stdout);
+          const code=err ? err.code : 0;
+          const valid={PASS:0,PASS_WITH_EXCLUSIONS:0,FAIL:1,UNVERIFIED:2,WAITING_DECISION:3};
+          if(err?.killed || r.work!==args[1] || !Object.hasOwn(valid,r.verdict) ||
+              valid[r.verdict]!==code || r.state!==r.verdict) throw Error();
+          if(args[0]==='audit' && (r.schema!==8 || r.phases?.length!==11 ||
+              !Array.isArray(r.exclusions) || (code===0 && (r.exclusions.length>0)!==(r.verdict==='PASS_WITH_EXCLUSIONS')) ||
+              (code===0 && r.phases.some(p=>p.state!=='PASS')))) throw Error();
+          if(args[0]==='replay' && (!r.full || r.phase!==args[3] || !r.proof)) throw Error();
+          return resolve(r);
+        } catch { return reject(Error('無法核對此工作的查驗或重跑結果，請查看 Harness 輸出。')); }
+      }
       if (name==='workflow' && ['gate','lint','guard'].includes(args[0])) {
         const code=err ? err.code : 0;
         try {

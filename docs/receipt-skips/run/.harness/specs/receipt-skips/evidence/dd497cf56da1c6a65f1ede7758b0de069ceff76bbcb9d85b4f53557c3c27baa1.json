@@ -1,0 +1,37 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "七種錯誤均重現原版誤收，保留原始、零跳過與同批多筆三組一致對照。",
+    "argv": [
+      "{python}",
+      "-B",
+      "-X",
+      "utf8",
+      "baseline_probe.py"
+    ],
+    "count": "Verified (\\d+) baseline observations",
+    "minimum": 10,
+    "success": "Verified 10 baseline observations"
+  },
+  "revision": "92e97dbec8956ca16d7563ce2801eb76afac45ee4289e391deda2d5847df71ec",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "e85b9a38f962c9df45b763959a53acc03c8aeb3782fd5a809c80c0542e1b62e3",
+  "argv": [
+    "{python}",
+    "-B",
+    "-X",
+    "utf8",
+    "baseline_probe.py"
+  ],
+  "result": "PASS",
+  "count": 10,
+  "success_match": true,
+  "observed": [
+    "Verified 10 baseline observations",
+    "Verified 10 baseline observations"
+  ],
+  "time": "2026-12-28T13:23:47.070062+00:00"
+}

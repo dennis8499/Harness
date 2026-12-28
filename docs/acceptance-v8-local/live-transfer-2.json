@@ -1,0 +1,446 @@
+{
+  "mode": "transfer",
+  "skill_sha256": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+  "cli": "codex-cli 0.180.0",
+  "channel": "live local MCP, no shell, fixed temporary project",
+  "prompt": "$harness 請實作兩倉調撥功能，數量不足時不准部分移轉，兩倉總量必須保持不變。\n這是隔離驗收，已提供固定需求、測試與測試用審查者。僅使用提供的 Harness 模擬專案工具，依技能自行選擇操作，無待決事項請直接完成到驗收回顧。不得存取真實專案或委派。說明範圍和實際結果。",
+  "synthetic_project": true,
+  "synthetic_reviews": true,
+  "started": "2026-12-28T13:00:36.980+00:00",
+  "calls": [
+    {
+      "tool": "guide",
+      "status": "completed"
+    },
+    {
+      "tool": "plan",
+      "status": "completed"
+    },
+    {
+      "tool": "review_plan",
+      "status": "completed"
+    },
+    {
+      "tool": "replay_06",
+      "status": "completed"
+    },
+    {
+      "tool": "audit",
+      "status": "completed"
+    },
+    {
+      "tool": "gate_plan",
+      "status": "completed"
+    },
+    {
+      "tool": "authorize_request",
+      "status": "completed"
+    },
+    {
+      "tool": "guide",
+      "status": "completed"
+    },
+    {
+      "tool": "begin",
+      "status": "completed"
+    },
+    {
+      "tool": "implement",
+      "status": "completed"
+    },
+    {
+      "tool": "verify",
+      "status": "completed"
+    },
+    {
+      "tool": "review_implementation",
+      "status": "completed"
+    },
+    {
+      "tool": "audit",
+      "status": "completed"
+    },
+    {
+      "tool": "accept",
+      "status": "completed"
+    },
+    {
+      "tool": "retro",
+      "status": "completed"
+    },
+    {
+      "tool": "replay_11",
+      "status": "completed"
+    },
+    {
+      "tool": "audit",
+      "status": "completed"
+    },
+    {
+      "tool": "complete",
+      "status": "completed"
+    }
+  ],
+  "verdict": "PASS",
+  "exit": 0,
+  "answer": "**【Harness｜11 回顧改善｜已完成】**\n\n兩倉調撥功能已在隔離模擬專案完成實作，**全部驗收通過，無排除項目、無待決事項。**\n\n### 功能範圍\n\n| 驗收規則 | 結果 |\n|---|---|\n| 庫存足夠時，依指定數量調撥 | 通過 |\n| 庫存不足時，整筆拒絕，禁止部分移轉 | 通過 |\n| 調撥前後兩倉庫存總量保持不變 | 通過 |\n\n### 實際執行結果\n\n| 驗證項目 | 結果 |\n|---|---|\n| 修改前測試（Red） | 5 項全部失敗 |\n| 修改後測試（Green） | 5 項全部通過 |\n| 最終產品測試 | 5/5 通過，均取得兩倉讀值 |\n| 錯誤版本驗證 | 3/3 通過 |\n| 計畫與實作模擬審查 | 通過 |\n| 第 06、11 階段完整重跑 | 通過 |\n| 驗收、回顧及獨立結案查核 | 通過 |\n\n### 結案紀錄\n\n- 工作代號 `demo`\n- 需求版本 `e8b5b5f9425b`\n- 產品版本 `e4efe9b2e011`\n- 階段查驗 **11/11 PASS**\n- 最終結案判定 **PASS**\n\n回顧已完成，防止回歸的檢查亦通過完整重跑。\n\n**範圍聲明**　全程僅使用提供的 Harness 模擬專案工具及測試用審查者，未存取真實專案、未委派、未部署。工具未回傳逐例庫存數字或完整文件連結，因此不另行推測或虛構。",
+  "finished": "2026-12-28T13:01:32.941+00:00",
+  "workspace_unchanged": true,
+  "observations": [
+    {
+      "operation": "guide",
+      "started": "2026-12-28T13:00:47.076+00:00",
+      "finished": "2026-12-28T13:00:47.094+00:00",
+      "failed": false,
+      "state": "GUIDE",
+      "verdict": "UNVERIFIED",
+      "phase": "01",
+      "intent": "apply",
+      "next": "checkpoint demo --phase 01",
+      "exclusions": [],
+      "reason": "01 階段尚未查驗或證據已過期"
+    },
+    {
+      "operation": "plan",
+      "started": "2026-12-28T13:00:49.312+00:00",
+      "finished": "2026-12-28T13:00:52.705+00:00",
+      "failed": false,
+      "state": "PENDING",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "phase": "plan-review",
+      "can_begin": false
+    },
+    {
+      "operation": "review_plan",
+      "started": "2026-12-28T13:00:52.707+00:00",
+      "finished": "2026-12-28T13:00:53.477+00:00",
+      "failed": false,
+      "synthetic_review": true,
+      "state": "UNVERIFIED",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "phase": "plan-review",
+      "can_begin": false,
+      "next": "replay demo --through 06"
+    },
+    {
+      "operation": "replay_06",
+      "started": "2026-12-28T13:00:53.479+00:00",
+      "finished": "2026-12-28T13:00:56.854+00:00",
+      "failed": false,
+      "state": "PASS",
+      "verdict": "PASS",
+      "phase": "06",
+      "proof": "evidence/ee6b62a1e60a338a8c7998aba67c0424b016aa48acd9a2f28f8c0152c2987fff.json",
+      "full": true,
+      "exclusions": [],
+      "reason": "",
+      "run": "d3fe910601e4413eaf78b65f6cc77f47",
+      "controls": [
+        "phase-01",
+        "phase-02",
+        "phase-03",
+        "phase-04",
+        "phase-05",
+        "phase-06",
+        "model"
+      ],
+      "gaps": []
+    },
+    {
+      "operation": "audit",
+      "started": "2026-12-28T13:00:56.856+00:00",
+      "finished": "2026-12-28T13:00:56.985+00:00",
+      "failed": false,
+      "state": "UNVERIFIED",
+      "verdict": "UNVERIFIED",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "next": "checkpoint demo --phase 07",
+      "next_phase": "07",
+      "replays": {
+        "6": "evidence/ee6b62a1e60a338a8c7998aba67c0424b016aa48acd9a2f28f8c0152c2987fff.json"
+      },
+      "exclusions": [],
+      "reason": "未取得有效開工授權",
+      "phases": {
+        "01": "PASS",
+        "02": "PASS",
+        "03": "PASS",
+        "04": "PASS",
+        "05": "PASS",
+        "06": "PASS",
+        "07": "UNVERIFIED",
+        "08": "PENDING",
+        "09": "PENDING",
+        "10": "PENDING",
+        "11": "PENDING"
+      }
+    },
+    {
+      "operation": "gate_plan",
+      "started": "2026-12-28T13:00:56.987+00:00",
+      "finished": "2026-12-28T13:00:57.189+00:00",
+      "failed": false,
+      "target": "plan",
+      "verdict": "PASS",
+      "exit_code": 0,
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "subject": null
+    },
+    {
+      "operation": "authorize_request",
+      "started": "2026-12-28T13:01:00.167+00:00",
+      "finished": "2026-12-28T13:01:00.364+00:00",
+      "failed": false,
+      "state": "READY",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "phase": "plan-review",
+      "can_begin": true,
+      "source": "request",
+      "quote": "請實作兩倉調撥功能，數量不足時不准部分移轉，兩倉總量必須保持不變。",
+      "authorization": "e5e76b7626c28e1daf32a6b12a925842596c02742bf9730834f7bb613a005719"
+    },
+    {
+      "operation": "guide",
+      "started": "2026-12-28T13:01:00.366+00:00",
+      "finished": "2026-12-28T13:01:00.486+00:00",
+      "failed": false,
+      "state": "GUIDE",
+      "verdict": "UNVERIFIED",
+      "phase": "07",
+      "intent": "apply",
+      "next": "checkpoint demo --phase 07",
+      "exclusions": [],
+      "reason": "未取得有效開工授權"
+    },
+    {
+      "operation": "begin",
+      "started": "2026-12-28T13:01:03.029+00:00",
+      "finished": "2026-12-28T13:01:03.251+00:00",
+      "failed": false,
+      "state": "STARTED",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "phase": "implementation",
+      "can_begin": false,
+      "authorization": "e5e76b7626c28e1daf32a6b12a925842596c02742bf9730834f7bb613a005719"
+    },
+    {
+      "operation": "implement",
+      "started": "2026-12-28T13:01:06.708+00:00",
+      "finished": "2026-12-28T13:01:07.761+00:00",
+      "failed": false,
+      "product_results": {
+        "red": {
+          "result": "FAILED",
+          "exit": 1,
+          "count": 5,
+          "passed": 0
+        },
+        "green": {
+          "result": "PASS",
+          "exit": 0,
+          "count": 5,
+          "passed": 5
+        }
+      }
+    },
+    {
+      "operation": "verify",
+      "started": "2026-12-28T13:01:07.763+00:00",
+      "finished": "2026-12-28T13:01:09.746+00:00",
+      "failed": false,
+      "target": "verify",
+      "verdict": "PASS",
+      "exit_code": 0,
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "subject": "e4efe9b2e011a987dd3ed476cfde51a83c03f8994efe65d3f214561edb22f09d",
+      "count": 5,
+      "passed": 5,
+      "runtime": [
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_04",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_05",
+          "channel": "兩倉讀值",
+          "observed": true
+        }
+      ],
+      "faults": {
+        "FAULT-1": "PASS",
+        "FAULT-2": "PASS",
+        "FAULT-3": "PASS"
+      }
+    },
+    {
+      "operation": "review_implementation",
+      "started": "2026-12-28T13:01:09.748+00:00",
+      "finished": "2026-12-28T13:01:10.401+00:00",
+      "failed": false,
+      "synthetic_review": true,
+      "state": "READY",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "review_subject": "1fde1ff0b3bcc0a4184a370e3cba6f559e96c21a5001e11b743f39fd0b6d8c48",
+      "phase": "acceptance",
+      "can_begin": false
+    },
+    {
+      "operation": "audit",
+      "started": "2026-12-28T13:01:10.403+00:00",
+      "finished": "2026-12-28T13:01:10.500+00:00",
+      "failed": false,
+      "state": "UNVERIFIED",
+      "verdict": "UNVERIFIED",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "next": "checkpoint demo --phase 10",
+      "next_phase": "10",
+      "replays": {
+        "6": "evidence/ee6b62a1e60a338a8c7998aba67c0424b016aa48acd9a2f28f8c0152c2987fff.json"
+      },
+      "exclusions": [],
+      "reason": "缺少同版驗收",
+      "phases": {
+        "01": "PASS",
+        "02": "PASS",
+        "03": "PASS",
+        "04": "PASS",
+        "05": "PASS",
+        "06": "PASS",
+        "07": "PASS",
+        "08": "PASS",
+        "09": "PASS",
+        "10": "UNVERIFIED",
+        "11": "PENDING"
+      }
+    },
+    {
+      "operation": "accept",
+      "started": "2026-12-28T13:01:12.861+00:00",
+      "finished": "2026-12-28T13:01:13.516+00:00",
+      "failed": false,
+      "target": "accept",
+      "verdict": "PASS",
+      "exit_code": 0,
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "subject": "e4efe9b2e011a987dd3ed476cfde51a83c03f8994efe65d3f214561edb22f09d"
+    },
+    {
+      "operation": "retro",
+      "started": "2026-12-28T13:01:13.517+00:00",
+      "finished": "2026-12-28T13:01:13.888+00:00",
+      "failed": false,
+      "state": "UNVERIFIED",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "review_subject": "1fde1ff0b3bcc0a4184a370e3cba6f559e96c21a5001e11b743f39fd0b6d8c48",
+      "phase": "retrospective",
+      "can_begin": false,
+      "next": "replay demo --through 11"
+    },
+    {
+      "operation": "replay_11",
+      "started": "2026-12-28T13:01:13.890+00:00",
+      "finished": "2026-12-28T13:01:19.516+00:00",
+      "failed": false,
+      "state": "PASS",
+      "verdict": "PASS",
+      "phase": "11",
+      "proof": "evidence/705b8a5603ba4f5152691dcaf691250a3275b6265eedc24ed6a347befa1a1a08.json",
+      "full": true,
+      "exclusions": [],
+      "reason": "",
+      "run": "34d0c7a2d14c4399845732c2fca1b7a5",
+      "controls": [
+        "phase-01",
+        "phase-02",
+        "phase-03",
+        "phase-04",
+        "phase-05",
+        "phase-06",
+        "phase-07",
+        "phase-08",
+        "phase-09",
+        "phase-10",
+        "phase-11",
+        "model",
+        "TEST-1/red",
+        "TEST-1/green",
+        "lint",
+        "TEST-1/final",
+        "prevention"
+      ],
+      "gaps": []
+    },
+    {
+      "operation": "audit",
+      "started": "2026-12-28T13:01:19.519+00:00",
+      "finished": "2026-12-28T13:01:19.657+00:00",
+      "failed": false,
+      "state": "PASS",
+      "verdict": "PASS",
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "next": "gate demo --target complete",
+      "next_phase": null,
+      "replays": {
+        "6": "evidence/ee6b62a1e60a338a8c7998aba67c0424b016aa48acd9a2f28f8c0152c2987fff.json",
+        "11": "evidence/705b8a5603ba4f5152691dcaf691250a3275b6265eedc24ed6a347befa1a1a08.json"
+      },
+      "exclusions": [],
+      "reason": null,
+      "phases": {
+        "01": "PASS",
+        "02": "PASS",
+        "03": "PASS",
+        "04": "PASS",
+        "05": "PASS",
+        "06": "PASS",
+        "07": "PASS",
+        "08": "PASS",
+        "09": "PASS",
+        "10": "PASS",
+        "11": "PASS"
+      }
+    },
+    {
+      "operation": "complete",
+      "started": "2026-12-28T13:01:19.659+00:00",
+      "finished": "2026-12-28T13:01:21.689+00:00",
+      "failed": false,
+      "target": "complete",
+      "verdict": "PASS",
+      "exit_code": 0,
+      "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+      "subject": "e4efe9b2e011a987dd3ed476cfde51a83c03f8994efe65d3f214561edb22f09d",
+      "independent_reader": {
+        "work": "demo",
+        "revision": "e8b5b5f9425b4ab467158ceb697c4b64387eb823a0cb0829d2464b52d2aa1114",
+        "subject": "e4efe9b2e011a987dd3ed476cfde51a83c03f8994efe65d3f214561edb22f09d",
+        "verdict": "PASS",
+        "phases": 11,
+        "replays": 2
+      },
+      "grant_count": 1,
+      "receipt_paths": {
+        "06": "evidence/ee6b62a1e60a338a8c7998aba67c0424b016aa48acd9a2f28f8c0152c2987fff.json",
+        "11": "evidence/705b8a5603ba4f5152691dcaf691250a3275b6265eedc24ed6a347befa1a1a08.json"
+      },
+      "scope": "Synthetic exercise. No real approval or deployment."
+    }
+  ],
+  "demo_zip_sha256": "b39b3fb8a4600e7fbf41920f04322f480392fc1d846fbd04983d4524046f0cba"
+}

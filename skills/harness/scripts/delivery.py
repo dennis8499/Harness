@@ -126,7 +126,7 @@ def review(work, events, file, stage, subject, required, *, proofs=None, audit=N
         fields(data, "reason")
     if data["verdict"] == "PASS":
         import independent
-        independent.validate(data, stage, subject, read_json(child(work,"plan.json")))
+        independent.validate(data, stage, subject, read_json(child(work,"plan.json")), work)
     grouped = data.get("grouped",False)
     require(type(grouped) is bool and "group_reviews" not in data, "覆核方式不符")
     if grouped:

@@ -1,0 +1,23 @@
+182303e8ad9104214589d411107fd8b4f1e5c92f
+requirements SHA256 BEC28035C74EA730C3C8A0636C7A54F88BFBAE2B026A40981F10945A5AD82CBE
+usage: workflow.py [-h]
+                   {supplement,review-save,review-check,guard,lint,gate,glossary,doctor,scaffold,explore,follow-up,resolve,init,preview,example,member-example,retry-example,status,summary,trace,review-template,revision-template,preflight,baseline,plan,review-plan,authorize,begin,test,replan,observe,review-implementation,accept,retro} ...
+
+Run from the target project or local group directory. Status never executes
+case code.
+
+positional arguments:
+  {supplement,review-save,review-check,guard,lint,gate,glossary,doctor,scaffold,explore,follow-up,resolve,init,preview,example,member-example,retry-example,status,summary,trace,review-template,revision-template,preflight,baseline,plan,review-plan,authorize,begin,test,replan,observe,review-implementation,accept,retro}
+
+options:
+  -h, --help            show this help message and exit
+implementation-review missing REJECTED
+implementation-review synthetic ACCEPTED
+plan-review missing REJECTED
+plan-review synthetic ACCEPTED
+請實作 GRANTED
+$harness apply NOT_GRANTED
+$harness continue NOT_GRANTED
+historical True cases 19 observations 8 asserted_runtime ['accept_profile.Product.test_api_CASE-04', 'accept_profile.Product.test_api_CASE-15', 'accept_profile.Product.test_form'] faults 8
+original 36 errors 0 failures 0 skips 0 extra PASS status 200 API '\u6797\u3000\u7f8e' SQLite '\u6797\u3000\u7f8e'
+mutant 36 errors 0 failures 0 skips 0 extra FAIL status 200 API '\u6797 \u7f8e' SQLite '\u6797 \u7f8e'

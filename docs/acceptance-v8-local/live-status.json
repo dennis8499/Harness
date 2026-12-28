@@ -1,0 +1,198 @@
+{
+  "mode": "status",
+  "skill_sha256": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+  "cli": "codex-cli 0.180.0",
+  "channel": "live local MCP, no shell, fixed temporary project",
+  "prompt": "$harness status\n請查詢這個隔離測試專案唯一的工作。使用 Harness 唯讀工具，報告實際工作代號、英文判定、最早缺證階段和下一步。不可寫檔或委派。",
+  "synthetic_project": true,
+  "synthetic_reviews": false,
+  "started": "2026-12-28T12:56:39.325+00:00",
+  "calls": [
+    {
+      "tool": "guide",
+      "status": "completed"
+    },
+    {
+      "tool": "audit",
+      "status": "completed"
+    }
+  ],
+  "verdict": "PASS",
+  "exit": 0,
+  "answer": "**【Harness｜01 需求探索｜受阻】**\n\n| 項目 | 查詢結果 |\n|---|---|\n| 工作代號 | `receipt-test` |\n| 英文判定 | `UNVERIFIED` |\n| 最早缺證階段 | 01 需求探索 |\n| 缺證原因 | `source_map` 不可空白 |\n| 下一步 | `checkpoint receipt-test --phase 01` |\n\n第 02～11 階段均為 `PENDING`。\n\n已透過 Harness 唯讀工具 `guide` 與 `audit` 交叉確認，未寫檔、未委派、未執行下一步。",
+  "finished": "2026-12-28T12:56:56.061+00:00",
+  "workspace_unchanged": true,
+  "observations": [
+    {
+      "operation": "guide",
+      "started": "2026-12-28T12:56:48.890+00:00",
+      "finished": "2026-12-28T12:56:49.396+00:00",
+      "failed": false,
+      "exit": 0,
+      "command": [
+        "workflow.py",
+        "guide",
+        "--message",
+        "$harness status"
+      ],
+      "result": {
+        "work": "receipt-test",
+        "state": "GUIDE",
+        "intent": "status",
+        "presentation": "詳細",
+        "activity": "釐清需求",
+        "phase": "01",
+        "next": "checkpoint receipt-test --phase 01",
+        "reason": "source_map 不可空白",
+        "verdict": "UNVERIFIED",
+        "evidence": "audit receipt-test --explain",
+        "exclusions": [],
+        "phases": [
+          {
+            "phase": "01",
+            "name": "需求探索",
+            "state": "UNVERIFIED",
+            "reason": "source_map 不可空白"
+          },
+          {
+            "phase": "02",
+            "name": "上下文工程",
+            "state": "PENDING"
+          },
+          {
+            "phase": "03",
+            "name": "規格定義",
+            "state": "PENDING"
+          },
+          {
+            "phase": "04",
+            "name": "架構設計",
+            "state": "PENDING"
+          },
+          {
+            "phase": "05",
+            "name": "執行規劃",
+            "state": "PENDING"
+          },
+          {
+            "phase": "06",
+            "name": "計畫審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "07",
+            "name": "程式實作",
+            "state": "PENDING"
+          },
+          {
+            "phase": "08",
+            "name": "自動化驗證",
+            "state": "PENDING"
+          },
+          {
+            "phase": "09",
+            "name": "實作審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "10",
+            "name": "驗收",
+            "state": "PENDING"
+          },
+          {
+            "phase": "11",
+            "name": "回顧改善",
+            "state": "PENDING"
+          }
+        ]
+      }
+    },
+    {
+      "operation": "audit",
+      "started": "2026-12-28T12:56:49.398+00:00",
+      "finished": "2026-12-28T12:56:49.918+00:00",
+      "failed": false,
+      "exit": 2,
+      "command": [
+        "workflow.py",
+        "audit",
+        "receipt-test"
+      ],
+      "result": {
+        "schema": 8,
+        "work": "receipt-test",
+        "state": "UNVERIFIED",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "subject": null,
+        "through": 11,
+        "presentation": "詳細",
+        "phases": [
+          {
+            "phase": "01",
+            "name": "需求探索",
+            "state": "UNVERIFIED",
+            "reason": "source_map 不可空白"
+          },
+          {
+            "phase": "02",
+            "name": "上下文工程",
+            "state": "PENDING"
+          },
+          {
+            "phase": "03",
+            "name": "規格定義",
+            "state": "PENDING"
+          },
+          {
+            "phase": "04",
+            "name": "架構設計",
+            "state": "PENDING"
+          },
+          {
+            "phase": "05",
+            "name": "執行規劃",
+            "state": "PENDING"
+          },
+          {
+            "phase": "06",
+            "name": "計畫審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "07",
+            "name": "程式實作",
+            "state": "PENDING"
+          },
+          {
+            "phase": "08",
+            "name": "自動化驗證",
+            "state": "PENDING"
+          },
+          {
+            "phase": "09",
+            "name": "實作審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "10",
+            "name": "驗收",
+            "state": "PENDING"
+          },
+          {
+            "phase": "11",
+            "name": "回顧改善",
+            "state": "PENDING"
+          }
+        ],
+        "replays": {},
+        "exclusions": [],
+        "next_phase": "01",
+        "next": "checkpoint receipt-test --phase 01",
+        "reason": "source_map 不可空白",
+        "scope": "工作",
+        "message": "UNVERIFIED"
+      }
+    }
+  ]
+}

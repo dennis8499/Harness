@@ -1,4 +1,12 @@
-# Harness 7.0.7
+# Harness 8.0.0 候選版
+
+在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`，或用 `$harness status` 看目前進度。只做規劃用 `$harness plan`，授權實作用 `$harness apply`。可選 `explore`、`continue`、`verify` 釐清、續作或重驗。
+
+閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)及[候選版驗收報告](docs/verification-v8.0.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.0.zip)、[VSIX](dist/harness-workflow-8.0.0.vsix) 或[隔離練習](dist/harness-example-8.0.0.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
+
+最新[補充驗收報告](docs/verification-v8.0-local.md)包含宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和可直接重現的查驗指令。
+
+## 7.0 系列歷史說明
 
 從使用者原話與需求書探索規則，核定業務詞彙並雙向對帳。先用實跑的驗證案例產生 Gherkin，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。
 

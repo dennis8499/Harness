@@ -1,0 +1,9 @@
+{
+  "phase": "recheck",
+  "state": "BLOCKED",
+  "target": "plan",
+  "can_begin": false,
+  "work": "receipt-skips",
+  "reason": "缺少外部可信來源 HARNESS_HOST_EVENTS",
+  "can_edit": false
+}

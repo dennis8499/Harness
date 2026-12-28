@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "Harness 8.0.0 Windows 本機候選驗收",
+  "baseline": "182303e8ad9104214589d411107fd8b4f1e5c92f",
+  "skill_sha256": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+  "vsix_sha256": "e0763e5b090b519234ac35470ae79ea8379b32cf2d587062005d39163761b87a",
+  "example_sha256": "1961bc8d422e2e3993997107abb19deb4cf020b9593f8ab1b1cb1c03a5d11984",
+  "verdict": "UNVERIFIED",
+  "release_authorized": false,
+  "exclusions": [],
+  "missing": [
+    "本次修改沒有由專案外受保護宿主或獨立真人簽署的 06、09 正式工作收據。",
+    "沒有遠端 CI 執行紀錄或同事在另一台主機重現的結果。",
+    "Codex 直接讀取被本機自動審批拒絕，無法確認自然語言全程自動續作。",
+    "Windows 環境跳過 POSIX 權限和符號連結兩項測試。"
+  ],
+  "evidence": {
+    "CLI": "ux.json",
+    "Codex": "codex-direct.json",
+    "Codex 判讀": "codex-view.json",
+    "VS Code": "vscode.json",
+    "受限模式": "vscode-restricted.json",
+    "本機 CI": "ci-local.json",
+    "模擬工作": "automated/synthetic/acceptance.json",
+    "測試清單": "automated/run.json",
+    "測試參數": "automated/inputs.json",
+    "反例": "automated/injections.json"
+  }
+}

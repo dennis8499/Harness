@@ -1,0 +1,12 @@
+[
+  {
+    "host": "unrelated",
+    "exit": 2,
+    "output": "UNVERIFIED Host cannot read this thread or does not support thread/read"
+  },
+  {
+    "host": "original",
+    "exit": 0,
+    "output": "MATCH 06 PASS + later manifest check | 09 FAIL, FAIL, PASS | original Codex host\r\nLocal host comparison only. No portable signature or product release authorization."
+  }
+]

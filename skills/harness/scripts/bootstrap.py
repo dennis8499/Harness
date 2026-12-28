@@ -255,6 +255,9 @@ def main(argv=None):
             require_v7(work)
         if work and (work/"plan.json").is_file() and not args.status:
             import inquiry
+            from phase_evidence import mode
+            if mode(work)=="legacy":
+                raise SetupError("舊工作只可分析，請使用原版或另建工作")
             inquiry.require_language(work)
         if args.status:
             return subprocess.call([sys.executable, *PY_FLAGS, VERIFY, "--status", work])

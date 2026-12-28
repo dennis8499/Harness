@@ -40,7 +40,9 @@ def verifier_fingerprint(work):
     for name in ("handoff.py", "scope.py", "verified_cases.py", "check_feature.py", "bootstrap.py", "uv-bootstrap.lock", "verify.py", "verify.py.lock", "reconcile.py", "layout.py",
                  "engines.py", "check_model.py", "report.py", "development.py", "workspace.py", "intake.py",
                  "product_results.py", "runtime_evidence.py", "claims.py", "semantics.py", "source_units.py", "inquiry.py", "glossary.py",
-                 "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py"):
+                 "guards.py", "csharp.py", "csharp.py.lock", "static_checks.py", "gate.py", "architecture.py",
+                 "phase_evidence.py","isolated_replay.py","independent.py","review_trust.py","release_check.py",
+                 "workflow.py","changes.py","delivery.py","challenges.py","review_groups.py","planning.py"):
         inputs["skill/" + name] = HERE / name
     return {k: file_hash(p) for k, p in inputs.items()}
 
@@ -373,6 +375,8 @@ def main():
         if args.status:
             report = existing(work)
         else:
+            from phase_evidence import mode
+            require(mode(work)!="legacy","舊工作只可分析，請使用原版或另建工作")
             inquiry.require_language(work)
             report, document = generate(work, args.timeout)
             publish(work, report, document)

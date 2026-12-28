@@ -1,4 +1,13 @@
 # Preserve the bytes verified by package checks and the versioned example receipts.
+tests/v8/** text=auto eol=lf
+docs/example-v8.0/** text=auto eol=lf
+docs/acceptance-v8/** -text
+docs/acceptance-v8-local/** -text
+docs/receipt-skips/** -text
+docs/verification-v8.0.md text eol=lf
+docs/replay-v8.0.json text eol=lf
+docs/language-demo-v8.0.md text eol=lf
+docs/ci-gate-v8.0.yml text eol=lf
 skills/harness/** text=auto eol=lf
 vscode-extension/** text=auto eol=lf
 docs/example-v4/** text=auto eol=lf

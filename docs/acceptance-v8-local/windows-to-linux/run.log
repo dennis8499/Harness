@@ -1,0 +1,14 @@
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Python 3.14.11
+git version 2.47.3
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.10 1 Dec 2026
+6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b  dist/harness-skill-8.0.0.zip
+{'command': ['workflow.py', 'audit', 'demo'], 'exit': 0, 'verdict': 'PASS', 'detail': None, 'proof': None}
+{'command': ['workflow.py', 'replay', 'demo', '--through', '06'], 'exit': 0, 'verdict': 'PASS', 'detail': None, 'proof': 'evidence/09ac96b2b6fec9a8ea3f77efeaad8deff11a1c6557309ec1f26f668683916fd6.json'}
+{'command': ['workflow.py', 'replay', 'demo', '--through', '11'], 'exit': 0, 'verdict': 'PASS', 'detail': None, 'proof': 'evidence/6ff5f807f6d90bb59072bd0d370da855714ab74c86e6fbbb0079da10d00e66bd.json'}
+{'command': ['workflow.py', 'audit', 'demo', '--write'], 'exit': 0, 'verdict': 'PASS', 'detail': None, 'proof': None}
+{'command': ['workflow.py', 'gate', 'demo', '--target', 'plan'], 'exit': 0, 'verdict': 'PASS', 'detail': [], 'proof': None}
+{'command': ['workflow.py', 'gate', 'demo', '--target', 'verify'], 'exit': 0, 'verdict': 'PASS', 'detail': [], 'proof': None}
+{'command': ['workflow.py', 'gate', 'demo', '--target', 'accept'], 'exit': 0, 'verdict': 'PASS', 'detail': [], 'proof': None}
+{'command': ['workflow.py', 'gate', 'demo', '--target', 'complete'], 'exit': 0, 'verdict': 'PASS', 'detail': [], 'proof': None}
+{'command': ['release_check.py', 'demo'], 'exit': 0, 'verdict': 'PASS', 'detail': None, 'proof': None}

@@ -129,6 +129,19 @@ exports.run=async()=>{
     }
     state.memberCases=JSON.parse(await fs.readFile(path.join(root,member,'scenarios.json'),'utf8')).scenarios.length;
     assert.equal(state.memberCases,19);
+    await run('workflow.py','init','v8-acceptance','--title','請修正退款金額','--kind','bugfix');
+    const strict={root,id:'v8-acceptance'};
+    const audit=await vs.commands.executeCommand('harness.audit',strict);
+    assert.equal(audit.verdict,'UNVERIFIED');
+    assert.equal(audit.phases.length,11);
+    assert.equal(audit.presentation,'詳細');
+    const written=await vs.commands.executeCommand('harness.evidence',strict);
+    const {evidence,...summary}=audit;
+    assert.deepEqual(evidence,[]);
+    assert.deepEqual(written,summary);
+    const overview=await fs.readFile(path.join(root,'.harness/specs',strict.id,'ACCEPTANCE.md'),'utf8');
+    assert.ok(overview.includes('UNVERIFIED') && overview.includes('11 回顧改善'));
+    state.audit={phase:audit.next_phase,verdict:audit.verdict,report:true,phases:audit.phases.length};
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }
   finally { await fs.writeFile(receipt,JSON.stringify(state,null,2)); }

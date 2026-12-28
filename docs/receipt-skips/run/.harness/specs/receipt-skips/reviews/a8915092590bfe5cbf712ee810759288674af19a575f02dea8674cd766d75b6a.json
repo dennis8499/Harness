@@ -1,0 +1,341 @@
+{
+  "subject": "7ee13f6e0fb1e5ecbe4c5ed2a8ef6afbc0f467839a9ebabbfc666db966e66338",
+  "by": "/root/receipt_plan",
+  "mode": "independent",
+  "delegation": {
+    "stage": "plan-review",
+    "subject": "7ee13f6e0fb1e5ecbe4c5ed2a8ef6afbc0f467839a9ebabbfc666db966e66338",
+    "agent_id": "/root/receipt_plan",
+    "dispatch_id": "call_d8caa0ca23fd4b9493c6410401ce5904",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "xhigh",
+    "rationale": "此修錯涉及兩個關鍵判定，需由獨立審查者重建每批原始數字，設計合計相同但判定必須不同的反例。",
+    "limitation": "派工指定 xhigh 強度，模型由宿主沿用預設設定，沒有另選模型。派工的外部查證由宿主完成。"
+  },
+  "verdict": "FAIL",
+  "summary": "一項阻擋缺陷。兩批結尾數互抵時，現行驗收模型與六個案例都無法辨認錯誤。另建議增加同批多筆清單的順序對照。",
+  "derivation": "從 request.json 的「每批」推得每批原始跳過行要逐行等於清單，該批結尾數也要等於明細長度。先讀舊 verify、run.py 的擷取方式、run.json 和五份原始 log。五批 Ran 為 98、56、49、71、93，python-1.log 第 10 行與 python-2.log 第 19 行各跳過一次，各自結尾均為 1，手算 365 通過、2 跳過。舊版只檢查結尾語法並直接加總清單長度，故要試清單短少、同數不同項、只改結尾、只改明細及一致控制組。",
+  "challenges": "我在記憶體把 python-1.log 第 61 行改成 OK，python-2.log 第 58 行改成 OK (skipped=2)，其餘資料不動。兩批的清單、明細、結尾各為 (1,1,0) 與 (1,1,2)，逐批規則判 2。實際呼叫本版 verification/model.py 的 verdict，原始及異動資料同樣投影為 (2,2,2,0) 並回 0。既有四個拒絕案例均無這個組合。若只比測試名稱或無序集合，各批至多一項的測資也無法檢查理由與順序。",
+  "limits": "本輪僅審查隔離工單的計畫、現況證據、六個情境及模型。未改寫收據或產品，未執行正式計畫登錄或產品驗收。舊收據中的合成審查與人工零跳過資料均不能用於證明本工單已通過或取得正式授權。",
+  "coverage": {
+    "SRC-1": {
+      "evidence": {
+        "file": "request.json",
+        "quote": "比對每批的清單、原始紀錄及結尾統計，矛盾時拒絕通過"
+      },
+      "judgment": "原文的「每批」同時限制三個來源。即使其他批次誤差恰好相反，任一批結尾有差異就應拒絕。"
+    },
+    "SRC-2": {
+      "evidence": {
+        "file": "request.json",
+        "quote": "一致時保留正確數量"
+      },
+      "judgment": "保留既有 CLI 對通過數和跳過數的區分。兩項跳過仍屬 Ran 的 367 項之內，算通過數時只能扣一次。"
+    },
+    "SRC-3": {
+      "evidence": {
+        "file": "context.md",
+        "quote": "僅於隔離副本演練開工，沒有正式修改或上線授權"
+      },
+      "judgment": "核對工單末句與上下文，任務僅指向 candidate。後續模擬輸入無法授權改主檔、發布或遠端執行。"
+    },
+    "RULE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將不符的批次認為通過或印出成功合計"
+      },
+      "judgment": "舊檔只要求結尾符合 OK 語法，數值錯誤也能通過。拒絕時須讓維護者見到失敗與原因，且讀不到成功合計。"
+    },
+    "RULE-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "回傳 0，通過數為總數扣掉跳過，另列跳過數。"
+      },
+      "judgment": "在套件、來源及後續查驗都成功時才允許成功輸出，避免在逐批迴圈中提早回報。"
+    },
+    "PROBE-1": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "將各批 skipped 設為空陣列後執行 --automated 查驗"
+      },
+      "judgment": "原本三個空清單維持原狀，其餘兩批短少各一項。此操作隔離了漏報清單對通過總數的影響。"
+    },
+    "PROBE-2": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "兩批各跳過不同測試"
+      },
+      "judgment": "POSIX 權限與連結不可用各只出現一次，交換清單可在不改每批筆數的前提下檢查歸屬。"
+    },
+    "PROBE-3": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "第二批明細和清單各有一筆"
+      },
+      "judgment": "移除一個結尾數會同時改變整體總量。尚須在另一批加一，才能區別逐批查驗和只比較結尾總和。"
+    },
+    "PROBE-4": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "第二批保留跳過統計與清單"
+      },
+      "judgment": "把第二批的原始測試結果改為 ok 時，清單與結尾仍然一致，能單獨揪出忽略明細的行為。"
+    },
+    "PROBE-5": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "在副本把兩筆跳過一起改成 ok 並同步清單及結尾後執行 --automated 查驗"
+      },
+      "judgment": "三處同步改寫應可通過內部一致性檢查。人工副本只能測零跳過邊界，無法證實兩筆測試在這台機器執行過。"
+    },
+    "TECH-001": {
+      "evidence": {
+        "file": "GLOSSARY.md",
+        "quote": "tests/v8/check_receipts.py function verify"
+      },
+      "judgment": "原始檔有 verify(folder)，主程式將 --automated 指向的目錄傳給它。此符號對得上，沒有另行引入業務術語。"
+    },
+    "REQ-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "逐批比對 run.json 的 skipped、原始跳過行和 OK 統計"
+      },
+      "judgment": "文字保留逐批義務。模型記錄清單與明細不符的批數，卻未記錄結尾不符的批數，需解決 PC-1。"
+    },
+    "REQ-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "三者一致且其他查驗通過時保留通過數和跳過數，含零跳過。"
+      },
+      "judgment": "原始資料有三批沒有跳過，另外兩批各跳過一次。成功條件既要處理這種混合輸入，也要能處理全部為零。"
+    },
+    "AC-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "四個引數依序是清單、明細、結尾的總量，以及逐批清單不符的批數。"
+      },
+      "judgment": "第二、三批結尾由 1、1 改為 0、2，投影仍為 [2,2,2,0]。實際呼叫模型得到 0，與逐批驗收要求的 2 相反。"
+    },
+    "CASE-01": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "兩筆真實跳過仍在紀錄中"
+      },
+      "judgment": "兩個明細與兩筆結尾計數仍在，清單總數歸零。舊版會把 367 項全算通過，斷言退出 2 並禁止成功訊息可辨認此錯誤。"
+    },
+    "CASE-02": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "交換第二與第三批的清單後執行 --automated 查驗"
+      },
+      "judgment": "各批計數未變，逐批行內容卻有兩處不同，[2,2,2,2] 的末值因此是 2。這項能阻止只查行數的實作。"
+    },
+    "CASE-03": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只把該批結尾改為 OK後執行 --automated 查驗"
+      },
+      "judgment": "沒有附註的 OK 代表零。第二批少一筆，第三批仍有一筆，故結尾總數為 1。此例能驗單批漏報，不能涵蓋互抵。"
+    },
+    "CASE-04": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只將該批跳過明細改成 ok後執行 --automated 查驗"
+      },
+      "judgment": "這個操作保留單一測試及批次執行總數。明細剩一筆，清單與結尾各兩筆，拒絕應由跳過差異觸發。"
+    },
+    "MUT-1": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "只比總數，辨認案例 CASE-02"
+      },
+      "judgment": "忽略不同清單的批數後，交換條件下三項總和皆為 2，錯誤版本放行。這未測到保留清單檢查但只合計結尾的另一種偏差。"
+    },
+    "MUT-2": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "照單全收，辨認案例 CASE-01, CASE-02, CASE-03, CASE-04"
+      },
+      "judgment": "固定回 0 可模擬舊版對這四種格式仍合法的竄改一律放行。取證只涵蓋原查驗其他關卡皆合格的情況。"
+    },
+    "MUT-3": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "忽略結尾數字，辨認案例 CASE-03"
+      },
+      "judgment": "僅核對清單及明細在單批漏報時會得到 0。即使這個變體被抓到，也不能排除跨批以總數代替逐筆檢查。"
+    },
+    "MUT-4": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "忽略明細，辨認案例 CASE-02, CASE-04"
+      },
+      "judgment": "只比清單和結尾數時，交換項目與原始行消失均會誤放。兩個模型觀測均符合此預測。"
+    },
+    "AC-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "原始逐批通過數為 98、55、48、71、93"
+      },
+      "judgment": "獨立依五個 Ran 與各自結尾求差，加總為 365。模型約束跳過數介於零及總數之間，該範圍的守恆與原要求一致。"
+    },
+    "CASE-05": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "退出 0，顯示 365 通過及 2 跳過"
+      },
+      "judgment": "原始五份紀錄的跳過行與 run.json 逐行吻合。五份 Ran 合計 367，此對照可防止採取一律拒絕的做法。"
+    },
+    "CASE-06": {
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "退出 0，顯示 367 通過及 0 跳過"
+      },
+      "judgment": "兩筆改成 ok 後 Ran 數未動，預期是 367、0。這與清空清單的舊版誤報數值一致，但清單、明細和結尾均經同步。"
+    },
+    "MUT-5": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "把跳過算成通過，辨認案例 CASE-05"
+      },
+      "judgment": "若始終回傳全數通過，兩筆真實跳過會把結果從 365、2 變為 367、0。原始資料能分辨。"
+    },
+    "MUT-6": {
+      "evidence": {
+        "file": "verification/results.json",
+        "quote": "零跳過時硬扣一項，辨認案例 CASE-06"
+      },
+      "judgment": "將最少跳過數固定為一時，控制組會錯報 366、1。此變體可防範把裸 OK 解讀為一筆。"
+    },
+    "CLAIM-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "回傳 2，標示跳過差異且沒有成功輸出。"
+      },
+      "judgment": "計畫量測了退出碼、錯誤與兩個總數的缺席。還需加入清單逐批正確但結尾互抵的情境，否則此關鍵承諾可被錯誤模型滿足。"
+    },
+    "CLAIM-2": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "誤拒合規資料或誤算跳過"
+      },
+      "judgment": "兩個對照都檢查退出碼與兩種數量，可抓到誤拒正常資料、固定只回傳 365 或未扣跳過。逐批多筆的保留行為目前沒有實例。"
+    },
+    "FE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沒有畫面，所有使用者輸出由 CLI 回傳。"
+      },
+      "judgment": "維護者透過程序狀態碼和文字取得結果，這次不涉及可操作畫面。前端不適用的判斷成立。"
+    },
+    "BE-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核對原清單順序、結尾 OK 的跳過數及總量上限"
+      },
+      "judgment": "核對 run.py 的逐行擷取規則後，原函式中的每批迴圈適合承擔這些檢查。設計有逐批結尾比對，模型與測試仍需追上。"
+    },
+    "DB-1": {
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "僅讀取既有收據，沒有資料表。"
+      },
+      "judgment": "舊程式讀入既存 JSON、文字與相容性檔案，未連線或寫入資料庫。樣本內的 schema.sql 只是位元組比對對象。"
+    },
+    "TASK-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "只在副本的 verify 補逐批查核，再核對結果與反例。"
+      },
+      "judgment": "候選版只准變更查驗器與新增回歸測試。順序能先重現再修正，原版留存可復原。修訂時須同步更新案例數。"
+    },
+    "TEST-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "unittest 及 30 筆執行期讀值。未輸出統計以 -1 表示。"
+      },
+      "judgment": "查過六個具名測試對應的五個觀測通道。錯誤時須實際確認 UNVERIFIED、skipped 且無 PASS，成功時須讀確切數目。六例尚未覆蓋抵銷情境。"
+    },
+    "FAULT-1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "len(shard[\\\"skipped\\\"]) == len(details)"
+      },
+      "judgment": "把整列相等改為只看長度後，第二與第三批互換不影響長度，應由指定的交換測試斷言失敗。"
+    },
+    "FAULT-2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "int(footer[1] or 0) == len(details)"
+      },
+      "judgment": "將這個條件換成 True 可重現完全略過結尾計數的錯誤，指定的單批漏報會暴露問題。另需一個總量不變的拒絕案例。"
+    },
+    "FAULT-3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "skipped += 0"
+      },
+      "judgment": "讓跳過累計器維持零，原始對照會顯示 367 而非 365。指定原始案例能辨認計數被破壞。"
+    },
+    "ARCH-CASES": {
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "不做改動後執行 --automated 查驗"
+      },
+      "judgment": "摘要先以原始結果作基線，後列四個拒絕與零跳過。改版須補兩批結尾相抵，讓摘要也說明整體計數相同時可被拒絕。"
+    },
+    "ARCH-C1": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "選擇收據目錄並依退出碼核對結果。"
+      },
+      "judgment": "一位專案維護者送驗既有紀錄，互動目標和角色符合操作場景，沒有授權發布的外部角色。"
+    },
+    "ARCH-C2": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "只讀取既有 ZIP、測試與收據，在程序結束時輸出結果。"
+      },
+      "judgment": "本機標準函式庫可完成讀檔、解析及列印。供測試複製 ZIP 與資料的輔助碼位於被測程序之外，未發現額外服務需求。"
+    },
+    "ARCH-C3": {
+      "evidence": {
+        "file": "plan.json",
+        "quote": "在既有 verify 逐批核對跳過清單、原始行與尾端計數，全數符合才繼續合計。"
+      },
+      "judgment": "元件連至唯一需改的 verify 與兩項承諾。迴圈內拒絕差異、全部驗完再印成功合計符合職責分工，應以逐批反例約束這個設計。"
+    }
+  },
+  "findings": [
+    {
+      "id": "PC-1",
+      "severity": "P1",
+      "blocking": true,
+      "trigger": "第二、三批原本各跳過一筆，僅將兩個結尾數改為 0 和 2。",
+      "evidence": "verification/ledger.json#/acceptance/0/basis 僅編碼三個總量與清單不符批數。verification/model.py 的 verdict(2,2,2,0) 實測為 0，這也是原始合法資料的輸入。CASE-03 僅改一個結尾。",
+      "impact": "即使清單和明細逐批核對，僅比較全體結尾合計的錯誤實作也能符合全部六例，違反 REQ-1。",
+      "resolution": "保留逐批結尾是否不符的資訊，同步修正模型、性質、約束、錯誤版本、情境與產品測試計畫。加入兩批結尾抵銷的固定反例，核對舊版基準，指定拒絕且不輸出成功，並重驗。"
+    },
+    {
+      "id": "PC-2",
+      "severity": "Suggestion",
+      "blocking": false,
+      "trigger": "同一批有兩個跳過項目，清單和明細包含同樣的兩行但順序相反。",
+      "evidence": "verification/ledger.json#/development/backend/0/logic 指定清單順序。五份原始收據均至多一筆，CASE-02 是不同批交換。",
+      "impact": "若未來改為無序集合比對，六個既有案例無法發現順序契約退化。",
+      "resolution": "可加入同批兩項的一致對照，再只交換同一批清單的順序，驗證拒絕且沒有成功合計。"
+    }
+  ],
+  "resolutions": {},
+  "reference_hashes": {
+    "request.json": "79bc98d31261a00939aac56a31983edcb559a606ef2fae7971877dc18d88a7e9",
+    "context.md": "d472e8591d333549d114ae3f7af91da880adcbc4045c7e651e901821a7566190",
+    "verification/ledger.json": "ff4a71b29101a110e2c04c07da2a07f09fc75be205b917e265d7fe8321f9bcaa",
+    "scenarios.json": "71acc0f3f51d93e9f2a0f5b2b7e1f66d2567d90e5e7f4f61cc0d7cd15cdbeaaf",
+    "GLOSSARY.md": "7b1636e97fe7cdf6f16bfe46be052aa105e90c99a4ee4f07db7b3153e2086c26",
+    "scenarios.feature": "daf42ec10c0e74b3e24e1eb56d5906a99f2aed90b8add545f2709af920d2c8d1",
+    "verification/results.json": "3bfa37b6ca7597e6758bd12e511d3b3e645af96c0354bb56ccd28e3f5fa58e0a",
+    "plan.json": "32b22d5f40bd46d1a1f9354b975b7b7bec8cbae78ae39472073a950ca7f34543"
+  }
+}

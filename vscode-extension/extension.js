@@ -6,6 +6,8 @@ const {workId,run} = require('./runner');
 
 const designs = {frontend:'FRONTEND.md',backend:'BACKEND.md',database:'DB-TABLES.md'};
 const actions = {
+  audit:['查看階段證據與下一步','checklist'], evidence:['產生繁中驗收報告','report'],
+  replay:['乾淨環境重跑','debug-rerun'],
   guards:['檢視回歸規則','history'], publishGuard:['預覽專案回歸規則異動','diff'],
   lint:['檢查產品宣告與匯入','checklist'], gate:['查驗交付關卡','pass'],
   glossary:['檢視領域詞彙表','book'], publishGlossary:['預覽專案詞彙異動','diff'],
@@ -49,7 +51,7 @@ async function cases(root) {
         await fs.access(path.join(work,'context.md'));
         await fs.access(path.join(work,'verification','ledger.json'));
         const automatic=(data.checks || []).filter(c=>c.kind==='auto').map(c=>c.id);
-        ids.push({id:e.name,version:data.version,automatic});
+        ids.push({id:e.name,version:data.evidence_version || data.version,automatic});
       } catch { /* Only complete Harness input sets appear here. */ }
     }
     return ids.sort((a,b)=>a.id.localeCompare(b.id));
@@ -137,6 +139,23 @@ function activate(ctx) {
     getTreeItem: node=>node,
     async getChildren(parent) {
       if (parent) {
+        if (parent.work.version===8 && !parent.advanced) {
+          const more = new vscode.TreeItem('進階操作',vscode.TreeItemCollapsibleState.Collapsed);
+          more.work=parent.work;
+          more.advanced=true;
+          const visible=['audit','prompt','followUp','evidence','replay'].map(op=>item(op,parent.work));
+          if(vscode.workspace.isTrusted) {
+            const python=vscode.workspace.getConfiguration('harness').get('pythonPath') ||
+              (process.platform==='win32'?'python':'python3');
+            try {
+              const info=await run(python,parent.work.root,scripts,'workflow',['guide',parent.work.id],()=>{});
+              visible[0].label=info.activity+' · '+info.verdict;
+              visible[0].description=info.phase+' · '+info.presentation;
+              visible[0].tooltip=[info.reason,info.next].filter(Boolean).join('\n');
+            } catch { visible[0].description='需核對工作資料'; }
+          }
+          return [...visible,more];
+        }
         const ops=['status','prompt','explore','glossary','guards','publishGuard','lint','gate','followUp','publishGlossary','decisions','baseline','verifyCases','verify','plan',...Object.keys(designs),'scenarios','feature','test','trace'];
         ops.splice(2,0,'explain','preflight','reviewGroups','reviewSave','reviewCheck','reviewTemplate','authorize','replan','revisionTemplate');
         ops.push('summary');
@@ -234,6 +253,10 @@ function activate(ctx) {
       return;
     }
     let stage='final',only;
+    if(op==='replay') {
+      stage=await vscode.window.showQuickPick(['06','11'],{title:'重跑至計畫審查 (06) 或回顧 (11)，將執行已審閱的專案命令'});
+      if(!stage) return;
+    }
     if (['test','verify','verifyCases','baseline'].includes(op)) {
       const msg=op==='baseline'?'將執行本工作各庫已檢閱的現況測試命令，並更新基準證據。':
         ['verify','verifyCases'].includes(op)?'將在專案準備隔離的 Python 環境並執行已檢閱的驗證模型及錯誤版本。':
@@ -255,6 +278,17 @@ function activate(ctx) {
     try {
       return await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,
         title:'Harness · '+actions[op][0]}, async()=>{
+        if(['audit','evidence','replay'].includes(op)) {
+          const args=op==='replay'?['replay',id,'--through',stage]:
+            ['audit',id,op==='evidence'?'--write':'--explain'];
+          const r=await invoke('workflow',...args);
+          const line=[id,r.message || r.verdict,r.reason,r.next].filter(Boolean).join('　');
+          if(r.verdict==='PASS') void vscode.window.showInformationMessage(line);
+          else void vscode.window.showWarningMessage(line);
+          refresh();
+          if(op==='evidence') await open(path.join(directory(root,id),'ACCEPTANCE.md'),true);
+          return r;
+        }
         if(op==='install') {
           const before=await invoke('install','--target',root,'--check');
           if (before.action==='update' && await vscode.window.showWarningMessage(

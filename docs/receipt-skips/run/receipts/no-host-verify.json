@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "work": "receipt-skips",
+  "target": "verify",
+  "verdict": "UNVERIFIED",
+  "exit_code": 2,
+  "phase": "recheck",
+  "state": "BLOCKED",
+  "revision": null,
+  "subject": null,
+  "reasons": [
+    {
+      "code": "INVALID_INPUT",
+      "ids": []
+    }
+  ],
+  "next": "workflow.py status receipt-skips --explain"
+}

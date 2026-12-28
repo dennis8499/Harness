@@ -69,11 +69,12 @@ def record(work, plan, roots, origin, previous):
             raw = source.read_bytes() if source.is_file() else None
             if raw is not None and digest(raw) != sha:
                 raw = None
-            if raw is not None and binary(raw):
+            if raw is not None and binary(raw) and plan.get("evidence_version")!=8:
                 records[repo][path] = dict(kind="binary")
                 continue
             if tracked:
-                for spec in (":./"+path, "HEAD:./"+path):
+                specs=("HEAD:./"+path,) if plan.get("evidence_version")==8 else (":./"+path,"HEAD:./"+path)
+                for spec in specs:
                     probe = git(root,"rev-parse","--verify","--end-of-options",spec)
                     if probe.returncode:
                         continue
@@ -93,7 +94,15 @@ def record(work, plan, roots, origin, previous):
             if not dest.exists():
                 write(dest,raw)
             require(file_hash(dest) == sha, f"{repo}/{path} 本機基準不符")
-            records[repo][path] = dict(kind="local")
+            if plan.get("evidence_version")==8:
+                portable=child(work,"evidence/originals/"+sha)
+                portable.parent.mkdir(parents=True,exist_ok=True)
+                if not portable.exists():
+                    write(portable,raw)
+                require(file_hash(portable)==sha,"開工基準不可覆寫")
+                records[repo][path]=dict(kind="portable")
+            else:
+                records[repo][path] = dict(kind="local")
         declared = test_protection.test_files(plan)
         for path in candidates:
             ref = records[repo][path]
@@ -112,6 +121,9 @@ class BaselineMissing(ValueError):
 def original(work, root, path, sha, record):
     if record["kind"] == "git":
         raw = blob(root,record["oid"])
+    elif record["kind"] == "portable":
+        file=child(work,"evidence/originals/"+sha)
+        raw=file.read_bytes() if file.is_file() else None
     else:
         cache = cache_file(work,sha)
         raw = cache.read_bytes() if cache.is_file() else None

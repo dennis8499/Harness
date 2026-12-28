@@ -23,19 +23,29 @@ def template(stage, subject, plan, ledger):
                 agent_id="", dispatch_id="", selection="", model="", effort="", rationale="", limitation=""))
 
 
-def validate(data, stage, subject, plan):
+def validate(data, stage, subject, plan, work=None):
     require(data.get("mode") == "independent", "須由獨立 Review Agent 審查，自審只能交草稿")
     d = data.get("delegation")
+    strict = plan.get("evidence_version") == 8
+    human = strict and isinstance(d,dict) and d.get("selection") == "human"
+    keys = ("dispatch_id","agent_id","selection","rationale") + (() if human else ("model","effort"))
     require(isinstance(d, dict) and d.get("stage") == stage and d.get("subject") == subject == data.get("subject")
-            and all(text(d.get(k)) for k in ("dispatch_id", "agent_id", "selection", "model", "effort", "rationale")),
+            and all(text(d.get(k)) for k in keys),
             "缺少同階段同版本的獨立派工紀錄")
     authors = strings(plan.get("authors"), "authors")
     reviewer = d["agent_id"].strip().casefold()
     require(reviewer == data["by"].strip().casefold() and reviewer not in
             {"self", "author", "implementer", "main", "root", "/root", *(a.strip().casefold() for a in authors)},
             "獨立審查者不能是作者或實作者")
-    for k in ("dispatch_id", "agent_id", "model", "rationale"):
+    for k in ("dispatch_id", "agent_id", "rationale") + (() if human else ("model",)):
         _reason(d[k], "派工 " + k)
+    if strict:
+        import review_trust
+        require(work is not None and not reviewer.endswith("fixture") and not d["dispatch_id"].startswith("fixture-"),
+                "缺少真實工作或使用合成審查")
+        review_trust.confirm(work, data, stage)
+    if human:
+        return
     if d["selection"] == "host_default":
         _reason(d.get("limitation"), "宿主無法指定模型或思考強度的限制")
         require(d["effort"] in (*REVIEW_EFFORTS, "host_default", "unknown"), "未揭露思考強度")
@@ -46,11 +56,11 @@ def validate(data, stage, subject, plan):
 
 def confirm(work, data, stage, subject, plan):
     from delivery import archived
-    validate(data, stage, subject, plan)
+    validate(data, stage, subject, plan, work)
     require(data["verdict"] == "PASS", "審查結論不符")
     for key, item in data.get("group_reviews", {}).items():
         batch = archived(work, item["proof"])
-        validate(batch, stage, item["subject"], plan)
+        validate(batch, stage, item["subject"], plan, work)
         require((item["subject"] == subject or stage == "plan-review" and item.get("reused_from"))
                 and batch["groups"].get(key) == item["note"] and batch["by"] == item["by"]
                 and item["mode"] == "independent", f"{key} 分批審查來源不符")

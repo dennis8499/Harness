@@ -1,0 +1,1565 @@
+{
+  "schema": 8,
+  "work": "receipt-skips",
+  "run": "97dcd0d2f0fa4ff18c5cbc74b1bc8827",
+  "operation": "clean-run",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "through": 6,
+  "full": true,
+  "clean": true,
+  "outcome": "PASS",
+  "links": [
+    "evidence/4ec32b731ef404dcb515eabf0c9a473a43b4e52b31ff5a9cf78ce854d5e1752f.json",
+    "evidence/558bbb5eb06415a587163a876e70db7ccd26862a36bed13296b501adee1bfb22.json",
+    "evidence/c549d016d17b60404cad4683eeb3f14e391e701e6b9f4c2aeced5e277cf86d90.json",
+    "evidence/816562f837eec0c0ba035e851c641bf67a419943d2b96a20cbb40cfc41fccf19.json",
+    "evidence/8c0c0e10733a97b0191cc45c7544319642eecdbbe51ed5f4d1e3a3633af40e8f.json",
+    "evidence/8ca10e76d9641cacfff841f49d8ca0a65fc2c00f599fcd31083e0a69bb79277a.json"
+  ],
+  "observed": {
+    "phase-01": "274b6b83eb4df30b64305520bb7fae77afdfd1ff1d715e344c3dd707f1754bb6",
+    "phase-02": "88b5245201356eebbea3214c56302b61ab4768cf683533890c01bd68668de554",
+    "phase-03": "668f9a7c3657f8d1ac3726d1979221d5cf08eb626dfcce744ecab0a1dad4c8b0",
+    "phase-04": "69630aaf31abf09b4d7f35e035196c4730f31d7e9794c51703e3d9b3fd3b1653",
+    "phase-05": "d8245270f0857fd204e75ed9915632b5eb9e6727e587c393783d5fb7da7d206f",
+    "phase-06": "574b6996e21c415006203b7358afe5217b3b87af878048a666bd455a528dc855",
+    "baseline/app": {
+      "result": "PASS",
+      "exit": 0,
+      "count": 10,
+      "observed": [
+        "Verified 10 baseline observations",
+        "Verified 10 baseline observations"
+      ],
+      "faults": {}
+    },
+    "model": {
+      "checks": [
+        {
+          "id": "ledger",
+          "engine": "reconcile",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "z3",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-2",
+          "engine": "z3",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "hypothesis",
+          "fixed": {
+            "CASE-01": {
+              "source_args": [
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "args": [
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "actual": 2
+            },
+            "CASE-02": {
+              "source_args": [
+                2,
+                2,
+                2,
+                2,
+                0
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                2,
+                0
+              ],
+              "actual": 2
+            },
+            "CASE-03": {
+              "source_args": [
+                2,
+                2,
+                1,
+                0,
+                1
+              ],
+              "args": [
+                2,
+                2,
+                1,
+                0,
+                1
+              ],
+              "actual": 2
+            },
+            "CASE-04": {
+              "source_args": [
+                2,
+                1,
+                2,
+                1,
+                1
+              ],
+              "args": [
+                2,
+                1,
+                2,
+                1,
+                1
+              ],
+              "actual": 2
+            },
+            "CASE-07": {
+              "source_args": [
+                2,
+                2,
+                2,
+                0,
+                2
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                0,
+                2
+              ],
+              "actual": 2
+            },
+            "CASE-08": {
+              "source_args": [
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "actual": 2
+            },
+            "CASE-09": {
+              "source_args": [
+                3,
+                3,
+                3,
+                1,
+                0
+              ],
+              "args": [
+                3,
+                3,
+                3,
+                1,
+                0
+              ],
+              "actual": 2
+            }
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "AC-2",
+          "engine": "hypothesis",
+          "fixed": {
+            "CASE-05": {
+              "source_args": [
+                367,
+                2
+              ],
+              "args": [
+                367,
+                2
+              ],
+              "actual": [
+                365,
+                2
+              ]
+            },
+            "CASE-06": {
+              "source_args": [
+                367,
+                0
+              ],
+              "args": [
+                367,
+                0
+              ],
+              "actual": [
+                367,
+                0
+              ]
+            },
+            "CASE-10": {
+              "source_args": [
+                367,
+                3
+              ],
+              "args": [
+                367,
+                3
+              ],
+              "actual": [
+                364,
+                3
+              ]
+            }
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "crosshair",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-2",
+          "engine": "crosshair",
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-1",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-02",
+            "CASE-07",
+            "CASE-08",
+            "CASE-09"
+          ],
+          "observations": [
+            {
+              "case": "CASE-02",
+              "actual": 0
+            },
+            {
+              "case": "CASE-07",
+              "actual": 0
+            },
+            {
+              "case": "CASE-08",
+              "actual": 0
+            },
+            {
+              "case": "CASE-09",
+              "actual": 0
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-2",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-01",
+            "CASE-02",
+            "CASE-03",
+            "CASE-04",
+            "CASE-07",
+            "CASE-08",
+            "CASE-09"
+          ],
+          "observations": [
+            {
+              "case": "CASE-01",
+              "actual": 0
+            },
+            {
+              "case": "CASE-02",
+              "actual": 0
+            },
+            {
+              "case": "CASE-03",
+              "actual": 0
+            },
+            {
+              "case": "CASE-04",
+              "actual": 0
+            },
+            {
+              "case": "CASE-07",
+              "actual": 0
+            },
+            {
+              "case": "CASE-08",
+              "actual": 0
+            },
+            {
+              "case": "CASE-09",
+              "actual": 0
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-3",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-03",
+            "CASE-07"
+          ],
+          "observations": [
+            {
+              "case": "CASE-03",
+              "actual": 0
+            },
+            {
+              "case": "CASE-07",
+              "actual": 0
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-4",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-02",
+            "CASE-04",
+            "CASE-07",
+            "CASE-08",
+            "CASE-09"
+          ],
+          "observations": [
+            {
+              "case": "CASE-02",
+              "actual": 0
+            },
+            {
+              "case": "CASE-04",
+              "actual": 0
+            },
+            {
+              "case": "CASE-07",
+              "actual": 0
+            },
+            {
+              "case": "CASE-08",
+              "actual": 0
+            },
+            {
+              "case": "CASE-09",
+              "actual": 0
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-7",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-07"
+          ],
+          "observations": [
+            {
+              "case": "CASE-07",
+              "actual": 0
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-5",
+          "engine": "mutation",
+          "ac": "AC-2",
+          "killed_by": [
+            "CASE-05",
+            "CASE-10"
+          ],
+          "observations": [
+            {
+              "case": "CASE-05",
+              "actual": [
+                367,
+                0
+              ]
+            },
+            {
+              "case": "CASE-10",
+              "actual": [
+                367,
+                0
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-6",
+          "engine": "mutation",
+          "ac": "AC-2",
+          "killed_by": [
+            "CASE-06"
+          ],
+          "observations": [
+            {
+              "case": "CASE-06",
+              "actual": [
+                366,
+                1
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "FE-1",
+          "engine": "contract",
+          "status": "PASS"
+        },
+        {
+          "id": "BE-1",
+          "engine": "contract",
+          "status": "PASS",
+          "source_sha256": "3049ddd308e0a28f5234e1b6d65af08a13418b5a6af4ec24eae73fe9f50a661e"
+        },
+        {
+          "id": "DB-1",
+          "engine": "contract",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-CASES",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C1",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C2",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C3",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "semantics",
+          "engine": "semantics",
+          "status": "PASS",
+          "gaps": [],
+          "language": {
+            "state": "READY",
+            "matches": [],
+            "hints": [],
+            "reviewed": true,
+            "total": 0,
+            "technical": 1,
+            "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+            "confirmed": 0,
+            "rows": [
+              {
+                "item": {
+                  "id": "TECH-001",
+                  "name": "verify",
+                  "role": "function",
+                  "owner": "tests/v8/check_receipts.py",
+                  "source": "context.md",
+                  "quote": "verify(folder)"
+                },
+                "state": "technical",
+                "fingerprint": "edc3079e26a5672659c8c556cf4196217129b26e7346d927850eabd8350e15ce"
+              }
+            ],
+            "gaps": [],
+            "pending": [],
+            "questions": []
+          },
+          "questions": [],
+          "pending": [],
+          "probes": [
+            {
+              "id": "PROBE-1",
+              "kind": "erase",
+              "case": "CASE-01",
+              "args": [
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  0,
+                  2,
+                  2,
+                  2,
+                  0
+                ],
+                "args": [
+                  0,
+                  2,
+                  2,
+                  2,
+                  0
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-2",
+              "kind": "swap",
+              "case": "CASE-02",
+              "args": [
+                2,
+                2,
+                2,
+                2,
+                0
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  2,
+                  2,
+                  2,
+                  2,
+                  0
+                ],
+                "args": [
+                  2,
+                  2,
+                  2,
+                  2,
+                  0
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-3",
+              "kind": "footer",
+              "case": "CASE-03",
+              "args": [
+                2,
+                2,
+                1,
+                0,
+                1
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  2,
+                  2,
+                  1,
+                  0,
+                  1
+                ],
+                "args": [
+                  2,
+                  2,
+                  1,
+                  0,
+                  1
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-4",
+              "kind": "detail",
+              "case": "CASE-04",
+              "args": [
+                2,
+                1,
+                2,
+                1,
+                1
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  2,
+                  1,
+                  2,
+                  1,
+                  1
+                ],
+                "args": [
+                  2,
+                  1,
+                  2,
+                  1,
+                  1
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-5",
+              "kind": "zero",
+              "case": "CASE-06",
+              "args": [
+                367,
+                0
+              ],
+              "control": "CASE-05",
+              "expect": [
+                367,
+                0
+              ],
+              "model": {
+                "source_args": [
+                  367,
+                  0
+                ],
+                "args": [
+                  367,
+                  0
+                ],
+                "actual": [
+                  367,
+                  0
+                ]
+              }
+            },
+            {
+              "id": "PROBE-6",
+              "kind": "offset",
+              "case": "CASE-07",
+              "args": [
+                2,
+                2,
+                2,
+                0,
+                2
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  2,
+                  2,
+                  2,
+                  0,
+                  2
+                ],
+                "args": [
+                  2,
+                  2,
+                  2,
+                  0,
+                  2
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-7",
+              "kind": "reason",
+              "case": "CASE-08",
+              "args": [
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "control": "CASE-05",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  2,
+                  2,
+                  2,
+                  1,
+                  0
+                ],
+                "args": [
+                  2,
+                  2,
+                  2,
+                  1,
+                  0
+                ],
+                "actual": 2
+              }
+            },
+            {
+              "id": "PROBE-8",
+              "kind": "reverse",
+              "case": "CASE-09",
+              "args": [
+                3,
+                3,
+                3,
+                1,
+                0
+              ],
+              "control": "CASE-10",
+              "expect": 2,
+              "model": {
+                "source_args": [
+                  3,
+                  3,
+                  3,
+                  1,
+                  0
+                ],
+                "args": [
+                  3,
+                  3,
+                  3,
+                  1,
+                  0
+                ],
+                "actual": 2
+              }
+            }
+          ]
+        }
+      ],
+      "cases": {
+        "version": 7,
+        "revision": "d37be2790abca35458928e3bd9ff3f64f4fe825d2d7ab827eb2bd23ffce32f52",
+        "subject": "d37be2790abca35458928e3bd9ff3f64f4fe825d2d7ab827eb2bd23ffce32f52",
+        "scenarios": [
+          {
+            "id": "CASE-01",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-1"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "漏列造成全通過",
+            "title": "清空兩批跳過清單",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-2"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "將各批 skipped 設為空陣列後執行 --automated 查驗"
+            ],
+            "given": "兩筆真實跳過仍在紀錄中",
+            "when": "將各批 skipped 設為空陣列後執行 --automated 查驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              0,
+              2,
+              2,
+              2,
+              0
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "args": [
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-02",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-2"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "只核對總數",
+            "title": "同數量互換清單",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1",
+              "MUT-2",
+              "MUT-4"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "交換第二與第三批的清單後執行 --automated 查驗"
+            ],
+            "given": "兩批各跳過不同測試",
+            "when": "交換第二與第三批的清單後執行 --automated 查驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              2,
+              2,
+              2,
+              2,
+              0
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                2,
+                2,
+                2,
+                2,
+                0
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                2,
+                0
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-03",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-3"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "未對照 OK 行",
+            "title": "結尾漏報",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-2",
+              "MUT-3"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "只把該批結尾改為 OK後執行 --automated 查驗"
+            ],
+            "given": "第二批明細和清單各有一筆",
+            "when": "只把該批結尾改為 OK後執行 --automated 查驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              2,
+              2,
+              1,
+              0,
+              1
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                2,
+                2,
+                1,
+                0,
+                1
+              ],
+              "args": [
+                2,
+                2,
+                1,
+                0,
+                1
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-04",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-4"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "忽略逐行紀錄",
+            "title": "原始明細漏列",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-2",
+              "MUT-4"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "只將該批跳過明細改成 ok後執行 --automated 查驗"
+            ],
+            "given": "第二批保留跳過統計與清單",
+            "when": "只將該批跳過明細改成 ok後執行 --automated 查驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              2,
+              1,
+              2,
+              1,
+              1
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                2,
+                1,
+                2,
+                1,
+                1
+              ],
+              "args": [
+                2,
+                1,
+                2,
+                1,
+                1
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-07",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-6"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "只比摘要總數會漏掉同時多報和少報。",
+            "title": "兩批結尾數字互相抵銷",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1",
+              "MUT-2",
+              "MUT-3",
+              "MUT-4",
+              "MUT-7"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "將兩批結尾由 1、1 改成 0、2，再用 --automated 送驗"
+            ],
+            "given": "第二與第三批各有一筆跳過，清單和原始明細都保留",
+            "when": "將兩批結尾由 1、1 改成 0、2，再用 --automated 送驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              2,
+              2,
+              2,
+              0,
+              2
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                2,
+                2,
+                2,
+                0,
+                2
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                0,
+                2
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-08",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-7"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "只核對測試名稱會漏掉理由錯誤。",
+            "title": "只改理由",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1",
+              "MUT-2",
+              "MUT-4"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "只把清單的理由改為 changed reason再送驗"
+            ],
+            "given": "第二批原始行仍標示 POSIX permissions",
+            "when": "只把清單的理由改為 changed reason再送驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              2,
+              2,
+              2,
+              1,
+              0
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "args": [
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-09",
+            "terms": [],
+            "rules": [
+              "RULE-1"
+            ],
+            "probes": [
+              "PROBE-8"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1"
+            ],
+            "claims": [
+              "CLAIM-1"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "只比較集合會接受錯序。",
+            "title": "同批清單順序反轉",
+            "role": "reproduce",
+            "basis": "五個引數為清單總量、跳過明細總量、結尾總量、清單與明細逐批不符的批數、結尾與明細逐批不符的批數。比對每批完整行再分別計算不符批數。原版在這七個錯誤輸入均回傳 0。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1",
+              "MUT-2",
+              "MUT-4"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "只反轉 CASE-10 中的兩筆清單再送驗"
+            ],
+            "given": "同批兩筆的原始行和結尾正確",
+            "when": "只反轉 CASE-10 中的兩筆清單再送驗",
+            "then": "退出 2，顯示 UNVERIFIED 與跳過差異，不輸出 PASS",
+            "args": [
+              3,
+              3,
+              3,
+              1,
+              0
+            ],
+            "expect": 2,
+            "before": 0,
+            "model": {
+              "source_args": [
+                3,
+                3,
+                3,
+                1,
+                0
+              ],
+              "args": [
+                3,
+                3,
+                3,
+                1,
+                0
+              ],
+              "actual": 2
+            }
+          },
+          {
+            "id": "CASE-05",
+            "terms": [],
+            "rules": [
+              "RULE-2"
+            ],
+            "probes": [
+              "PROBE-1",
+              "PROBE-2",
+              "PROBE-3",
+              "PROBE-4",
+              "PROBE-5",
+              "PROBE-6",
+              "PROBE-7"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-2"
+            ],
+            "development": [],
+            "ac": "AC-2",
+            "risk": "把真實跳過算成通過",
+            "title": "原始收據",
+            "role": "preserve",
+            "basis": "將五個 Ran 的 98、56、49、71、93 相加。以 367 和跳過數為引數，原始逐批通過數為 98、55、48、71、93。控制組只有副本改成零跳過。 當副本額外增加一筆跳過時，合規的通過數為 364。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-5"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "不做改動後執行 --automated 查驗"
+            ],
+            "given": "五批原始收據完全一致",
+            "when": "不做改動後執行 --automated 查驗",
+            "then": "退出 0，顯示 365 通過及 2 跳過",
+            "args": [
+              367,
+              2
+            ],
+            "expect": [
+              365,
+              2
+            ],
+            "model": {
+              "source_args": [
+                367,
+                2
+              ],
+              "args": [
+                367,
+                2
+              ],
+              "actual": [
+                365,
+                2
+              ]
+            }
+          },
+          {
+            "id": "CASE-06",
+            "terms": [],
+            "rules": [
+              "RULE-2"
+            ],
+            "probes": [
+              "PROBE-5"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-2"
+            ],
+            "development": [],
+            "ac": "AC-2",
+            "risk": "零跳過遭誤拒",
+            "title": "零跳過控制組",
+            "role": "preserve",
+            "basis": "將五個 Ran 的 98、56、49、71、93 相加。以 367 和跳過數為引數，原始逐批通過數為 98、55、48、71、93。控制組只有副本改成零跳過。 當副本額外增加一筆跳過時，合規的通過數為 364。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-6"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "在副本把兩筆跳過一起改成 ok 並同步清單及結尾後執行 --automated 查驗"
+            ],
+            "given": "從原始資料複製五批",
+            "when": "在副本把兩筆跳過一起改成 ok 並同步清單及結尾後執行 --automated 查驗",
+            "then": "退出 0，顯示 367 通過及 0 跳過",
+            "args": [
+              367,
+              0
+            ],
+            "expect": [
+              367,
+              0
+            ],
+            "model": {
+              "source_args": [
+                367,
+                0
+              ],
+              "args": [
+                367,
+                0
+              ],
+              "actual": [
+                367,
+                0
+              ]
+            }
+          },
+          {
+            "id": "CASE-10",
+            "terms": [],
+            "rules": [
+              "RULE-2"
+            ],
+            "probes": [
+              "PROBE-8"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-2"
+            ],
+            "development": [],
+            "ac": "AC-2",
+            "risk": "同批多筆遭誤拒。",
+            "title": "同批兩筆跳過的對照組",
+            "role": "preserve",
+            "basis": "將五個 Ran 的 98、56、49、71、93 相加。以 367 和跳過數為引數，原始逐批通過數為 98、55、48、71、93。控制組只有副本改成零跳過。 當副本額外增加一筆跳過時，合規的通過數為 364。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-5"
+            ],
+            "tests": {},
+            "feature": "逐批核對 Harness 收據裡的跳過測試",
+            "steps": [
+              "在副本把同批首筆成功改為跳過並依序更新清單與結尾後送驗"
+            ],
+            "given": "第二批原本有一筆跳過",
+            "when": "在副本把同批首筆成功改為跳過並依序更新清單與結尾後送驗",
+            "then": "退出 0，顯示 364 通過及 3 跳過",
+            "args": [
+              367,
+              3
+            ],
+            "expect": [
+              364,
+              3
+            ],
+            "model": {
+              "source_args": [
+                367,
+                3
+              ],
+              "args": [
+                367,
+                3
+              ],
+              "actual": [
+                364,
+                3
+              ]
+            }
+          }
+        ],
+        "language": {
+          "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+          "reviewed": true,
+          "items": [
+            {
+              "id": "TECH-001",
+              "name": "verify",
+              "role": "function",
+              "owner": "tests/v8/check_receipts.py",
+              "source": "context.md",
+              "quote": "verify(folder)"
+            }
+          ],
+          "none": "僅核對既有 unittest 輸出與技術檔案格式，沒有新增或變更業務概念。"
+        },
+        "claims": {
+          "CLAIM-1": {
+            "id": "CLAIM-1",
+            "ac": "AC-1",
+            "req": [
+              "REQ-1"
+            ],
+            "cases": [
+              "CASE-01",
+              "CASE-02",
+              "CASE-03",
+              "CASE-04",
+              "CASE-07",
+              "CASE-08",
+              "CASE-09"
+            ],
+            "when": "三種跳過資訊有矛盾",
+            "then": "回傳 2，標示跳過差異且沒有成功輸出。",
+            "forbidden": "將不符的批次認為通過或印出成功合計",
+            "risk": "critical",
+            "method": "以原 CLI 子程序讀退出碼、標準輸出與錯誤，逐例斷言。",
+            "terms": [],
+            "development": [],
+            "tasks": [],
+            "checks": []
+          },
+          "CLAIM-2": {
+            "id": "CLAIM-2",
+            "ac": "AC-2",
+            "req": [
+              "REQ-2"
+            ],
+            "cases": [
+              "CASE-05",
+              "CASE-06",
+              "CASE-10"
+            ],
+            "when": "五批清單、跳過明細、結尾及其他查驗全數相符",
+            "then": "回傳 0，通過數為總數扣掉跳過，另列跳過數。",
+            "forbidden": "誤拒合規資料或誤算跳過",
+            "risk": "critical",
+            "method": "以原 CLI 子程序讀退出碼、標準輸出與錯誤，逐例斷言。",
+            "terms": [],
+            "development": [],
+            "tasks": [],
+            "checks": []
+          }
+        },
+        "rules": [
+          {
+            "id": "RULE-1",
+            "source": "SRC-1",
+            "quote": "請修正隔離副本中 Harness 驗收工具漏報跳過測試的問題。比對每批的清單、原始紀錄及結尾統計，矛盾時拒絕通過",
+            "claims": [
+              "CLAIM-1"
+            ],
+            "when": "三種跳過資訊有矛盾",
+            "then": "回傳 2，標示跳過差異且沒有成功輸出。",
+            "forbidden": "將不符的批次認為通過或印出成功合計"
+          },
+          {
+            "id": "RULE-2",
+            "source": "SRC-2",
+            "quote": "一致時保留正確數量",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "when": "五批清單、跳過明細、結尾及其他查驗全數相符",
+            "then": "回傳 0，通過數為總數扣掉跳過，另列跳過數。",
+            "forbidden": "誤拒合規資料或誤算跳過"
+          }
+        ],
+        "probes": [
+          {
+            "id": "PROBE-1",
+            "kind": "erase",
+            "rule": "RULE-1",
+            "case": "CASE-01",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-2",
+            "kind": "swap",
+            "rule": "RULE-1",
+            "case": "CASE-02",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-3",
+            "kind": "footer",
+            "rule": "RULE-1",
+            "case": "CASE-03",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-4",
+            "kind": "detail",
+            "rule": "RULE-1",
+            "case": "CASE-04",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-5",
+            "kind": "zero",
+            "rule": "RULE-2",
+            "case": "CASE-06",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-6",
+            "kind": "offset",
+            "rule": "RULE-1",
+            "case": "CASE-07",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-7",
+            "kind": "reason",
+            "rule": "RULE-1",
+            "case": "CASE-08",
+            "control": "CASE-05"
+          },
+          {
+            "id": "PROBE-8",
+            "kind": "reverse",
+            "rule": "RULE-1",
+            "case": "CASE-09",
+            "control": "CASE-10"
+          }
+        ],
+        "decisions": []
+      },
+      "questions": [],
+      "status": "VERIFIED",
+      "dependencies": {
+        "z3-solver": "5.5.0.0",
+        "hypothesis": "6.173.3",
+        "crosshair-tool": "0.0.118",
+        "gherkin-official": "43.1.1",
+        "pypdf": "7.4.0"
+      }
+    }
+  },
+  "expected_sha256": "b6343874125c4477e5c5cc86699899bbcf2c944ccc6c597fed8d5637d8398598",
+  "gaps": [],
+  "reason": "",
+  "seconds": 7.475
+}

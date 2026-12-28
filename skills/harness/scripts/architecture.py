@@ -53,7 +53,7 @@ def _containers(arch):
     return f"{len(containers)} 個應用程式或資料儲存"
 
 
-def _components(arch, ledger, plan):
+def _components(arch, ledger, plan, *, task_links=True):
     actors = rows(arch, "actors")
     containers = rows(arch, "containers")
     components = _nodes(arch, "components", "CMP-")
@@ -69,7 +69,7 @@ def _components(arch, ledger, plan):
         obligations[key] = set().union(*(bound(designs[d]) for d in refs))
     require(owners == containers.keys(), f"容器缺少元件 {sorted(containers.keys()-owners)}")
     require(linked == designs.keys(), f"架構漏列設計 {sorted(designs.keys()-linked)}")
-    for key, d in designs.items():
+    for key, d in (designs.items() if task_links else ()):
         checks = {c for t in plan["checks"] if t["repo"] == d["repo"]
                   for a in t["assertions"] for c in a["claims"]}
         require(bound(d) <= checks, f"{key} 缺少本庫承諾測試")
@@ -104,11 +104,11 @@ def _components(arch, ledger, plan):
     return f"{len(components)} 個元件、{len(edges)} 條關係、{len(linked)} 項開發設計"
 
 
-def checks(plan, ledger):
+def checks(plan, ledger, *, task_links=True):
     arch = plan.get("architecture")
     checks = []
     for key, inspect in zip(SECTIONS, (lambda: _cases(plan, ledger), lambda: _context(arch),
-                                      lambda: _containers(arch), lambda: _components(arch, ledger, plan)), strict=True):
+                                      lambda: _containers(arch), lambda: _components(arch, ledger, plan, task_links=task_links)), strict=True):
         try:
             require(key == "ARCH-CASES" or isinstance(arch, dict), "缺少 plan.architecture")
             detail = inspect()

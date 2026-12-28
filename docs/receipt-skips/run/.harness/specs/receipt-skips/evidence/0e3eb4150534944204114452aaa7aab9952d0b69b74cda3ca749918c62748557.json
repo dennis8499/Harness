@@ -1,0 +1,37 @@
+{
+  "repo": "app",
+  "command": {
+    "kind": "local",
+    "method": "原版 CLI 對四種單獨篡改與兩個一致對照均回傳 0，逐筆斷言舊數字。",
+    "argv": [
+      "{python}",
+      "-B",
+      "-X",
+      "utf8",
+      "baseline_probe.py"
+    ],
+    "count": "Verified (\\d+) baseline observations",
+    "minimum": 6,
+    "success": "Verified 6 baseline observations"
+  },
+  "revision": "80f47053710b078d165bbfa1283f1e1efbaa46f0d56e319734886e27d9cdb6b8",
+  "kind": "local",
+  "snapshot_version": 2,
+  "exit": 0,
+  "output_sha256": "00dda0b12127e6e6e8dac40e1f4da0a2f9c62d195a6b6d90866c60701f899227",
+  "argv": [
+    "{python}",
+    "-B",
+    "-X",
+    "utf8",
+    "baseline_probe.py"
+  ],
+  "result": "PASS",
+  "count": 6,
+  "success_match": true,
+  "observed": [
+    "Verified 6 baseline observations",
+    "Verified 6 baseline observations"
+  ],
+  "time": "2026-12-28T13:17:19.788531+00:00"
+}

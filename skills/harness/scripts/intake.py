@@ -544,6 +544,11 @@ def implementation_instruction(work, source, quote):
         require(source == "reply" and text(quote), "請引用使用者明確的實作指示及來源")
     quote = clean(quote.strip())
     original = quote
+    # Only literal, whole-message activation can grant a short command.
+    if quote == "$harness apply" or (work is not None and quote == "$harness apply " + work.name):
+        return original
+    require(not re.match(r"^\$harness\s+(?:apply|plan|continue|explore|status|verify)\b", quote),
+            "缺少明確實作指示，請核對工作代號與範圍")
     # Only complete code spans are data. Preserve the original text in the grant.
     quote = re.sub(r"(?ms)^[ \t]{0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$", "", quote)
     inline = r"(?<!\x60)\x60([^\x60\n]+)\x60(?!\x60)"

@@ -1,0 +1,58 @@
+test_intent (test_chinese_instruction.ChineseInstruction.test_intent) ... ok
+test_legacy (test_chinese_instruction.ChineseInstruction.test_legacy) ... ok
+test_planning_target (test_chinese_instruction.ChineseInstruction.test_planning_target) ... ok
+test_quoted_target (test_chinese_instruction.ChineseInstruction.test_quoted_target) ... ok
+test_reply (test_chinese_instruction.ChineseInstruction.test_reply) ... ok
+test_request (test_chinese_instruction.ChineseInstruction.test_request) ... ok
+test_sources (test_chinese_instruction.ChineseInstruction.test_sources) ... ok
+test_environment_absent_docker_only_blocks_declared_integration (test_environment.Preflight.test_environment_absent_docker_only_blocks_declared_integration) ... ok
+test_environment_cache_venv_and_dry_command (test_environment.Preflight.test_environment_cache_venv_and_dry_command) ... ok
+test_environment_cli_read_only_views (test_environment.Preflight.test_environment_cli_read_only_views) ... ok
+test_environment_dotnet_unit_and_container_project (test_environment.Preflight.test_environment_dotnet_unit_and_container_project) ... ok
+test_environment_sdk_probe_is_fixed_and_never_uses_local_binary (test_environment.Preflight.test_environment_sdk_probe_is_fixed_and_never_uses_local_binary) ... ok
+test_environment_task_check_rejects_unknown_and_outside_paths (test_environment.Preflight.test_environment_task_check_rejects_unknown_and_outside_paths) ... ok
+test_feature_validation_uses_user_environment (test_environment.Preflight.test_feature_validation_uses_user_environment) ... ok
+test_inherited_custom_tool_environment_is_visible (test_environment.Preflight.test_inherited_custom_tool_environment_is_visible) ... ok
+test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow (test_guards.Regression.test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow) ... ok
+test_R09_bad_import_controls (test_guards.Regression.test_R09_bad_import_controls) ... ok
+test_R10_R11_R12_paths_ambiguity_and_catalog (test_guards.Regression.test_R10_R11_R12_paths_ambiguity_and_catalog) ... ok
+test_R12_symlink (test_guards.Regression.test_R12_symlink) ... skipped 'symlinks unavailable on host'
+test_17_language_approvals_then_only_changes (test_planning_recovery.Planning.test_17_language_approvals_then_only_changes) ... ok
+test_answered_questions_do_not_send_agent_back_to_discovery (test_planning_recovery.Planning.test_answered_questions_do_not_send_agent_back_to_discovery) ... ok
+test_batch_approval_is_bound_to_presented_terms_not_technical_changes (test_planning_recovery.Planning.test_batch_approval_is_bound_to_presented_terms_not_technical_changes) ... ok
+test_compact_cli (test_planning_recovery.Planning.test_compact_cli) ... ok
+test_doctor_groups_actionable_issues_without_writes (test_planning_recovery.Planning.test_doctor_groups_actionable_issues_without_writes) ... ok
+test_exact_original_and_free_reply (test_planning_recovery.Planning.test_exact_original_and_free_reply) ... ok
+test_external_evidence_and_incomplete_input_stay_distinct (test_planning_recovery.Planning.test_external_evidence_and_incomplete_input_stay_distinct) ... ok
+test_html_and_snapshot_scaffold (test_planning_recovery.Planning.test_html_and_snapshot_scaffold) ... ok
+test_legacy_rows_cannot_be_covered_by_a_heading_alone (test_planning_recovery.Planning.test_legacy_rows_cannot_be_covered_by_a_heading_alone) ... ok
+test_mixed_batch_must_distinguish_status_and_references (test_planning_recovery.Planning.test_mixed_batch_must_distinguish_status_and_references) ... ok
+test_question_numbers_survive_reordering (test_planning_recovery.Planning.test_question_numbers_survive_reordering) ... ok
+test_review_with_59_html_rows_and_three_resumes (test_planning_recovery.Planning.test_review_with_59_html_rows_and_three_resumes) ... ok
+test_typed_case_conflicts_and_bad_scope (test_planning_recovery.Planning.test_typed_case_conflicts_and_bad_scope) ... ok
+test_existing_product_cannot_masquerade_as_greenfield (test_v2.V2.test_existing_product_cannot_masquerade_as_greenfield) ... ok
+test_local_baseline_runs_only_on_request_and_is_version_bound (test_v2.V2.test_local_baseline_runs_only_on_request_and_is_version_bound) ... ok
+test_mismatched_gherkin_is_rejected_at_publication (test_v2.V2.test_mismatched_gherkin_is_rejected_at_publication) ... ok
+test_missing_source_clause_blocks_plan (test_v2.V2.test_missing_source_clause_blocks_plan) ... ok
+test_mutation_proof_cannot_hide_behind_pending_manual_case (test_v2.V2.test_mutation_proof_cannot_hide_behind_pending_manual_case) ... ok
+test_mutation_runtime_errors_and_stale_mutants (test_v2.V2.test_mutation_runtime_errors_and_stale_mutants) ... ok
+test_mutation_timeout_and_incomplete_observations (test_v2.V2.test_mutation_timeout_and_incomplete_observations) ... ok
+test_publication_is_restartable_across_three_files (test_v2.V2.test_publication_is_restartable_across_three_files) ... ok
+test_replan_expansion_preserves_original_and_requires_fresh_review (test_v2.V2.test_replan_expansion_preserves_original_and_requires_fresh_review) ... ok
+test_replan_keeps_original_baseline_and_approved_changes (test_v2.V2.test_replan_keeps_original_baseline_and_approved_changes) ... ok
+test_request_disposition_and_manual_pending (test_v2.V2.test_request_disposition_and_manual_pending) ... ok
+test_required_scenarios_mutants_and_consumer_coverage (test_v2.V2.test_required_scenarios_mutants_and_consumer_coverage) ... ok
+test_review_requires_cases_checks_rederivation_and_all_artifacts (test_v2.V2.test_review_requires_cases_checks_rederivation_and_all_artifacts) ... ok
+test_same_revision_external_baseline_for_refactor (test_v2.V2.test_same_revision_external_baseline_for_refactor) ... ok
+test_smoke_kills_four_faults_and_exports_five_cases (test_v2.V2.test_smoke_kills_four_faults_and_exports_five_cases) ... ok
+test_survivors_fail_and_cannot_be_reviewed (test_v2.V2.test_survivors_fail_and_cannot_be_reviewed) ... ok
+test_strict_flow (test_v8_flow.Lifecycle.test_strict_flow) ... isolated 06 PASS evidence/5a189e5a278bcd7fcbe4ccbc0ffdf6eddf84987cfe2b83ba89d663e2c84b51b7.json
+isolated 11 PASS evidence/c092fd49bd9d005a9da6ca096af165d6df4067b3d911939a1d9a21db9827dcbc.json
+11 x 6 phase checks: 66
+independent validator rejected 14 faults
+ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 603.381s
+
+OK (skipped=1)

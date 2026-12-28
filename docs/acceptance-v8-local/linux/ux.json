@@ -1,0 +1,824 @@
+{
+  "zip": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+  "interface": "CLI",
+  "calls": [
+    {
+      "ux": 1,
+      "args": [
+        "guide",
+        "--message",
+        "$harness"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "state": "NEW",
+        "choices": [],
+        "next": "說明想完成的工作",
+        "can_begin": false
+      }
+    },
+    {
+      "ux": 2,
+      "args": [
+        "init",
+        "title",
+        "--request-stdin",
+        "--kind",
+        "bugfix"
+      ],
+      "stdin": "請修正標題錯字",
+      "exit": 0,
+      "result": {
+        "work": "/tmp/v8-ux-7r0mq4wm/project/.harness/specs/title",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 2,
+      "args": [
+        "guide",
+        "--message",
+        "$harness status"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "status",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 8,
+      "args": [
+        "guide",
+        "--message",
+        "$harness continue"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "continue",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "請修正標題錯字"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "apply",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness explore"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "explore",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness plan"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "plan",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness apply"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "apply",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness continue"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "continue",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness status"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "status",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 4,
+      "args": [
+        "guide",
+        "--message",
+        "$harness verify"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "verify",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "audit title --explain",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 5,
+      "args": [
+        "guide",
+        "--message",
+        "只要規劃"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "plan",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "authorize",
+        "title",
+        "--revision",
+        "stale",
+        "--source",
+        "request"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "BLOCKED",
+        "phase": "recheck",
+        "reason": "UNVERIFIED source_map 不可空白　下一步 checkpoint title --phase 01",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "begin",
+        "title",
+        "--revision",
+        "stale"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "BLOCKED",
+        "phase": "recheck",
+        "reason": "UNVERIFIED source_map 不可空白　下一步 checkpoint title --phase 01",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "accept",
+        "title"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "BLOCKED",
+        "phase": "recheck",
+        "reason": "UNVERIFIED source_map 不可空白　下一步 checkpoint title --phase 01",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "retro",
+        "title"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "BLOCKED",
+        "phase": "recheck",
+        "reason": "UNVERIFIED source_map 不可空白　下一步 checkpoint title --phase 01",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "gate",
+        "title",
+        "--target",
+        "plan"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "next": "workflow.py status title --explain",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "exit_code": 2
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "gate",
+        "title",
+        "--target",
+        "verify"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "next": "workflow.py status title --explain",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "exit_code": 2
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "gate",
+        "title",
+        "--target",
+        "accept"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "next": "workflow.py status title --explain",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "exit_code": 2
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "gate",
+        "title",
+        "--target",
+        "complete"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "title",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "next": "workflow.py status title --explain",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "exit_code": 2
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "guide",
+        "title",
+        "--view",
+        "精簡"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "continue",
+        "presentation": "精簡",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "guide",
+        "title",
+        "--view",
+        "標準"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "continue",
+        "presentation": "標準",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 10,
+      "args": [
+        "guide",
+        "title",
+        "--view",
+        "詳細"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "title",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "continue",
+        "presentation": "詳細",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint title --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 3,
+      "args": [
+        "init",
+        "large",
+        "--kind",
+        "feature",
+        "--request-stdin"
+      ],
+      "stdin": "只要規劃跨系統會員權限與資料遷移",
+      "exit": 0,
+      "result": {
+        "work": "/tmp/v8-ux-7r0mq4wm/project/.harness/specs/large",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 3,
+      "args": [
+        "guide",
+        "--message",
+        "$harness plan large"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "large",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "plan",
+        "presentation": "詳細",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint large --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 9,
+      "args": [
+        "guide",
+        "--message",
+        "$harness continue"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "state": "SELECT",
+        "choices": [
+          {
+            "work": "large",
+            "title": "只要規劃跨系統會員權限與資料遷移",
+            "phase": "01"
+          },
+          {
+            "work": "title",
+            "title": "請修正標題錯字",
+            "phase": "01"
+          }
+        ],
+        "next": "選擇工作",
+        "can_begin": false
+      }
+    },
+    {
+      "ux": 11,
+      "args": [
+        "init",
+        "money",
+        "--kind",
+        "bugfix",
+        "--request-stdin"
+      ],
+      "stdin": "請修正退款金額",
+      "exit": 0,
+      "result": {
+        "work": "/tmp/v8-ux-7r0mq4wm/project/.harness/specs/money",
+        "state": "DRAFT",
+        "phase": "discovery",
+        "can_begin": false,
+        "can_edit": false
+      }
+    },
+    {
+      "ux": 11,
+      "args": [
+        "guide",
+        "--message",
+        "$harness status money"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "money",
+        "state": "GUIDE",
+        "phase": "01",
+        "intent": "status",
+        "presentation": "詳細",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint money --phase 01",
+        "verdict": "UNVERIFIED",
+        "exclusions": []
+      }
+    },
+    {
+      "ux": 6,
+      "args": [
+        "follow-up",
+        "money",
+        "--write"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "money",
+        "state": "WAITING_DECISION",
+        "can_begin": false,
+        "revision": "91fdd2695d7c9d09f817d90670c9a83ba83c410006c815e3f9f37e94fbb73b23",
+        "questions": [
+          {
+            "id": "Q-UL-TERM-1-b21af1b8",
+            "kind": "language",
+            "target": "TERM-1",
+            "fingerprint": "b21af1b82d45f286d67c4c8a32fa19a2be5dd8acced09accd97ca54de8c2bb51",
+            "prompt": "TERM-1　業務定義「退款」是否核定為「訂單／退款」的用語？",
+            "source": "request.json　退款",
+            "scenario": "訂單／退款　確認退款",
+            "observed": "候選定義，尚未核定。",
+            "impact": "核定後供本次需求、設計、實作及驗收使用。",
+            "options": {
+              "A": "核定此項",
+              "B": "退回修正或分開定義"
+            },
+            "recommend": "A",
+            "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+          },
+          {
+            "id": "Q-UL-TERM-2-1b58beaf",
+            "kind": "language",
+            "target": "TERM-2",
+            "fingerprint": "1b58beaf341fda2d744458f07a69f555d651d6d4d57a15a9957c3777cbea5416",
+            "prompt": "TERM-2　業務定義「金額」是否核定為「訂單／金額」的用語？",
+            "source": "request.json　金額",
+            "scenario": "訂單／金額　確認金額",
+            "observed": "候選定義，尚未核定。",
+            "impact": "核定後供本次需求、設計、實作及驗收使用。",
+            "options": {
+              "A": "核定此項",
+              "B": "退回修正或分開定義"
+            },
+            "recommend": "A",
+            "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+          }
+        ],
+        "language": {
+          "state": "WAITING_DECISION",
+          "matches": [],
+          "hints": [],
+          "reviewed": true,
+          "total": 2,
+          "technical": 0,
+          "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+          "confirmed": 0,
+          "rows": [
+            {
+              "item": {
+                "id": "TERM-1",
+                "name": "退款",
+                "context": "訂單",
+                "definition": "確認退款",
+                "source": "request.json",
+                "quote": "退款"
+              },
+              "state": "pending",
+              "question": "Q-UL-TERM-1-b21af1b8"
+            },
+            {
+              "item": {
+                "id": "TERM-2",
+                "name": "金額",
+                "context": "訂單",
+                "definition": "確認金額",
+                "source": "request.json",
+                "quote": "金額"
+              },
+              "state": "pending",
+              "question": "Q-UL-TERM-2-1b58beaf"
+            }
+          ],
+          "gaps": [],
+          "pending": [
+            "Q-UL-TERM-1-b21af1b8",
+            "Q-UL-TERM-2-1b58beaf"
+          ],
+          "questions": [
+            {
+              "id": "Q-UL-TERM-1-b21af1b8",
+              "kind": "language",
+              "target": "TERM-1",
+              "fingerprint": "b21af1b82d45f286d67c4c8a32fa19a2be5dd8acced09accd97ca54de8c2bb51",
+              "prompt": "TERM-1　業務定義「退款」是否核定為「訂單／退款」的用語？",
+              "source": "request.json　退款",
+              "scenario": "訂單／退款　確認退款",
+              "observed": "候選定義，尚未核定。",
+              "impact": "核定後供本次需求、設計、實作及驗收使用。",
+              "options": {
+                "A": "核定此項",
+                "B": "退回修正或分開定義"
+              },
+              "recommend": "A",
+              "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+            },
+            {
+              "id": "Q-UL-TERM-2-1b58beaf",
+              "kind": "language",
+              "target": "TERM-2",
+              "fingerprint": "1b58beaf341fda2d744458f07a69f555d651d6d4d57a15a9957c3777cbea5416",
+              "prompt": "TERM-2　業務定義「金額」是否核定為「訂單／金額」的用語？",
+              "source": "request.json　金額",
+              "scenario": "訂單／金額　確認金額",
+              "observed": "候選定義，尚未核定。",
+              "impact": "核定後供本次需求、設計、實作及驗收使用。",
+              "options": {
+                "A": "核定此項",
+                "B": "退回修正或分開定義"
+              },
+              "recommend": "A",
+              "reason": "請對照來源與上下文判斷，語意不符時選 B 並說明差異。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ux": 7,
+      "args": [
+        "resolve",
+        "money",
+        "--file",
+        "batch.json"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "money",
+        "state": "BLOCKED",
+        "phase": "recheck",
+        "reason": "請核對已展示的詞彙總數與整批核定原文",
+        "can_begin": false,
+        "can_edit": false
+      },
+      "quote": "都同意"
+    },
+    {
+      "ux": 7,
+      "args": [
+        "resolve",
+        "money",
+        "--file",
+        "batch.json"
+      ],
+      "stdin": null,
+      "exit": 0,
+      "result": {
+        "work": "money",
+        "state": "DRAFT",
+        "can_begin": false,
+        "revision": "ec06036d2afc198610943567224a8ad00e7b2abb139d5c70e3b57b89df3f604f",
+        "questions": [],
+        "language": {
+          "state": "READY",
+          "matches": [],
+          "hints": [],
+          "reviewed": true,
+          "total": 2,
+          "technical": 0,
+          "base": "2dbf34ce51b812031bd470efa9bde32f8d48e1d7723198774bb4a32df3ae851f",
+          "confirmed": 2,
+          "rows": [
+            {
+              "item": {
+                "id": "TERM-1",
+                "name": "退款",
+                "context": "訂單",
+                "definition": "確認退款",
+                "source": "request.json",
+                "quote": "退款"
+              },
+              "state": "approved",
+              "question": "Q-UL-TERM-1-b21af1b8",
+              "approval": {
+                "work": "money",
+                "question": "Q-UL-TERM-1-b21af1b8",
+                "revision": "91fdd2695d7c9d09f817d90670c9a83ba83c410006c815e3f9f37e94fbb73b23",
+                "choice": "A",
+                "quote": "以上詞彙全部同意",
+                "digest": "fd84487b19b3f587916f2efd5cd30334036be36d50f6f4416be0b763d5f4f271"
+              }
+            },
+            {
+              "item": {
+                "id": "TERM-2",
+                "name": "金額",
+                "context": "訂單",
+                "definition": "確認金額",
+                "source": "request.json",
+                "quote": "金額"
+              },
+              "state": "approved",
+              "question": "Q-UL-TERM-2-1b58beaf",
+              "approval": {
+                "work": "money",
+                "question": "Q-UL-TERM-2-1b58beaf",
+                "revision": "91fdd2695d7c9d09f817d90670c9a83ba83c410006c815e3f9f37e94fbb73b23",
+                "choice": "A",
+                "quote": "以上詞彙全部同意",
+                "digest": "d86543bd38e2284e106cebff1098c14a98318e32351fff23413c5b9ffebe5fd7"
+              }
+            }
+          ],
+          "gaps": [],
+          "pending": [],
+          "questions": []
+        }
+      },
+      "quote": "以上詞彙全部同意"
+    },
+    {
+      "ux": 12,
+      "args": [
+        "audit",
+        "money",
+        "--write"
+      ],
+      "stdin": null,
+      "exit": 2,
+      "result": {
+        "work": "money",
+        "state": "UNVERIFIED",
+        "presentation": "詳細",
+        "reason": "source_map 不可空白",
+        "next": "checkpoint money --phase 01",
+        "next_phase": "01",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "exclusions": []
+      }
+    }
+  ],
+  "verdict": "PASS",
+  "report": "# money ・ UNVERIFIED\n\n活動　釐清需求　／　詳細呈現\n計畫版本　未建立\n產品版本　未建立\n下一步　`workflow.py checkpoint money --phase 01`\nsource_map 不可空白\n\n[逐階段查驗](PHASE-EVIDENCE.md) · [驗收](ACCEPTANCE.md)\n\n|階段|判定|證據與缺口|重現|\n|---|---|---|---|\n|01 需求探索|UNVERIFIED| source_map 不可空白|`replay money --phase 01`|\n|02 上下文工程|PENDING| |`replay money --phase 02`|\n|03 規格定義|PENDING| |`replay money --phase 03`|\n|04 架構設計|PENDING| |`replay money --phase 04`|\n|05 執行規劃|PENDING| |`replay money --phase 05`|\n|06 計畫審查|PENDING| |`replay money --phase 06`|\n|07 程式實作|PENDING| |`replay money --phase 07`|\n|08 自動化驗證|PENDING| |`replay money --phase 08`|\n|09 實作審查|PENDING| |`replay money --phase 09`|\n|10 驗收|PENDING| |`replay money --phase 10`|\n|11 回顧改善|PENDING| |`replay money --phase 11`|\n\n## 乾淨重跑\n- 01～06　待驗證\n- 01～11　待驗證\n\n## 例外與未涵蓋項目\n\n收據分別記錄模型、產品觀測及原始審查覆核。重跑不重新生成主觀判斷。\n"
+}

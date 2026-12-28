@@ -1,0 +1,413 @@
+{
+  "subject": "f385ba6199236ffa3c35c0da3a4677adda481974a456a4fbd620d79367d7d3bf",
+  "id": "TEST-1",
+  "stage": "final",
+  "lint": {
+    "work": "receipt-skips",
+    "subject": "f385ba6199236ffa3c35c0da3a4677adda481974a456a4fbd620d79367d7d3bf",
+    "state": "PASS",
+    "task": null,
+    "diagnostics": [],
+    "locations": {
+      "BE-1": [
+        29
+      ]
+    },
+    "limits": [],
+    "scope": 2,
+    "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+    "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "guard_base": "3fa3ff6bc996749919aa5341d27ad4fa1347387f9d642a64b4b64abdc09e55ee",
+    "revision": "895236529b0624f20fdaffe2fa79b4918e57e61d3acad314438abcdb77d82964"
+  },
+  "exit": 0,
+  "output_sha256": "8438945b134adf3a089dd3127c88f68907d3659defae1b3e71e323b7e94d6949",
+  "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "test_receipts",
+    "-v"
+  ],
+  "result": "PASS",
+  "count": 10,
+  "passed": 10,
+  "success_match": true,
+  "report_sha256": "8f33df8b09bf9d39ebd04488adacf6fcc0570f0665f37ca6a9bac7a16e2a57f9",
+  "case_results": {
+    "CASE-01": {
+      "test_receipts.Receipt.test_CASE_01": "Passed"
+    },
+    "CASE-02": {
+      "test_receipts.Receipt.test_CASE_02": "Passed"
+    },
+    "CASE-03": {
+      "test_receipts.Receipt.test_CASE_03": "Passed"
+    },
+    "CASE-04": {
+      "test_receipts.Receipt.test_CASE_04": "Passed"
+    },
+    "CASE-05": {
+      "test_receipts.Receipt.test_CASE_05": "Passed"
+    },
+    "CASE-06": {
+      "test_receipts.Receipt.test_CASE_06": "Passed"
+    },
+    "CASE-07": {
+      "test_receipts.Receipt.test_CASE_07": "Passed"
+    },
+    "CASE-08": {
+      "test_receipts.Receipt.test_CASE_08": "Passed"
+    },
+    "CASE-09": {
+      "test_receipts.Receipt.test_CASE_09": "Passed"
+    },
+    "CASE-10": {
+      "test_receipts.Receipt.test_CASE_10": "Passed"
+    }
+  },
+  "runtime": [
+    {
+      "test": "test_receipts.Receipt.test_CASE_01",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_01",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_01",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_01",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_01",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_04",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_04",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_04",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_04",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_04",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "channel": "退出碼",
+      "observed": 0
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "channel": "成功訊息",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "channel": "跳過差異",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "channel": "通過數",
+      "observed": 365
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "channel": "跳過數",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_06",
+      "channel": "退出碼",
+      "observed": 0
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_06",
+      "channel": "成功訊息",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_06",
+      "channel": "跳過差異",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_06",
+      "channel": "通過數",
+      "observed": 367
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_06",
+      "channel": "跳過數",
+      "observed": 0
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "channel": "退出碼",
+      "observed": 2
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "channel": "成功訊息",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "channel": "跳過差異",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "channel": "通過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "channel": "跳過數",
+      "observed": -1
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_10",
+      "channel": "退出碼",
+      "observed": 0
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_10",
+      "channel": "成功訊息",
+      "observed": true
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_10",
+      "channel": "跳過差異",
+      "observed": false
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_10",
+      "channel": "通過數",
+      "observed": 364
+    },
+    {
+      "test": "test_receipts.Receipt.test_CASE_10",
+      "channel": "跳過數",
+      "observed": 3
+    }
+  ],
+  "assertions": [
+    {
+      "path": "test_receipts.py",
+      "line": 34,
+      "sha256": "65ae36506d8a4484bb47d88ff0a05e487b7834f087495eb746bd3b6246e675a1",
+      "quote_hash": "22591499aa9ead96c238e33ad1c9c743cf5b3adb3a08beb4abf54596e7faa743",
+      "tests": [
+        "test_receipts.Receipt.test_CASE_01",
+        "test_receipts.Receipt.test_CASE_02",
+        "test_receipts.Receipt.test_CASE_03",
+        "test_receipts.Receipt.test_CASE_04",
+        "test_receipts.Receipt.test_CASE_07",
+        "test_receipts.Receipt.test_CASE_08",
+        "test_receipts.Receipt.test_CASE_09"
+      ],
+      "claims": [
+        "CLAIM-1"
+      ]
+    },
+    {
+      "path": "test_receipts.py",
+      "line": 34,
+      "sha256": "65ae36506d8a4484bb47d88ff0a05e487b7834f087495eb746bd3b6246e675a1",
+      "quote_hash": "22591499aa9ead96c238e33ad1c9c743cf5b3adb3a08beb4abf54596e7faa743",
+      "tests": [
+        "test_receipts.Receipt.test_CASE_05",
+        "test_receipts.Receipt.test_CASE_06",
+        "test_receipts.Receipt.test_CASE_10"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ]
+    }
+  ],
+  "fault_results": {
+    "FAULT-1": {
+      "claim": "CLAIM-1",
+      "test": "test_receipts.Receipt.test_CASE_02",
+      "fault": "4ef3d78897af3ac67e1dd24ef82bd2937c01fd636659cd8b7a691115bb5c8bac",
+      "result": "PASS",
+      "report_sha256": "885f2b9e0eca0983979782c0f98f27ca5748508bb900a076c25cedb3fb547151",
+      "output_sha256": "5596a48fd8560e64b18825df70803bb5fbbd4f8dd6bc4c1496b635cad2f306e3",
+      "exit": 1
+    },
+    "FAULT-2": {
+      "claim": "CLAIM-1",
+      "test": "test_receipts.Receipt.test_CASE_03",
+      "fault": "6722e6421bf17fde75eeafe1ceccd0ef86146d62c327f58720ae6f04a6b1900d",
+      "result": "PASS",
+      "report_sha256": "a0bc5e1585b4472b20b89d419566ccb5918f97a84a7ceadc5d3013ad60db1af7",
+      "output_sha256": "294f38941e89728a96b3ad2f547054908f8e8db1ea3c5e0b0929e4ea7a26bd80",
+      "exit": 1
+    },
+    "FAULT-3": {
+      "claim": "CLAIM-2",
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "fault": "b6810c83462c898421a31c7d8c3a2997cda2439db6a7e019e8ba29f1f718c696",
+      "result": "PASS",
+      "report_sha256": "359c67ba7370d5aff2357010514499e04c6580652818d9bb422e45a12e237a43",
+      "output_sha256": "7193da1eac4c1167a2fab44c72ab3e04ffe3d2db261b595308c2a9859d91e5ff",
+      "exit": 1
+    },
+    "FAULT-4": {
+      "claim": "CLAIM-1",
+      "test": "test_receipts.Receipt.test_CASE_07",
+      "fault": "a9400914cffbc7e2eb0a1dc0bc39465a290b21786eaf210e3d671c62a88627d9",
+      "result": "PASS",
+      "report_sha256": "32d55d86a0e707bd7740cd64fc8e49f23744d9c8df3551aa5d5a4598d64becab",
+      "output_sha256": "8f553dd1bfdf506365bb2da051974913f6c1d6dafed3e3c3c55e1d26710b1d34",
+      "exit": 1
+    },
+    "FAULT-5": {
+      "claim": "CLAIM-1",
+      "test": "test_receipts.Receipt.test_CASE_08",
+      "fault": "c7875f96c850a79ff4471db7d9c35a2732ec946ce72aba430d37b2ee2e7b7def",
+      "result": "PASS",
+      "report_sha256": "f960782757fe44e8e769198d3274b754d11a628ed2611abe8e21832cf89c8497",
+      "output_sha256": "cbfb5612bb24060e3b654dc6fcd9e9662e530f71d0cf3f2898aa23df1ee33981",
+      "exit": 1
+    },
+    "FAULT-6": {
+      "claim": "CLAIM-1",
+      "test": "test_receipts.Receipt.test_CASE_09",
+      "fault": "dcecb56cc10971eb62aedbe4ce1582b3d13c3216004c26c2720da80b8e0b8ef2",
+      "result": "PASS",
+      "report_sha256": "6880f917e14089869c35458c54a6544356ed29df90320d7040dc99507886fd53",
+      "output_sha256": "dd5929d53bad0826c883a7477b75796f62cad1423f1475c106e288de49be6924",
+      "exit": 1
+    }
+  },
+  "control_sha256": "8f33df8b09bf9d39ebd04488adacf6fcc0570f0665f37ca6a9bac7a16e2a57f9"
+}

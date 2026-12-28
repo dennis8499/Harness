@@ -1,0 +1,32 @@
+{
+  "scope": "Controlled changes to python-4.log in separate copies, outside the ten planned cases",
+  "results": [
+    {
+      "case": "omit-last",
+      "total": 93,
+      "omissions": 1,
+      "declared": 0,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "UNVERIFIED python-4.log: inconsistent skipped tests\n"
+    },
+    {
+      "case": "at-limit",
+      "total": 93,
+      "omissions": 93,
+      "declared": 93,
+      "exit": 0,
+      "stdout": "PASS automated receipt consistency | 272 passed, 95 skipped | 11 phases, 66 cells, 11 injections, 52 Gate results, 14 validator negatives, 2 full replays\nSynthetic review identities. No production approval.\n",
+      "stderr": ""
+    },
+    {
+      "case": "over-limit",
+      "total": 93,
+      "omissions": 94,
+      "declared": 94,
+      "exit": 2,
+      "stdout": "",
+      "stderr": "UNVERIFIED python-4.log: inconsistent skipped tests\n"
+    }
+  ]
+}

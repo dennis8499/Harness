@@ -1,0 +1,558 @@
+{
+  "subject": "f831d61bf82af263190e0560f0bca3cf32bf5bca0547198e28aa0f08e8614e8a",
+  "by": "/root/receipt_impl",
+  "mode": "independent",
+  "delegation": {
+    "stage": "implementation-review",
+    "subject": "f831d61bf82af263190e0560f0bca3cf32bf5bca0547198e28aa0f08e8614e8a",
+    "agent_id": "/root/receipt_impl",
+    "dispatch_id": "call_181cb17c57994c669a472d89ef8a9615",
+    "selection": "host_default",
+    "model": "host_default",
+    "effort": "xhigh",
+    "rationale": "兩項關鍵承諾都會影響維護者對通過數的判斷，需逐批重算、比對原版與候選版並確認測試能分辨各種誤收。",
+    "limitation": "派工指定 xhigh 強度，未另指定模型，沿用宿主預設。派工識別與審查輸出仍須由宿主獨立核對。"
+  },
+  "verdict": "PASS",
+  "summary": "基準至候選版只有兩檔四段差異。十例均符 Gherkin，七項矛盾在原版皆被誤收，候選版逐一拒絕。三組對照保留正確數量。六項產品反例的目標斷言均如期失敗，未發現範圍內阻擋缺陷。",
+  "derivation": "先從 request.json、情境及原始五批紀錄推算。逐批對照清單與所有跳過行的完整字串、順序和筆數，再以該批最後的 OK 為獨立計數，無 skipped 時視為零。各批 Ran 為 98、56、49、71、93，python-1.log 第 10 行與 python-2.log 第 19 行各跳過一項，故 367 項中通過 365、跳過 2。任一批有差異就應在成功輸出前退出 2。已核對開工原件、目前檔案、收據雜湊、歷程及重算的審查版本。",
+  "challenges": "另建暫存副本執行 baseline_probe.py、原版和候選版十個 CLI 測試及六個變異版各自的目標測試。原版紅燈及最終版各 50 筆均與封存實測吻合，六次均為指定斷言失敗，退出 1。另直接測第五批，在日誌及結尾增加一筆帶中文理由的跳過而未同步清單時拒絕，補齊清單後通過 364、跳過 3。將該批三處同步調為 94 筆且 Ran 仍為 93 時拒絕。原始收據及這三次附加查驗前後均核對收據目錄檔案雜湊，無寫入差異。",
+  "limits": "限既有五批、run.py 擷取的 unittest verbose 格式及 --automated 介面。原始 367 項是已存日誌的計數，本次重跑的是查驗器和回歸測試。三處同時改成一致的假資料不在偵測能力內。未驗證其他日誌方言、整套未帶參數的發行查驗、遠端 CI 或正式上線。宿主身分驗證須外部完成。",
+  "findings": [],
+  "resolutions": {},
+  "coverage": {
+    "SRC-1": {
+      "judgment": "核對單位明定為批次。verify 的比較置於 suites 迴圈內，先檢查清單和明細，再檢查同一份日誌的結尾，兩批差異不能互相抵銷。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "比對每批的清單、原始紀錄及結尾統計，矛盾時拒絕通過"
+      }
+    },
+    "SRC-2": {
+      "judgment": "原始紀錄第二、三批各少一次通過。維護者看到的兩欄應是 365 和 2，新版在合規輸入保留此結果。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "一致時保留正確數量"
+      }
+    },
+    "SRC-3": {
+      "judgment": "計畫只列 candidate。快照從 50 檔變為 51 檔，新增回歸測試且僅修改副本查驗器，打包檔與原始收據均未改動。",
+      "evidence": {
+        "file": "request.json",
+        "quote": "這是依使用者要求產生的測試工單，僅供副本實測"
+      }
+    },
+    "RULE-1": {
+      "judgment": "檢查失敗會由 check 拋出 ValueError，經入口寫入 UNVERIFIED 及帶 skipped 的訊息並退出 2。成功統計只在迴圈及其他檢查之後列印。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "回傳 2，標示跳過差異且沒有成功輸出。"
+      }
+    },
+    "RULE-2": {
+      "judgment": "核對通過後才累加已驗明細，各批明細數受該批 tests 上限約束，最後以 total 減 skipped，避免合規資料出現負通過數。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "五批清單、跳過明細、結尾及其他查驗全數相符"
+      }
+    },
+    "PROBE-1": {
+      "judgment": "使用原始批次作對照，僅清空 JSON 的兩個非空陣列就讓舊版把通過數抬高兩項。新版可區分這種遺漏與真正零跳過。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"erase\""
+      }
+    },
+    "PROBE-2": {
+      "judgment": "第二與第三批原本各有一項但名稱不同。交換後各批長度不變，足以揭露只看數目的錯誤。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"swap\""
+      }
+    },
+    "PROBE-3": {
+      "judgment": "只刪第二批 OK 上的跳過註記，清單和明細仍互相一致，可單獨測試空註記應當作零。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"footer\""
+      }
+    },
+    "PROBE-4": {
+      "judgment": "把第二批原始跳過行改為 ok 時，清單及尾數都仍為一。兩者相符仍遭拒絕，確認會讀原始行。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"detail\""
+      }
+    },
+    "PROBE-5": {
+      "judgment": "同步修改兩份日誌和兩個清單，與原始對照共用 Ran 總數，可排除一律要求至少一筆跳過的實作。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"zero\""
+      }
+    },
+    "PROBE-6": {
+      "judgment": "兩批尾數由一和一改成零和二，合計仍為二，與原始對照同數，只有分批檢查能識別。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"offset\""
+      }
+    },
+    "PROBE-7": {
+      "judgment": "只改第二批清單的理由，保留測試識別和筆數，可分辨比對整行與只比測試名稱的差別。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"reason\""
+      }
+    },
+    "PROBE-8": {
+      "judgment": "先製作同一批兩筆的合規資料，再顛倒其清單。這一對輸入的集合與總數相同，唯一有意義的差異是排列。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "\"kind\": \"reverse\""
+      }
+    },
+    "TECH-001": {
+      "judgment": "原版與候選版都以 check_receipts.py 第 29 行的 verify(folder) 受理查驗。新增變數僅在函式內使用，未增加對外名稱或業務詞彙。",
+      "evidence": {
+        "file": "context.md",
+        "quote": "verify(folder)"
+      }
+    },
+    "REQ-1": {
+      "judgment": "完整列表相等可同時守住身分、理由、順序與重複次數，尾數另比長度。七個不一致樣本均回傳 2，未見 PASS。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "逐批比對 run.json 的 skipped、原始跳過行和 OK 統計"
+      }
+    },
+    "REQ-2": {
+      "judgment": "驗證後的計數在每一批累加，零筆沒有額外扣減。三種合規資料各次通過數與跳過數相加皆為 367。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "三者一致且其他查驗通過時保留通過數和跳過數，含零跳過"
+      }
+    },
+    "AC-1": {
+      "judgment": "模型以不符批數表示錯誤，程式在第一個不符批次停止。對是否接受的判準相同，七例都從舊版退出 0 轉為 2。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "比對每批完整行再分別計算不符批數"
+      }
+    },
+    "AC-2": {
+      "judgment": "獨立讀取五份日誌的 Ran 與最末行後重算合計，原件為 365 通過。人工對照移除兩筆或再添一筆跳過，通過數分別為 367、364。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "原始逐批通過數為 98、55、48、71、93"
+      }
+    },
+    "CASE-01": {
+      "judgment": "去掉非空陣列並未刪除日誌中的兩筆跳過。新版在第一批有差異的 python-1.log 停止，避免把兩筆均算為成功。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "將各批 skipped 設為空陣列後執行 --automated 查驗"
+      }
+    },
+    "CASE-02": {
+      "judgment": "兩批各保留一筆清單，互換後 POSIX 權限與連結測試彼此冒名。按行相等的檢查攔下此錯誤。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "交換第二與第三批的清單後執行 --automated 查驗"
+      }
+    },
+    "CASE-03": {
+      "judgment": "第二批的 OK 省略跳過數會被讀為零，和原始一筆明細相衝。只核對清單的做法會漏掉此例。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只把該批結尾改為 OK後執行 --automated 查驗"
+      }
+    },
+    "CASE-04": {
+      "judgment": "清單和尾數仍宣稱兩批各一項，第二批跳過行卻已變成 ok，驗證由原始日誌實際擷取到的列表為空。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只將該批跳過明細改成 ok後執行 --automated 查驗"
+      }
+    },
+    "CASE-05": {
+      "judgment": "未改動的五批通過數依序為 98、55、48、71、93，合計 365。名稱中含 skipped 的成功測試仍被正確計入。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "不做改動後執行 --automated 查驗"
+      }
+    },
+    "CASE-06": {
+      "judgment": "兩份日誌與清單同步移除跳過，三處一致為零，需要允許 OK 不帶統計。此例只用來測邊界。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "在副本把兩筆跳過一起改成 ok 並同步清單及結尾後執行 --automated 查驗"
+      }
+    },
+    "CASE-07": {
+      "judgment": "清單和明細不變，兩個單批尾數各錯一筆但方向相反，迴圈內判定使第一處不符即告失敗。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "將兩批結尾由 1、1 改成 0、2，再用 --automated 送驗"
+      }
+    },
+    "CASE-08": {
+      "judgment": "變動只落在引號內的 POSIX permissions 理由，同名同數並不足以接受。整行比對能保留理由的辨識力。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只把清單的理由改為 changed reason再送驗"
+      }
+    },
+    "CASE-09": {
+      "judgment": "雙筆清單逆序與正常順序共用相同的明細及 OK 數，列表比對會檢出集合比對遺漏的順序錯誤。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "只反轉 CASE-10 中的兩筆清單再送驗"
+      }
+    },
+    "CASE-10": {
+      "judgment": "第二批的兩筆按原始行順序列入，第三批仍為一筆。以筆數計算能分辨跳過三筆與有兩批含跳過。",
+      "evidence": {
+        "file": "scenarios.feature",
+        "quote": "在副本把同批首筆成功改為跳過並依序更新清單與結尾後送驗"
+      }
+    },
+    "MUT-1": {
+      "judgment": "清單、明細與結尾三種總量相同仍可能不符。交換、尾數抵銷、改理由及反序四例都會讓此模型漏報。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "只比總數"
+      }
+    },
+    "MUT-2": {
+      "judgment": "無條件回傳零會吃下所有七個不一致情境，符合原版紅燈失敗分布，修正後七個都會拒絕。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "照單全收"
+      }
+    },
+    "MUT-3": {
+      "judgment": "少報一項和兩個尾數互相抵銷時，其餘資料均相同。兩例同時識別忽略末行的模型。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "忽略結尾數字"
+      }
+    },
+    "MUT-4": {
+      "judgment": "只比清單與尾數合計，在原始行消失時仍會認為兩項相等。另四個同總量反例也識別此模型。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "忽略明細"
+      }
+    },
+    "MUT-5": {
+      "judgment": "直接回傳總數和零跳過，在原始與雙筆對照分別多報二、三次通過。程式實測分別保留兩項及三項跳過。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "把跳過算成通過"
+      }
+    },
+    "MUT-6": {
+      "judgment": "強制至少一筆會把零跳過樣本算成 366/1。零對照實際取得 367/0，能排除此錯誤。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "零跳過時硬扣一項"
+      }
+    },
+    "MUT-7": {
+      "judgment": "保留完整行核對但只看尾數總和，會放過兩批互抵。第七個案例是這個變異在本組中的唯一辨識樣本。",
+      "evidence": {
+        "file": "development-spec.md",
+        "quote": "只比對結尾合計，未逐批比對"
+      }
+    },
+    "CLAIM-1": {
+      "judgment": "七項錯誤與同一 CLI 所讀的正常對照分開，所有拒絕都由跳過差異觸發，沒有以一般啟動失敗充當拒絕。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "將不符的批次認為通過或印出成功合計"
+      },
+      "assertions": "test_receipts.py 第 21–34 行先讀子程序退出碼及兩個輸出流，再對完整五元組斷言。七例均為 (2, false, true, -1, -1)，其中 -1 表示未找到合計。測試對成功字樣採 stdout 子字串檢查，未要求完整錯誤文案。五個拒絕類反例均打中斷言。",
+      "implementation": "check_receipts.py 第 44–52 行在每批讀出最後的 OK、依 run.py 第 85 行相同的規則擷取列表，核對完整明細與尾數。矛盾經第 171–173 行輸出錯誤並退出 2，呼叫方不會先看到第 117 行的成功總數。僅限約定格式。"
+    },
+    "CLAIM-2": {
+      "judgment": "三個合規樣本包含零筆及同批兩筆，分別核對總數守恆與維護者看見的分項，阻止一律拒絕或全列通過。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "誤拒合規資料或誤算跳過"
+      },
+      "assertions": "test_receipts.py 第 48–52、63–64 行提供三個獨立固定期望，透過第 34 行比對完整結果。原始、零與多筆均取得 (0, true, false) 及 365/2、367/0、364/3。忽略跳過的產品反例在原始測試被識別。",
+      "implementation": "verify 第 53–54 行保留 tests 加總，改為累加已核實的明細筆數，第 117 行仍以相減結果及跳過數回報。原有後續查驗仍可阻止成功。此檢查無法驗證三處同步重寫的真偽。"
+    },
+    "FE-1": {
+      "judgment": "兩檔差異局限在查驗函式及 unittest。使用者介面仍為程序退出碼和文字輸出，因此無新增前端畫面待驗。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "沒有畫面，所有使用者輸出由 CLI 回傳。"
+      }
+    },
+    "BE-1": {
+      "judgment": "比較均在 verify 的批次迴圈中。另於暫存副本將末批三處都設為 94 筆且該批僅 93 項，得到退出 2 及 skipped 差異，確認上限也實際生效。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "核對原清單順序、結尾 OK 的跳過數及總量上限"
+      }
+    },
+    "DB-1": {
+      "judgment": "查驗器只讀檔並在記憶體中累計。直接查驗前後逐檔雜湊相同，無持久化交易或新資料表需核對。",
+      "evidence": {
+        "file": "verification/ledger.json",
+        "quote": "僅讀取既有收據，沒有資料表。"
+      }
+    },
+    "TASK-1": {
+      "judgment": "開工快照只有查驗器改動和一個新測試檔。紅燈、綠燈及最終三份斷言雜湊一致，舊版七個失敗都由同一組新測試重現，未放寬斷言。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "只在副本補逐批查核，再核對結果與反例"
+      }
+    },
+    "TEST-1": {
+      "judgment": "最終收據十個具名方法均 Passed，沒有跳過。逐項比對退出碼、成功訊息、跳過差異、通過及跳過數，50 筆與獨立重跑及計畫均相符。正確版對照的報告雜湊與最終測試相同。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"count\": 10,\n  \"passed\": 10,\n  \"success_match\": true"
+      }
+    },
+    "FAULT-1": {
+      "judgment": "以長度相等取代逐行相等後，交換清單仍報 365/2。獨立執行 test_CASE_02 在應拒絕處得到退出 0，觸發 receipt decision mismatch，測試退出 1。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-1\": {\n      \"claim\": \"CLAIM-1\",\n      \"test\": \"test_receipts.Receipt.test_CASE_02\",\n      \"fault\": \"4ef3d78897af3ac67e1dd24ef82bd2937c01fd636659cd8b7a691115bb5c8bac\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"885f2b9e0eca0983979782c0f98f27ca5748508bb900a076c25cedb3fb547151\",\n      \"output_sha256\": \"5596a48fd8560e64b18825df70803bb5fbbd4f8dd6bc4c1496b635cad2f306e3\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "FAULT-2": {
+      "judgment": "移除尾數比對後，第二批少報一筆仍取得成功旗標。test_CASE_03 比對預期的拒絕五元組時失敗，確認能抓到只驗證末行格式的實作。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-2\": {\n      \"claim\": \"CLAIM-1\",\n      \"test\": \"test_receipts.Receipt.test_CASE_03\",\n      \"fault\": \"6722e6421bf17fde75eeafe1ceccd0ef86146d62c327f58720ae6f04a6b1900d\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"a0bc5e1585b4472b20b89d419566ccb5918f97a84a7ceadc5d3013ad60db1af7\",\n      \"output_sha256\": \"294f38941e89728a96b3ad2f547054908f8e8db1ea3c5e0b0929e4ea7a26bd80\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "FAULT-3": {
+      "judgment": "累加器每批加零會把原始資料改報 367/0。test_CASE_05 的預期是 365/2，退出碼仍為零也會因數量錯誤觸發 AssertionError。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-3\": {\n      \"claim\": \"CLAIM-2\",\n      \"test\": \"test_receipts.Receipt.test_CASE_05\",\n      \"fault\": \"b6810c83462c898421a31c7d8c3a2997cda2439db6a7e019e8ba29f1f718c696\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"359c67ba7370d5aff2357010514499e04c6580652818d9bb422e45a12e237a43\",\n      \"output_sha256\": \"7193da1eac4c1167a2fab44c72ab3e04ffe3d2db261b595308c2a9859d91e5ff\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "FAULT-4": {
+      "judgment": "改成跨批加總末行後，0 與 2 的失衡被誤收成 365/2，test_CASE_07 以成功和拒絕的差異使 unittest 退出 1，證實可抓出跨批抵銷。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-4\": {\n      \"claim\": \"CLAIM-1\",\n      \"test\": \"test_receipts.Receipt.test_CASE_07\",\n      \"fault\": \"a9400914cffbc7e2eb0a1dc0bc39465a290b21786eaf210e3d671c62a88627d9\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"32d55d86a0e707bd7740cd64fc8e49f23744d9c8df3551aa5d5a4598d64becab\",\n      \"output_sha256\": \"8f553dd1bfdf506365bb2da051974913f6c1d6dafed3e3c3c55e1d26710b1d34\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "FAULT-5": {
+      "judgment": "只取分隔符前的測試名稱時，改寫理由仍輸出 365/2。test_CASE_08 的跳過差異旗標與退出碼均錯，獨立重跑得到指定斷言失敗。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-5\": {\n      \"claim\": \"CLAIM-1\",\n      \"test\": \"test_receipts.Receipt.test_CASE_08\",\n      \"fault\": \"c7875f96c850a79ff4471db7d9c35a2732ec946ce72aba430d37b2ee2e7b7def\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"f960782757fe44e8e769198d3274b754d11a628ed2611abe8e21832cf89c8497\",\n      \"output_sha256\": \"cbfb5612bb24060e3b654dc6fcd9e9662e530f71d0cf3f2898aa23df1ee33981\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "FAULT-6": {
+      "judgment": "改用集合比較時錯序清單被誤收為 364/3。test_CASE_09 明確因五元組不符而退出 1，正常雙筆對照則允許這個數量。",
+      "evidence": {
+        "file": "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json",
+        "quote": "\"FAULT-6\": {\n      \"claim\": \"CLAIM-1\",\n      \"test\": \"test_receipts.Receipt.test_CASE_09\",\n      \"fault\": \"dcecb56cc10971eb62aedbe4ce1582b3d13c3216004c26c2720da80b8e0b8ef2\",\n      \"result\": \"PASS\",\n      \"report_sha256\": \"6880f917e14089869c35458c54a6544356ed29df90320d7040dc99507886fd53\",\n      \"output_sha256\": \"dd5929d53bad0826c883a7477b75796f62cad1423f1475c106e288de49be6924\",\n      \"exit\": 1\n    }"
+      }
+    },
+    "ARCH-CASES": {
+      "judgment": "代表情境涵蓋兩個驗收的十例。特別核對反序與多筆對照共用原始順序，避免把同批多筆合法情形一併攔下。",
+      "evidence": {
+        "file": "scenarios.json",
+        "quote": "只反轉 CASE-10 中的兩筆清單再送驗"
+      }
+    },
+    "ARCH-C1": {
+      "judgment": "維護者送入現存目錄，得到一致性判定。原始輸出仍附合成審查與無正式授權聲明，查驗未延伸至發布決策。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "選擇收據目錄並依退出碼核對結果。"
+      }
+    },
+    "ARCH-C2": {
+      "judgment": "測試實際啟動本機 Python 子程序，查驗器讀入 ZIP、requirements 和資料夾。新增的正則與計數未引入服務或額外套件。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "本機 Python CLI"
+      }
+    },
+    "ARCH-C3": {
+      "judgment": "CMP-1 對應唯一實作設計 BE-1。argparse 將目錄交給 verify，例外與成功回應依舊走 CLI，沒有跨元件寫入。",
+      "evidence": {
+        "file": "plan.json",
+        "quote": "在既有 verify 逐批核對跳過清單、原始行與尾端計數"
+      }
+    }
+  },
+  "case_review": {
+    "CASE-01": {
+      "digest": "36a2ec05904552dad1dcd8aebfc832ac192a541c77c3a66f32c93bb89d5aac37",
+      "result": "PASS",
+      "judgment": "測試 test_CASE_01 以 erase 保留兩筆明細並清空清單。原版輸出 367/0，重跑新版退出 2、有跳過差異、無 PASS，兩欄均為未輸出的 -1。"
+    },
+    "CASE-02": {
+      "digest": "db010be101c3d0ef2d801e4bbc157643bde9f897449de5cab2706a848567105e",
+      "result": "PASS",
+      "judgment": "test_CASE_02 的 swap 保留 2/2/2 合計，舊版仍列 365/2。新版回傳 2 並標示跳過差異，成功旗標為假且兩個計數都沒有輸出。"
+    },
+    "CASE-03": {
+      "digest": "1ffb081809f59b28c5e186e0c9d2eebb6913df4e4ebf524c89df5d8630ae96a2",
+      "result": "PASS",
+      "judgment": "test_CASE_03 執行 footer，從第二批末行移除 skipped=1。舊版通過，新版顯示 UNVERIFIED 與 skipped 並退出 2，沒有 PASS 或統計。"
+    },
+    "CASE-04": {
+      "digest": "f5063551d3c7b7f477f80ac9df00b45b0e92e03b877bfaeb268653a682cf5a9d",
+      "result": "PASS",
+      "judgment": "test_CASE_04 使用 line 只改第二批的跳過行。原版誤列 365/2，新版報跳過差異、退出 2，成功訊息為假，通過和跳過讀值均為 -1。"
+    },
+    "CASE-07": {
+      "digest": "9d6503218153172eee31b9376d58dc11c3d13beaff37b19c0c926d646f392219",
+      "result": "PASS",
+      "judgment": "test_CASE_07 的 offset 把 1、1 改為 0、2，舊版仍列 365/2。新版退出 2、有跳過差異且沒有 PASS，未列通過與跳過總數。"
+    },
+    "CASE-08": {
+      "digest": "3fd50229c8a6fabeb4abbce4edc6862414ec4b1b9ad9928a92b1f3477dbafad7",
+      "result": "PASS",
+      "judgment": "test_CASE_08 的 reason 只改清單理由為 changed reason。原版接受，新版退出 2 並回報跳過差異，成功旗標為假，兩欄均為 -1。"
+    },
+    "CASE-09": {
+      "digest": "61b7724500e7fd9d71f46dbffaf7ca3f3039d83f28af59d454da5694c83d4982",
+      "result": "PASS",
+      "judgment": "test_CASE_09 在雙筆正例上執行 reverse，舊版印 364/3。改版回傳 2、指出跳過差異且無 PASS 或數量，與正序對照分開。"
+    },
+    "CASE-05": {
+      "digest": "8c94c97bb80c30eaccaa49fe701f0d2c1f74909dd71e4ca4424cb4384c081841",
+      "result": "PASS",
+      "judgment": "test_CASE_05 直接送驗未修改的副本。兩版都退出 0、顯示 PASS、沒有跳過差異，計數為 365/2，沒有把兩筆真實跳過列為通過。"
+    },
+    "CASE-06": {
+      "digest": "4f73a923f14274565a8f3c90478519d1dbd974137dad98a8456c51777812d236",
+      "result": "PASS",
+      "judgment": "test_CASE_06 以 zero 同時還原兩筆為成功並同步尾數與清單。兩版均退出 0 且有 PASS，沒有差異訊息，367/0 僅為人工對照。"
+    },
+    "CASE-10": {
+      "digest": "dd6d2dfeaa4ab1e48d17fe57acc4e1d9c5fbe22a286daf22de88ce7ab59a66a6",
+      "result": "PASS",
+      "judgment": "test_CASE_10 的 multi 將第二批第一筆成功改為跳過並同步清單、末行。原版與候選版均回傳 0、有 PASS、無跳過差異，結果為 364/3。"
+    }
+  },
+  "static_review": {},
+  "changes": {
+    "CHANGE-4befc75d45c80c1b1e9dd72b": {
+      "kind": "test",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2"
+      ],
+      "cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03",
+        "CASE-04",
+        "CASE-05",
+        "CASE-06",
+        "CASE-07",
+        "CASE-08",
+        "CASE-09",
+        "CASE-10"
+      ],
+      "reason": "新增 test_receipts.py 第 1–64 行，十個具名方法沿用已固定的 probe 操作，從子程序實際輸出建立五元組。",
+      "impact": "第 34 行比較整組觀測，資料收集在斷言前完成並由 tearDownModule 匯出。原版七例紅燈，合規三例不變。"
+    },
+    "CHANGE-d2d10828dce7fc4fae08598e": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "第 46 行把原本只判斷有無 OK 的搜尋結果保留，新增擷取 skipped 數字的群組供後續比較。",
+      "impact": "仍限制在日誌尾端，允許純 OK 及附註記的完整格式。未附數字的合法批次可按零核對。"
+    },
+    "CHANGE-41722831b2df31220d07713d": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-1",
+        "CLAIM-2"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "原第 47 行改為第 48–52 行，確認末行有效後，以與產生器相同的模式擷取完整跳過行，逐批驗清單、尾數及總量上限。",
+      "impact": "保留原本的 tests、exit 及 Ran 檢查。新增一次日誌掃描，擷取結果按批次更新。理由、次序或數量不符時，在列出成功前回報問題批次。"
+    },
+    "CHANGE-5f8fa26437d02883851c3cb2": {
+      "kind": "behavior",
+      "tasks": [
+        "TASK-1"
+      ],
+      "claims": [
+        "CLAIM-2"
+      ],
+      "designs": [
+        "BE-1"
+      ],
+      "reason": "原第 49 行依未驗清單長度累加，現第 54 行採已核對的明細長度。",
+      "impact": "三處一致時保留舊計數語意，零筆可通過，雙筆會扣兩次。變異成加零時原始收據測試即失敗。"
+    }
+  },
+  "test_protection": {
+    "LOSS-790e8c6a6b19a6833fc8": {
+      "judgment": "基準工具在 tests 目錄下無法辨識 check_receipts.py 的測試結構。逐段比對發現這是 CLI 查驗器，沒有刪除既有測試或加入跳過。原套件指紋、批次狀態、Gate、階段、重播及會員回歸仍在成功列印前執行。以原始五批走完整 --automated 路徑的具名測試核對原有成功輸出，另七例保護拒絕分支。",
+      "check": "TEST-1",
+      "test": "test_receipts.Receipt.test_CASE_05",
+      "quote": "self.assertEqual(actual, expected, \"receipt decision mismatch\")"
+    }
+  },
+  "code_map": {
+    "elements": {
+      "BE-1": {
+        "component": "CMP-1",
+        "symbol": "verify",
+        "line": 29,
+        "detail": "tests/v8/check_receipts.py 第 29 行 verify 讀取 run.json 和每批 log，透過 re.search、re.findall 及 check 驗證結尾與清單。第 53–54 行加總，其他查驗通過才在第 117 行輸出。"
+      }
+    },
+    "links": {
+      "LINK-1": {
+        "source": "ACT-1",
+        "target": "BE-1",
+        "line": 29,
+        "anchor": "def verify(folder):",
+        "check": "TEST-1",
+        "case": "CASE-07",
+        "test": "test_receipts.Receipt.test_CASE_07",
+        "claim": "CLAIM-1",
+        "channel": "退出碼",
+        "judgment": "維護者指定 --automated 目錄，CLI 於第 170 行直接呼叫第 29 行的 verify。兩批尾數互抵時由第 51–52 行觸發例外，第 172–173 行寫入錯誤並退出 2，同版實測沒有成功輸出。"
+      }
+    }
+  },
+  "reference_hashes": {
+    "request.json": "79bc98d31261a00939aac56a31983edcb559a606ef2fae7971877dc18d88a7e9",
+    "verification/ledger.json": "5da002aa88e7bd583f4a4fd01709e8a9e7657cf35dd9adf4fe49a60e7aaff7b8",
+    "context.md": "fe7f2f01633ed55e1992a707368e2af759032309de39cc20c6db37a48f8e5095",
+    "scenarios.feature": "c1b204261e9f5e4b35ed6ffb8123d6726c4aae24e5b9573118821033f19ad009",
+    "development-spec.md": "b08dda0863b188f5e6ef2dfdf7cc80c21e7c655195e1ad0d01502acc60197af2",
+    "plan.json": "001cd8041b9533708b4e0da77aecd6dfe02dc83759ee205347c10684ddd2f4d6",
+    "evidence/a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f.json": "a236f22c4eb9bc959acb447f2f94ab6d64dced5686d11c195a87819faa39aa4f",
+    "scenarios.json": "ef90e28eb766c4fb51cb68426d4eb517004f1d20eddccebbebb20f2480b66608"
+  }
+}
