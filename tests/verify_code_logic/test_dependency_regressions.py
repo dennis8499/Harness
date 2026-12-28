@@ -175,6 +175,27 @@ class ImportRegressions(Project):
         self.expect(BOTH + "import os\nsys.modules['boot']=os\nsys.modules.pop('boot')\nimport boot",
                     extra=shadow, include=tuple(shadow))
 
+    def test_republishing_a_registry_entry_captures_the_read(self):
+        modules = {"cfg.py": "import sys\ndef select():sys.path.pop(0)\n",
+                   "boot.py": "def select():pass\n", "other.py": "def select():pass\n"}
+        for expr in ("sys.modules['cfg']", "sys.modules.get('cfg')", "sys.modules.setdefault('cfg')",
+                     "sys.modules.pop('cfg')", "store['cfg']", "store.pop('cfg')"):
+            with self.subTest(expr=expr):
+                prefix = BOTH + "import cfg,other\nfrom sys import modules as store\n"
+                self.expect(prefix + f"sys.modules['boot']={expr}\nimport boot\nboot.select()", extra=modules)
+                self.expect(prefix + f"saved={expr}\nsys.modules['cfg']=other\n"
+                            "sys.modules['boot']=saved\nimport boot\nboot.select()", extra=modules)
+                self.expect(prefix + expr + ".select()", extra=modules)
+        for method in ("get", "pop", "setdefault"):
+            with self.subTest(fallback=method):
+                self.expect(BOTH + f"import cfg\nsaved=sys.modules.{method}('unknown',cfg)\n"
+                            "sys.modules['boot']=saved\nimport boot\nboot.select()", extra=modules)
+        for access in ("sys.modules[k]", "sys.modules.get(k)", "sys.modules.pop(k)"):
+            for body in (f"def publish(k):sys.modules['boot']={access}\npublish('cfg')",
+                         f"def read(k):return {access}\nsys.modules['boot']=read('cfg')"):
+                with self.subTest(helper=body):
+                    self.expect(BOTH + "import cfg\n" + body + "\nimport boot\nboot.select()", extra=modules)
+
     def test_relative_builtin_import_uses_the_calling_package(self):
         for call in ("__import__('boot',globals(),locals(),[],1)",
                      "__import__('boot',globals(),locals(),fromlist=['value'],level=1)",

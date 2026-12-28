@@ -1086,6 +1086,7 @@ class _FileSource:
 _FILE_METHODS = ("exec_module", "load_module", "get_source", "get_code")
 _FileUse = namedtuple("_FileUse", "method via_loader", defaults=(False,))
 _Registration = namedtuple("_Registration", "name file preserve", defaults=(False,))
+_RegistryRead = namedtuple("_RegistryRead", "name binding fallback", defaults=(None,))
 
 
 def _file_location(call, loader, variables, aliases, method="", module=False):
@@ -1195,10 +1196,38 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                 relative.update(aliases[item] for item in node.names if item in aliases)
     modules.update(relative)
 
+    registry, operations, registry_args = {}, {}, set()
+    if any(isinstance(n, ast.Attribute) and n.attr == "modules"
+           or isinstance(n, ast.alias) and n.name == "modules" for n in parts):
+        for node in parts:
+            if (isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Load)
+                    and python_name(node.value, aliases) == "sys.modules"):
+                key = node.slice
+            elif isinstance(node, ast.Call):
+                obj, method = aliases.method(node.func)
+                if not method:
+                    base, _, method = python_name(node.func, aliases).rpartition(".")
+                else:
+                    base = python_name(obj, aliases)
+                if base != "sys.modules" or method not in ("get", "pop", "setdefault", "update"):
+                    continue
+                operations[node] = method
+                if method == "update":
+                    continue
+                key = aliases.argument(node, 0, "key")
+            else:
+                continue
+            key = aliases.constants.get(key, key)
+            if isinstance(key, ast.Constant) and isinstance(key.value, str) and key.value:
+                registry[node] = _Call(key.value, "", binding=node)
+                modules.add(key.value)
+            elif isinstance(key, ast.Name):
+                registry_args.add(node)
+
     # A literal module loader returns a module, never an instance of
     # the loader. Its attributes can also hold saved search lists.
     for name, value in values.items():
-        loaded = _loaded_module(value, aliases)
+        loaded = registry.get(value) or _loaded_module(value, aliases)
         if loaded:
             aliases[name] = loaded.module
             modules.add(loaded.module)
@@ -1222,6 +1251,8 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
              if name in targets or isinstance(expr, (ast.List, ast.Tuple))}
 
     def call_target(expr, scope):
+        if expr in registry:
+            return registry[expr]
         expr = aliases.indexed.get(expr, expr)
         if isinstance(expr, ast.GeneratorExp):
             return _Call("", f"<genexpr:{expr.lineno}:{expr.col_offset}>", instance=True, created=expr)
@@ -1254,6 +1285,8 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             while isinstance(base, ast.Attribute):
                 trail.append(base.attr)
                 base = base.value
+            if base in registry:
+                return _qualified(registry[base], ".".join(reversed(trail)))
             if base in aliases.indexed:
                 ref = call_target(aliases.indexed[base], scope)
                 if ref:
@@ -1363,6 +1396,8 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
             ref = _loaded_module(value, aliases) or call_target(value, scope)
             if ref and ref.module and not ref.instance:
                 return _Registration(name, ref, preserve)
+            if ref and ref.created:
+                return _Registration(name, ref.created, preserve)
 
     def file_action(call, scope):
         # A getter reads the file. Only a later exec of that returned
@@ -1391,6 +1426,10 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
         # A literal returned by a helper is read at the call, even if a
         # later assignment changes the binding before the import.
         item = aliases.indexed.get(expr, expr)
+        if item in registry:
+            return registry[item]
+        if values.get(item) in registry:
+            return registry[values[item]]
         value = aliases.constants.get(item, item)
         if (isinstance(value, ast.Constant) and isinstance(value.value, str)
                 or isinstance(value, ast.Subscript) and isinstance(lists.get(value.value), (ast.List, ast.Tuple))):
@@ -1589,7 +1628,7 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                         names[value] = f"{prefix}<lambda:{value.lineno}:{value.col_offset}>"
                         expose(item.id, _Call("", names[value]))
                     elif isinstance(value, (ast.Call, ast.Name, ast.Attribute, ast.Subscript, ast.GeneratorExp)):
-                        loaded = _loaded_module(value, aliases)
+                        loaded = registry.get(value) or _loaded_module(value, aliases)
                         if loaded:
                             expose(item.id, loaded)
                             continue
@@ -1843,28 +1882,35 @@ def _events(tree, aliases, values, assignments, bound, directory_calls, variable
                 if isinstance(target, ast.Subscript) and python_name(target.value, aliases) == "sys.modules":
                     if update := registration(target.slice):
                         nodes.append(((update, None), events, scope))
-        if isinstance(node, ast.Call):
-            obj, method = aliases.method(node.func)
-            if method in ("pop", "setdefault", "update") and python_name(obj, aliases) == "sys.modules":
-                if method == "pop":
-                    if update := registration(aliases.argument(node, 0, "key")):
+        if node in registry_args and events is not groups[0]:
+            path_args.add(id(events))
+        if node in registry or node in operations:
+            method = operations.get(node)
+            if method == "update":
+                call = aliases.expanded.get(node, node)
+                pairs = []
+                if call.args:
+                    mapping = values.get(call.args[0], call.args[0])
+                    if isinstance(mapping, ast.Dict):
+                        pairs.extend(zip(mapping.keys, mapping.values))
+                pairs.extend((ast.Constant(kw.arg), kw.value) for kw in call.keywords if kw.arg)
+                for key, value in reversed(pairs):
+                    if update := registration(key, value):
                         nodes.append(((update, None), events, scope))
-                elif method == "setdefault":
-                    default = aliases.argument(node, 1, "default")
-                    if default is not None and (update := registration(
-                            aliases.argument(node, 0, "key"), default, preserve=True)):
+            else:
+                key = aliases.argument(node, 0, "key") if method else node.slice
+                default = aliases.argument(node, 1, "default") if method else None
+                # Stack order matters. pop returns the previous object,
+                # while setdefault returns the object after publication.
+                if method == "pop" and (update := registration(key)):
+                    nodes.append(((update, None), events, scope))
+                if node in registry:
+                    fallback = registration(key, default) if default is not None else None
+                    read = _RegistryRead(registry[node].module, node, fallback)
+                    nodes.append(((read, None), events, scope))
+                if method == "setdefault":
+                    if update := registration(key, default or ast.Constant(None), preserve=True):
                         nodes.append(((update, None), events, scope))
-                else:
-                    call = aliases.expanded.get(node, node)
-                    pairs = []
-                    if call.args:
-                        mapping = values.get(call.args[0], call.args[0])
-                        if isinstance(mapping, ast.Dict):
-                            pairs.extend(zip(mapping.keys, mapping.values))
-                    pairs.extend((ast.Constant(kw.arg), kw.value) for kw in call.keywords if kw.arg)
-                    for key, value in reversed(pairs):
-                        if update := registration(key, value):
-                            nodes.append(((update, None), events, scope))
         if node in assignments:
             for target, value in reversed(assignments[node]):
                 if isinstance(target, ast.Subscript) and python_name(target.value, aliases) == "sys.modules":
@@ -2952,6 +2998,9 @@ def python_references(root, files, sources, *, discover=False):
                                     break
                     ref = inputs.get(key)
             elif isinstance(ref, _Call):
+                if ref.binding is not None and not ref.function and isinstance(dest, ast.Call):
+                    inputs[dest] = ref
+                    return
                 if ref.module != "sys" and not isinstance(ref.receiver, _FileSource):
                     ref = imported_argument(owner, _Input(None, ref, None), loaded, seen, saved)
             elif ref is not None:
@@ -3013,6 +3062,21 @@ def python_references(root, files, sources, *, discover=False):
                     _observed(module_inputs, reads.inputs),
                     active.copy() if _ALL_KEYS in reads.files else active.intersection(reads.files))
 
+        def publication(value):
+            if isinstance(value, ast.Call):
+                value = inputs.get(value, _ABSENT)
+            if not isinstance(value, _Call):
+                return value
+            label = value.module
+            if value.function:
+                label += ("" if label.endswith(".") else ".") + value.function
+            label = _import_name(owner, origin, label)
+            file = imported_file(label, loaded, seen, owner, value.binding)
+            if (file or (value.binding, label) in loaded
+                    or label.partition(".")[0] in sys.stdlib_module_names):
+                return file
+            return _ABSENT
+
         # The fixed-path walker already visits each file at most once.
         track = not fixed and len(source.groups) > 1
         for index, events in enumerate(source.groups):
@@ -3039,21 +3103,24 @@ def python_references(root, files, sources, *, discover=False):
                 loaded, seen, inputs = imported, initialized, module_inputs
             for context, node, change, origin in invoked(name, events, loaded, seen, saved, inputs, entry):
                 owner = context.name
+                if isinstance(node, _RegistryRead):
+                    file = imported_file(node.name, loaded, seen, owner)
+                    if (not file and node.fallback and (None, node.name) not in loaded
+                            and (node.name not in _DRIVER_IMPORTS or (_EVICTED, node.name) in loaded)
+                            and node.name not in sys.builtin_module_names):
+                        file = publication(node.fallback.file)
+                    if file is not _ABSENT:
+                        loaded[node.binding, node.name] = file
+                    continue
                 if isinstance(node, _Registration):
                     if node.preserve and ((None, node.name) in loaded
                                           or any(node.name in labels for labels in seen.values())
                                           or node.name in sys.builtin_module_names
                                           or node.name in _DRIVER_IMPORTS and (_EVICTED, node.name) not in loaded):
                         continue
-                    published = node.file
-                    if isinstance(published, _Call):
-                        label = published.module
-                        if published.function:
-                            label += ("" if label.endswith(".") else ".") + published.function
-                        label = _import_name(owner, origin, label)
-                        published = imported_file(label, loaded, seen, owner, published.binding)
-                        if not published and label.partition(".")[0] not in sys.stdlib_module_names:
-                            continue
+                    published = publication(node.file)
+                    if published is _ABSENT:
+                        continue
                     # Invalidate just this name. Existing variables still
                     # refer to the object captured by their import statement.
                     loaded.pop(node.name, None)
@@ -3218,7 +3285,8 @@ def python_references(root, files, sources, *, discover=False):
                     or any(ref.module == "sys" and (not ref.function or ref.function.startswith("path"))
                            or forwarded_loader(ref.module + "." + ref.function) for ref in source.arguments.values())
                     or any(forwarded_loader(ref) for ref in source.aliases.public.values())
-                    or any(change or isinstance(node, (_FileSource, _Registration)) or python_loader(node, source.aliases)
+                    or any(change or isinstance(node, (_FileSource, _Registration, _RegistryRead))
+                           or python_loader(node, source.aliases)
                            for group in chain(source.groups, (body for key, body in source.functions.items()
                                                               if key.startswith("<genexpr:")))
                            for node, change in _effects(group))):
