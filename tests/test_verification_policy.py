@@ -85,7 +85,7 @@ class Pilot(unittest.TestCase):
         fn, channel = {
             "AC-1": (policy._screen, "可繼續深度驗證"),
             "AC-2": (policy._proof, "本輪證據可採信"),
-            "AC-3": (policy._recommend, "可提請人工評估"),
+            "AC-3": (policy._recommend, "自動化驗證通過"),
         }[self.cases[f"CASE-{number:02}"]["ac"]]
         actual = fn(*self.cases[f"CASE-{number:02}"]["args"])
         self.readings.append(dict(test=self.id(), channel=channel, observed=actual))
@@ -260,3 +260,7 @@ class Pilot(unittest.TestCase):
         trials, rows = paired()
         rows[10]["verdict"] = "finding"
         self.assertEqual([dict(repeat=1, key=10, problem="誤報")], pilot._paired_errors(trials, rows))
+
+
+if __name__ == "__main__":
+    unittest.main()

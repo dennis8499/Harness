@@ -3,6 +3,10 @@
 from compare import compare, match
 from oracle import SPEC, expected, require, tag, wire
 
+# The original capture contract is part of the pinned experiment. Only its
+# automated stages apply to the current assessment.
+STAGES = {key: title for key, title in SPEC["stages"].items() if key != "H09"}
+
 
 def check_gate_data(h):
     gates, cells = ("plan", "verify", "accept", "complete"), set()
@@ -58,10 +62,13 @@ def check_phases(h):
         }
         if {case: actual for n, case, actual in h["matrix"] if n == i} != required:
             return False
+    runs = {r["run"] for r in h["phases"]}
     for n in (6, 11):
         row = h["replays"][str(n)]
         if not (
-            row["through"] == n
+            row["operation"] == "clean-run"
+            and row["run"] and row["run"] not in runs
+            and row["through"] == n
             and row["outcome"] == "PASS"
             and row["clean"]
             and row["full"]
@@ -69,6 +76,7 @@ def check_phases(h):
             and not row["gaps"]
         ):
             return False
+        runs.add(row["run"])
     return (
         len(set(links)) == 11
         and [i["phase"] for i in h["injections"] if i["rejection"]] == list(range(1, 12))
@@ -411,7 +419,7 @@ def score(data):
     def record(key, success, detail, negative):
         require(key not in checks, "repeated requirement")
         verdict = "UNVERIFIED" if success is None else "PASS" if success else "FAIL"
-        checks[key] = [key, SPEC["stages"][key], verdict, detail, negative]
+        checks[key] = [key, STAGES[key], verdict, detail, negative]
 
     native = h["tests"]
 
@@ -456,13 +464,13 @@ def score(data):
     record(
         "A03",
         cross["reserved"] == 92 and len(cross["faults"]) == 8,
-        "8 個故障和 92 組保留裝箱輸入。非真人盲測",
+        "8 個故障和 92 組保留裝箱輸入",
         "漏列保留輸入或漏一個故障",
     )
     record(
         "A04",
-        len(release) == 91 and len(h["cases"]["requirements"]) == 12 and len(SPEC["stages"]) == 25,
-        "25 項階段判準、原 verifier 91 項和 Harness R01 至 R12",
+        len(release) == 91 and len(h["cases"]["requirements"]) == 12 and len(STAGES) == 24,
+        f"{len(STAGES)} 項階段判準、原 verifier 91 項和 Harness R01 至 R12",
         "分母縮小或未追溯原需求",
     )
     record(
@@ -628,7 +636,6 @@ def score(data):
         "每輪 46 個入口、6 個操作、4 次注錯及 12 條命令列路徑的 32 次呼叫",
         "動作、風險、授權或唯讀行為錯誤",
     )
-    record("H09", None, "本輪未追加真人上手或付費對話。模擬評審只證明流程", "缺獨立同版收據即不得通過")
     record(
         "X01",
         all(

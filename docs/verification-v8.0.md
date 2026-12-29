@@ -13,7 +13,7 @@
 ## 驗收範圍
 
 - 候選 ZIP SHA-256 為 `6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b`，VSIX 為 `e0763e5b090b519234ac35470ae79ea8379b32cf2d587062005d39163761b87a`。完整安裝包雜湊見[發行檔清單](../dist/SHA256SUMS.txt)。
-- 入口操作及各階段的補件程序見[使用手冊](../skills/harness/references/release-8.md)。[測試工作流程](../.github/workflows/harness-80.yml)驗證安裝包。[專案放行範本](ci-gate-v8.0.yml)對受保護分支上的工作做唯讀查驗，依範本要求將已核對的 ZIP 放到 `.harness/tools/`，由保護環境提供可信的宿主事件或真人公開簽署者清單。沒有外部來源時不得放行。
+- 入口操作及各階段的補件程序見[使用手冊](../skills/harness/references/release-8.md)。[當時的測試工作流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-80.yml)驗證安裝包。[專案放行範本](ci-gate-v8.0.yml)對受保護分支上的工作做唯讀查驗，依範本要求將已核對的 ZIP 放到 `.harness/tools/`，由保護環境提供可信的宿主事件或真人公開簽署者清單。沒有外部來源時不得放行。
 - 既有練習保留原本的流程，用於比對升級前後行為。嚴格模式測試另用 `demo` 工作、測試用身分及事件。只能確認驗證機制如何處理這些輸入。
 
 ## 驗收結論與證據

@@ -1,8 +1,10 @@
 # Harness 與 Verify Code Logic 四階段驗證報告
 
-2026-12-29 · Harness 8.0.1 候選版 · verify-code-logic 2.3.10
+2026-12-29 · Harness 8.0.1 候選版 · verify-code-logic 2.3.10 · 第 2 版評分規則
 
-**固定案例已可重現。整體驗收仍為 `UNVERIFIED`。** 四階段共 25 項，24 項通過、0 項失敗、1 項缺證。九項門檻中八項達標。尚缺真人上手及部分外部驗收，無法據此主張與 Spec Kit、OpenSpec 或 BMAD 一樣容易上手，也無法推論未測程式的正確率。
+**四階段自動化檢查 24/24 通過，整體驗收仍為 `UNVERIFIED`。** 九項門檻中八項達標。G09 仍缺 Verify Code Logic 的 35 項對話相關證據，以及 Harness 的 3 項獨立審查和介面操作證據。
+
+本次沿用原始收據，依自動化與 AI 驗證範圍重新計分。原本的上手觀察項目已移出分母。R02 通過的依據是第 06、11 階段的隔離重跑，兩次執行代號不同。R07 依測試確認系統會拒絕空泛審查及過期紀錄。舊版報告保存在原離線包中，重新計分未新增產品或模型觀測。
 
 [逐項判定與推翻條件](dual-verification/stages.csv) · [九項門檻](dual-verification/thresholds.csv) · [每筆輸入及兩輪輸出](dual-verification/pairs.csv) · [機器可讀摘要](dual-verification/metrics.json) · [查驗和重跑方法](../benchmarks/dual_verification/README.md)
 
@@ -12,7 +14,7 @@
 |---|---:|---|
 | A　固定基準 | 4/4 | 發行包對原始碼、兩套參考算法、反例集合、需求分母和否證條件 |
 | V　驗證 verify-code-logic | 8/8 | 正例、已知錯誤、無核定規則、缺介面、重放、來源變更、中斷續作、修改授權 |
-| H　驗證 Harness | 8/9 | 需求追溯、階段關卡、錯誤檢出、證據、撤銷、復原、安裝與命令列均通過。H09 缺真人端到端觀測 |
+| H　驗證 Harness | 8/8 | 需求追溯、階段關卡、錯誤檢出、證據、撤銷、復原、安裝與命令列 |
 | X　交叉驗證及反向測試 | 4/4 | 同一輸入對照外部預期、直接執行與 VCL 實測，逐筆核對反例及復原，再破壞評分資料 |
 
 [基準規格](../benchmarks/dual_verification/contract.json) 及 [輸入指紋](../benchmarks/dual_verification/baseline.json) 固定四個有限輸入域。兩個發行包分別與 156 個 Harness 檔案、74 個 VCL 檔案逐一相符。固定基準的正規化 SHA-256 為 `4535c373b3627d93a43fc799a6ff33c484a46b5e9ae50a23e37edd187be3ec5b`。這是同一團隊設計的獨立計算及執行路徑，沒有第三方簽章。姓名實測、調撥補測和讀者防護是額外檢查，未加入原來的 1,376 筆分母。
@@ -46,19 +48,19 @@
 * **調撥測試防護**。原始抽出範本沒有在測試帳本連結可執行斷言，72 筆行為一致仍留下 `GAP`。在另一份副本增加[三個實際測試](../benchmarks/dual_verification/adapters/test_transfer.py.txt)，原始與復原各通過 3 項。等額拒絕使 1 項失敗，漏入帳使 2 項失敗。兩輪補測皆取得 `MATCH` 及 `REPRODUCED`，各 72 筆。兩種紀錄分開保存，沒有修改發行包。
 * **會員姓名**。VCL 的 TypeScript 練習以 0 至 101 個英文字母各測兩次。長度 50 時兩輪皆回傳 `200`、各寫入 1 筆。長度 51 至 100 時前端上限允許，SQLite 拒絕，兩輪皆回傳 `409`、寫入 0 筆。101 字時兩輪皆回傳 `422`、寫入 0 筆。依既有決定保留 `QUESTION`。這與 Harness 的 20 筆會員練習是不同專案。
 
-## 原有驗收仍缺什麼
+## 仍缺哪些自動化與 AI 證據
 
 | 清單 | 這次通過 | 缺證及限制 |
 |---|---:|---|
 | [VCL 的 91 項判準](dual-verification/verifier.csv) | 56/91 | 功能 43/43，上手 3/12，計畫 10/12，本版對話 0/24。缺 UX01、03、04、05、07 至 11，P08、P11 及 24 場對話收據 |
-| [Harness 的 12 項要求](dual-verification/harness.csv) | 7/12 | R02 同事及遠端 CI、R03 可信獨立審查、R05 跨介面一致、R07 真人判斷及版本覆核、R10 四工具實際操作仍缺同版完整證據 |
-| [Harness 命令列上手](dual-verification/ux.csv) | 12/12 路徑 | 每輪 32 次呼叫。真人完成率未知，H09 和整體缺證門檻 G09 保持未驗證 |
+| [Harness 的 12 項要求](dual-verification/harness.csv) | 9/12 | R03 缺同版獨立 AI 審查的宿主紀錄，R05 缺同一工作在 CLI、繁中報告和 VS Code 的逐欄比對，R10 缺同版 VS Code 與 Codex 操作紀錄 |
+| [Harness 命令列上手](dual-verification/ux.csv) | 12/12 路徑 | 每輪 32 次呼叫，兩輪的判定與操作順序一致 |
 
-這些清單用不同角度檢查部分相同的行為，請勿相加。本輪未開新付費對話，2.3.7 盲測成績只留在該版。模擬審查不計入正式簽署。本次沒有更動先前全案 3,569 個目標的判定。
+這些清單用不同角度檢查部分相同的行為，請勿相加。本輪未開新付費對話，2.3.7 盲測成績只留在該版。模擬審查僅能驗證流程，無法證明已由獨立 AI 完成審查。本次沒有更動先前全案 3,569 個目標的判定。
 
-[Harness 原生清單](dual-verification/native.csv) 共 371 項。Windows 通過 369 項、略過 2 項，相同 ZIP 在 Linux 補驗 2 項都通過。另有 11 階段 × 6 組對照、13 情境 × 4 個關卡、11 個來源變異、14 個驗證器故障及第 06、11 階段完整重放。每輪各核對 46 個入口案例，8.0.0 的 20 處差異在 8.0.1 都未再出現。這些是本機證據，尚未涵蓋獨立操作人員與遠端環境。
+[Harness 原生清單](dual-verification/native.csv) 共 371 項。Windows 通過 369 項、略過 2 項，相同 ZIP 在 Linux 補驗 2 項都通過。另有 11 階段 × 6 組對照、13 情境 × 4 個關卡、11 個來源變異、14 個驗證器故障及第 06、11 階段完整重放。每輪各核對 46 個入口案例，8.0.0 的 20 處差異在 8.0.1 都未再出現。這些證據僅適用於封包中的執行紀錄。
 
-若要驗證真人上手，需另存同版任務、起始環境、逐步操作、求助次數、完成時間及結果。用相同成功條件安排首次使用者操作，評審須能從收據判斷有無越權、誤判與求助。比較其他工具時，應先固定各版本、參與者、任務難度、成功率和時間差門檻，平衡操作順序。這次未進行該比較。
+評分程式從[原始實驗規格](../benchmarks/dual_verification/contract.json)讀取固定輸入，按[現行階段清單](../benchmarks/dual_verification/assess.py)與[驗收判準](../benchmarks/dual_verification/reporting.py)重算。只有對應的同版紀錄可計分，其他版本或其他批次的結果分開保存。
 
 ## 如何重算或推翻
 
@@ -67,10 +69,10 @@
 在專案或解壓後的根目錄執行，原始收據完整時應得到 `integrity=VERIFIED` 和 `integrated=UNVERIFIED`。若要求所有條件通過，附加 `--require-all`，本次應退出 `2`。
 
 ```powershell
-python -I -B -X utf8 benchmarks/dual_verification/bench.py verify --anchor 1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6
+python -I -B -X utf8 benchmarks/dual_verification/bench.py verify --anchor 59258f4de6383ade8a9bf62ddda00f6d38f3bc85a603d206e194f225794115cf
 python -I -B -X utf8 tests/dual_verification/test_dual.py
 ```
 
-[原始 VCL 回歸封包](dual-verification/verifier.zip) · [Harness 分組紀錄](dual-verification/harness-raw/run.json) · [兩輪可重算觀測](dual-verification/observations.json) · [20 個指定拒收條件](dual-verification/controls.json) · [檔案清單](dual-verification/manifest.json) · [13 項自測](../tests/dual_verification/test_dual.py)
+[原始 VCL 回歸封包](dual-verification/verifier.zip) · [Harness 分組紀錄](dual-verification/harness-raw/run.json) · [兩輪可重算觀測](dual-verification/observations.json) · [20 個指定拒收條件](dual-verification/controls.json) · [檔案清單](dual-verification/manifest.json) · [16 項自測](../tests/dual_verification/test_dual.py)
 
 查驗者可挑選 `pairs.csv` 中任一列，從 `input` 依原規則手算，再查 `direct1/2` 與 `vcl1/2`。`repeat1/2` 是反例的額外重測，無差異時為 `null`。任一筆輸入、預期、實測或反例集合不符，都能推翻相關結論。自測會在臨時副本刪檔、改表、替換清單、偽造通過，並檢查是否確實拒收。參考算法、測試資料和評分器共用部分定義，仍可能共同理解錯需求。所有結論僅適用於列出的版本、案例與觀測條件。

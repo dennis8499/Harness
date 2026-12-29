@@ -3,8 +3,8 @@
 from collections import Counter
 from copy import deepcopy
 
-from assess import score
-from oracle import SPEC, require
+from assess import STAGES, score
+from oracle import require
 
 
 def remove_counterexample(data):
@@ -101,10 +101,10 @@ def evaluate(data):
     n = sum(row["rejected"] for row in attacks)
     checks["X04"] = [
         "X04",
-        SPEC["stages"]["X04"],
+        STAGES["X04"],
         "PASS" if n == len(attacks) > 0 else "FAIL",
         f"在記憶體逐項破壞已通過的資料，{n}/{len(attacks)} 被指定條件拒絕",
         "任何竄改未被偵測或因無關錯誤被拒",
     ]
-    require(set(checks) == set(SPEC["stages"]), "stage coverage")
+    require(set(checks) == set(STAGES), "stage coverage")
     return checks, cross, release, attacks

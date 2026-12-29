@@ -232,7 +232,7 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, help="report folder, defaults to the published report for verify")
     parser.add_argument("--anchor", help="trusted SHA-256 of manifest.json")
     parser.add_argument(
-        "--require-all", action="store_true", help="exit 2 when independent or human evidence is missing"
+        "--require-all", action="store_true", help="exit 2 when required automation or AI evidence is missing"
     )
     args = parser.parse_args(argv)
     if args.mode == "verify":

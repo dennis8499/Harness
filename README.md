@@ -67,9 +67,9 @@ if ($LASTEXITCODE -ne 0 -or $ready -notmatch '^READY (.+)$') { throw '舊版驗�
 | 如何建立初始對照 | `scaffold <id> --write` | 另存 SCAFFOLD.json。對照原文後再把有證據的內容合併到正式輸入 |
 | 這次修改會碰到哪些舊缺陷 | `guard <id>` | 列出凍結的規則、來源、綁定與缺漏。共用採獨立預覽和同意 |
 | 產品宣告或直接相依有沒有違規 | `lint <id>` | 未登錄 API、DTO 或禁止匯入會阻擋成功路徑。動態項目需逐項佐證 |
-| CI 能否放行 | `gate <id> --target complete` | 可選 plan、verify、accept、complete。只在結束碼 0、JSON 身分與 PASS 或 PASS_WITH_EXCLUSIONS 一致時放行，後者須列出未驗證項 |
+| 本機交付檢查是否通過 | `gate <id> --target complete` | 可選 plan、verify、accept、complete。只在結束碼 0、JSON 身分與 PASS 或 PASS_WITH_EXCLUSIONS 一致時放行，後者須列出未驗證項 |
 
-[操作與資料格式](skills/harness/references/guards.md) · [GitHub Actions 範例](docs/ci-gate-v7.0.yml) · [6.2 回歸規則計畫](docs/plan-v6.2.md) · [6.2 驗收紀錄](docs/acceptance-v6.2.md)
+[操作與資料格式](skills/harness/references/guards.md) · [其他專案可選用的 GitHub Actions 範例](docs/ci-gate-v7.0.yml) · [6.2 回歸規則計畫](docs/plan-v6.2.md) · [6.2 驗收紀錄](docs/acceptance-v6.2.md)
 
 下載練習包後，可先在 `notification` 查看 `notification-demo` 工作。`sample/` 裡的舊程式會多通知一次，`solutions/notification` 提供修正。通知記錄器與 SQLite 都只在記憶體內運作。若工作用到 C#，先於專案執行 `python -I -B -X utf8 .agents/skills/harness/scripts/bootstrap.py --setup-csharp`。查驗舊收據不需要安裝解析器。
 
@@ -216,7 +216,16 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
-[發行 CI](.github/workflows/harness-70.yml) 在 PR、指定路徑推送至 `main` 或 `release/7.0.*`，以及手動觸發時，檢查 Reference 個人路徑、Actions 提交、兩套安裝程式、工作區信任、清理保護、Harness 完整發行內容及 Verify Code Logic 獨立封裝。發行分支與手動執行還會在兩項工作通過後啟動 Windows、Linux 測試矩陣。
+本專案的驗收只採計自動化測試與可查證的 AI 驗證。從根目錄執行下列指令即可重算[四階段驗收報告](docs/dual-verification.md)。離線查驗不會啟動模型。加上 `--require-all` 可在仍缺必要證據時取得結束碼 2。
+
+~~~sh
+python -I -B -X utf8 benchmarks/dual_verification/bench.py verify
+python -I -B -X utf8 tests/dual_verification/test_dual.py
+~~~
+
+下載[新版離線查驗包](docs/dual-verification-offline-v2.zip)或[原始實驗的歷史查驗包](docs/dual-verification-offline.zip)。兩份封包使用同一批原始觀測，各自包含對應的評分程式、報告及查驗指令。請分別解壓並依包內的 `START-HERE.md` 操作。
+
+[本機試點](tests/verification-pilot.md)可自動核對讀值、配對異常及故障副本。[GitHub Actions 範本](docs/ci-gate-v8.0.yml)供其他專案自行採用，本儲存庫只在本機測試範本。
 
 提交前可在根目錄執行以下檢查。第一行檢查 Git 暫存區，移除 `--staged` 可檢查工作樹的追蹤檔案。封裝核對直接讀取現有發行檔，請保留 `--check` 以免重建獨立 ZIP。
 
@@ -251,8 +260,9 @@ if ($LASTEXITCODE -ne 0) { throw 'VSIX 測試失敗' }
 if ($LASTEXITCODE -ne 0) { throw 'VSIX 未信任工作區測試失敗' }
 & $python -I -B -X utf8 tests/release_examples.py
 if ($LASTEXITCODE -ne 0) { throw '練習打包失敗' }
-& $python -I -B -X utf8 tests/check_gate_example.py
-if ($LASTEXITCODE -ne 0) { throw 'CI 範例測試失敗' }
+$templateResult = Join-Path $env:TEMP ("harness-template-" + [guid]::NewGuid().ToString("N") + ".json")
+& $python -I -B -X utf8 tests/v8/ci_probe.py --out $templateResult
+if ($LASTEXITCODE -ne 0) { throw '本機範本測試失敗' }
 python -I -B -X utf8 tests/replay_review65.py
 if ($LASTEXITCODE -ne 0) { throw '覆核比對失敗' }
 python -I -B -X utf8 tests/verify_release.py

@@ -1,18 +1,18 @@
 {
-  "manifest_sha256": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
-  "test_program_sha256": "586554d21d432d79df51c54934a936cf897ca52275b66ce6cf87dc51923824ee",
+  "manifest_sha256": "59258f4de6383ade8a9bf62ddda00f6d38f3bc85a603d206e194f225794115cf",
+  "test_program_sha256": "eb3347f7e5e1890b6481465f1bf6998ee3ac1ee7052e1f3fa8933ef67f7ce772",
   "checks": {
     "clean_copy": {
       "exit": 0,
       "output": {
-        "anchor": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
+        "anchor": "59258f4de6383ade8a9bf62ddda00f6d38f3bc85a603d206e194f225794115cf",
         "controls": [
           20,
           20
         ],
         "harness_requirements": {
-          "PASS": 7,
-          "UNVERIFIED": 5
+          "PASS": 9,
+          "UNVERIFIED": 3
         },
         "integrated": "UNVERIFIED",
         "integrity": "VERIFIED",
@@ -26,8 +26,7 @@
         "pinned": true,
         "scope": "offline",
         "stages": {
-          "PASS": 24,
-          "UNVERIFIED": 1
+          "PASS": 24
         },
         "thresholds": {
           "PASS": 8,
@@ -43,8 +42,11 @@
       "exit": 0,
       "output": [
         "test_approval_and_conflict_controls (__main__.Protocol.test_approval_and_conflict_controls) ... ok",
+        "test_automation_failures_are_not_waived (__main__.Protocol.test_automation_failures_are_not_waived) ... ok",
         "test_domain_and_minimal_capacity (__main__.Protocol.test_domain_and_minimal_capacity) ... ok",
         "test_exact_mutations_and_repetition (__main__.Protocol.test_exact_mutations_and_repetition) ... ok",
+        "test_g09_counts_only_active_evidence (__main__.Protocol.test_g09_counts_only_active_evidence) ... ok",
+        "test_local_replay_requires_clean_distinct_runs (__main__.Protocol.test_local_replay_requires_clean_distinct_runs) ... ok",
         "test_lock_and_zip_contents (__main__.Protocol.test_lock_and_zip_contents) ... ok",
         "test_missing_extra_or_changed_file (__main__.Protocol.test_missing_extra_or_changed_file) ... ok",
         "test_negative_controls_are_specific_and_side_effect_free (__main__.Protocol.test_negative_controls_are_specific_and_side_effect_free) ... ok",
@@ -57,7 +59,7 @@
         "test_transfer_and_missing_evidence (__main__.Protocol.test_transfer_and_missing_evidence) ... ok",
         "",
         "----------------------------------------------------------------------",
-        "Ran 13 tests in 17.743s",
+        "Ran 16 tests in 59.736s",
         "",
         "OK"
       ]
@@ -65,14 +67,14 @@
     "strict": {
       "exit": 2,
       "output": {
-        "anchor": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
+        "anchor": "59258f4de6383ade8a9bf62ddda00f6d38f3bc85a603d206e194f225794115cf",
         "controls": [
           20,
           20
         ],
         "harness_requirements": {
-          "PASS": 7,
-          "UNVERIFIED": 5
+          "PASS": 9,
+          "UNVERIFIED": 3
         },
         "integrated": "UNVERIFIED",
         "integrity": "VERIFIED",
@@ -86,8 +88,7 @@
         "pinned": true,
         "scope": "offline",
         "stages": {
-          "PASS": 24,
-          "UNVERIFIED": 1
+          "PASS": 24
         },
         "thresholds": {
           "PASS": 8,

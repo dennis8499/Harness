@@ -323,7 +323,7 @@ RETRY = "保留本輪原件，改用新的 --out 目錄從頭重跑。"
 
 
 def _pipeline(folder, trials, skill, case=None):
-    """Only the primary run can recommend review. Copies replay its inputs for diagnosis."""
+    """Only the primary run can pass. Copies replay its inputs for diagnosis."""
     import static_checks
 
     stages = {}
@@ -382,6 +382,11 @@ def _originals(folder):
 
 
 def _exercise(folder, trials, skill):
+    # Run the count and pairing diagnostics with the same policy as the main run.
+    diagnostics = folder / "diagnostics"
+    diagnostics.mkdir()
+    _command(diagnostics, "test_verification_policy.py", "-v",
+             "Pilot.test_case_07", "Pilot.test_case_10", "Pilot.test_case_14")
     for case, expected in (("CASE-02", "static"), ("CASE-08", "proof"), ("CASE-15", "paired")):
         target = folder / case
         target.mkdir()
@@ -431,7 +436,7 @@ def _run_pilot(folder, exercise):
         report["error"] = f"{type(exc).__name__} {exc}"
     report.update(ended=datetime.now(timezone.utc).isoformat(), stopped=stop, fix=FIX.get(stop),
                   retry=RETRY if stop else None, seconds=round(time.perf_counter() - start, 3),
-                  decision="停止" if stop else "可提請人工評估")
+                  decision="停止" if stop else "自動化驗證通過")
     _save(folder / "result.json", report)
     print(report["decision"], stop or "", folder / "result.json")
     return int(bool(stop))
@@ -440,7 +445,7 @@ def _run_pilot(folder, exercise):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="本輪新目錄")
-    parser.add_argument("--exercise", action="store_true", help="成功後在三個隔離副本驗證停止位置")
+    parser.add_argument("--exercise", action="store_true", help="成功後自動檢查讀值數量、配對異常及三個隔離副本的停止位置")
     args = parser.parse_args()
     folder = args.out.resolve()
     if any(folder.is_relative_to(root) for root in (HERE, SKILL)):

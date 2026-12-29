@@ -9,6 +9,7 @@ tests/dual_verification/** text=auto eol=lf
 docs/dual-verification.md text eol=lf
 docs/dual-verification-checks.json text eol=lf
 docs/dual-verification-offline.zip -text
+docs/dual-verification-offline-v2.zip -text
 # Retain original line endings in byte-checked Windows and Linux receipts.
 docs/dual-verification/** -text whitespace=cr-at-eol
 docs/verify-code-logic-benchmark/** -text whitespace=cr-at-eol

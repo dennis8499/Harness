@@ -31,4 +31,4 @@
 
 會員範例的代表情境與 C1～C3 為 4/4，C4 元件與直接相依為 6/6，承諾實證及產品反例各為 8/8。使回滾斷言失效或加上未審查的通知後，即使一般測試仍然通過，交付也會被阻擋。練習中的授權與審查為合成資料，下載的四個實作練習都停在計畫待審。
 
-命令測試第一次在較深的 Windows 暫存路徑建立 Python 環境失敗，改在較短路徑直接測試解壓後的 VSIX。上述結果來自本機。測試[CI 範例](ci-gate-v6.3.yml)時使用本機發行檔，公開網址需等同版 GitHub Release 上線後才可下載。[跨平台工作流程](../.github/workflows/harness-63.yml)可在發行分支或手動觸發。
+命令測試第一次在較深的 Windows 暫存路徑建立 Python 環境失敗，改在較短路徑直接測試解壓後的 VSIX。上述結果來自本機。測試[CI 範例](ci-gate-v6.3.yml)時使用本機發行檔，公開網址需等同版 GitHub Release 上線後才可下載。[跨平台工作流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-63.yml)當時可在發行分支或手動觸發。

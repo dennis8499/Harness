@@ -200,7 +200,9 @@ def release_h(folder):
     for n in (6, 11):
         replay = proof(audit["replays"][str(n)])
         require(replay == load(folder / f"replay-{n:02d}.json"), "replay link")
-        repeated[str(n)] = {k: replay[k] for k in ("through", "full", "clean", "outcome", "gaps", "links")}
+        repeated[str(n)] = {
+            k: replay[k] for k in ("run", "operation", "through", "full", "clean", "outcome", "gaps", "links")
+        }
     return {
         "sources_unchanged": result["sources_unchanged"],
         "zip": inputs["zip"],

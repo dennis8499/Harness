@@ -84,4 +84,4 @@ python -I -B -X utf8 tests/verify_release.py
 
 ## 驗證邊界
 
-靜態掃描對不同語言的支援有差異，需由審查者核對動態行為、等價替代及漏列測試。工具能比對版本、檔案和收據，無法自行證明發言人身分或人工觀測真實性。[CI 工作流程](../.github/workflows/harness-65.yml)涵蓋 Windows 和 Ubuntu，完整回歸安排在 Python 3.11 和 3.14，3.12 和 3.13 執行語法檢查子集及跨版本斷言比對測試。上述數據取自 Windows 本機，跨平台結果見[6.5.0 發行分支的 GitHub Actions 紀錄](https://github.com/dennis8499/Harness/actions/workflows/harness-65.yml?query=branch%3Arelease%2F6.5.0)。[關卡範例](ci-gate-v6.5.yml)使用固定版本及 SHA-256。本機核對使用本機 ZIP。使用公開下載網址時請核對[正式發行版](https://github.com/dennis8499/Harness/releases/tag/v6.5.0)的校驗清單。
+靜態掃描對不同語言的支援有差異，需由審查者核對動態行為、等價替代及漏列測試。工具能比對版本、檔案和收據，無法自行證明發言人身分或人工觀測真實性。[CI 工作流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-65.yml)涵蓋 Windows 和 Ubuntu，完整回歸安排在 Python 3.11 和 3.14，3.12 和 3.13 執行語法檢查子集及跨版本斷言比對測試。上述數據取自 Windows 本機，跨平台結果見[6.5.0 發行分支的 GitHub Actions 紀錄](https://github.com/dennis8499/Harness/actions/workflows/harness-65.yml?query=branch%3Arelease%2F6.5.0)。[關卡範例](ci-gate-v6.5.yml)使用固定版本及 SHA-256。本機核對使用本機 ZIP。使用公開下載網址時請核對[正式發行版](https://github.com/dennis8499/Harness/releases/tag/v6.5.0)的校驗清單。

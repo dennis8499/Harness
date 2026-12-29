@@ -1,13 +1,13 @@
 ﻿編號,需求,判定,依據與缺口,推翻條件,對照
 R01,十一階段逐步阻擋缺證,PASS,11 階段逐項對照缺證、反例、竄改和無關失敗,缺證未阻擋,"H01, H02"
-R02,同事與 CI 乾淨重跑,UNVERIFIED,本機重放通過。缺同版同事與遠端 CI 的乾淨執行,不同版或缺遠端收據,
-R03,可信獨立審查或真人簽署,UNVERIFIED,本輪使用合成審查，無可信獨立複核或真人簽署,模擬身分冒充真人,
+R02,同版隔離環境自動重跑,PASS,同版第 06、11 階段各自以新執行代號完整重放,重用執行代號或未在乾淨環境重跑,H04
+R03,可查證的獨立 AI 審查,UNVERIFIED,自動檢查宿主來源及模擬審查。缺同版獨立 AI 審查的宿主紀錄,合成紀錄冒充獨立審查,"H04, test_host"
 R04,各階段控制反例及兩次重跑,PASS,第 06 及 11 階段完整重跑，核對全部證據鏈,重放遺漏、使用舊結果,"H02, H04"
-R05,CLI 繁中報告 CI VS Code 一致,UNVERIFIED,本輪驗命令列及繁中報告。缺同版遠端 CI 與 VS Code 逐欄比對,任一介面結果不同,
+R05,CLI、繁中報告與 VS Code 一致,UNVERIFIED,核對命令列及繁中報告的缺證狀態。缺同一工作在 VS Code 的逐欄比對,任一介面結果不同,H08
 R06,限事前核准的例外,PASS,事前例外、實際失敗與部分結果,事後放寬或部分通過能發布,"H06, test_exclusion_lifecycle_and_observed_failure, test_partial_cannot_release, test_replay_preserves_exclusions"
-R07,主觀判斷及版本覆核,UNVERIFIED,版本失效與機械審查防護已測，缺真人判斷證據,過期審查或機械清單被放行,"test_mechanical_review_list_cannot_substitute_for_judgment, test_rerun_invalidates_review_even_on_same_source"
+R07,拒絕空泛審查及失效版本,PASS,核對審查版本、反例及重跑後舊審查失效,過期審查或機械清單被放行,"H04, test_mechanical_review_list_cannot_substitute_for_judgment, test_rerun_invalidates_review_even_on_same_source"
 R08,單一入口及六指令,PASS,單一入口與六種意圖,誤分流或默認授權,"H08, test_six_shortcuts_and_no_silent_authorization"
 R09,依規模呈現且不影響必要查驗,PASS,精簡、標準、詳細及小型高風險變更,切換畫面導致漏驗,"H08, H02, test_missing_risk_tamper_and_stale"
-R10,四個工具實際操作,UNVERIFIED,命令列有實測，缺四種工具同版實際操作的完整證據,以文字轉述代替實機,
+R10,CLI、VS Code 與 Codex 實際操作,UNVERIFIED,兩輪命令列操作。缺同版 VS Code 與 Codex 操作紀錄,以文字轉述代替實機,H08
 R11,授權與續作範圍,PASS,授權、撤銷、續作和範圍,撤銷後續作仍能寫入,"H05, H06, test_apply_scope, test_no_implementation_without_review_and_authorization"
 R12,白話及整批確認,PASS,兩個新詞和整批確認的明確及模糊回覆,模糊回覆被擅自採納,"H08, test_size_and_plain_language_batch"

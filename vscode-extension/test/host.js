@@ -135,13 +135,23 @@ exports.run=async()=>{
     assert.equal(audit.verdict,'UNVERIFIED');
     assert.equal(audit.phases.length,11);
     assert.equal(audit.presentation,'詳細');
+    await assert.rejects(run('workflow.py','audit',strict.id,'--explain'),error=>{
+      assert.equal(error.code,2);
+      assert.deepEqual(JSON.parse(error.stdout),audit);
+      return true;
+    });
     const written=await vs.commands.executeCommand('harness.evidence',strict);
     const {evidence,...summary}=audit;
     assert.deepEqual(evidence,[]);
     assert.deepEqual(written,summary);
     const overview=await fs.readFile(path.join(root,'.harness/specs',strict.id,'ACCEPTANCE.md'),'utf8');
-    assert.ok(overview.includes('UNVERIFIED') && overview.includes('11 回顧改善'));
-    state.audit={phase:audit.next_phase,verdict:audit.verdict,report:true,phases:audit.phases.length};
+    assert.ok(overview.includes(audit.verdict) && overview.includes('11 回顧改善'));
+    assert.ok(overview.startsWith('# '+strict.id+' ・ '+audit.message+'\n'));
+    assert.ok(overview.includes('workflow.py '+audit.next));
+    const rows=overview.split('\n').filter(line=>/^\|\d{2} /.test(line));
+    assert.deepEqual(rows.map(line=>line.split('|').slice(1,3)),
+      audit.phases.map(p=>[p.phase+' '+p.name,p.state]));
+    state.audit={phase:audit.next_phase,verdict:audit.verdict,cli:true,report:true,phases:audit.phases.length};
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }
   finally { await fs.writeFile(receipt,JSON.stringify(state,null,2)); }

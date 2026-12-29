@@ -12,15 +12,14 @@
 
 ## P2 維護與更新
 
-每月及準備發行時查閱上游發行紀錄。發現安全更新時提早複核。用同一份變更更新正式流程與範本，審閱差異後重跑測試。
+每月及準備發行時查閱上游發行紀錄。發現安全更新時提早複核。下表適用於提供給其他專案的選用範本，更新後在本機重跑範本測試。
 
 | GitHub Action | 對照版本 | 已核對的提交 |
 | --- | --- | --- |
 | actions/checkout | [v4.4.0](https://github.com/actions/checkout/releases/tag/v4.4.0) | `11d5960a326750d5838078e36cf38b85af677262` |
 | actions/setup-python | [v5.6.0](https://github.com/actions/setup-python/releases/tag/v5.6.0) | `a26af69be951a213d495a4c3e4e4022e16d87065` |
-| actions/setup-node | [v4.4.0](https://github.com/actions/setup-node/releases/tag/v4.4.0) | `49933ea5288caeca8642d1e84afbd3f7d6820020` |
 
-1. 用 `git ls-remote --tags` 比對官方倉庫的完整版本標籤與發行頁。若標籤含註解，使用解除標籤後的提交。檢查上游差異、執行環境和權限後，同步更新 `.github/workflows/`、`docs/ci-gate-v*.yml` 的完整 SHA、版本註解及上表。執行 `python -I -B -X utf8 tests/test_release_integrity.py -v`。
+1. 用 `git ls-remote --tags` 比對官方倉庫的完整版本標籤與發行頁。若標籤含註解，使用解除標籤後的提交。檢查上游差異、執行環境和權限後，同步更新 `docs/ci-gate-v*.yml` 的完整 SHA、版本註解及上表。執行 `python -I -B -X utf8 tests/test_release_integrity.py -v`。
 2. 升級 uv 前先查核 [PyPI 版本清單](https://pypi.org/pypi/uv/0.13.1/json) 的檔名、SHA-256 與支援平台，排除撤回檔及原始碼包。同步更新 Harness 和 Verify Requirements 的 `uv-bootstrap.lock`、`UV_VERSION`、`UV_LOCK_SHA256` 和安裝說明。核准清單不在使用者安裝時從網路產生。依 [pip 的雜湊檢查方式](https://pip.pypa.io/en/stable/topics/secure-installs/) 在空白環境驗證安裝及拒收內容不符的副本，重跑兩套 `test_bootstrap.py`。
 3. 編輯器回歸測試涵蓋未信任工作區及預覽後失去信任。用 `python -I -B -X utf8 vscode-extension/test/smoke.py --restricted` 在啟用[工作區信任](https://code.visualstudio.com/api/extension-guides/workspace-trust)的獨立設定檔核對實際 VSIX。信任狀態必須為假，Harness 命令數必須是零。
 4. 按[儲存與保留規則](../skills/harness/references/maintenance.md)檢視容量，只有明確核准的過期項目才能移除。測試只用拋棄式專案和快取。

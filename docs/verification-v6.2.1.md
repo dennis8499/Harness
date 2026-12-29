@@ -18,7 +18,7 @@
 | VSIX 實機主機 | VS Code 1.151.1 載入成功，34 個命令，結果 `ok: true` |
 | 發行核對 | 31 個封裝與摘要、116 個 Skill 檔案核對；舊版範例使用配對的 6.2.0 工具重新驗證 |
 
-完整測試入口見[發行核對程式](../tests/verify_release.py)、[CI 工作流程](../.github/workflows/harness-62.yml)與[開工指示測試](../skills/harness/tests/test_start_instruction.py)。P2 功能地圖和配對實測資料見[評估文件](p2/README.md)。
+完整測試入口見[發行核對程式](../tests/verify_release.py)、[CI 工作流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-62.yml)與[開工指示測試](../skills/harness/tests/test_start_instruction.py)。P2 功能地圖和配對實測資料見[評估文件](p2/README.md)。
 
 ## 發行檔案
 

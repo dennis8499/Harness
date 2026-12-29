@@ -114,7 +114,7 @@ Windows 3.14.7 首輪在巢狀環境執行 `ensurepip` 時失敗。縮短該程�
 
 ## 初次修補的測試範圍
 
-2026-12-27 在 Windows 主機和 Linux 容器執行 [CI 流程](../.github/workflows/harness-70.yml) 所列的封裝入口。各版本會重複執行相同案例，以下數量依執行環境分列。
+2026-12-27 在 Windows 主機和 Linux 容器執行 [CI 流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-70.yml) 所列的封裝入口。各版本會重複執行相同案例，以下數量依執行環境分列。
 
 | 驗證項目 | 結果 |
 | --- | --- |

@@ -24,20 +24,18 @@ class ReleaseIntegrity(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
-    def test_actions_use_consistent_full_commits_in_ci_and_templates(self):
-        root = verify_release.ROOT
+    def test_optional_gate_templates_pin_consistent_full_commits(self):
+        templates = sorted((verify_release.ROOT / "docs").glob("ci-gate-v*.y*ml"))
+        self.assertTrue(templates)
         pins = {}
-        for folder, pattern in ((".github/workflows", "*"), ("docs", "ci-gate-v*")):
-            files = [p for p in (root / folder).glob(pattern) if p.suffix in (".yml", ".yaml")]
-            self.assertTrue(files, folder)
-            for path in files:
-                for line in path.read_text("utf-8").splitlines():
-                    if not re.match(r"^\s*(?:-\s*)?uses\s*:", line):
-                        continue
-                    pin = re.fullmatch(r"\s*(?:-\s*)?uses:\s+([\w./-]+)@([a-f0-9]{40})\s+# (v\d+\.\d+\.\d+)", line)
-                    self.assertIsNotNone(pin, f"{path.name}: {line}")
-                    action, sha, version = pin.groups()
-                    self.assertEqual(pins.setdefault((action, version), sha), sha, path.name)
+        for path in templates:
+            for line in path.read_text("utf-8").splitlines():
+                if not re.match(r"^\s*(?:-\s*)?uses\s*:", line):
+                    continue
+                pin = re.fullmatch(r"\s*(?:-\s*)?uses:\s+([\w./-]+)@([a-f0-9]{40})\s+# (v\d+\.\d+\.\d+)", line)
+                self.assertIsNotNone(pin, f"{path.name}: {line}")
+                action, sha, version = pin.groups()
+                self.assertEqual(pins.setdefault((action, version), sha), sha, path.name)
         self.assertTrue(pins)
 
     def test_bootstrap_lock_matches_both_standalone_installers(self):

@@ -8,7 +8,7 @@
 
 **環境**　Windows x64、CPython 3.14.7、uv 0.13.1、Git 2.56.1.windows.2、Node 24.21.0、VS Code 1.151.1、vsce 3.6.2。Windows 上使用既有 vsce 入口打包。Python 的模型和 C# 分為兩個鎖定環境，後者使用 tree-sitter 0.27.0 與 tree-sitter-c-sharp 0.25.0。
 
-**執行範圍**　完整套件有 212 項。另跑 13 項對話測試、9 項 Node 測試、VSIX 主機、練習包、升級復原和發行核對。核心套件在 Windows 與 Linux 的 Python 3.11、3.14 執行，3.12、3.13 重建兩套環境並執行語法測試。各組詳見[執行器](../tests/ci_62.py)及[驗收工作流程](../.github/workflows/harness-62.yml)。執行前檢查封裝摘要及來源檔，測試報告保存在產品目錄之外。
+**執行範圍**　完整套件有 212 項。另跑 13 項對話測試、9 項 Node 測試、VSIX 主機、練習包、升級復原和發行核對。核心套件在 Windows 與 Linux 的 Python 3.11、3.14 執行，3.12、3.13 重建兩套環境並執行語法測試。各組詳見[執行器](../tests/ci_62.py)及[驗收工作流程](https://github.com/dennis8499/Harness/blob/22fbcf15ba846ccf36e79a0e13227822c19b9589/.github/workflows/harness-62.yml)。執行前檢查封裝摘要及來源檔，測試報告保存在產品目錄之外。
 
 | 作業系統 | 完整套件 | 安裝及語法測試 |
 |---|---|---|

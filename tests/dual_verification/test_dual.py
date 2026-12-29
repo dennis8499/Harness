@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "benchmarks/dual_verification"))
 import bench
-from assess import score
+from assess import STAGES, check_phases, score
 from challenge import controls
 from oracle import SPEC, expected, tag, wire
+from reporting import harness_rows, thresholds
 
 
 class Protocol(unittest.TestCase):
@@ -113,20 +114,66 @@ class Protocol(unittest.TestCase):
             score(d)
 
     def test_no_unevidenced_claims(self):
-        self.assertEqual([k for k, r in self.checks.items() if r[2] != "PASS"], ["H09"])
+        self.assertEqual([k for k, r in self.checks.items() if r[2] != "PASS"], [])
         self.assertEqual(len(self.release), 91)
         self.assertEqual(sum(r[2] == "UNVERIFIED" for r in self.release), 35)
         self.assertEqual(sum(r[0].startswith("AI") and r[2] == "UNVERIFIED" for r in self.release), 24)
         self.assertEqual(
             [r["編號"] for r in self.csv("harness.csv") if r["判定"] == "UNVERIFIED"],
-            ["R02", "R03", "R05", "R07", "R10"],
+            ["R03", "R05", "R10"],
         )
         self.assertEqual(bench.load(self.report / "metrics.json")["integrated"], "UNVERIFIED")
         self.assertEqual([r["門檻"] for r in self.csv("thresholds.csv") if r["判定"] != "PASS"], ["G09"])
 
+    def test_local_replay_requires_clean_distinct_runs(self):
+        h = self.data["harness"]
+        self.assertTrue(check_phases(h))
+        for change in ({"clean": False}, {"operation": "saved"}, {"run": h["replays"]["6"]["run"]},
+                       {"run": h["phases"][0]["run"]}):
+            with self.subTest(change=change):
+                altered = copy.deepcopy(h)
+                altered["replays"]["11"].update(change)
+                self.assertFalse(check_phases(altered))
+
+    def test_automation_failures_are_not_waived(self):
+        h = self.data["harness"]
+
+        def verdicts(data, checks):
+            return {r[0]: r[2] for r in harness_rows(data, checks)}
+
+        current = verdicts(h, self.checks)
+        self.assertEqual([current[k] for k in ("R02", "R07")], ["PASS", "PASS"])
+        self.assertEqual(current["R03"], "UNVERIFIED")
+        for stage, affected in [("H04", ("R02", "R03", "R07")), ("H08", ("R05", "R10"))]:
+            checks = copy.deepcopy(self.checks)
+            checks[stage][2] = "FAIL"
+            result = verdicts(h, checks)
+            for key in affected:
+                self.assertEqual(result[key], "FAIL", key)
+        for test in ("test_mechanical_review_list_cannot_substitute_for_judgment",
+                     "test_rerun_invalidates_review_even_on_same_source"):
+            failed = dict(h["tests"])
+            (name,) = [n for n in failed if n.endswith("." + test)]
+            failed[name] = "FAIL"
+            self.assertEqual(verdicts(dict(h, tests=failed), self.checks)["R07"], "FAIL")
+
+    def test_g09_counts_only_active_evidence(self):
+        checks = dict(self.checks, X04=["X04", "", "PASS"])
+        # A complete automated assessment needs no additional operator row.
+        complete = [[key, "", "PASS"] for key in self.data["harness"]["cases"]["requirements"]]
+
+        def g09(verifier, harness):
+            gates = thresholds(checks, self.cross, verifier, harness, self.data)
+            return next(r[2] for r in gates if r[0] == "G09")
+
+        all_vcl = [[row[0], "", "PASS"] for row in self.release]
+        self.assertEqual(g09(all_vcl, complete), "PASS")
+        self.assertEqual(g09(self.release, complete), "UNVERIFIED")
+        self.assertEqual(g09(all_vcl, harness_rows(self.data["harness"], checks)), "UNVERIFIED")
+
     def test_output_population(self):
         for name, n in [
-            ("stages", 25),
+            ("stages", 24),
             ("harness", 12),
             ("verifier", 91),
             ("thresholds", 9),
@@ -136,11 +183,14 @@ class Protocol(unittest.TestCase):
             ("diagnostics", 28),
         ]:
             self.assertEqual(len(self.csv(name + ".csv")), n, name)
-        self.assertEqual({r["編號"] for r in self.csv("stages.csv")}, set(SPEC["stages"]))
+        self.assertEqual({r["編號"] for r in self.csv("stages.csv")}, set(STAGES))
+        self.assertEqual(set(STAGES), set(SPEC["stages"]) - {"H09"})
         self.assertEqual(
             {r["test"] for r in self.csv("native.csv") if r["host"] == "skipped"}, set(self.data["linux"])
         )
-        self.assertEqual({r["真人"] for r in self.csv("ux.csv")}, {"UNVERIFIED"})
+        self.assertEqual(list(self.csv("ux.csv")[0]), ["路徑", "操作", "第一輪呼叫數", "第二輪呼叫數", "命令列整體"])
+        for name in ("stages", "thresholds", "harness", "ux"):
+            self.assertNotRegex((self.report / (name + ".csv")).read_text("utf8"), r"\bCI\b|真人|同事|人工驗收|H09")
 
     def test_missing_extra_or_changed_file(self):
         with tempfile.TemporaryDirectory() as tmp:
