@@ -648,4 +648,21 @@ def execute_full(args, root, work, index, subject, decisions, pending, answers):
     )
     save(work / "latest-full.json", receipt)
     pending.unlink()
-    return view(coverage, report)
+    result, code = view(coverage, report)
+    # Only an execution that saved a new checkpoint can announce a transition.
+    # Reading a prior result (including --resume on a completed run) cannot.
+    if not complete or resume:
+        command = getattr(args, "launch_command", "full")
+        saved = f"已保存 {progress['batches']} 批，累計 {progress['observed']} 筆產品觀測。"
+        if not complete:
+            notice = (
+                f"{command} 任務 {token} {'續跑後再次暫停' if resume else '已暫停'}。{saved}"
+                f"請先向使用者回報此次暫停與進度。收到續跑要求後，沿用原參數執行 {command} --resume。"
+            )
+        else:
+            notice = (
+                f"{command} 任務 {token} 已從保存位置續跑。{saved}"
+                "請核對原任務代號與範圍，向使用者說明暫停前後的進度和目前判定。"
+            )
+        result = dict(progress_notice=notice, **result)
+    return result, code

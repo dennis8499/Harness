@@ -14,7 +14,7 @@ ROOT = HERE.parents[1]
 SKILL = ROOT / "skills/verify-code-logic"
 PY = [sys.executable, *FLAGS]
 HOME = Path.home() / ".verify-code-logic-bench"
-VERSION = "2.3.10"
+VERSION = "2.3.11"
 
 
 def now():

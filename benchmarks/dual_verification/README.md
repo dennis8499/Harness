@@ -4,6 +4,8 @@
 
 ## 查驗這次交付
 
+在 2.3.11 工作區重算 2.3.10 的歷史結果，請執行 `python -I -B -X utf8 tests/dual_verification/replay_2310.py offline`。用 `ai` 重算當時的 AI 補驗，用 `test` 執行兩套自測。以下原始指令適用於 2.3.10 與該版查驗包。
+
 在專案或查驗包根目錄執行。查驗路徑只需要 Python 標準函式庫和隨附檔案。本次用 Python 3.14.7。無須 Docker、模型帳號或網路。不要執行來源不明的程式，先從可信來源核對整包雜湊。
 
 ```powershell

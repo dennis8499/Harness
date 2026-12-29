@@ -1,4 +1,6 @@
-# Harness 與 Verify Code Logic 四階段驗證報告
+# Harness 與 Verify Code Logic 四階段離線驗證報告
+
+> [後續 AI 補驗結果](dual-verification-ai.md)已納入 24 場盲測與 Harness 同版實機證據。[2.3.11 修正與重驗](verify-code-logic-2.3.11.md)另行列出新版結果。下文保留原離線批次的判定。
 
 2026-12-29 · Harness 8.0.1 候選版 · verify-code-logic 2.3.10 · 第 2 版評分規則
 
@@ -66,7 +68,9 @@
 
 [乾淨副本與嚴格模式的實測紀錄](dual-verification-checks.json) · [離線包產生程式](../tests/dual_verification/package.py)
 
-在專案或解壓後的根目錄執行，原始收據完整時應得到 `integrity=VERIFIED` 和 `integrated=UNVERIFIED`。若要求所有條件通過，附加 `--require-all`，本次應退出 `2`。
+目前 2.3.11 的工作區請執行 `python -I -B -X utf8 tests/dual_verification/replay_2310.py offline`，以原版程式核對封存資料。
+
+在 2.3.10 工作區或解壓後的查驗包根目錄執行以下命令。原始收據完整時應得到 `integrity=VERIFIED` 和 `integrated=UNVERIFIED`。若要求所有條件通過，附加 `--require-all`，本次應退出 `2`。
 
 ```powershell
 python -I -B -X utf8 benchmarks/dual_verification/bench.py verify --anchor 59258f4de6383ade8a9bf62ddda00f6d38f3bc85a603d206e194f225794115cf

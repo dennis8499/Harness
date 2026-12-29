@@ -137,7 +137,8 @@ exports.run=async()=>{
     assert.equal(audit.presentation,'詳細');
     await assert.rejects(run('workflow.py','audit',strict.id,'--explain'),error=>{
       assert.equal(error.code,2);
-      assert.deepEqual(JSON.parse(error.stdout),audit);
+      state.cliAudit={exit:error.code,result:JSON.parse(error.stdout)};
+      assert.deepEqual(state.cliAudit.result,audit);
       return true;
     });
     const written=await vs.commands.executeCommand('harness.evidence',strict);
@@ -151,6 +152,10 @@ exports.run=async()=>{
     const rows=overview.split('\n').filter(line=>/^\|\d{2} /.test(line));
     assert.deepEqual(rows.map(line=>line.split('|').slice(1,3)),
       audit.phases.map(p=>[p.phase+' '+p.name,p.state]));
+    // Keep the three observations so the comparison can be repeated outside the extension host.
+    state.extensionAudit=audit;
+    state.writtenAudit=written;
+    state.acceptance=overview;
     state.audit={phase:audit.next_phase,verdict:audit.verdict,cli:true,report:true,phases:audit.phases.length};
     state.ok=true;
   } catch(error) { state.error=error.stack; throw error; }

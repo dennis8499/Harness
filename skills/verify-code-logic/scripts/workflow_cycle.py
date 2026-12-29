@@ -266,13 +266,22 @@ def plan_cycle(record, folder, c, spec, revision):
     )
     # Keep routing guidance out of persisted queue keys and the approval scope.
     if state == "WAITING_APPROVAL":
+        # Display labels can be ambiguous. Replay takes the actual function ID
+        # from this run, never a label or an old ID from a carried-over group.
+        targets = {w.get("target_key") for w in next_item["group"]["witnesses"]}
         next_item = dict(
-            next_item,
             guidance=(
+                "先在給使用者的診斷中寫出 target 的檔名與完整函式名、觸發輸入、預期、兩次實測和影響。"
+                "列出重現步驟和 replay 中的重放指令，註明沿用原參數及補驗清單。缺少本版對應時標明限制。"
                 "一般驗證請接續 06，現在透過提問工具（例如 ask）送出本批差異、擬修改的程式與測試檔名，"
                 "請使用者選擇核准、調整規則或暫緩。取得答覆後核對批次與版本。"
                 "明確要求只診斷或不修改時，保留待辦，勿請求核准。未取得核准不得修改。"
             ),
+            replay=[
+                dict(target=label(funcs[fid]), command=["replay", "--full", "--check", fid])
+                for fid, key in keys.items() if key in targets
+            ],
+            **next_item,
         )
     record.update(queue=queue, groups=groups)
     rechecks = [
@@ -606,9 +615,12 @@ def command(args, root, index, work):
             except ValueError:
                 pass
         record["version"] = version
+        progress_notice = None
         if not reuse:
             try:
-                full_command(call, root, work, index)
+                call.launch_command = "cycle"
+                execution, _ = full_command(call, root, work, index)
+                progress_notice = execution.get("progress_notice")
             except (*ERRORS, RuntimeError, sqlite3.Error) as error:
                 return emit(
                     "BLOCKED",
@@ -634,4 +646,6 @@ def command(args, root, index, work):
         record["run"] = c["run"]
         folder = local(target, c["snapshot"]) if c.get("snapshot") else target
         result = plan_cycle(record, folder, c, spec, version)
+        if progress_notice:
+            result["progress_notice"] = progress_notice
         return report(work, record, db, result)

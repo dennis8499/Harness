@@ -131,10 +131,19 @@ def constraints_fee():
         self.assertIn("一般驗證", guidance)
         self.assertIn("只診斷", guidance)
         self.assertIn("勿請求核准", guidance)
+        self.assertIn("重現", guidance)
+        self.assertIn("兩次", guidance)
+        [case] = run["next"]["replay"]
+        self.assertEqual(case["target"], "price.py::fee")
+        self.assertEqual(case["command"][:3], ["replay", "--full", "--check"])
+        replay = self.cli(*case["command"], "--evidence", str(self.manifest))
+        self.assertEqual(replay["state"], "REPRODUCED", replay)
+        self.assertEqual(replay["supplements"], 1)
         self.assertIn(guidance, (self.work / "CYCLE.md").read_text("utf8"))
         approved = self.reply(run)["next"]
         self.assertEqual(approved["action"], "FIX_APPROVED")
         self.assertNotIn("guidance", approved)
+        self.assertNotIn("replay", approved)
         self.assertEqual(before, inspect_tree(self.root))
         self.setup_price()
         targeted = self.cycle("--targeted")
@@ -156,6 +165,17 @@ def constraints_fee():
         self.assertEqual(partial["next"]["action"], "REPLAY_ORIGINAL")
         self.assertIn("delta", self.cli("coverage", "--evidence", str(self.manifest), "--delta"))
         self.assertIn("reason", self.cli("coverage"))
+
+    def test_cycle_pause_notice_keeps_the_launch_command(self):
+        self.setup_price()
+        paused = self.cycle("--max-batches", "1")
+        self.assertEqual(paused["state"], "PAUSED")
+        self.assertIn("cycle --resume", paused["progress_notice"])
+        self.assertNotIn("full --resume", paused["progress_notice"])
+        resumed = self.cycle("--resume")
+        self.assertEqual(resumed["run"], paused["run"])
+        self.assertIn("續跑", resumed["progress_notice"])
+        self.assertNotIn("progress_notice", self.cycle("--resume"))
 
     def test_docker_three_engines(self):
         self.setup_price()

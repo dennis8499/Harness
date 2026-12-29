@@ -118,6 +118,7 @@ PREVIOUS_SUMS = "8f6ee07eeadf7d3d2948ffd324ca0559c91b51773dca6110bad8764da8ab8e8
 # Older snapshots must match their entire original source manifest.
 # Each interface is regraded by the local versioned registry.
 PRIOR_SOURCES = {
+    "2.3.10": "0b3abdca1970b898d8a90d6963afc3983422e03c1f9d64c15428dbfa3f69febf",
     "2.3.9": "c5e3e75ca6a8285230146262b82d360952b868ea346ce6fa1d081a53de2609ef",
     "2.3.5": "96585eb61fec3297d67acdaf27520f33ea421809770936d1ff04623e82a1a2cc",
     "2.3.8": "d24ebf3fa67778f9b265c91db0cdf1fb8e44b3aa248bcc85ce7c14e821b08f96",

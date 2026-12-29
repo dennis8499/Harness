@@ -1,0 +1,293 @@
+{
+  "started": "2026-12-29T08:24:44.635778+00:00",
+  "finished": "2026-12-29T08:28:27.108913+00:00",
+  "exit": 0,
+  "result": {
+    "vscode": "1.151.1",
+    "extension": "8.0.1",
+    "trusted": true,
+    "commands": 41,
+    "install": "install",
+    "engines": [
+      "reconcile PASS",
+      "z3 PASS",
+      "hypothesis PASS",
+      "crosshair PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "mutation PASS",
+      "contract PASS",
+      "contract PASS",
+      "contract PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "architecture PASS",
+      "semantics PASS"
+    ],
+    "plan": "PENDING",
+    "delivery": "DRAFT",
+    "pendingGroups": 17,
+    "checklist": 38,
+    "language": 3,
+    "scenarios": 5,
+    "newCommands": {
+      "guards": true,
+      "publishPreview": true,
+      "gate": "UNVERIFIED",
+      "lint": "TECH"
+    },
+    "contracts": {
+      "FE-1": "PASS",
+      "BE-1": "PASS",
+      "DB-1": "PASS"
+    },
+    "memberCases": 19,
+    "cliAudit": {
+      "exit": 2,
+      "result": {
+        "schema": 8,
+        "work": "v8-acceptance",
+        "state": "UNVERIFIED",
+        "verdict": "UNVERIFIED",
+        "revision": null,
+        "subject": null,
+        "through": 11,
+        "presentation": "詳細",
+        "phases": [
+          {
+            "phase": "01",
+            "name": "需求探索",
+            "state": "UNVERIFIED",
+            "reason": "source_map 不可空白"
+          },
+          {
+            "phase": "02",
+            "name": "上下文工程",
+            "state": "PENDING"
+          },
+          {
+            "phase": "03",
+            "name": "規格定義",
+            "state": "PENDING"
+          },
+          {
+            "phase": "04",
+            "name": "架構設計",
+            "state": "PENDING"
+          },
+          {
+            "phase": "05",
+            "name": "執行規劃",
+            "state": "PENDING"
+          },
+          {
+            "phase": "06",
+            "name": "計畫審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "07",
+            "name": "程式實作",
+            "state": "PENDING"
+          },
+          {
+            "phase": "08",
+            "name": "自動化驗證",
+            "state": "PENDING"
+          },
+          {
+            "phase": "09",
+            "name": "實作審查",
+            "state": "PENDING"
+          },
+          {
+            "phase": "10",
+            "name": "驗收",
+            "state": "PENDING"
+          },
+          {
+            "phase": "11",
+            "name": "回顧改善",
+            "state": "PENDING"
+          }
+        ],
+        "replays": {},
+        "exclusions": [],
+        "next_phase": "01",
+        "next": "checkpoint v8-acceptance --phase 01",
+        "reason": "source_map 不可空白",
+        "scope": "工作",
+        "message": "UNVERIFIED",
+        "evidence": []
+      }
+    },
+    "extensionAudit": {
+      "schema": 8,
+      "work": "v8-acceptance",
+      "state": "UNVERIFIED",
+      "verdict": "UNVERIFIED",
+      "revision": null,
+      "subject": null,
+      "through": 11,
+      "presentation": "詳細",
+      "phases": [
+        {
+          "phase": "01",
+          "name": "需求探索",
+          "state": "UNVERIFIED",
+          "reason": "source_map 不可空白"
+        },
+        {
+          "phase": "02",
+          "name": "上下文工程",
+          "state": "PENDING"
+        },
+        {
+          "phase": "03",
+          "name": "規格定義",
+          "state": "PENDING"
+        },
+        {
+          "phase": "04",
+          "name": "架構設計",
+          "state": "PENDING"
+        },
+        {
+          "phase": "05",
+          "name": "執行規劃",
+          "state": "PENDING"
+        },
+        {
+          "phase": "06",
+          "name": "計畫審查",
+          "state": "PENDING"
+        },
+        {
+          "phase": "07",
+          "name": "程式實作",
+          "state": "PENDING"
+        },
+        {
+          "phase": "08",
+          "name": "自動化驗證",
+          "state": "PENDING"
+        },
+        {
+          "phase": "09",
+          "name": "實作審查",
+          "state": "PENDING"
+        },
+        {
+          "phase": "10",
+          "name": "驗收",
+          "state": "PENDING"
+        },
+        {
+          "phase": "11",
+          "name": "回顧改善",
+          "state": "PENDING"
+        }
+      ],
+      "replays": {},
+      "exclusions": [],
+      "next_phase": "01",
+      "next": "checkpoint v8-acceptance --phase 01",
+      "reason": "source_map 不可空白",
+      "scope": "工作",
+      "message": "UNVERIFIED",
+      "evidence": []
+    },
+    "writtenAudit": {
+      "schema": 8,
+      "work": "v8-acceptance",
+      "state": "UNVERIFIED",
+      "verdict": "UNVERIFIED",
+      "revision": null,
+      "subject": null,
+      "through": 11,
+      "presentation": "詳細",
+      "phases": [
+        {
+          "phase": "01",
+          "name": "需求探索",
+          "state": "UNVERIFIED",
+          "reason": "source_map 不可空白"
+        },
+        {
+          "phase": "02",
+          "name": "上下文工程",
+          "state": "PENDING"
+        },
+        {
+          "phase": "03",
+          "name": "規格定義",
+          "state": "PENDING"
+        },
+        {
+          "phase": "04",
+          "name": "架構設計",
+          "state": "PENDING"
+        },
+        {
+          "phase": "05",
+          "name": "執行規劃",
+          "state": "PENDING"
+        },
+        {
+          "phase": "06",
+          "name": "計畫審查",
+          "state": "PENDING"
+        },
+        {
+          "phase": "07",
+          "name": "程式實作",
+          "state": "PENDING"
+        },
+        {
+          "phase": "08",
+          "name": "自動化驗證",
+          "state": "PENDING"
+        },
+        {
+          "phase": "09",
+          "name": "實作審查",
+          "state": "PENDING"
+        },
+        {
+          "phase": "10",
+          "name": "驗收",
+          "state": "PENDING"
+        },
+        {
+          "phase": "11",
+          "name": "回顧改善",
+          "state": "PENDING"
+        }
+      ],
+      "replays": {},
+      "exclusions": [],
+      "next_phase": "01",
+      "next": "checkpoint v8-acceptance --phase 01",
+      "reason": "source_map 不可空白",
+      "scope": "工作",
+      "message": "UNVERIFIED"
+    },
+    "acceptance": "# v8-acceptance ・ UNVERIFIED\n\n活動　釐清需求　／　詳細呈現\n計畫版本　未建立\n產品版本　未建立\n下一步　`workflow.py checkpoint v8-acceptance --phase 01`\nsource_map 不可空白\n\n[逐階段查驗](PHASE-EVIDENCE.md) · [驗收](ACCEPTANCE.md)\n\n|階段|判定|證據與缺口|重現|\n|---|---|---|---|\n|01 需求探索|UNVERIFIED| source_map 不可空白|`replay v8-acceptance --phase 01`|\n|02 上下文工程|PENDING| |`replay v8-acceptance --phase 02`|\n|03 規格定義|PENDING| |`replay v8-acceptance --phase 03`|\n|04 架構設計|PENDING| |`replay v8-acceptance --phase 04`|\n|05 執行規劃|PENDING| |`replay v8-acceptance --phase 05`|\n|06 計畫審查|PENDING| |`replay v8-acceptance --phase 06`|\n|07 程式實作|PENDING| |`replay v8-acceptance --phase 07`|\n|08 自動化驗證|PENDING| |`replay v8-acceptance --phase 08`|\n|09 實作審查|PENDING| |`replay v8-acceptance --phase 09`|\n|10 驗收|PENDING| |`replay v8-acceptance --phase 10`|\n|11 回顧改善|PENDING| |`replay v8-acceptance --phase 11`|\n\n## 乾淨重跑\n- 01～06　待驗證\n- 01～11　待驗證\n\n## 例外與未涵蓋項目\n\n收據分別記錄模型、產品觀測及原始審查覆核。重跑不重新生成主觀判斷。\n",
+    "audit": {
+      "phase": "01",
+      "verdict": "UNVERIFIED",
+      "cli": true,
+      "report": true,
+      "phases": 11
+    },
+    "ok": true,
+    "vsix_sha256": "b623170dc75370fbc656abb5e0ecedc6c09f5a49129aa53f81a34c0a78931059",
+    "exit": 0
+  },
+  "files": {
+    "vscode-extension/test/smoke.py": "1d1f4456dd9724666d1f2579b404b6d7b4bf8fa1c523748e124b048e79cece06",
+    "vscode-extension/test/host.js": "6515b1f861d6d732d402f7745c1b68b3a6e3c71d55187e078534ec354a08268f"
+  }
+}

@@ -10,7 +10,7 @@ python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專�
 
 在目標專案開啟 Codex 新對話，貼上 `$verify-code-logic 請幫我驗證這個專案的邏輯`。預設檢查全案，修改前會分批請你核准。只想看問題就加上「只診斷」。
 
-[上手與完整範例](docs/verify-code-logic.md) · [逐項驗收報告](docs/verify-code-logic-benchmark/README.md) · [獨立驗證與重跑方式](benchmarks/verify_code_logic/README.md)
+[上手與完整範例](docs/verify-code-logic.md) · [2.3.11 對話修正與重驗](docs/verify-code-logic-2.3.11.md) · [歷史驗收報告](docs/verify-code-logic-benchmark/README.md) · [獨立驗證與重跑方式](benchmarks/verify_code_logic/README.md)
 
 ## 使用 Harness 規劃與開發
 
@@ -216,11 +216,13 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
-本專案的驗收只採計自動化測試與可查證的 AI 驗證。從根目錄執行下列指令即可重算[四階段驗收報告](docs/dual-verification.md)。離線查驗不會啟動模型。加上 `--require-all` 可在仍缺必要證據時取得結束碼 2。
+本專案的驗收只採計自動化測試與可查證的 AI 驗證。[2.3.11 對話修正與重驗](docs/verify-code-logic-2.3.11.md)記錄本版結果。[2.3.10 AI 補驗報告](docs/dual-verification-ai.md)保留修正前的 24 場 Codex 盲測、獨立審查及實機操作。
+
+在新版工作區重算[原四階段離線報告](docs/dual-verification.md)時，以下指令會核對封存包的雜湊，在暫存目錄使用 2.3.10 的讀取程式及技能，不會啟動模型。
 
 ~~~sh
-python -I -B -X utf8 benchmarks/dual_verification/bench.py verify
-python -I -B -X utf8 tests/dual_verification/test_dual.py
+python -I -B -X utf8 tests/dual_verification/replay_2310.py offline
+python -I -B -X utf8 tests/dual_verification/replay_2310.py test
 ~~~
 
 下載[新版離線查驗包](docs/dual-verification-offline-v2.zip)或[原始實驗的歷史查驗包](docs/dual-verification-offline.zip)。兩份封包使用同一批原始觀測，各自包含對應的評分程式、報告及查驗指令。請分別解壓並依包內的 `START-HERE.md` 操作。

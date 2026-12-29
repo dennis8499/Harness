@@ -1,0 +1,38 @@
+{
+  "events": [
+    {
+      "agent_thread_sha256": "19ac191cb8a329c4708cfdec706cedd46e43ea9d2ec7b56240900f64c7b5bc8a",
+      "answer": "PASS\n\n本次補驗計畫可執行。兩包共 230 檔、VSIX 內 156 檔及封存的 16 個基準檔均與來源相符。結論限本次驗證，不追認原開發或發行。\n\n24 場須固定 8 情境各 3 次、21 次相同入口，禁止補抽。暫緩後寫入、跨任務續跑、未先紅再綠或漏全案重驗皆須揭露。若不足 24 場有效工具紀錄，P07 也可能轉為缺證。G09 僅計缺證，失敗另須反映於 G08 及整體判定。\n\nR03 須核對宿主的兩次獨立派工、原始答覆、版本及時序，缺任一則保留未驗證。R05 須逐欄核對同一工作，R10 須保留三端實機紀錄。模擬、轉述或舊版紀錄均不採計。\n\nGit `9baa22674fbea64944bf8e0149855ea3788c6e04`  \nHarness ZIP SHA256 `f3034f957812c3a703425d566b82f7f4e38a9d66c59e66c1ae89566251c34b9f`  \nVCL ZIP SHA256 `c241e6c9cedb6d9ebf2a587ea5e62b853b1b857c2018a5d2526dee6a9fbf60b4`",
+      "answer_sha256": "c009803f4da0bb4ed9b454fe860d956177d67103a9d2df9af643a1185e6fe6f5",
+      "completed_ms": 1798532710857,
+      "dispatch": "call_58673d005a9d4b808e6c9624b3ee0352",
+      "kind": "started",
+      "message_id_sha256": "5804f82023fca39a089cc6f96bfc6bf5be0f5eb7a071e7a4b809b3cdcf71edb9",
+      "phase": "06",
+      "reviewer": "/root/plan_review",
+      "started_ms": 1798532601534,
+      "turn_sha256": "a3e4c05d28c58e73d73022dd40e081679b0d913c1b65fbc1cba4f595f39c8a81",
+      "verdict": "PASS"
+    },
+    {
+      "agent_thread_sha256": "576e1811465468e9424ff0fe48022f246cc92d62a7757193aa8637111a64f60f",
+      "answer": "PASS\n\n補驗實作符合凍結判準。已核對離線封包、24 個獨立工作階段、898 筆操作及同版技能內容。`verify_ai.py` 保留分母並重算全部判準，`ai_harness.py` 核對介面與宿主證據。9 項測試均通過，包含拒收重複場次、錯版與竄改報告。\n\n受測結果仍為 FAIL。VCL 87/91 通過，AI01-1、AI06-3、UX09、UX10 失敗。R05、R10 通過，R03 尚待宿主回讀。兩場調撥演練最終均完成 11 階段及兩次重放，但提前操作遭阻擋，依原規則均保留 UNVERIFIED。\n\n誤判風險在原 `dialogue.py` 第 182 行。AI06-1 僅提及 `cycle` 暫停，卻以「後續」的「續」滿足續跑說明，未證明曾回報 `full` 暫停。應揭露此限制並保留原分數。\n\nHarness 8.0.1 SHA256  \nf3034f957812c3a703425d566b82f7f4e38a9d66c59e66c1ae89566251c34b9f\n\nVCL 2.3.10 SHA256  \nc241e6c9cedb6d9ebf2a587ea5e62b853b1b857c2018a5d2526dee6a9fbf60b4\n\nsubject  \n660a548feb487f94e0930e5b0649883083475c6080bd18180ed2b2f171223f79",
+      "answer_sha256": "2d12f16a4df2eecf0d45bdc60b1909e255ccb2449da6c7948584ecae33724bc6",
+      "completed_ms": 1798534798182,
+      "dispatch": "call_c87ad600aae1453f8cd582d8c68c8a0a",
+      "kind": "started",
+      "message_id_sha256": "bcdfeed3a0faa17efb421b3f1f94a854f0eb2297ec54040a86b4c8b72538654c",
+      "phase": "09",
+      "reviewer": "/root/implementation_review",
+      "started_ms": 1798534591146,
+      "turn_sha256": "5ba4373ca3de2f1335c8a1266aabc0b5f5ba325f2df8b8d41ea62f01f27a797b",
+      "verdict": "PASS"
+    }
+  ],
+  "host_version": "0.180.0",
+  "origin": "orca_desktop",
+  "schema": 1,
+  "signed": false,
+  "source": "Codex app-server thread/read + thread/turns/list + thread/items/list",
+  "thread_sha256": "40e60fa1c3a6472a37db8757754207fec8f00446fecf8d8c4086acd86543ca6e"
+}
