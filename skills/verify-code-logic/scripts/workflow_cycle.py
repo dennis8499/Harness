@@ -264,6 +264,16 @@ def plan_cycle(record, folder, c, spec, revision):
         if next_item["priority"] == 0
         else "RUNNING"
     )
+    # Keep routing guidance out of persisted queue keys and the approval scope.
+    if state == "WAITING_APPROVAL":
+        next_item = dict(
+            next_item,
+            guidance=(
+                "一般驗證請接續 06，現在透過提問工具（例如 ask）送出本批差異、擬修改的程式與測試檔名，"
+                "請使用者選擇核准、調整規則或暫緩。取得答覆後核對批次與版本。"
+                "明確要求只診斷或不修改時，保留待辦，勿請求核准。未取得核准不得修改。"
+            ),
+        )
     record.update(queue=queue, groups=groups)
     rechecks = [
         d["targeted"] for d in record["decisions"] if d.get("targeted", {}).get("revision") == revision
@@ -526,6 +536,7 @@ def command(args, root, index, work):
                 runtime(env, args.executor),
                 stamp,
                 opts,
+                args.flow_state_limit,
                 args.timeout,
                 input_digest,
                 read(decisions) if decisions.exists() else {},
@@ -615,6 +626,7 @@ def command(args, root, index, work):
             and all(c["options"][key] == opts[key] for key in (
                 "loop_bound", "recursion_bound", "executor", "examples", "case_timeout"
             ))
+            and c["options"]["flow_state_limit"] == args.flow_state_limit
             and c["options"]["timeout"] == args.timeout
             and (not reuse or c["run"] == previous["run"]),
             "輸入或全案報告已更新，請重新執行 cycle",

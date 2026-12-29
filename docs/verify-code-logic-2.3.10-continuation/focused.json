@@ -1,0 +1,404 @@
+{
+  "original": {
+    "revision": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+    "counts": {
+      "MATCH": 2,
+      "GAP": 1
+    },
+    "checks": [
+      {
+        "name": "receive",
+        "states": [
+          "MATCH"
+        ],
+        "samples": 104,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      },
+      {
+        "name": "transfer",
+        "states": [
+          "GAP"
+        ],
+        "samples": 103,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      },
+      {
+        "name": "case",
+        "states": [
+          "MATCH"
+        ],
+        "samples": 16,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      }
+    ],
+    "sha256": "23b18172a454aa4b6f1f2ed3e08823f353a569d456fa3db5b77f1a8bd2800099"
+  },
+  "with_regression": {
+    "revision": "db25ca92366e867bb04f82785028f0ff88a36f0cd67e26199475ef224ea62158",
+    "counts": {
+      "MATCH": 3
+    },
+    "checks": [
+      {
+        "name": "receive",
+        "states": [
+          "MATCH"
+        ],
+        "samples": 104,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      },
+      {
+        "name": "transfer",
+        "states": [
+          "MATCH"
+        ],
+        "samples": 103,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      },
+      {
+        "name": "case",
+        "states": [
+          "MATCH"
+        ],
+        "samples": 16,
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        }
+      }
+    ],
+    "sha256": "4ea93f6f23e3b380fabd94a6dd0e132ba506f9d22deda7b8ca34457031a09e3b"
+  },
+  "replay": {
+    "receive": {
+      "status": "REPRODUCED",
+      "count": 4,
+      "differences": 0,
+      "states": [
+        "MATCH"
+      ]
+    },
+    "transfer": {
+      "status": "REPRODUCED",
+      "count": 4,
+      "differences": 0,
+      "states": [
+        "MATCH"
+      ]
+    },
+    "case": {
+      "status": "REPRODUCED",
+      "count": 16,
+      "differences": 0,
+      "states": [
+        "MATCH"
+      ]
+    }
+  },
+  "mutations": [
+    {
+      "case": "baseline",
+      "exit": 0,
+      "failures": 0
+    },
+    {
+      "case": "boundary",
+      "exit": 1,
+      "failures": 73
+    },
+    {
+      "case": "wrong_destination",
+      "exit": 1,
+      "failures": 325
+    },
+    {
+      "case": "partial",
+      "exit": 1,
+      "failures": 397
+    },
+    {
+      "case": "lost",
+      "exit": 1,
+      "failures": 325
+    }
+  ],
+  "exercise": {
+    "run": "20261229T044938762552Z",
+    "state": "UNVERIFIED",
+    "gates": {
+      "execution": {
+        "label": "執行完整性",
+        "total": 1,
+        "met": 1,
+        "passed": true,
+        "blocked": 0
+      },
+      "structure": {
+        "label": "結構完整性",
+        "total": 1,
+        "met": 0,
+        "passed": false,
+        "blocked": 1
+      },
+      "business": {
+        "label": "商業邏輯",
+        "total": 1,
+        "met": 0,
+        "passed": false,
+        "blocked": 1
+      },
+      "tests": {
+        "label": "測試防護",
+        "total": 1,
+        "met": 1,
+        "passed": true,
+        "blocked": 0
+      }
+    },
+    "metrics": {
+      "functions": {
+        "hit": 1,
+        "total": 1
+      },
+      "branches": {
+        "hit": 4,
+        "total": 4
+      },
+      "paths": {
+        "hit": 2,
+        "total": 4
+      },
+      "flows": {
+        "hit": 0,
+        "total": 0
+      },
+      "rules": {
+        "hit": 2,
+        "total": 2
+      },
+      "basis": {
+        "hit": 2,
+        "total": 4
+      },
+      "mutation": {
+        "hit": 0,
+        "total": 0
+      }
+    },
+    "replay": 268,
+    "trace": {
+      "assertions": [
+        [
+          "test_stock.Receiving.test_distinct",
+          "test_stock.py",
+          27
+        ],
+        [
+          "test_stock.Receiving.test_duplicate",
+          "test_stock.py",
+          24
+        ]
+      ],
+      "baseline": "PASS",
+      "reason": "條件與回傳式沒有支援的可替換運算子",
+      "state": "NO_OPERATOR"
+    },
+    "unresolved": [
+      "部分觀測沒有適用規則"
+    ]
+  },
+  "nested": {
+    "state": "CONFIRMED",
+    "run": "20261229T041618597886Z",
+    "targets": [
+      {
+        "id": "1664c7ab0af2b4c4",
+        "name": "credit",
+        "path": "Credit.java",
+        "states": [
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 4,
+        "proofs": 0,
+        "gaps": []
+      },
+      {
+        "id": "b189d010f4eaed74",
+        "name": "Charge",
+        "path": "Dispatch.cs",
+        "states": [
+          "UNVERIFIED",
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 7,
+        "proofs": 0,
+        "gaps": [
+          "部分觀測沒有適用規則"
+        ]
+      },
+      {
+        "id": "11f00a4d30f25eb6",
+        "name": "Rate",
+        "path": "Dispatch.cs",
+        "states": [
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 7,
+        "proofs": 2,
+        "gaps": []
+      },
+      {
+        "id": "82af5ac1ee9c097b",
+        "name": "allow",
+        "path": "form.ts",
+        "states": [
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 15,
+        "proofs": 0,
+        "gaps": []
+      },
+      {
+        "id": "48b06098d6a4807c",
+        "name": "next",
+        "path": "state.js",
+        "states": [
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 4,
+        "proofs": 0,
+        "gaps": []
+      },
+      {
+        "id": "1ad033e940421e8b",
+        "name": "checkout",
+        "path": "order.py",
+        "states": [
+          "CONFIRMED",
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 22,
+        "proofs": 0,
+        "gaps": []
+      },
+      {
+        "id": "dc0b938c14e7047d",
+        "name": "discount",
+        "path": "order.py",
+        "states": [
+          "CONFIRMED",
+          "UNVERIFIED",
+          "GAP"
+        ],
+        "replay": "REPRODUCED",
+        "samples": 22,
+        "proofs": 3,
+        "gaps": [
+          "間接差異需用獨立入口重現"
+        ]
+      }
+    ],
+    "counterexamples": [
+      {
+        "name": "checkout",
+        "source": "order.py",
+        "args": [
+          100,
+          true
+        ],
+        "actual": 91,
+        "repeat": 91,
+        "checks": [
+          {
+            "expected": 90,
+            "match": false,
+            "rule": 0
+          }
+        ],
+        "confirmed": true
+      },
+      {
+        "name": "discount",
+        "source": "order.py",
+        "args": [
+          100,
+          true
+        ],
+        "actual": 91,
+        "repeat": 91,
+        "checks": [
+          {
+            "expected": 90,
+            "match": false,
+            "rule": 0
+          }
+        ],
+        "confirmed": true
+      }
+    ]
+  },
+  "demo": {
+    "receive": {
+      "status": "REPRODUCED",
+      "count": 201,
+      "differences": 200,
+      "states": [
+        "CONFIRMED",
+        "GAP"
+      ]
+    },
+    "update": {
+      "status": "REPRODUCED",
+      "count": 3,
+      "differences": 0,
+      "states": [
+        "MATCH"
+      ]
+    },
+    "profile": {
+      "status": "REPRODUCED",
+      "count": 12,
+      "differences": 10,
+      "states": [
+        "GAP",
+        "QUESTION"
+      ]
+    },
+    "transfer": {
+      "status": "REPRODUCED",
+      "count": 81,
+      "differences": 80,
+      "states": [
+        "CONFIRMED",
+        "GAP"
+      ]
+    }
+  }
+}

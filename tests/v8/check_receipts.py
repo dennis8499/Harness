@@ -1,6 +1,7 @@
 """Read-only consistency check for the saved v8 qualification. Does not grant production approval."""
 from __future__ import annotations
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -26,19 +27,29 @@ def check(value,label):
         raise ValueError(label)
 
 
-def verify(folder):
+def verify(folder, *, historical=False):
     def read(name):
         return json.loads((folder/name).read_bytes())
     inputs=read("inputs.json")
     result=read("run.json")
-    bundle=ROOT/"dist/harness-skill-8.0.0.zip"
+    # Historical evidence belongs to the archived candidate. A new run
+    # must match the working tree, even when submitted with a stale ZIP.
+    version="8.0.0" if historical else json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
+    bundle=ROOT/f"dist/harness-skill-{version}.zip"
     check(inputs["input"]=="zip" and inputs["zip"]==result["zip"]==sha(bundle.read_bytes()),"different package")
     check(inputs["requirements"]==sha(Path(__file__).with_name("requirements.json").read_bytes()),"different plan")
-    with ZipFile(bundle) as z:
+    if historical:
+        check(inputs["zip"]=="6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+              "historical package changed")
+    archived_extension = ZipFile(ROOT/"dist/harness-workflow-8.0.0.vsix") if historical else nullcontext()
+    with ZipFile(bundle) as z, archived_extension as extension:
         files=inputs["sources"]
-        check(len(z.namelist())==len(files),"Skill count")
+        check(len(z.namelist())==len(files) and set(z.namelist())=={"skills/harness/"+n for n in files},
+              "Skill count")
         for name,checksum in files.items():
-            check(checksum==sha(z.read("skills/harness/"+name))==sha((ROOT/"skills/harness"/name).read_bytes()),name)
+            path="skills/harness/"+name
+            source = extension.read("extension/"+path) if historical else (ROOT/path).read_bytes()
+            check(checksum==sha(z.read(path))==sha(source),name)
     check(result["sources_unchanged"] and result["suites"],"sources changed")
     total=skipped=0
     for shard in result["suites"]:
@@ -134,7 +145,7 @@ def interfaces(directory):
     blocked=[r["args"][0] for r in ux["calls"] if r["ux"]==10 and r["exit"]==2]
     check(blocked==["authorize","begin","accept","retro",*(["gate"]*4)],"bypassed missing evidence")
     ci=read("ci-local.json")
-    check(ci["zip"]==package and ci["template"]==sha((ROOT/"docs/ci-gate-v8.0.yml").read_bytes()) and
+    check(ci["zip"]==package and ci["template"]==sha((ROOT/"docs/ci-gate-v8.0.0.yml").read_bytes()) and
           ci["verdict"]=="PASS" and [r["exit"] for r in ci["cases"]]==[0]*7+[1]*3,"workflow template")
     a,b=read("vscode.json"),read("vscode-restricted.json")
     check(a["vsix_sha256"]==b["vsix_sha256"]==vsix and a["ok"] and b["ok"] and
@@ -157,12 +168,16 @@ def interfaces(directory):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--automated",type=Path,help="check a fresh tests/v8/run.py --out directory")
+    parser.add_argument("--historical",action="store_true",help="verify a copy of the archived 8.0.0 receipts")
     args=parser.parse_args()
     try:
+        historical=args.historical or not args.automated or args.automated.resolve()==(SAVED/"automated").resolve()
+        if historical:
+            print("Historical Harness 8.0.0 receipts and archived payloads",flush=True)
         if not args.automated:
             inventory(SAVED)
             interfaces(SAVED)
-        verify(args.automated or SAVED/"automated")
+        verify(args.automated or SAVED/"automated",historical=historical)
     except (OSError,ValueError,TypeError,KeyError,IndexError) as error:
         print("UNVERIFIED",error,file=sys.stderr)
         raise SystemExit(2)

@@ -1,0 +1,728 @@
+{
+  "before": {
+    "cycle": {
+      "seconds": 700,
+      "exit": "TIMEOUT"
+    },
+    "coverage": {
+      "seconds": 185,
+      "exit": "TIMEOUT"
+    },
+    "script-full": {
+      "seconds": 690,
+      "exit": "TIMEOUT"
+    },
+    "script-coverage": {
+      "seconds": 150,
+      "exit": "TIMEOUT"
+    },
+    "linux-scan": {
+      "exit": 124,
+      "duration": 600.803787
+    }
+  },
+  "version": "2.3.10",
+  "installed_files": 74,
+  "package_sha256": "c241e6c9cedb6d9ebf2a587ea5e62b853b1b857c2018a5d2526dee6a9fbf60b4",
+  "bundle_sha256": "dd68607adad533bcf7a129f192c85b889243d5c376cd281c80136675923a18b4",
+  "run": "20261229T030822497128Z",
+  "project": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+  "cycle": {
+    "state": "RUNNING",
+    "full_state": "UNVERIFIED",
+    "complete": false,
+    "remaining": 17159,
+    "modeled": 3
+  },
+  "unmodeled": 3566,
+  "next": "INVESTIGATE",
+  "entries": {
+    "original": 2309,
+    "in_replay": 1362,
+    "repeated_return": 484
+  },
+  "blockers": {
+    "blockers.csv": 17158,
+    "sources.csv": 47776,
+    "questions.csv": 3569
+  },
+  "question_groups": 278,
+  "technical_checks": [
+    {
+      "inputs": 225,
+      "merge": 180,
+      "repeat": 45,
+      "projection": [
+        0,
+        0,
+        2
+      ],
+      "trace_calls": {
+        "bmod_utils.py:184": 2,
+        "config_utils.py:959": 2,
+        "config_utils.py:969": 2,
+        "config_utils.py:2512": 1,
+        "config_utils.py:1130": 4
+      },
+      "order": [
+        "single",
+        "z-group/a",
+        "z-group/z"
+      ],
+      "tags": [
+        "alpha",
+        "beta",
+        "a|b"
+      ]
+    },
+    {
+      "inputs": 225,
+      "merge": 180,
+      "repeat": 45,
+      "projection": [
+        0,
+        0,
+        2
+      ],
+      "trace_calls": {
+        "bmod_utils.py:184": 2,
+        "config_utils.py:959": 2,
+        "config_utils.py:969": 2,
+        "config_utils.py:2512": 1,
+        "config_utils.py:1130": 4
+      },
+      "order": [
+        "single",
+        "z-group/a",
+        "z-group/z"
+      ],
+      "tags": [
+        "alpha",
+        "beta",
+        "a|b"
+      ]
+    }
+  ],
+  "demo": {
+    "results": {
+      "receive": {
+        "status": "REPRODUCED",
+        "count": 201,
+        "differences": 200,
+        "states": [
+          "CONFIRMED",
+          "GAP"
+        ]
+      },
+      "update": {
+        "status": "REPRODUCED",
+        "count": 3,
+        "differences": 0,
+        "states": [
+          "MATCH"
+        ]
+      },
+      "profile": {
+        "status": "REPRODUCED",
+        "count": 12,
+        "differences": 10,
+        "states": [
+          "GAP",
+          "QUESTION"
+        ]
+      },
+      "transfer": {
+        "status": "REPRODUCED",
+        "count": 81,
+        "differences": 80,
+        "states": [
+          "CONFIRMED",
+          "GAP"
+        ]
+      }
+    },
+    "sha256": "8dd014fa21c8a465d602661d09f5fa83a6a8e12d6e4a0be93a94fdc6793a5eae"
+  },
+  "benchmark": {
+    "integrity": "VERIFIED",
+    "status": "OFFLINE_PASS",
+    "metrics": {
+      "classification": {
+        "truths": 29,
+        "TP": 15,
+        "FP": 0,
+        "TN": 14,
+        "FN": 0,
+        "unknown": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "FPR": 0.0,
+        "FNR": 0.0
+      },
+      "features": {
+        "PASS": 43
+      },
+      "ux": {
+        "UNVERIFIED": 9,
+        "PASS": 3
+      },
+      "plan": {
+        "PASS": 10,
+        "UNVERIFIED": 2
+      },
+      "trials": {
+        "UNVERIFIED": 24
+      },
+      "repeat": [
+        45,
+        45
+      ],
+      "cold_replay": [
+        45,
+        45
+      ],
+      "evidence": [
+        56,
+        91
+      ],
+      "repairs": [
+        1,
+        4
+      ],
+      "missing": 35,
+      "controls": [
+        45,
+        45
+      ],
+      "challenges": [
+        12,
+        12
+      ]
+    }
+  },
+  "prior_regression": {
+    "rows": [
+      3569,
+      3569
+    ],
+    "same_keys": true,
+    "same_basis": 3569,
+    "same_question": 3569,
+    "same_fingerprint": 0
+  },
+  "audit_control": {
+    "baseline": "deaf0aa3d61bb8ffa2568f2e0e2f040042f4a9461d99da62f0d2e64717235bf4",
+    "same": 2,
+    "rejected": [
+      {
+        "name": "unpublished",
+        "reason": "need the published final result"
+      },
+      {
+        "name": "snapshot",
+        "reason": "need the published final result"
+      },
+      {
+        "name": "revision",
+        "reason": "inventory belongs to another revision"
+      },
+      {
+        "name": "duplicate",
+        "reason": "duplicate function"
+      },
+      {
+        "name": "missing",
+        "reason": "task list differs"
+      },
+      {
+        "name": "count",
+        "reason": "sample count differs"
+      },
+      {
+        "name": "target",
+        "reason": "target differs from database 12923c3ab8b6ef99"
+      },
+      {
+        "name": "status",
+        "reason": "status count differs"
+      },
+      {
+        "name": "options",
+        "reason": "different options"
+      }
+    ],
+    "restored": true
+  },
+  "transport": [
+    {
+      "run": 1,
+      "expected": 1892,
+      "revision": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+      "state": "PASS",
+      "seconds": 35.496
+    },
+    {
+      "run": 2,
+      "expected": 1892,
+      "revision": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+      "state": "PASS",
+      "seconds": 24.382
+    }
+  ],
+  "recovery": {
+    "source": "20261229T030822497128Z",
+    "after_batches": 781,
+    "first_segment_seconds": 636.243,
+    "status": "INTERRUPTED"
+  },
+  "component": {
+    "run": "20261229T011933644877Z",
+    "revision": "213b1af47ea1a52c377690379ecba4cf9ff9e63a94a40180748aeffee15033da",
+    "state": "UNVERIFIED",
+    "options": {
+      "batch_size": 2048,
+      "case_timeout": 0,
+      "examples": 100,
+      "executor": "docker",
+      "loop_bound": 3,
+      "recursion_bound": 3,
+      "slice_seconds": 5,
+      "timeout": 150
+    },
+    "progress": {
+      "pending": 0,
+      "waiting": 0,
+      "observed": 873,
+      "processed": 18678,
+      "functions_total": 549
+    },
+    "batches": 1188,
+    "states": {
+      "UNVERIFIED": 546,
+      "QUESTION": 549,
+      "GAP": 415
+    },
+    "gates": {
+      "business": {
+        "blocked": 549,
+        "label": "商業邏輯",
+        "met": 0,
+        "passed": false,
+        "total": 549
+      },
+      "execution": {
+        "blocked": 413,
+        "label": "執行完整性",
+        "met": 138,
+        "passed": false,
+        "total": 551
+      },
+      "structure": {
+        "blocked": 544,
+        "label": "結構完整性",
+        "met": 5,
+        "passed": false,
+        "total": 549
+      },
+      "tests": {
+        "blocked": 549,
+        "label": "測試防護",
+        "met": 0,
+        "passed": false,
+        "total": 549
+      }
+    },
+    "deferred_flow_counts": 0,
+    "metrics": {
+      "basis": {
+        "hit": 0,
+        "total": 62775312236240841546157091328401724602238036635389566824565264204856490044033925834879688357163519945207680546851
+      },
+      "branches": {
+        "hit": 138,
+        "total": 8113
+      },
+      "flows": {
+        "hit": 12,
+        "total": null
+      },
+      "functions": {
+        "hit": 158,
+        "total": 549
+      },
+      "mutation": {
+        "hit": 0,
+        "total": 0
+      },
+      "paths": {
+        "hit": 66,
+        "total": 62775312236240841546157091328401724602238036635389566824565264204856490044033925834879688357163519945207680546851
+      },
+      "rules": {
+        "hit": 0,
+        "total": 0
+      }
+    },
+    "supplements": [
+      {
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        },
+        "name": "Harness 工作入口/route",
+        "reused": false,
+        "state": "MATCH",
+        "summary": "產品觀測 36 筆，對應 skills/harness/scripts/phase_evidence.py::guide",
+        "target": "8f5fc0cd3fb3679c"
+      },
+      {
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        },
+        "name": "Harness 工作入口/risk",
+        "reused": false,
+        "state": "MATCH",
+        "summary": "產品觀測 8 筆，對應 skills/harness/scripts/phase_evidence.py::presentation",
+        "target": "7a76f8fafe630654"
+      },
+      {
+        "engines": {
+          "crosshair": "PASS",
+          "hypothesis": "PASS",
+          "z3": "PASS"
+        },
+        "name": "Harness 工作入口/revoked",
+        "reused": false,
+        "state": "MATCH",
+        "summary": "產品觀測 2 筆，對應 skills/harness/scripts/phase_evidence.py::inspect",
+        "target": "e1bb144ad1e91463"
+      }
+    ],
+    "sha256": {
+      "REPORT.md": "bfbdff0fd9515a9915022e43ee679562d9c558b133579f4d41d79f2ecb6dc289",
+      "coverage.json": "827d87548c076028982670fc9aeb383f0915f4a7e530848ecc4b7d380fc51a17",
+      "inventory.json": "1cf8121df20d76476dcb1806eef07ce3fafdf374d6d765e1c03efe44f781cef1",
+      "results.json": "ac81771c6ec846db2ea1bd846cf8c3c7a5b298d5d147e04bc42c532d2e927a60",
+      "blockers.json": "62b86274b28471c790196f6327fa590954493563fdc8328c20ac6b8eb610d4c8",
+      "supplements.json": "ac31af35562de2a6035831bb2958e4994918900edb329d5d5e0cec619050bfc3",
+      "counterexamples.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "paths.sqlite3": "6e36b19ba93da0b543133705bce02cd918252072ea6a8e3e6168e9098365c501"
+    },
+    "table_sha256": "73d9b230a54364e9991a955fc97f5e75f574050f0f1d610a467de0792fb6921c"
+  },
+  "script": {
+    "run": "20261229T033923360907Z",
+    "revision": "3581a394b45052cdce7f1819caad05b20f5b137be881275458c137fab96ceb2b",
+    "state": "UNVERIFIED",
+    "options": {
+      "batch_size": 2048,
+      "case_timeout": 0,
+      "examples": 100,
+      "executor": "docker",
+      "flow_state_limit": 4096,
+      "loop_bound": 3,
+      "recursion_bound": 3,
+      "slice_seconds": 5,
+      "timeout": 150
+    },
+    "progress": {
+      "pending": 0,
+      "waiting": 0,
+      "observed": 1069,
+      "processed": 17353,
+      "functions_total": 505
+    },
+    "batches": 1028,
+    "states": {
+      "UNVERIFIED": 502,
+      "QUESTION": 505,
+      "GAP": 478
+    },
+    "gates": {
+      "business": {
+        "blocked": 505,
+        "label": "商業邏輯",
+        "met": 0,
+        "passed": false,
+        "total": 505
+      },
+      "execution": {
+        "blocked": 81,
+        "label": "執行完整性",
+        "met": 424,
+        "passed": false,
+        "total": 505
+      },
+      "structure": {
+        "blocked": 501,
+        "label": "結構完整性",
+        "met": 4,
+        "passed": false,
+        "total": 505
+      },
+      "tests": {
+        "blocked": 505,
+        "label": "測試防護",
+        "met": 0,
+        "passed": false,
+        "total": 505
+      }
+    },
+    "deferred_flow_counts": 0,
+    "metrics": {
+      "basis": {
+        "hit": 0,
+        "total": 62775312236240841546157091328401724602238036635389566824565264204856490044033925834879688357163519945207680544848
+      },
+      "branches": {
+        "hit": 238,
+        "total": 8025
+      },
+      "flows": {
+        "hit": 25,
+        "total": null
+      },
+      "functions": {
+        "hit": 434,
+        "total": 505
+      },
+      "mutation": {
+        "hit": 0,
+        "total": 0
+      },
+      "paths": {
+        "hit": 141,
+        "total": 62775312236240841546157091328401724602238036635389566824565264204856490044033925834879688357163519945207680544848
+      },
+      "rules": {
+        "hit": 0,
+        "total": 0
+      }
+    },
+    "supplements": [],
+    "sha256": {
+      "REPORT.md": "2ec5ca572ad542c4be654f7540426e85280910a2c0ee65aa22894276a330e992",
+      "coverage.json": "8b57d6440f7fbcb9b9b4d92eee928e70db7be3e5a8aa700348bb83141d568070",
+      "inventory.json": "f30c09399ff8364cf2763badfbf3b33488814035181c7fb4033318b6d9090fd9",
+      "results.json": "5325c8a09ce678a4e570f8894d12c0a0ad8ae7d8ca6e8347f1b81f35f7758059",
+      "blockers.json": "77d916dbf546700a60f9c604c80f9f205ace90b81c9853541f0272e5e82f1687",
+      "supplements.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "counterexamples.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "paths.sqlite3": "7694215d49c83ab579ac85ffd61cd1af9a3092ae4b3edc7cf591be1afd2da5c1"
+    },
+    "table_sha256": "3bf65cb1b5d86c25766e5e1a065a075b4b2b419b51633c79cf4861e36e3ccbe6"
+  },
+  "js_timeout_count": 94,
+  "imports": {
+    "raised": 25272,
+    "unverified": 2872,
+    "returned": 12818,
+    "different": 24
+  },
+  "manifest": {
+    "regression.json": "1d2443451be9c6221ec2a2338eb0bf2f93bc6bae7e9800c8b702eaf43559719d",
+    "recheck70.json": "c4420479973cdd89d3c693f8acce43856803d2b09e53f4d46e0fbb142946933d",
+    "targets.csv": "efb691fe602a94d776bae8d16621dde22cc1812424b7ceb85d87f3b940d2a7de",
+    "full.json": "0a05935b290ac885539e9b6875a604004c8d2edabaa1ea7eb17cadad9425c08b",
+    "blockers.zip": "38b635226313cf5ad16ce9a5ae0302bbbd07daaa3d97b7feb014c846f795e9d1",
+    "replays.csv": "64266c9d4fc1a8b89e6e8bbb09eb5bc93c33543b041dcbaed87f1154efdd2b88",
+    "replays.json": "895d509f86a8767bf07e265cb651d2ee4094447c946866afd774d9e38b3da94d"
+  },
+  "runs": {
+    "initial-scan": {
+      "started": "2026-12-29T10:17:56.479646",
+      "seconds": 11.931,
+      "exit": 0,
+      "log_sha256": "8ff1781b1b5399301cf2d0abe81b4f62223ece83a7efca2109b3e48d2fcd1c39"
+    },
+    "v2310-linux-scan": {
+      "started": "2026-12-29T11:37:50.444166",
+      "seconds": 83.069,
+      "exit": 0,
+      "log_sha256": "20e4d1812c1e209a62590904d398f0af65b04b3d21aa0857b0f025821e4c1bf8"
+    },
+    "v2310-scripts": {
+      "started": "2026-12-29T11:39:13.531107",
+      "seconds": 154.453,
+      "exit": 2,
+      "log_sha256": "484dc312e2fffc66cd69532396a6820ef26d972b368b9b0c5600ef61d5cd4d44"
+    },
+    "v2310-script-coverage": {
+      "started": "2026-12-29T11:41:48.016881",
+      "seconds": 10.978,
+      "exit": 2,
+      "log_sha256": "b16d746293b551e334104ca3cf4efb7a8c3444ac841383b62e5e6861aeb84d65"
+    },
+    "v2310-coverage": {
+      "started": "2026-12-29T11:17:05.860323",
+      "seconds": 85.95,
+      "exit": 2,
+      "log_sha256": "735b3a9ecd65163aed667f1906f4794024681d6de0adc78bf90d9304c5a1b214"
+    },
+    "v2310-resume-2": {
+      "started": "2026-12-29T11:18:39.873347",
+      "seconds": 1676.827,
+      "exit": 2,
+      "log_sha256": "0e2b8cbbf0a0005cefd815f35b19795f1f4a2f28713f5470f11d7691a3b22392"
+    },
+    "v2310-final-coverage": {
+      "started": "2026-12-29T11:46:36.821464",
+      "seconds": 62.78,
+      "exit": 2,
+      "log_sha256": "002c7323d1464568f23ac08281b2013762da6bddef026842469b55ded53d7cfd"
+    },
+    "v2310-transfer": {
+      "started": "2026-12-29T11:12:05.985736",
+      "seconds": 93.591,
+      "exit": 0,
+      "log_sha256": "ec78a952c07644d38c68fbf3cab0e2466d333eb3cda5906941fc0df6aa31dbc1"
+    },
+    "v2310-js-final": {
+      "started": "2026-12-29T11:45:18.123240",
+      "seconds": 24.905,
+      "exit": 0,
+      "log_sha256": "0423d4f586e90100fefa598dd31971b5a571637359b77937b864e5b7b1cf5887"
+    },
+    "v2310-imports-final": {
+      "started": "2026-12-29T11:45:43.050622",
+      "seconds": 81.796,
+      "exit": 0,
+      "log_sha256": "956dfe4ab7ba53d6cd8af14c8e24a9ea6a3821b5c1b524c6d18006b9ae674796"
+    },
+    "v2310-target-0": {
+      "started": "2026-12-29T11:32:18.411054",
+      "seconds": 503.99,
+      "exit": 0,
+      "log_sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0"
+    },
+    "v2310-target-1": {
+      "started": "2026-12-29T11:33:59.025826",
+      "seconds": 403.055,
+      "exit": 1,
+      "log_sha256": "d79638047f03d7ddd345e15042b5cccf8e1ae925873d3815da039396f39af821"
+    },
+    "v2310-target-1-ready": {
+      "started": "2026-12-29T11:41:00.164835",
+      "seconds": 444.709,
+      "exit": 0,
+      "log_sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd"
+    },
+    "v2310-target-cs": {
+      "started": "2026-12-29T11:39:14.076731",
+      "seconds": 69.963,
+      "exit": 0,
+      "log_sha256": "4533e07b80170ceda934a2f7348f364fda7bbb4f1b3a1819bec97613e4ee3c30"
+    },
+    "v2310-target-2": {
+      "started": "2026-12-29T11:40:42.101340",
+      "seconds": 262.235,
+      "exit": 0,
+      "log_sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d"
+    },
+    "v2310-target-req": {
+      "started": "2026-12-29T11:32:18.412012",
+      "seconds": 100.599,
+      "exit": 0,
+      "log_sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc"
+    },
+    "v2310-node": {
+      "started": "2026-12-29T11:21:42.089892",
+      "seconds": 120.455,
+      "exit": 1,
+      "log_sha256": "6da257354f19be3c075b99ba6f72718d12c36f104d2fbccab81969fc5106004f"
+    },
+    "v2310-node-offline": {
+      "started": "2026-12-29T11:25:52.810383",
+      "seconds": 242.564,
+      "exit": 0,
+      "log_sha256": "cd619d4d2a30e537321858fb099a5aef5f5697ab45f48493a655af5a81371ae8"
+    },
+    "v2310-release-check": {
+      "started": "2026-12-29T11:25:00.286184",
+      "seconds": 12.375,
+      "exit": 0,
+      "log_sha256": "1594a53aa8eeedef13916b21e8bf9c8867633309da92869ee6f8401ee15d5dad"
+    },
+    "v2310-receipts-negative": {
+      "started": "2026-12-29T11:24:43.288156",
+      "seconds": 16.963,
+      "exit": 0,
+      "log_sha256": "24458e71a523929baece87a9c59e95c7d2470e13bfcc4beb39e2d9fc7b647ecc"
+    },
+    "v2310-harness-baseline": {
+      "started": "2026-12-29T11:20:52.547632",
+      "seconds": 12.206,
+      "exit": 1,
+      "log_sha256": "51356dbb4b781491f8ac5b90053dafb74af3cc367305cfe14b5f904f6cc85478"
+    },
+    "v2310-harness-mutations": {
+      "started": "2026-12-29T11:21:04.768202",
+      "seconds": 37.308,
+      "exit": 0,
+      "log_sha256": "251f3a227f0abe615a80e5a20696c2c1b70de7617a267bdd5ad401fb9fb8fda3"
+    },
+    "v2310-examples": {
+      "started": "2026-12-29T11:50:34.554424",
+      "seconds": 1.49,
+      "exit": 0,
+      "log_sha256": "2619addc3d0f8594cd3fe4bab96250f92afe473cc9a04cc6ec6d3df3d2d24afa"
+    },
+    "v2310-demo-run": {
+      "started": "2026-12-29T11:48:46.955198",
+      "seconds": 49.802,
+      "exit": 1,
+      "log_sha256": "18afa324e02ab9c1cb82bfb3bd717b2f30bc1fda0aa046bead8ebfd09b413802"
+    },
+    "v2310-demo-replay": {
+      "started": "2026-12-29T11:49:37.281556",
+      "seconds": 14.011,
+      "exit": 0,
+      "log_sha256": "fc8b5508d90cd784e2862eac7af2686e93e74fdeb72c9f92246cc497b3cd9cdc"
+    },
+    "dialogue2310": {
+      "started": "2026-12-29T11:08:50.122952",
+      "seconds": 0.536,
+      "exit": 0,
+      "log_sha256": "913711c6cfee8142cb6878ab05525d920c72bb9739878c3f026e66b64335dcf8"
+    },
+    "bench2310-unit": {
+      "started": "2026-12-29T11:08:50.677092",
+      "seconds": 12.657,
+      "exit": 0,
+      "log_sha256": "1746dc777688f558fe14029494d5d271863bc17b5e6e999619b54d9891e629a9"
+    },
+    "smoke2310": {
+      "started": "2026-12-29T11:09:19.364294",
+      "seconds": 204.685,
+      "exit": 0,
+      "log_sha256": "c33676688569c5e91677afa319e64393b0c4b316ed5eeeae3de1f67e36710e68"
+    },
+    "install2310-check": {
+      "started": "2026-12-29T11:13:31.381490",
+      "seconds": 0.788,
+      "exit": 0,
+      "log_sha256": "885900a0c07396f214ae1a80a9b6c50556a738925af18ca7b2fd21d8c74e7403"
+    },
+    "v2310-offline": {
+      "started": "2026-12-29T11:08:35.629412",
+      "seconds": 1097.442,
+      "exit": 0,
+      "log_sha256": "668c6f80696113c94a78e77b00ddee58cc69d03cdd445bf34223869da4719165"
+    },
+    "v2310-verify": {
+      "started": "2026-12-29T11:26:53.094396",
+      "seconds": 3.082,
+      "exit": 0,
+      "log_sha256": "60b32cc9f2e37dcefc5f942b50eeb34a2032d147d2d83dc5b3a8e1df839d06fe"
+    },
+    "v2310-challenge": {
+      "started": "2026-12-29T11:26:56.190620",
+      "seconds": 2.488,
+      "exit": 0,
+      "log_sha256": "db40d127b709e7f84f07804e3c56b169cc879db795b21441db733307c737f877"
+    }
+  }
+}

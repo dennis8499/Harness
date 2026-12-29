@@ -127,7 +127,14 @@ def constraints_fee():
         run = self.cycle()
         self.assertEqual(run["state"], "WAITING_APPROVAL", run)
         self.assertTrue(any(x["linked"] for x in run["next"]["group"]["witnesses"]), run)
-        self.assertEqual(self.reply(run)["next"]["action"], "FIX_APPROVED")
+        guidance = run["next"]["guidance"]
+        self.assertIn("一般驗證", guidance)
+        self.assertIn("只診斷", guidance)
+        self.assertIn("勿請求核准", guidance)
+        self.assertIn(guidance, (self.work / "CYCLE.md").read_text("utf8"))
+        approved = self.reply(run)["next"]
+        self.assertEqual(approved["action"], "FIX_APPROVED")
+        self.assertNotIn("guidance", approved)
         self.assertEqual(before, inspect_tree(self.root))
         self.setup_price()
         targeted = self.cycle("--targeted")

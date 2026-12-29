@@ -1,0 +1,60 @@
+{
+  "schema": 8,
+  "work": "demo",
+  "run": "c21aaa1b69c3421cb97e193502decad9",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "07",
+      "name": "程式實作",
+      "inputs": {
+        "subject": "016b64fa34f2e517bfb9721e418ae988dfd6b1d9a8bca528d690c83613d24cdc",
+        "begin": "c2792ed92d14bf31aaf93ff3912d522d736c1ca243cfca5e3f27439d94e838b0",
+        "tests": {
+          "TEST-1/red": "evidence/c57328b85e52399e7ecd81aa95670e77bc71b5dd0586561d2d89abf96aa3dba8.json",
+          "TEST-1/green": "evidence/be3dabd41e335146d1fdf4c9b9827e9bf3450fe9537bc68d5d72e9a1dd6ec58d.json"
+        }
+      },
+      "expected": {
+        "TEST-1": [
+          "red",
+          "green"
+        ],
+        "授權": "4cef281df5b1f02d14928a804028e7fcf8263ebea96973b4232d07be2c722a3a"
+      },
+      "observed": {
+        "TEST-1": [
+          "red",
+          "green"
+        ],
+        "授權": "4cef281df5b1f02d14928a804028e7fcf8263ebea96973b4232d07be2c722a3a"
+      },
+      "counterexample": {
+        "fault": "移除初始測試",
+        "assertion": "TEST-1",
+        "mutated": {
+          "授權": "4cef281df5b1f02d14928a804028e7fcf8263ebea96973b4232d07be2c722a3a"
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/9ab2c70fd61678cd9089e977298c19aabbf0f0a37ce042bd6635e26c9283b964.json"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "manifest_sha256": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
+  "test_program_sha256": "586554d21d432d79df51c54934a936cf897ca52275b66ce6cf87dc51923824ee",
+  "checks": {
+    "clean_copy": {
+      "exit": 0,
+      "output": {
+        "anchor": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
+        "controls": [
+          20,
+          20
+        ],
+        "harness_requirements": {
+          "PASS": 7,
+          "UNVERIFIED": 5
+        },
+        "integrated": "UNVERIFIED",
+        "integrity": "VERIFIED",
+        "matrix": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 1016,
+          "TP": 360,
+          "unknown": 0
+        },
+        "pinned": true,
+        "scope": "offline",
+        "stages": {
+          "PASS": 24,
+          "UNVERIFIED": 1
+        },
+        "thresholds": {
+          "PASS": 8,
+          "UNVERIFIED": 1
+        },
+        "verifier_requirements": {
+          "PASS": 56,
+          "UNVERIFIED": 35
+        }
+      }
+    },
+    "clean_tests": {
+      "exit": 0,
+      "output": [
+        "test_approval_and_conflict_controls (__main__.Protocol.test_approval_and_conflict_controls) ... ok",
+        "test_domain_and_minimal_capacity (__main__.Protocol.test_domain_and_minimal_capacity) ... ok",
+        "test_exact_mutations_and_repetition (__main__.Protocol.test_exact_mutations_and_repetition) ... ok",
+        "test_lock_and_zip_contents (__main__.Protocol.test_lock_and_zip_contents) ... ok",
+        "test_missing_extra_or_changed_file (__main__.Protocol.test_missing_extra_or_changed_file) ... ok",
+        "test_negative_controls_are_specific_and_side_effect_free (__main__.Protocol.test_negative_controls_are_specific_and_side_effect_free) ... ok",
+        "test_no_unevidenced_claims (__main__.Protocol.test_no_unevidenced_claims) ... ok",
+        "test_omitting_empty_and_duplicate_records (__main__.Protocol.test_omitting_empty_and_duplicate_records) ... ok",
+        "test_output_population (__main__.Protocol.test_output_population) ... ok",
+        "test_receipt_identity (__main__.Protocol.test_receipt_identity) ... ok",
+        "test_rewritten_checksum_cannot_grant_approval (__main__.Protocol.test_rewritten_checksum_cannot_grant_approval) ... ok",
+        "test_stale_output_is_not_overwritten (__main__.Protocol.test_stale_output_is_not_overwritten) ... ok",
+        "test_transfer_and_missing_evidence (__main__.Protocol.test_transfer_and_missing_evidence) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 13 tests in 17.743s",
+        "",
+        "OK"
+      ]
+    },
+    "strict": {
+      "exit": 2,
+      "output": {
+        "anchor": "1259ba02cd6ca0330017f178a3538d23f127b2d4e13d7f95445cfcb2814e61e6",
+        "controls": [
+          20,
+          20
+        ],
+        "harness_requirements": {
+          "PASS": 7,
+          "UNVERIFIED": 5
+        },
+        "integrated": "UNVERIFIED",
+        "integrity": "VERIFIED",
+        "matrix": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 1016,
+          "TP": 360,
+          "unknown": 0
+        },
+        "pinned": true,
+        "scope": "offline",
+        "stages": {
+          "PASS": 24,
+          "UNVERIFIED": 1
+        },
+        "thresholds": {
+          "PASS": 8,
+          "UNVERIFIED": 1
+        },
+        "verifier_requirements": {
+          "PASS": 56,
+          "UNVERIFIED": 35
+        }
+      }
+    },
+    "incorrect_digest": {
+      "exit": 2,
+      "output": {
+        "integrated": "UNVERIFIED",
+        "integrity": "INVALID",
+        "reason": "manifest hash mismatch"
+      }
+    }
+  }
+}

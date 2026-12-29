@@ -1,0 +1,1124 @@
+{
+  "schema": 8,
+  "work": "demo",
+  "run": "ae6a15ebc9124f87922e083cdd338d0f",
+  "operation": "clean-run",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "through": 11,
+  "full": true,
+  "clean": true,
+  "outcome": "PASS",
+  "links": [
+    "evidence/66b726fe3165541efda210c65a736b758613bd59df4faddd49e9f4174e4fd555.json",
+    "evidence/f34959f725d96179f4de1ac8657c3b32c91c1910594e966ff521e9e64bfeab6f.json",
+    "evidence/baacb6c609ac4420da9e8ee158ec42e5ef8f601d726e5e82bf78dcc65f518929.json",
+    "evidence/b0d21c0b2ad835e3ea979afa36d15af256b4ebfee034ebe683110624196e1006.json",
+    "evidence/b18bb981143450cf6805b509bf1e19a979924afcc59c435f80eb353379549abf.json",
+    "evidence/9ab2c70fd61678cd9089e977298c19aabbf0f0a37ce042bd6635e26c9283b964.json",
+    "evidence/c039fe01b23f73ad0e77c8c44ac2f4c90a295d3c44ba7907abef6e1482bfd417.json",
+    "evidence/2a615d9aa900e640725187f9b8885152f7339bcfb8cb0f028af5356eafdc957e.json",
+    "evidence/a3e055c0e3df0e748ab3fbfc9d97bf1898c7dd607176693ca47d199a5858797f.json",
+    "evidence/839f3adfcd7490bda2f97881766e3399b6e19b41eabb963fd06b5d8ef1abf583.json",
+    "evidence/072bead81bd2c22d05be608e5d81276209e9bf2d6fcbfa32669254e2972611b3.json"
+  ],
+  "observed": {
+    "phase-01": "15e2e6b3501bf3b32ab72569cc0357ccaa0e050ed216aca7828a3a75e3396f72",
+    "phase-02": "f10758d5af6ff394edf2c7819af88363dfccef8e07c930419db4298dd6199b2a",
+    "phase-03": "7c64088cfbbc311932aed622c9147cc0aa1e481728e5840e4524172a3f1192eb",
+    "phase-04": "50bd6157e9e36545d5d61c9c287fe8a0a33205ef0609be01a84171c5cbca9760",
+    "phase-05": "961d753df2a8a721c9a5cdcc2b596a405f0ac5908f678b808e828b17701ae822",
+    "phase-06": "6d25fd0776785f8035d47d761bd743e4d95bd0c8aca7fc667698ec82e71b5a06",
+    "phase-07": "0f0b590a7f79e8a2885dfc9ad18e696ac3640de694cab6820a5147a0bd21ebcf",
+    "phase-08": "0819735db7676b2b8b5bda08203af32c85d4dc42165b20ac10c9e704f38335b1",
+    "phase-09": "42f0aa8d738a5a2d6a341dc0342345df342d50b344a236a00faefd284878d501",
+    "phase-10": "a10b33256be451063576f467c12c024a06e1fb14d1074cc327869e10453d6fba",
+    "phase-11": "ceb8fee133d833634f64ccd80b031a940b9204de8387f755c4110374b36cc1a2",
+    "model": {
+      "checks": [
+        {
+          "id": "ledger",
+          "engine": "reconcile",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "z3",
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "hypothesis",
+          "fixed": {
+            "CASE-01": {
+              "source_args": [
+                5,
+                1,
+                3
+              ],
+              "args": [
+                5,
+                1,
+                3
+              ],
+              "actual": [
+                2,
+                4
+              ]
+            },
+            "CASE-02": {
+              "source_args": [
+                3,
+                1,
+                3
+              ],
+              "args": [
+                3,
+                1,
+                3
+              ],
+              "actual": [
+                0,
+                4
+              ]
+            },
+            "CASE-03": {
+              "source_args": [
+                2,
+                1,
+                3
+              ],
+              "args": [
+                2,
+                1,
+                3
+              ],
+              "actual": [
+                2,
+                1
+              ]
+            },
+            "CASE-04": {
+              "source_args": [
+                3,
+                0,
+                3
+              ],
+              "args": [
+                3,
+                0,
+                3
+              ],
+              "actual": [
+                0,
+                3
+              ]
+            },
+            "CASE-05": {
+              "source_args": [
+                5,
+                1,
+                1
+              ],
+              "args": [
+                5,
+                1,
+                1
+              ],
+              "actual": [
+                4,
+                2
+              ]
+            }
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "AC-1",
+          "engine": "crosshair",
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-1",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-02",
+            "CASE-04"
+          ],
+          "observations": [
+            {
+              "case": "CASE-02",
+              "actual": [
+                3,
+                1
+              ]
+            },
+            {
+              "case": "CASE-04",
+              "actual": [
+                3,
+                0
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-2",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-03"
+          ],
+          "observations": [
+            {
+              "case": "CASE-03",
+              "actual": [
+                0,
+                3
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-3",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-04"
+          ],
+          "observations": [
+            {
+              "case": "CASE-04",
+              "actual": [
+                3,
+                0
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "MUT-4",
+          "engine": "mutation",
+          "ac": "AC-1",
+          "killed_by": [
+            "CASE-05"
+          ],
+          "observations": [
+            {
+              "case": "CASE-05",
+              "actual": [
+                5,
+                1
+              ]
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "id": "FE-1",
+          "engine": "contract",
+          "status": "PASS"
+        },
+        {
+          "id": "BE-1",
+          "engine": "contract",
+          "status": "PASS"
+        },
+        {
+          "id": "DB-1",
+          "engine": "contract",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-CASES",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C1",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C2",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "ARCH-C3",
+          "engine": "architecture",
+          "status": "PASS"
+        },
+        {
+          "id": "semantics",
+          "engine": "semantics",
+          "status": "PASS",
+          "gaps": [],
+          "language": {
+            "state": "READY",
+            "matches": [
+              "TERM-001",
+              "ALIAS-001"
+            ],
+            "hints": [],
+            "reviewed": true,
+            "total": 3,
+            "technical": 1,
+            "base": "471ba428fa3d6ca9ad41aae52e342f2b7f919629fefd8a18d85aa34a5db903f0",
+            "confirmed": 3,
+            "rows": [
+              {
+                "item": {
+                  "id": "TERM-001",
+                  "name": "調撥",
+                  "english": "Transfer",
+                  "context": "倉儲管理",
+                  "definition": "從來源倉整筆移動指定數量到目的倉。",
+                  "source": "project"
+                },
+                "state": "reused",
+                "approval": {
+                  "work": "合成練習",
+                  "question": "Q-UL-TERM-001-298b1310",
+                  "choice": "A",
+                  "quote": "合成核定 A",
+                  "revision": "synthetic",
+                  "digest": "d50ee56f913cade635f28984b85bfd41eb75d1a7b42d4debdcd139c7da482f32"
+                }
+              },
+              {
+                "item": {
+                  "id": "TERM-002",
+                  "name": "庫存數量",
+                  "english": "Stock Quantity",
+                  "context": "倉儲管理",
+                  "definition": "單一倉庫內品項的整件數量。",
+                  "source": "project"
+                },
+                "state": "reused",
+                "approval": {
+                  "work": "合成練習",
+                  "question": "Q-UL-TERM-002-bead3d10",
+                  "choice": "A",
+                  "quote": "合成核定 A",
+                  "revision": "synthetic",
+                  "digest": "54bae07e0c17baabfaff7408507248bf8191e8ff1cc3d10a520dc1fb7ac5fff9"
+                }
+              },
+              {
+                "item": {
+                  "id": "ALIAS-001",
+                  "term": "TERM-001",
+                  "name": "移轉",
+                  "source": "project"
+                },
+                "state": "reused",
+                "approval": {
+                  "work": "合成練習",
+                  "question": "Q-UL-ALIAS-001-1b181fed",
+                  "choice": "A",
+                  "quote": "合成核定 A",
+                  "revision": "synthetic",
+                  "digest": "9f73e48e91716ed3902a82fe3e588aff014c8911b2267c4890f9bb5f8d7f6157"
+                }
+              },
+              {
+                "item": {
+                  "id": "TECH-001",
+                  "term": "TERM-001",
+                  "name": "transfer",
+                  "role": "function",
+                  "owner": "stock.py",
+                  "source": "project"
+                },
+                "state": "technical",
+                "fingerprint": "9a11cb898e5a0023a5173efc800b397217c3249da1d6e1da0037e383e56c926b"
+              }
+            ],
+            "gaps": [],
+            "pending": [],
+            "questions": []
+          },
+          "questions": [],
+          "pending": [],
+          "probes": [
+            {
+              "id": "PROBE-01",
+              "kind": "transfer",
+              "case": "CASE-03",
+              "args": [
+                2,
+                1,
+                3
+              ],
+              "control": "CASE-02",
+              "expect": [
+                2,
+                1
+              ],
+              "model": {
+                "source_args": [
+                  2,
+                  1,
+                  3
+                ],
+                "args": [
+                  2,
+                  1,
+                  3
+                ],
+                "actual": [
+                  2,
+                  1
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "cases": {
+        "version": 7,
+        "revision": "306d3661bc4d6beb8765e44f0ea05cd0babb164a8d734087b253854c6635031b",
+        "subject": "306d3661bc4d6beb8765e44f0ea05cd0babb164a8d734087b253854c6635031b",
+        "scenarios": [
+          {
+            "id": "CASE-01",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "rules": [
+              "RULE-01",
+              "RULE-03"
+            ],
+            "probes": [],
+            "decisions": [],
+            "req": [
+              "REQ-1",
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-3"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "足額未調撥",
+            "title": "足額時全數移轉",
+            "role": "target",
+            "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [],
+            "tests": {},
+            "feature": "兩倉調撥",
+            "steps": [
+              "申請調撥 3 件"
+            ],
+            "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+            "when": "申請調撥 3 件",
+            "then": "A 倉剩餘 2 件、B 倉有 4 件，合計仍為 6 件",
+            "args": [
+              5,
+              1,
+              3
+            ],
+            "expect": [
+              2,
+              4
+            ],
+            "model": {
+              "source_args": [
+                5,
+                1,
+                3
+              ],
+              "args": [
+                5,
+                1,
+                3
+              ],
+              "actual": [
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "id": "CASE-02",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "rules": [
+              "RULE-01",
+              "RULE-03"
+            ],
+            "probes": [
+              "PROBE-01"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1",
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-3"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "剛好足額被拒絕",
+            "title": "剛好足額時可清空來源倉",
+            "role": "target",
+            "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1"
+            ],
+            "tests": {},
+            "feature": "兩倉調撥",
+            "steps": [
+              "申請調撥 3 件"
+            ],
+            "given": "A 倉有 3 件庫存且 B 倉有 1 件",
+            "when": "申請調撥 3 件",
+            "then": "A 倉剩餘 0 件、B 倉有 4 件，合計仍為 4 件",
+            "args": [
+              3,
+              1,
+              3
+            ],
+            "expect": [
+              0,
+              4
+            ],
+            "model": {
+              "source_args": [
+                3,
+                1,
+                3
+              ],
+              "args": [
+                3,
+                1,
+                3
+              ],
+              "actual": [
+                0,
+                4
+              ]
+            }
+          },
+          {
+            "id": "CASE-03",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "rules": [
+              "RULE-02",
+              "RULE-03"
+            ],
+            "probes": [
+              "PROBE-01"
+            ],
+            "decisions": [],
+            "req": [
+              "REQ-1",
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-2",
+              "CLAIM-3"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "不足時部分移轉",
+            "title": "不足時兩倉維持原值",
+            "role": "target",
+            "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-2"
+            ],
+            "tests": {},
+            "feature": "兩倉調撥",
+            "steps": [
+              "申請調撥 3 件"
+            ],
+            "given": "A 倉有 2 件庫存且 B 倉有 1 件",
+            "when": "申請調撥 3 件",
+            "then": "拒絕整筆調撥，兩倉分別保留 2 件及 1 件",
+            "args": [
+              2,
+              1,
+              3
+            ],
+            "expect": [
+              2,
+              1
+            ],
+            "model": {
+              "source_args": [
+                2,
+                1,
+                3
+              ],
+              "args": [
+                2,
+                1,
+                3
+              ],
+              "actual": [
+                2,
+                1
+              ]
+            }
+          },
+          {
+            "id": "CASE-04",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "rules": [
+              "RULE-01",
+              "RULE-03"
+            ],
+            "probes": [],
+            "decisions": [],
+            "req": [
+              "REQ-1",
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-3"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "忽略空的目的倉",
+            "title": "目的倉為空仍可正常調撥",
+            "role": "target",
+            "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-1",
+              "MUT-3"
+            ],
+            "tests": {},
+            "feature": "兩倉調撥",
+            "steps": [
+              "申請由 A 倉調撥 3 件至 B 倉"
+            ],
+            "given": "A 倉有 3 件庫存且 B 倉為空",
+            "when": "申請由 A 倉調撥 3 件至 B 倉",
+            "then": "A 倉剩餘 0 件、B 倉有 3 件，兩倉合計仍為 3 件",
+            "args": [
+              3,
+              0,
+              3
+            ],
+            "expect": [
+              0,
+              3
+            ],
+            "model": {
+              "source_args": [
+                3,
+                0,
+                3
+              ],
+              "args": [
+                3,
+                0,
+                3
+              ],
+              "actual": [
+                0,
+                3
+              ]
+            }
+          },
+          {
+            "id": "CASE-05",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "rules": [
+              "RULE-01",
+              "RULE-03"
+            ],
+            "probes": [],
+            "decisions": [],
+            "req": [
+              "REQ-1",
+              "REQ-2"
+            ],
+            "claims": [
+              "CLAIM-1",
+              "CLAIM-3"
+            ],
+            "development": [],
+            "ac": "AC-1",
+            "risk": "忽略最小調撥量",
+            "title": "一件也能調撥",
+            "role": "target",
+            "basis": "依決議 D1 計算 A 倉剩餘量，B 倉為期初總量扣去 A 倉剩餘量。",
+            "pending": false,
+            "tasks": [],
+            "checks": [],
+            "detects": [
+              "MUT-4"
+            ],
+            "tests": {},
+            "feature": "兩倉調撥",
+            "steps": [
+              "申請調撥 1 件"
+            ],
+            "given": "A 倉有 5 件庫存且 B 倉有 1 件",
+            "when": "申請調撥 1 件",
+            "then": "A 倉剩餘 4 件、B 倉有 2 件，合計仍為 6 件",
+            "args": [
+              5,
+              1,
+              1
+            ],
+            "expect": [
+              4,
+              2
+            ],
+            "model": {
+              "source_args": [
+                5,
+                1,
+                1
+              ],
+              "args": [
+                5,
+                1,
+                1
+              ],
+              "actual": [
+                4,
+                2
+              ]
+            }
+          }
+        ],
+        "language": {
+          "base": "471ba428fa3d6ca9ad41aae52e342f2b7f919629fefd8a18d85aa34a5db903f0",
+          "reviewed": true,
+          "items": [
+            {
+              "id": "TERM-001",
+              "name": "調撥",
+              "english": "Transfer",
+              "context": "倉儲管理",
+              "definition": "從來源倉整筆移動指定數量到目的倉。",
+              "source": "project"
+            },
+            {
+              "id": "TERM-002",
+              "name": "庫存數量",
+              "english": "Stock Quantity",
+              "context": "倉儲管理",
+              "definition": "單一倉庫內品項的整件數量。",
+              "source": "project"
+            },
+            {
+              "id": "ALIAS-001",
+              "term": "TERM-001",
+              "name": "移轉",
+              "source": "project"
+            },
+            {
+              "id": "TECH-001",
+              "term": "TERM-001",
+              "name": "transfer",
+              "role": "function",
+              "owner": "stock.py",
+              "source": "project"
+            }
+          ]
+        },
+        "claims": {
+          "CLAIM-1": {
+            "id": "CLAIM-1",
+            "ac": "AC-1",
+            "req": [
+              "REQ-1"
+            ],
+            "cases": [
+              "CASE-01",
+              "CASE-02",
+              "CASE-04",
+              "CASE-05"
+            ],
+            "when": "足額時",
+            "then": "轉移完整數量",
+            "forbidden": "少轉或拒絕",
+            "risk": "transfer",
+            "method": "比對兩倉餘額",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "development": [],
+            "tasks": [],
+            "checks": []
+          },
+          "CLAIM-2": {
+            "id": "CLAIM-2",
+            "ac": "AC-1",
+            "req": [
+              "REQ-1"
+            ],
+            "cases": [
+              "CASE-03"
+            ],
+            "when": "庫存不足",
+            "then": "兩倉維持原值",
+            "forbidden": "部分調撥",
+            "risk": "transfer",
+            "method": "比對初始餘額",
+            "terms": [
+              "TERM-001",
+              "TERM-002"
+            ],
+            "development": [],
+            "tasks": [],
+            "checks": []
+          },
+          "CLAIM-3": {
+            "id": "CLAIM-3",
+            "ac": "AC-1",
+            "req": [
+              "REQ-2"
+            ],
+            "cases": [
+              "CASE-01",
+              "CASE-02",
+              "CASE-03",
+              "CASE-04",
+              "CASE-05"
+            ],
+            "when": "每次調撥",
+            "then": "兩倉總數不變",
+            "forbidden": "產生或遺失庫存",
+            "risk": "transfer",
+            "method": "核對前後合計",
+            "terms": [
+              "TERM-002"
+            ],
+            "development": [],
+            "tasks": [],
+            "checks": []
+          }
+        },
+        "rules": [
+          {
+            "id": "RULE-01",
+            "source": "SRC-1",
+            "quote": "設計兩倉調撥功能",
+            "claims": [
+              "CLAIM-1"
+            ],
+            "when": "足額",
+            "then": "全數移轉",
+            "forbidden": "短少"
+          },
+          {
+            "id": "RULE-02",
+            "source": "SRC-2",
+            "quote": "數量不足時不准部分移轉",
+            "claims": [
+              "CLAIM-2"
+            ],
+            "when": "不足",
+            "then": "拒絕",
+            "forbidden": "部分移轉"
+          },
+          {
+            "id": "RULE-03",
+            "source": "SRC-3",
+            "quote": "兩倉總量必須保持不變",
+            "claims": [
+              "CLAIM-3"
+            ],
+            "when": "所有調撥",
+            "then": "總量不變",
+            "forbidden": "增減"
+          }
+        ],
+        "probes": [
+          {
+            "id": "PROBE-01",
+            "kind": "transfer",
+            "rule": "RULE-02",
+            "case": "CASE-03",
+            "control": "CASE-02"
+          }
+        ],
+        "decisions": []
+      },
+      "questions": [],
+      "status": "VERIFIED",
+      "dependencies": {
+        "z3-solver": "5.5.0.0",
+        "hypothesis": "6.173.3",
+        "crosshair-tool": "0.0.118",
+        "gherkin-official": "43.1.1",
+        "pypdf": "7.4.0"
+      }
+    },
+    "TEST-1/red": {
+      "result": "FAILED",
+      "exit": 1,
+      "passed": 0,
+      "count": 5,
+      "case_results": {
+        "CASE-01": {
+          "test_stock.WarehouseTransfer.test_CASE_01": "Failed"
+        },
+        "CASE-02": {
+          "test_stock.WarehouseTransfer.test_CASE_02": "Failed"
+        },
+        "CASE-03": {
+          "test_stock.WarehouseTransfer.test_CASE_03": "Failed"
+        },
+        "CASE-04": {
+          "test_stock.WarehouseTransfer.test_CASE_04": "Failed"
+        },
+        "CASE-05": {
+          "test_stock.WarehouseTransfer.test_CASE_05": "Failed"
+        }
+      },
+      "runtime": [
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "channel": "兩倉讀值",
+          "observed": false
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "channel": "兩倉讀值",
+          "observed": false
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "channel": "兩倉讀值",
+          "observed": false
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_04",
+          "channel": "兩倉讀值",
+          "observed": false
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_05",
+          "channel": "兩倉讀值",
+          "observed": false
+        }
+      ],
+      "failed_assertions": {
+        "CASE-01": {
+          "test_stock.WarehouseTransfer.test_CASE_01": "3af91d397516e4096bf6feba518f93c3056d175a63e856e4e68962ab7bf70681"
+        },
+        "CASE-02": {
+          "test_stock.WarehouseTransfer.test_CASE_02": "3af91d397516e4096bf6feba518f93c3056d175a63e856e4e68962ab7bf70681"
+        },
+        "CASE-03": {
+          "test_stock.WarehouseTransfer.test_CASE_03": "b4c4e4aacc22722358cce227f57ae103d61a68badcaac6a9ae99dcfe0ce7ff1c"
+        },
+        "CASE-04": {
+          "test_stock.WarehouseTransfer.test_CASE_04": "3af91d397516e4096bf6feba518f93c3056d175a63e856e4e68962ab7bf70681"
+        },
+        "CASE-05": {
+          "test_stock.WarehouseTransfer.test_CASE_05": "3af91d397516e4096bf6feba518f93c3056d175a63e856e4e68962ab7bf70681"
+        }
+      },
+      "faults": {}
+    },
+    "TEST-1/green": {
+      "result": "PASS",
+      "exit": 0,
+      "passed": 5,
+      "count": 5,
+      "case_results": {
+        "CASE-01": {
+          "test_stock.WarehouseTransfer.test_CASE_01": "Passed"
+        },
+        "CASE-02": {
+          "test_stock.WarehouseTransfer.test_CASE_02": "Passed"
+        },
+        "CASE-03": {
+          "test_stock.WarehouseTransfer.test_CASE_03": "Passed"
+        },
+        "CASE-04": {
+          "test_stock.WarehouseTransfer.test_CASE_04": "Passed"
+        },
+        "CASE-05": {
+          "test_stock.WarehouseTransfer.test_CASE_05": "Passed"
+        }
+      },
+      "runtime": [
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_04",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_05",
+          "channel": "兩倉讀值",
+          "observed": true
+        }
+      ],
+      "faults": {}
+    },
+    "lint": {
+      "work": "demo",
+      "subject": "016b64fa34f2e517bfb9721e418ae988dfd6b1d9a8bca528d690c83613d24cdc",
+      "state": "PASS",
+      "task": null,
+      "diagnostics": [],
+      "locations": {
+        "BE-1": [
+          1
+        ]
+      },
+      "limits": [],
+      "scope": 2,
+      "parser": "e1386153cd4233f67f4f4699e4df108dcc82c88b3ae5b4d47e3509af6b49519c",
+      "rules": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "guard_base": "766aa74765287870cab67136ec2582cc1c33f1c34dd2c0d6317b1659b3df2d63",
+      "revision": "35d46de8783825cc4718800af05bb1c0fd4efcf63e67af8397062db20cc78881"
+    },
+    "TEST-1/final": {
+      "result": "PASS",
+      "exit": 0,
+      "passed": 5,
+      "count": 5,
+      "case_results": {
+        "CASE-01": {
+          "test_stock.WarehouseTransfer.test_CASE_01": "Passed"
+        },
+        "CASE-02": {
+          "test_stock.WarehouseTransfer.test_CASE_02": "Passed"
+        },
+        "CASE-03": {
+          "test_stock.WarehouseTransfer.test_CASE_03": "Passed"
+        },
+        "CASE-04": {
+          "test_stock.WarehouseTransfer.test_CASE_04": "Passed"
+        },
+        "CASE-05": {
+          "test_stock.WarehouseTransfer.test_CASE_05": "Passed"
+        }
+      },
+      "runtime": [
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_04",
+          "channel": "兩倉讀值",
+          "observed": true
+        },
+        {
+          "test": "test_stock.WarehouseTransfer.test_CASE_05",
+          "channel": "兩倉讀值",
+          "observed": true
+        }
+      ],
+      "faults": {
+        "FAULT-1": {
+          "claim": "CLAIM-1",
+          "test": "test_stock.WarehouseTransfer.test_CASE_02",
+          "fault": "c7278a997e55d4dc190ffc3a1e4c267ae2de98e4852729faf86b97dd2d13146e",
+          "exit": 1,
+          "result": "PASS"
+        },
+        "FAULT-2": {
+          "claim": "CLAIM-2",
+          "test": "test_stock.WarehouseTransfer.test_CASE_03",
+          "fault": "d02aca3d94cc38b824351b33cd2b35cafea11a41b6c8321e073449610346122b",
+          "exit": 1,
+          "result": "PASS"
+        },
+        "FAULT-3": {
+          "claim": "CLAIM-3",
+          "test": "test_stock.WarehouseTransfer.test_CASE_01",
+          "fault": "992f83afc5ee4009353ddbbf8573932c9a39a42b86b6814f1bddaff766afb869",
+          "exit": 1,
+          "result": "PASS"
+        }
+      }
+    },
+    "prevention": {
+      "sources": {},
+      "missing": [],
+      "entries": {},
+      "files": {},
+      "digest": null
+    }
+  },
+  "expected_sha256": "f7ad23d8fd5f58ec647e011b7ca1023fa434f3b3934461197d8d5a3c3af3c3d1",
+  "gaps": [],
+  "reason": "",
+  "seconds": 39.482
+}

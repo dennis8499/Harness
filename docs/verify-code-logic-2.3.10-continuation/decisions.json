@@ -1,0 +1,25 @@
+{
+  "revision": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+  "run": "20261229T041108913421Z",
+  "receipt": {
+    "id": "Q-6dcd6efe6721dd",
+    "target": "skills/harness/assets/retry/stock.py::receive",
+    "line": 1,
+    "rules": [
+      {
+        "text": "同編號只入庫一次，結餘 8 件。不同編號各入庫一次，結餘 11 件",
+        "template": "idempotent",
+        "when": "start >= 0 and units > 0"
+      }
+    ],
+    "replaces": [],
+    "previous": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "conflicts": [],
+  "name": {
+    "target": "skills/verify-code-logic/assets/demo/project/profile.ts::saveName",
+    "id": "Q-927c9c6cdbd12b",
+    "decision": "保留刻意矛盾的練習，維持待確認",
+    "state": "QUESTION"
+  }
+}

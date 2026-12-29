@@ -7,7 +7,9 @@ import os
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
+import unittest
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -16,7 +18,7 @@ from test_full import Project, SKILL
 import report
 from catalog import inspect_tree, read, save
 from executor import run_cases
-from flow import block, expand, local_trace, walks
+from flow import block, expand, local_trace, parse_files, walks
 from languages import Languages, compile_graph
 from paths import hits, languages, tasks
 from scheduler import product_size, writer
@@ -44,6 +46,138 @@ def collect(value):
 def wrapper(v):
     return collect(v)
 """
+
+
+class RuleLookupCost(unittest.TestCase):
+    def test_windows_python_transfer_uses_one_fresh_read_only_source(self):
+        import executor
+        import tarfile
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(executor, "os") as platform:
+            platform.name = "nt"
+            root = Path(folder).resolve()
+            for i in range(126):
+                (root / f"{i}.py").write_bytes(b"hello\r\n")
+            dot = root / ".hidden"
+            dot.write_bytes(b"one")
+            with executor.docker_input(root, "py") as (source, _):
+                self.assertEqual(source, root)
+            (root / "資料 1.py").write_bytes(b"\xef\xbb\xbf\n\x00")
+            for language in ("js", "cs", "java"):
+                with executor.docker_input(root, language) as (source, _):
+                    self.assertEqual(source, root)
+            for content in (b"first", b"changed"):
+                dot.write_bytes(content)
+                with executor.docker_input(root, "py") as (source, command):
+                    self.assertNotEqual(source, root)
+                    self.assertIn("/src/input.tar.gz", command)
+                    self.assertEqual([p.name for p in source.iterdir()], ["input.tar.gz"])
+                    with tarfile.open(source / "input.tar.gz", "r:gz") as archive:
+                        actual = {p.name: archive.extractfile(p).read() for p in archive.getmembers()}
+                    self.assertEqual(actual, {p.name: p.read_bytes() for p in root.iterdir()})
+                self.assertFalse(source.exists())
+            platform.name = "posix"
+            with executor.docker_input(root, "py") as (source, _):
+                self.assertEqual(source, root)
+
+    def test_fingerprint_rows_are_byte_equivalent_and_expire_with_the_input(self):
+        import catalog
+        import complete
+        fields = ["工具\n版本", {"name": "x", "test": None}]
+        for rows in ([], [("商品", {"x": [1, True, None]})], ["\n]\\n", 4, [], {}]):
+            block = b",\n".join(catalog.encoded_row(row) for row in rows)
+            self.assertEqual(catalog.signature_with_rows(fields, block, b"", block),
+                             catalog.signature([*fields, rows, [], rows]))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "a.py").write_text("def a():return 1\n", encoding="utf8")
+            (root / "b.py").write_text("from a import a\ndef b():return a()\n", encoding="utf8")
+            index = inspect_tree(root)
+            funcs, _ = parse_files(index, root)
+            f = next(x for x in funcs.values() if x["name"] == "b")
+            items = ("rules", "fixture", "steps", "limits", "suggestions", "contracts")
+            expected = catalog.signature(["tool", {},
+                [(p, index["files"][p]["sha256"]) for p in sorted(index["files"])],
+                [(k, {name: funcs[k].get(name) for name in items}) for k in sorted(funcs)]])
+            rows = complete.fingerprint_rows(index, funcs)
+            self.assertEqual(complete.fingerprint(index, funcs, f, {}, "tool", rows=rows), expected)
+            f["limits"] = [64]
+            self.assertNotEqual(complete.fingerprint(index, funcs, f, {}, "tool"), expected)
+
+    def test_large_batch_reuses_only_unchanged_instrumentation(self):
+        import executor
+        with tempfile.TemporaryDirectory() as folder, patch.object(executor, "_sources", {}):
+            base = Path(folder).resolve()
+            root = base / "src"
+            root.mkdir()
+            for i in range(130):
+                (root / f"m{i}.py").write_text(f"def value{i}():return {i}\n", encoding="utf8")
+            index = inspect_tree(root)
+            funcs, _ = parse_files(index, root)
+            with patch.object(executor, "trace_source", side_effect=lambda text, *_: text) as trace:
+                for i in range(2):
+                    executor.stage(base / str(i), root, index, funcs, {}, "py", True)
+                self.assertEqual(trace.call_count, 130)
+                executor.stage(base / "changed", root, index, funcs, {}, "py", True,
+                               mutation=("m1.py", 0, 0, "# mutant\n"))
+                self.assertEqual(trace.call_count, 131)
+                self.assertTrue((base / "changed/m1.py").read_text("utf8").startswith("# mutant"))
+                (root / "m1.py").write_text("pass\n", encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "產品來源已變動"):
+                    executor.stage(base / "stale", root, index, funcs, {}, "py", True)
+
+    def test_hints_are_encoded_once_per_template_set_without_changing_decisions(self):
+        import catalog
+        import contracts
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "guide.md").write_text("狀態 測試\n" * 20 + "權限\n", encoding="utf8")
+            (root / "app.py").write_text("".join(
+                f"def check{i}(x):return x\n" for i in range(40)), encoding="utf8")
+            index = inspect_tree(root)
+            funcs, gaps = parse_files(index, root, include_modules=True)
+            self.assertFalse(gaps)
+            for i, f in enumerate(funcs.values()):
+                f["templates"] = [["狀態機", "權限與身分"], ["狀態機"], []][i % 3]
+            original = catalog.encode
+            serialized = 0
+
+            def track(data):
+                nonlocal serialized
+                text = original(data)
+                serialized += text.count('"guide.md"')
+                return text
+
+            with patch.object(catalog, "encode", side_effect=track):
+                info = contracts.discover(root, index, funcs, {})
+            self.assertGreater(len(info["hints"]), 8)
+            self.assertLessEqual(serialized, len(info["hints"]) * 2)
+            rows = {}
+            for k, f in funcs.items():
+                refs = [(r["source"], r["content"]) for r in info["hints"]
+                        if r["template"] in f["templates"] and r["role"] != "test"]
+                expected = catalog.signature([k, f.get("fixture"), [],
+                    f.get("body_digest", index["files"][f["path"]]["sha256"]), f["p"], refs])
+                self.assertEqual(f["basis"], expected)
+                self.assertEqual(f["question"], "Q-" + expected[:14])
+                rows[k] = dict(states=["QUESTION"], missing_basis=True)
+
+            class Counted(list):
+                reads = 0
+
+                def __iter__(self):
+                    self.reads += 1
+                    return super().__iter__()
+
+            hints = Counted(info["hints"])
+            questions = contracts.follow_up(funcs, dict(hints=hints), rows)
+            self.assertEqual(len(questions), len(funcs))
+            self.assertLessEqual(hints.reads, 3)
+            for question in questions:
+                self.assertEqual(question["references"], [
+                    h for h in info["hints"] if h["template"] in question["templates"]
+                ][:8])
 
 
 class TraceLanguage(Project):
@@ -258,6 +392,28 @@ def fetch_any(adapter,n): return adapter.read(n)
 
 
 class DurableRun(Project):
+    def test_recursive_budget_keeps_the_graph_and_reports_unknown_flows(self):
+        self.put("x.py", "def f(n:int):\n if n>0:return f(n-1)\n return 0\n"
+                 "def clean(n:int):return n+1\n")
+        small = self.cli("full", "--flow-state-limit", "1")
+        self.assertTrue(small["complete"])
+        self.assertIsNone(small["metrics"]["flows"]["total"])
+        self.assertGreater(small["observed"], 0)
+        self.assertEqual(small["functions_total"], 2)
+        self.assertGreater(small["metrics"]["paths"]["total"], 0)
+        with closing(sqlite3.connect(small["database"])) as db:
+            fs = tasks(db)
+            fn = next(f for f in fs.values() if f["name"] == "f")
+            self.assertTrue(any("flow-state-limit" in reason for reason in fn["gaps"]))
+            self.assertIsNone(fn["candidates"]["flow"])
+            lang = languages(db, dict(recursion_bound=3, flow_state_limit=0))
+            total = lang.count(fn["id"], "flow")
+            self.assertGreater(total, 1)
+            self.assertTrue(lang.accepts(fn["id"], "flow", lang.get(fn["id"], "flow", 0)[0]))
+        expanded = self.cli("full", "--incremental", "--flow-state-limit", "0")
+        self.assertEqual(expanded["metrics"]["flows"]["total"], total)
+        self.assertEqual(expanded["reused"], 0)
+
     def test_graph_count_checkpoint_survives_process_restart(self):
         self.put("x.py", NESTED)
         paused = self.cli("full", "--slice-seconds", "0.000000001", "--max-batches", "6")

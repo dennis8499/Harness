@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import ast
+from itertools import islice
 import operator
 import re
 from decimal import Decimal
 from pathlib import Path
 
+import catalog
 from catalog import local, require, signature, strict
 from flow import TEMPLATES
 from invariants import OPTIONS, infer_from_docs, layer_conflicts, oracle, proposals
@@ -333,11 +335,19 @@ def discover(root, index, funcs, decisions):
             fn["kwargs"] = fixture.get("kwargs", {})
         except MATH_ERRORS as err:
             gaps.append(["fixtures", str(err)])
+    # Reuse just one serialized suffix at a time. All functions with the
+    # same templates cite the same ordered list, including duplicate lines.
+    groups = {}
     for f in funcs.values():
         f["rules"] = []
         f["suggestions"] = list(infer_from_docs(f, documents))
-        f["basis"] = signature(
-            [
+        groups.setdefault(frozenset(f["templates"]), []).append(f)
+    hints_by_line = [(x["template"], catalog.encoded_row((x["source"], x["content"])))
+                     for x in hints if x["role"] != "test"]
+    for templates, group in groups.items():
+        refs = b",\n".join(row for template, row in hints_by_line if template in templates)
+        for f in group:
+            fields = [
                 f["id"],
                 f.get("fixture"),
                 [
@@ -352,14 +362,9 @@ def discover(root, index, funcs, decisions):
                 ],
                 f.get("body_digest", index["files"][f["path"]]["sha256"]),
                 f["p"],
-                [
-                    (x["source"], x["content"])
-                    for x in hints
-                    if x["template"] in f["templates"] and x["role"] != "test"
-                ],
             ]
-        )
-        f["question"] = "Q-" + f["basis"][:14]
+            f["basis"] = catalog.signature_with_rows(fields, refs)
+            f["question"] = "Q-" + f["basis"][:14]
     for source, rule in approved:
         try:
             hits = [
@@ -395,9 +400,15 @@ def discover(root, index, funcs, decisions):
 
 def follow_up(funcs, info, results):
     questions = []
+    references = {}
     for f in funcs.values():
         row = results.get(f["id"], {})
         if "QUESTION" in row["states"]:
+            templates = frozenset(f["templates"])
+            if templates not in references:
+                references[templates] = list(islice(
+                    (x for x in info["hints"] if x["template"] in templates), 8
+                ))
             questions.append(
                 dict(
                     id=f["question"],
@@ -410,7 +421,7 @@ def follow_up(funcs, info, results):
                     proposals=proposals(f),
                     suggestions=f["suggestions"],
                     contracts=f.get("contracts", []),
-                    references=[x for x in info["hints"] if x["template"] in f["templates"]][:8],
+                    references=references[templates].copy(),
                     observations=[
                         {k: o[k] for k in ("args", "actual", "error", "hypotheses") if k in o}
                         for o in sorted(

@@ -8,6 +8,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import tarfile
+from contextlib import contextmanager
+from itertools import islice
 import uuid
 from contextvars import ContextVar
 
@@ -79,6 +82,28 @@ def docker_prefix(folder, network=None):
     return args, name
 
 
+@contextmanager
+def docker_input(folder, lang):
+    """Batch large Windows-to-Linux Python copies without sharing a writable tree."""
+    start = "mkdir /tmp/work && cd /tmp/work && "
+    if os.name != "nt" or lang != "py" or next(islice(folder.rglob("*"), 127, 128), None) is None:
+        yield folder, start + "cp -R /src/. . && "
+        return
+
+    # Only the already staged replica is eligible. Do not walk the checkout
+    # or persist an archive across cases. JSON input remains on stdin.
+    def regular(info):
+        require(info.isfile() or info.isdir(), "執行副本只允許一般檔案與目錄")
+        return info
+
+    with tempfile.TemporaryDirectory(prefix="vlc-input-") as temp:
+        transfer = Path(temp).resolve()
+        with tarfile.open(transfer / "input.tar.gz", "w:gz", compresslevel=1) as stream:
+            for entry in sorted(folder.iterdir()):
+                stream.add(entry, arcname=entry.name, filter=regular)
+        yield transfer, start + "tar -xzf /src/input.tar.gz && "
+
+
 def invoke(lang, folder, mode, timeout, test=False, network=None):
     replicas = []
     if lang == "cs" and not test and (folder / CS_COMPARISON[0][0]).is_dir():
@@ -115,30 +140,31 @@ def invoke(lang, folder, mode, timeout, test=False, network=None):
                     ),
                 ]
             )
-        prefix, name = docker_prefix(folder, network)
-        for k, v in envextra.items():
-            prefix += ["-e", k + "=" + v]
-        try:
-            proc = subprocess.run(
-                [
-                    *prefix,
-                    "--entrypoint",
-                    "/bin/sh",
-                    (RUNTIME.get().get("image") or ENVIRONMENT.get().get("image", IMAGES["py"]))
-                    if lang == "py"
-                    else IMAGES[lang],
-                    "-ec",
-                    "cd /tmp && mkdir work && cd work && cp -R /src/. . && " + command,
-                ],
-                capture_output=True,
-                encoding="utf8",
-                errors="replace",
-                timeout=timeout,
-                cwd=folder,
-            )
-        except subprocess.TimeoutExpired:
-            subprocess.run([prefix[0], "rm", "-f", name], capture_output=True, timeout=15, cwd=folder)
-            raise
+        with docker_input(folder, lang) as (source, setup):
+            prefix, name = docker_prefix(source, network)
+            for k, v in envextra.items():
+                prefix += ["-e", k + "=" + v]
+            try:
+                proc = subprocess.run(
+                    [
+                        *prefix,
+                        "--entrypoint",
+                        "/bin/sh",
+                        (RUNTIME.get().get("image") or ENVIRONMENT.get().get("image", IMAGES["py"]))
+                        if lang == "py"
+                        else IMAGES[lang],
+                        "-ec",
+                        setup + command,
+                    ],
+                    capture_output=True,
+                    encoding="utf8",
+                    errors="replace",
+                    timeout=timeout,
+                    cwd=folder,
+                )
+            except subprocess.TimeoutExpired:
+                subprocess.run([prefix[0], "rm", "-f", name], capture_output=True, timeout=15, cwd=folder)
+                raise
     else:
         require(mode == "local", "本機執行須明確指定 local")
         env = {
@@ -287,12 +313,19 @@ def stage(folder, root, index, funcs, cases, lang, trace, mutation=None, case_ti
             _, a, b, replacement = mutation
             src = src[:a] + replacement + src[b:]
         if trace and files.get(path):
-            cache_key = (info["sha256"], tuple(f["id"] for f in files[path]), mutation)
-            if cache_key not in _sources:
-                if len(_sources) >= 128:
-                    _sources.clear()
-                _sources[cache_key] = trace_source(src, files[path], lang)
-            src = _sources[cache_key]
+            change = mutation if mutation and path == mutation[0] else None
+            cache_key = (lang, info["sha256"], tuple(f["id"] for f in files[path]), change)
+            if cache_key in _sources:
+                src = _sources.pop(cache_key)
+            else:
+                src = trace_source(src, files[path], lang)
+                # A file-count flush made every batch re-instrument every
+                # file on large projects. Evict the least recently used text.
+                size = sum(map(sys.getsizeof, _sources.values())) + sys.getsizeof(src)
+                while _sources and (len(_sources) >= 2048 or size > 64 * 1024 * 1024):
+                    size -= sys.getsizeof(_sources.pop(next(iter(_sources))))
+            if sys.getsizeof(src) <= 64 * 1024 * 1024:
+                _sources[cache_key] = src
         if lang == "js" and ext in EXT:
             entries = []
             for f in files[path]:

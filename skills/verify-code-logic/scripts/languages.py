@@ -143,8 +143,12 @@ class YieldCounts(Exception):
     """The scheduler can checkpoint completed graph states and rotate the queue."""
 
 
+class CountDeferred(ValueError):
+    """The flow graph is intact but its exact cardinality is still unknown."""
+
+
 class Languages:
-    def __init__(self, graphs, depth, excluded=None, monitor=None):
+    def __init__(self, graphs, depth, excluded=None, monitor=None, state_limit=0):
         self.graphs, self.depth = graphs, depth
         self.labels = components(graphs)
         self.excluded = excluded or {}
@@ -153,6 +157,14 @@ class Languages:
         self.limited = set()
         self.monitor = monitor
         self.saved = set()
+        self.state_limit = state_limit
+        self.states = defaultdict(int)
+        self.deferred = set()
+
+    def remember(self, key, visits, counts):
+        self.cache[key, visits] = counts
+        if len(visits) > 1:
+            self.states[self.labels[key]] += 1
 
     def children(self, key, node, visits):
         for child in node[2:]:
@@ -179,11 +191,22 @@ class Languages:
         stack = [(key, visits, needs(key, visits))]
         while stack:
             k, v, remaining = stack[-1]
+            # Count only recursive contexts. Acyclic dependencies and local
+            # paths are independent of this budget, including huge products.
+            if self.state_limit and v and (
+                (k, v) in self.deferred
+                or len(v) > 1 and self.states[self.labels[k]] >= self.state_limit
+            ):
+                self.deferred.update((fn, context) for fn, context, _ in stack if len(context) == 1)
+                raise CountDeferred(
+                    f"遞迴群組超過 {self.state_limit} 個計數狀態，跨函式總數未知，保留完整圖。"
+                    "可提高 --flow-state-limit 或設為 0 另跑"
+                )
             child = next((c for c in remaining if c not in self.cache), None)
             if child is not None:
                 stack.append((*child, needs(*child)))
                 continue
-            self.cache[k, v] = self.node_counts(k, v)
+            self.remember(k, v, self.node_counts(k, v))
             if self.monitor:
                 self.monitor(k, stack)
             stack.pop()

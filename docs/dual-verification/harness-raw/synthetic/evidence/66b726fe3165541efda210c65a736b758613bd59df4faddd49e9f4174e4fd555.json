@@ -1,0 +1,50 @@
+{
+  "schema": 8,
+  "work": "demo",
+  "run": "35de4cdc3cd445d99f5264a37d73819d",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "01",
+      "name": "需求探索",
+      "inputs": {
+        "policy": "680c12b5f7d8a9649388d7423d39e349a2229f5c6f81f104e63da989ac8cdbf5",
+        "request": "80b734b653bbd0998cd6aa67e7174c518c4d5cb99d64953418ee471726152d3f",
+        "mapping": "9b3922f7aedcbea5b48acc40be2d3bf96e56dbd76fb42ce4d5ca75db04d70e64",
+        "requirements": "db3a10ddce4885c68c9e705b7890c9f566b88f3c5f662af71a9405877b071388"
+      },
+      "expected": {
+        "原始需求": "a73b050da148ce110ee1b66c135cbb60450007e20ad84597c0325802dfe504b1"
+      },
+      "observed": {
+        "原始需求": "a73b050da148ce110ee1b66c135cbb60450007e20ad84597c0325802dfe504b1"
+      },
+      "counterexample": {
+        "fault": "漏列原話",
+        "assertion": "原始需求",
+        "mutated": {
+          "原始需求": "5f51e3e2e7ee9e8f332466d68dbf99a93e5be7e40755399359a16cdc3e04c890"
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": null
+  }
+}

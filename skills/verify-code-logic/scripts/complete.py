@@ -10,6 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+import catalog
 import supplements
 from changes import identify, dependencies, reuse
 from catalog import inspect_tree, local, read, require, save, signature
@@ -142,7 +143,17 @@ def replay(args, root, index, target, c):
     ), 0
 
 
-def fingerprint(index, funcs, f, opts, tools, support=()):
+def fingerprint_rows(index, funcs):
+    # Build once per initialization, after all rules and supplements have
+    # been applied. Never retain serialized dependencies across revisions.
+    inputs = ("rules", "fixture", "steps", "limits", "suggestions", "contracts")
+    files = {p: catalog.encoded_row((p, entry["sha256"])) for p, entry in index["files"].items()}
+    functions = {k: catalog.encoded_row((k, {field: fn.get(field) for field in inputs}))
+                 for k, fn in funcs.items()}
+    return files, functions
+
+
+def fingerprint(index, funcs, f, opts, tools, support=(), *, rows=None):
     deps = set()
     visited = set()
     queue = [f["id"]]
@@ -172,15 +183,11 @@ def fingerprint(index, funcs, f, opts, tools, support=()):
         or p in support
         or p.endswith((".sql", ".html"))
     )
-    # Document edits can change generated samples without touching source files.
-    inputs = ("rules", "fixture", "steps", "limits", "suggestions", "contracts")
-    return signature(
-        [
-            tools,
-            semantics(opts),
-            [(p, index["files"][p]["sha256"]) for p in sorted(deps)],
-            [(k, {field: funcs[k].get(field) for field in inputs}) for k in sorted(visited)],
-        ]
+    files, functions = rows if rows is not None else fingerprint_rows(index, funcs)
+    return catalog.signature_with_rows(
+        [tools, semantics(opts)],
+        b",\n".join(files[p] for p in sorted(deps)),
+        b",\n".join(functions[k] for k in sorted(visited)),
     )
 
 
@@ -225,10 +232,11 @@ def init_db(root, index, db, opts, decisions, old, tools, fixed=None, reviewed=N
         db.execute("attach database ? as prior", (str(old / "paths.sqlite3"),))
     stamps = dependencies(index, ENVIRONMENT.get().get("support", []))
     cached = 0
+    rows = fingerprint_rows(index, funcs)
     for key, f in funcs.items():
         graph = compile_graph(f["steps"], opts["loop_bound"])
         db.execute("insert into language values(?,?)", (key, pack(graph)))
-        fp = fingerprint(index, funcs, f, opts, tools, stamps["support"])
+        fp = fingerprint(index, funcs, f, opts, tools, stamps["support"], rows=rows)
         f["test_stamp"] = stamps["tests"]
         if old and reuse(db, key, f, fp, stamps["tests"]):
             cached += 1
@@ -471,6 +479,7 @@ def execute_full(args, root, work, index, subject, decisions, pending, answers):
         require(
             0 <= args.loop_bound <= 256
             and 0 <= args.recursion_bound <= 64
+            and args.flow_state_limit >= 0
             and 1 <= args.batch_size <= 10000
             and 0 < args.slice_seconds <= 3600,
             "bound or batch size out of range",
@@ -481,6 +490,7 @@ def execute_full(args, root, work, index, subject, decisions, pending, answers):
             for key in (
                 "loop_bound",
                 "recursion_bound",
+                "flow_state_limit",
                 "batch_size",
                 "examples",
                 "timeout",

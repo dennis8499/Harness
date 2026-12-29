@@ -9,7 +9,8 @@ import tempfile
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[2]
-ZIP=ROOT/"dist/harness-skill-8.0.0.zip"
+VERSION=json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
+ZIP=ROOT/f"dist/harness-skill-{VERSION}.zip"
 
 
 def require(ok,reason):
@@ -36,7 +37,7 @@ def run(path):
             response=json.loads(p.stdout)
             require(p.returncode==code,(args,p.returncode,response))
             fields=("work","state","phase","choices","intent","presentation","reason","next","next_phase","can_begin",
-                    "can_edit","verdict","revision","exit_code","questions","language","exclusions")
+                    "can_edit","verdict","revision","exit_code","questions","language","exclusions","phases")
             data["calls"].append(dict(ux=number,args=args,stdin=text,exit=code,
                                       result={k:response[k] for k in fields if k in response}))
             return response

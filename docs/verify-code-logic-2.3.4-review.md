@@ -8,7 +8,7 @@
 
 最直接的修復是讓增量驗證在相依檔變更後重算受影響的結果。兩個回歸案例把費率由 3 改成 5，原本增量驗證仍回傳 9，現在增量與全新執行都得到 15 和 `CONFIRMED`，只有無關函式沿用舊結果。
 
-[2.3.4 安裝包](../dist/verify-code-logic-2.3.4.zip) · [SHA-256](../dist/verify-code-logic-2.3.4.sha256) · [回歸測試](../tests/verify_code_logic/test_dependency_regressions.py) · [使用說明](verify-code-logic.md)
+[2.3.4 安裝包](../dist/verify-code-logic-2.3.4.zip) · [SHA-256](../dist/verify-code-logic-2.3.4.sha256) · [回歸測試](../tests/verify_code_logic/test_dependency_regressions.py) · [使用說明](verify-code-logic.md) · [模型品質離線評分 P2](#模型品質離線評分-p2)
 
 - 最終程式提交為 `8be58065328899a3c3ad6a4968f77d3745854a24`。安裝包 SHA-256 為 `3ce88a763eea81f641ed0931d9657f3a6d566f9412eb8f1936c0176b417e8b93`。
 - 最初盤點涵蓋 1,648 個檔案。本次修復聚焦原工作樹中 Verify Code Logic 2.3.4 的 Python 相依分析、隔離執行、增量重用與打包。首輪納入原有 9 個尚未提交的相關檔案，並新增回歸測試檔。與 `da4c873` 比較時，差異也包含這些原有工作。因版本號相同，可用 SHA-256 辨識原草稿安裝包，其雜湊值為 `828ef21ed9b1e6ab52d0d8fdd611adf086638d574a27889d04c1ae71cf8d74ad`。
@@ -106,3 +106,21 @@ python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -p "test_*.
 ```
 
 額外的差分比對、跨平台與效能量測在本機暫存環境執行，未納入上述測試數。本報告記錄本次變更範圍內的唯讀複查與測試，未執行整個 Harness 的所有語言及外部專案驗收，也未經 Harness 的獨立審核流程核准。任意執行期變數、無法預判的分支和自訂匯入器仍可能超出靜態分析範圍。不確定時保留更多候選檔案或重新計算，可能增加執行成本。
+
+## 模型品質離線評分 P2
+
+2026-12-28 · 第 15 輪後續修復 · 程式提交 `182303e8ad9104214589d411107fd8b4f1e5c92f` · `$review-agent` 複查 **No findings.**
+
+模型回覆缺少 `verdict` 時，即使有有效的重播案例，原流程也會因 `KeyError` 中斷整份評分。修復後，評分將缺少的裁定記為 `null`，保留有效的重播結果並完成整份報告。該場維持 `INVALID`，不計入命中或嚴格通過。[評分程式](../tests/model_quality/evaluate.py#L112) · [原始問題紀錄](../.harness/reports/2026-12-28/history.md#尚未開工的模型評分修正)
+
+- 模型品質離線測試 **16/16 通過**。新增回歸測試在修復前重現 `KeyError`，修復後確認缺裁定場次的觀測仍在，其他場次的評分與封存結果一致。[回歸測試](../tests/model_quality/test_quality.py#L108)
+- 在封存資料副本中逐場移除裁定，每次只改一場。**48 次評分都完成**，受影響場次合計保留 **136 筆重播結果**，均未計入命中或嚴格通過。
+- 使用原始封存資料重算，JSON 評分結果與 HTML 報告皆與封存版本一致。
+
+在專案根目錄可重跑離線測試與封存結果核對。
+
+```powershell
+python -I -B -X utf8 -m unittest discover -s tests/model_quality -p "test_*.py"
+python -I -B -X utf8 tests/model_quality/evaluate.py --out docs/model-quality-v7.0 --check
+python -I -B -X utf8 tests/model_quality/render.py --out docs/model-quality-v7.0 --check
+```

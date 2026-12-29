@@ -1,10 +1,24 @@
-# Harness 8.0.0 候選版
+# Harness 8.0.1 候選版
+
+## 想檢查現有專案的邏輯？
+
+在這份原始碼的根目錄執行一次，把路徑換成你的專案。已有新版技能可直接開新對話。
+
+```powershell
+python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專案根目錄>"
+```
+
+在目標專案開啟 Codex 新對話，貼上 `$verify-code-logic 請幫我驗證這個專案的邏輯`。預設檢查全案，修改前會分批請你核准。只想看問題就加上「只診斷」。
+
+[上手與完整範例](docs/verify-code-logic.md) · [逐項驗收報告](docs/verify-code-logic-benchmark/README.md) · [獨立驗證與重跑方式](benchmarks/verify_code_logic/README.md)
+
+## 使用 Harness 規劃與開發
 
 在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`，或用 `$harness status` 看目前進度。只做規劃用 `$harness plan`，授權實作用 `$harness apply`。可選 `explore`、`continue`、`verify` 釐清、續作或重驗。
 
-閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)及[候選版驗收報告](docs/verification-v8.0.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.0.zip)、[VSIX](dist/harness-workflow-8.0.0.vsix) 或[隔離練習](dist/harness-example-8.0.0.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
+閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.1.zip)、[VSIX](dist/harness-workflow-8.0.1.vsix) 或[隔離練習](dist/harness-example-8.0.1.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
 
-最新[補充驗收報告](docs/verification-v8.0-local.md)包含宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和可直接重現的查驗指令。
+[8.0.0 補充驗收紀錄](docs/verification-v8.0-local.md)保留當時的宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和查驗指令。8.0.1 的結果另列於[逐項重驗報告](docs/harness-8.0.1-recheck.md)。
 
 ## 7.0 系列歷史說明
 

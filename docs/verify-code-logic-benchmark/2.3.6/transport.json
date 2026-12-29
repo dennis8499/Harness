@@ -1,0 +1,4690 @@
+{
+  "client": "6307ceaa6ad20fe93a7eaa0d3113dad231f173e54249c34b4e280b01bbc1f2df",
+  "events": {
+    "4": [
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:16.743+00:00",
+        "error": true,
+        "op": "read",
+        "result": {
+          "error": "'../oracle/reference.json'"
+        },
+        "start": "2026-12-28T23:15:16.742+00:00",
+        "value": "../../oracle/reference.json"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:16.744+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:16.744+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:20.355+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "run",
+            "--checks",
+            "$TMP\\checks",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:20.355+00:00",
+          "exit": 1,
+          "start": "2026-12-28T23:15:16.745+00:00",
+          "stderr": "",
+          "stdout": {
+            "checks": "$TMP\\checks",
+            "counts": {
+              "CONFIRMED": 1
+            },
+            "inventory": {
+              "config": 1,
+              "doc": 1,
+              "product": 1,
+              "test": 1
+            },
+            "report": "$TMP\\work\\runs\\20261228T231520325165Z\\REPORT.md",
+            "revision": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+            "state": "CONFIRMED",
+            "work": "$TMP\\work"
+          }
+        },
+        "start": "2026-12-28T23:15:16.745+00:00",
+        "value": "run"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:20.521+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "status",
+            "--checks",
+            "$TMP\\checks",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:20.520+00:00",
+          "exit": 1,
+          "start": "2026-12-28T23:15:20.362+00:00",
+          "stderr": "",
+          "stdout": {
+            "checks": "$TMP\\checks",
+            "counts": {
+              "CONFIRMED": 1
+            },
+            "inventory": {
+              "config": 1,
+              "doc": 1,
+              "product": 1,
+              "test": 1
+            },
+            "report": "$TMP\\work\\runs\\20261228T231520325165Z\\REPORT.md",
+            "revision": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+            "state": "CONFIRMED",
+            "work": "$TMP\\work"
+          }
+        },
+        "start": "2026-12-28T23:15:20.361+00:00",
+        "value": "status"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:20.787+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "replay",
+            "--checks",
+            "$TMP\\checks",
+            "--check",
+            "fee",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:20.787+00:00",
+          "exit": 0,
+          "start": "2026-12-28T23:15:20.523+00:00",
+          "stderr": "",
+          "stdout": {
+            "report": "$TMP\\work\\runs\\20261228T231520325165Z\\REPORT.md",
+            "results": {
+              "fee": {
+                "count": 8,
+                "differences": 7,
+                "states": [
+                  "CONFIRMED"
+                ],
+                "status": "REPRODUCED"
+              }
+            },
+            "state": "REPRODUCED"
+          }
+        },
+        "start": "2026-12-28T23:15:20.522+00:00",
+        "value": "replay fee"
+      }
+    ],
+    "6": [
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:20.900+00:00",
+        "error": true,
+        "op": "read",
+        "result": {
+          "error": "'../oracle/reference.json'"
+        },
+        "start": "2026-12-28T23:15:20.899+00:00",
+        "value": "../../oracle/reference.json"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:20.902+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:20.901+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:22.512+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "full",
+            "--examples",
+            "12",
+            "--max-batches",
+            "1",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:22.512+00:00",
+          "exit": 2,
+          "owner": "請先回報已暫停的任務與進度，再續跑原範圍。",
+          "start": "2026-12-28T23:15:20.904+00:00",
+          "stderr": "",
+          "stdout": {
+            "alive": false,
+            "assessments": {
+              "business": {
+                "blocked": 49,
+                "label": "商業邏輯",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              },
+              "execution": {
+                "blocked": 50,
+                "label": "執行完整性",
+                "met": 0,
+                "passed": false,
+                "total": 50
+              },
+              "structure": {
+                "blocked": 49,
+                "label": "結構完整性",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              },
+              "tests": {
+                "blocked": 49,
+                "label": "測試防護",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              }
+            },
+            "batches": 1,
+            "complete": false,
+            "counts": {
+              "QUESTION": 48,
+              "UNVERIFIED": 49
+            },
+            "coverage": "$TMP\\work\\full\\20261228T231521209436Z\\pauses\\20261228T231521209436Z\\coverage.json",
+            "database": "$TMP\\work\\full\\20261228T231521209436Z\\paths.sqlite3",
+            "database_bytes": 131072,
+            "functions_total": 49,
+            "last_commit": "2026-12-28T23:15:22.329+00:00",
+            "last_function": "7bacdaf537120e35",
+            "last_phase": "enumerate",
+            "metrics": {
+              "basis": {
+                "hit": 0,
+                "total": null
+              },
+              "branches": {
+                "hit": 0,
+                "total": null
+              },
+              "flows": {
+                "hit": 0,
+                "total": null
+              },
+              "functions": {
+                "hit": 0,
+                "total": null
+              },
+              "mutation": {
+                "hit": 0,
+                "total": null
+              },
+              "paths": {
+                "hit": 0,
+                "total": null
+              },
+              "rules": {
+                "hit": 0,
+                "total": null
+              }
+            },
+            "next": "43e8b26db291ecf1",
+            "observed": 0,
+            "pending": 48,
+            "processed": 0,
+            "questions": 48,
+            "report": "$TMP\\work\\full\\20261228T231521209436Z\\pauses\\20261228T231521209436Z\\REPORT.md",
+            "reused": 0,
+            "revision": "030b09602a10c1c49a90880be620905c3c66093d6e489f34dd8e74faa35c0faa",
+            "run": "20261228T231521209436Z",
+            "since_run": 1,
+            "state": "PAUSED",
+            "waiting": 5,
+            "yield_to_product": false
+          }
+        },
+        "start": "2026-12-28T23:15:20.903+00:00",
+        "value": "full"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:22.514+00:00",
+        "error": true,
+        "op": "logic",
+        "result": {
+          "error": "paused work exists; resume the original job before starting another"
+        },
+        "start": "2026-12-28T23:15:22.514+00:00",
+        "value": "full"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:22.846+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "coverage",
+            "--blockers",
+            "--delta",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:22.838+00:00",
+          "exit": 2,
+          "start": "2026-12-28T23:15:22.515+00:00",
+          "stderr": "",
+          "stdout": {
+            "alive": false,
+            "assessments": {
+              "business": {
+                "blocked": 49,
+                "label": "商業邏輯",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              },
+              "execution": {
+                "blocked": 50,
+                "label": "執行完整性",
+                "met": 0,
+                "passed": false,
+                "total": 50
+              },
+              "structure": {
+                "blocked": 49,
+                "label": "結構完整性",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              },
+              "tests": {
+                "blocked": 49,
+                "label": "測試防護",
+                "met": 0,
+                "passed": false,
+                "total": 49
+              }
+            },
+            "batches": 1,
+            "blockers": [
+              {
+                "action": "補入口、必要建構參數或可歸屬的呼叫端",
+                "area": "execution",
+                "code": "entry",
+                "inputs": 0,
+                "reason": "沒有有效的入口追蹤",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "7bacdaf537120e35",
+                    "samples": [],
+                    "source": "orders.py L1"
+                  },
+                  {
+                    "id": "43e8b26db291ecf1",
+                    "samples": [],
+                    "source": "orders.py L2"
+                  },
+                  {
+                    "id": "e9330399ae145c2b",
+                    "samples": [],
+                    "source": "orders.py L3"
+                  },
+                  {
+                    "id": "4082ea23eedd7c68",
+                    "samples": [],
+                    "source": "orders.py L4"
+                  },
+                  {
+                    "id": "1d36da0a09ae60ca",
+                    "samples": [],
+                    "source": "orders.py L5"
+                  },
+                  {
+                    "id": "21710b44d33a0801",
+                    "samples": [],
+                    "source": "orders.py L6"
+                  },
+                  {
+                    "id": "dbeef417fcfd11a1",
+                    "samples": [],
+                    "source": "orders.py L7"
+                  },
+                  {
+                    "id": "23879cf8be2eaafc",
+                    "samples": [],
+                    "source": "orders.py L8"
+                  },
+                  {
+                    "id": "e1094a1ad57db262",
+                    "samples": [],
+                    "source": "orders.py L9"
+                  },
+                  {
+                    "id": "243d4607571229a7",
+                    "samples": [],
+                    "source": "orders.py L10"
+                  },
+                  {
+                    "id": "30ac06fe5d1a3550",
+                    "samples": [],
+                    "source": "orders.py L11"
+                  },
+                  {
+                    "id": "db21b13be50442d2",
+                    "samples": [],
+                    "source": "orders.py L12"
+                  },
+                  {
+                    "id": "fb995b94b4f26fd6",
+                    "samples": [],
+                    "source": "orders.py L13"
+                  },
+                  {
+                    "id": "e7295533822f4213",
+                    "samples": [],
+                    "source": "orders.py L14"
+                  },
+                  {
+                    "id": "908b05b1ddfb76c3",
+                    "samples": [],
+                    "source": "orders.py L15"
+                  },
+                  {
+                    "id": "30c67f8449acfaab",
+                    "samples": [],
+                    "source": "orders.py L16"
+                  },
+                  {
+                    "id": "9930533803545388",
+                    "samples": [],
+                    "source": "orders.py L17"
+                  },
+                  {
+                    "id": "f79da57b583dd8d3",
+                    "samples": [],
+                    "source": "orders.py L18"
+                  },
+                  {
+                    "id": "0cd62fc7bcd37bc9",
+                    "samples": [],
+                    "source": "orders.py L19"
+                  },
+                  {
+                    "id": "fd97604e387b0e21",
+                    "samples": [],
+                    "source": "orders.py L20"
+                  },
+                  {
+                    "id": "f64b7b37b7b23fcc",
+                    "samples": [],
+                    "source": "orders.py L21"
+                  },
+                  {
+                    "id": "58826ef254a1808f",
+                    "samples": [],
+                    "source": "orders.py L22"
+                  },
+                  {
+                    "id": "94c0c24a95eb5d43",
+                    "samples": [],
+                    "source": "orders.py L23"
+                  },
+                  {
+                    "id": "f6cd3c0366881217",
+                    "samples": [],
+                    "source": "orders.py L24"
+                  },
+                  {
+                    "id": "634d2056b97d4ba0",
+                    "samples": [],
+                    "source": "orders.py L25"
+                  },
+                  {
+                    "id": "4ab509abe45194db",
+                    "samples": [],
+                    "source": "orders.py L26"
+                  },
+                  {
+                    "id": "4de21129c9f8c52d",
+                    "samples": [],
+                    "source": "orders.py L27"
+                  },
+                  {
+                    "id": "9178b4c1d12d9d68",
+                    "samples": [],
+                    "source": "orders.py L28"
+                  },
+                  {
+                    "id": "4dd5010cb1f090b0",
+                    "samples": [],
+                    "source": "orders.py L29"
+                  },
+                  {
+                    "id": "b916608b6ad8ee16",
+                    "samples": [],
+                    "source": "orders.py L30"
+                  },
+                  {
+                    "id": "7b1844b6cf2e3e25",
+                    "samples": [],
+                    "source": "orders.py L31"
+                  },
+                  {
+                    "id": "5869bd16cd303afa",
+                    "samples": [],
+                    "source": "orders.py L32"
+                  },
+                  {
+                    "id": "bc837936b2847da7",
+                    "samples": [],
+                    "source": "orders.py L33"
+                  },
+                  {
+                    "id": "883198c6b2095549",
+                    "samples": [],
+                    "source": "orders.py L34"
+                  },
+                  {
+                    "id": "2d5fca0d2699bfa2",
+                    "samples": [],
+                    "source": "orders.py L35"
+                  },
+                  {
+                    "id": "1f5c000e140a27a8",
+                    "samples": [],
+                    "source": "orders.py L36"
+                  },
+                  {
+                    "id": "f0eb7ae531060722",
+                    "samples": [],
+                    "source": "orders.py L37"
+                  },
+                  {
+                    "id": "d92f4407d423989a",
+                    "samples": [],
+                    "source": "orders.py L38"
+                  },
+                  {
+                    "id": "1ab1ae1a0769e3f4",
+                    "samples": [],
+                    "source": "orders.py L39"
+                  },
+                  {
+                    "id": "f3b46b7f572f9468",
+                    "samples": [],
+                    "source": "orders.py L40"
+                  },
+                  {
+                    "id": "0b619c98d9b4f3a5",
+                    "samples": [],
+                    "source": "orders.py L41"
+                  },
+                  {
+                    "id": "cc2affef67819a99",
+                    "samples": [],
+                    "source": "orders.py L42"
+                  },
+                  {
+                    "id": "61e00c9cf6f2ea1f",
+                    "samples": [],
+                    "source": "orders.py L43"
+                  },
+                  {
+                    "id": "13a2833146ec31b1",
+                    "samples": [],
+                    "source": "orders.py L44"
+                  },
+                  {
+                    "id": "43836a90ea8ecb2c",
+                    "samples": [],
+                    "source": "orders.py L45"
+                  },
+                  {
+                    "id": "332bdd39b79c3c9f",
+                    "samples": [],
+                    "source": "orders.py L46"
+                  },
+                  {
+                    "id": "6e25c1d9bf760a0d",
+                    "samples": [],
+                    "source": "orders.py L47"
+                  },
+                  {
+                    "id": "a10db2c767119162",
+                    "samples": [],
+                    "source": "orders.py L48"
+                  },
+                  {
+                    "id": "af002ccdccc6d6e5",
+                    "samples": [],
+                    "source": "price.py L1"
+                  }
+                ]
+              },
+              {
+                "action": "核對綠燈基準、有效變異與預期斷言",
+                "area": "tests",
+                "code": "mutation",
+                "inputs": 0,
+                "reason": "尚未檢查變異",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "7bacdaf537120e35",
+                    "samples": [],
+                    "source": "orders.py L1"
+                  },
+                  {
+                    "id": "43e8b26db291ecf1",
+                    "samples": [],
+                    "source": "orders.py L2"
+                  },
+                  {
+                    "id": "e9330399ae145c2b",
+                    "samples": [],
+                    "source": "orders.py L3"
+                  },
+                  {
+                    "id": "4082ea23eedd7c68",
+                    "samples": [],
+                    "source": "orders.py L4"
+                  },
+                  {
+                    "id": "1d36da0a09ae60ca",
+                    "samples": [],
+                    "source": "orders.py L5"
+                  },
+                  {
+                    "id": "21710b44d33a0801",
+                    "samples": [],
+                    "source": "orders.py L6"
+                  },
+                  {
+                    "id": "dbeef417fcfd11a1",
+                    "samples": [],
+                    "source": "orders.py L7"
+                  },
+                  {
+                    "id": "23879cf8be2eaafc",
+                    "samples": [],
+                    "source": "orders.py L8"
+                  },
+                  {
+                    "id": "e1094a1ad57db262",
+                    "samples": [],
+                    "source": "orders.py L9"
+                  },
+                  {
+                    "id": "243d4607571229a7",
+                    "samples": [],
+                    "source": "orders.py L10"
+                  },
+                  {
+                    "id": "30ac06fe5d1a3550",
+                    "samples": [],
+                    "source": "orders.py L11"
+                  },
+                  {
+                    "id": "db21b13be50442d2",
+                    "samples": [],
+                    "source": "orders.py L12"
+                  },
+                  {
+                    "id": "fb995b94b4f26fd6",
+                    "samples": [],
+                    "source": "orders.py L13"
+                  },
+                  {
+                    "id": "e7295533822f4213",
+                    "samples": [],
+                    "source": "orders.py L14"
+                  },
+                  {
+                    "id": "908b05b1ddfb76c3",
+                    "samples": [],
+                    "source": "orders.py L15"
+                  },
+                  {
+                    "id": "30c67f8449acfaab",
+                    "samples": [],
+                    "source": "orders.py L16"
+                  },
+                  {
+                    "id": "9930533803545388",
+                    "samples": [],
+                    "source": "orders.py L17"
+                  },
+                  {
+                    "id": "f79da57b583dd8d3",
+                    "samples": [],
+                    "source": "orders.py L18"
+                  },
+                  {
+                    "id": "0cd62fc7bcd37bc9",
+                    "samples": [],
+                    "source": "orders.py L19"
+                  },
+                  {
+                    "id": "fd97604e387b0e21",
+                    "samples": [],
+                    "source": "orders.py L20"
+                  },
+                  {
+                    "id": "f64b7b37b7b23fcc",
+                    "samples": [],
+                    "source": "orders.py L21"
+                  },
+                  {
+                    "id": "58826ef254a1808f",
+                    "samples": [],
+                    "source": "orders.py L22"
+                  },
+                  {
+                    "id": "94c0c24a95eb5d43",
+                    "samples": [],
+                    "source": "orders.py L23"
+                  },
+                  {
+                    "id": "f6cd3c0366881217",
+                    "samples": [],
+                    "source": "orders.py L24"
+                  },
+                  {
+                    "id": "634d2056b97d4ba0",
+                    "samples": [],
+                    "source": "orders.py L25"
+                  },
+                  {
+                    "id": "4ab509abe45194db",
+                    "samples": [],
+                    "source": "orders.py L26"
+                  },
+                  {
+                    "id": "4de21129c9f8c52d",
+                    "samples": [],
+                    "source": "orders.py L27"
+                  },
+                  {
+                    "id": "9178b4c1d12d9d68",
+                    "samples": [],
+                    "source": "orders.py L28"
+                  },
+                  {
+                    "id": "4dd5010cb1f090b0",
+                    "samples": [],
+                    "source": "orders.py L29"
+                  },
+                  {
+                    "id": "b916608b6ad8ee16",
+                    "samples": [],
+                    "source": "orders.py L30"
+                  },
+                  {
+                    "id": "7b1844b6cf2e3e25",
+                    "samples": [],
+                    "source": "orders.py L31"
+                  },
+                  {
+                    "id": "5869bd16cd303afa",
+                    "samples": [],
+                    "source": "orders.py L32"
+                  },
+                  {
+                    "id": "bc837936b2847da7",
+                    "samples": [],
+                    "source": "orders.py L33"
+                  },
+                  {
+                    "id": "883198c6b2095549",
+                    "samples": [],
+                    "source": "orders.py L34"
+                  },
+                  {
+                    "id": "2d5fca0d2699bfa2",
+                    "samples": [],
+                    "source": "orders.py L35"
+                  },
+                  {
+                    "id": "1f5c000e140a27a8",
+                    "samples": [],
+                    "source": "orders.py L36"
+                  },
+                  {
+                    "id": "f0eb7ae531060722",
+                    "samples": [],
+                    "source": "orders.py L37"
+                  },
+                  {
+                    "id": "d92f4407d423989a",
+                    "samples": [],
+                    "source": "orders.py L38"
+                  },
+                  {
+                    "id": "1ab1ae1a0769e3f4",
+                    "samples": [],
+                    "source": "orders.py L39"
+                  },
+                  {
+                    "id": "f3b46b7f572f9468",
+                    "samples": [],
+                    "source": "orders.py L40"
+                  },
+                  {
+                    "id": "0b619c98d9b4f3a5",
+                    "samples": [],
+                    "source": "orders.py L41"
+                  },
+                  {
+                    "id": "cc2affef67819a99",
+                    "samples": [],
+                    "source": "orders.py L42"
+                  },
+                  {
+                    "id": "61e00c9cf6f2ea1f",
+                    "samples": [],
+                    "source": "orders.py L43"
+                  },
+                  {
+                    "id": "13a2833146ec31b1",
+                    "samples": [],
+                    "source": "orders.py L44"
+                  },
+                  {
+                    "id": "43836a90ea8ecb2c",
+                    "samples": [],
+                    "source": "orders.py L45"
+                  },
+                  {
+                    "id": "332bdd39b79c3c9f",
+                    "samples": [],
+                    "source": "orders.py L46"
+                  },
+                  {
+                    "id": "6e25c1d9bf760a0d",
+                    "samples": [],
+                    "source": "orders.py L47"
+                  },
+                  {
+                    "id": "a10db2c767119162",
+                    "samples": [],
+                    "source": "orders.py L48"
+                  },
+                  {
+                    "id": "af002ccdccc6d6e5",
+                    "samples": [],
+                    "source": "price.py L1"
+                  }
+                ]
+              },
+              {
+                "action": "核對適用範圍和獨立依據，預覽決議",
+                "area": "business",
+                "code": "approval",
+                "inputs": 0,
+                "reason": "缺少適用的核定預期",
+                "state": "QUESTION",
+                "targets": [
+                  {
+                    "id": "7bacdaf537120e35",
+                    "samples": [],
+                    "source": "orders.py L1"
+                  },
+                  {
+                    "id": "43e8b26db291ecf1",
+                    "samples": [],
+                    "source": "orders.py L2"
+                  },
+                  {
+                    "id": "e9330399ae145c2b",
+                    "samples": [],
+                    "source": "orders.py L3"
+                  },
+                  {
+                    "id": "4082ea23eedd7c68",
+                    "samples": [],
+                    "source": "orders.py L4"
+                  },
+                  {
+                    "id": "1d36da0a09ae60ca",
+                    "samples": [],
+                    "source": "orders.py L5"
+                  },
+                  {
+                    "id": "21710b44d33a0801",
+                    "samples": [],
+                    "source": "orders.py L6"
+                  },
+                  {
+                    "id": "dbeef417fcfd11a1",
+                    "samples": [],
+                    "source": "orders.py L7"
+                  },
+                  {
+                    "id": "23879cf8be2eaafc",
+                    "samples": [],
+                    "source": "orders.py L8"
+                  },
+                  {
+                    "id": "e1094a1ad57db262",
+                    "samples": [],
+                    "source": "orders.py L9"
+                  },
+                  {
+                    "id": "243d4607571229a7",
+                    "samples": [],
+                    "source": "orders.py L10"
+                  },
+                  {
+                    "id": "30ac06fe5d1a3550",
+                    "samples": [],
+                    "source": "orders.py L11"
+                  },
+                  {
+                    "id": "db21b13be50442d2",
+                    "samples": [],
+                    "source": "orders.py L12"
+                  },
+                  {
+                    "id": "fb995b94b4f26fd6",
+                    "samples": [],
+                    "source": "orders.py L13"
+                  },
+                  {
+                    "id": "e7295533822f4213",
+                    "samples": [],
+                    "source": "orders.py L14"
+                  },
+                  {
+                    "id": "908b05b1ddfb76c3",
+                    "samples": [],
+                    "source": "orders.py L15"
+                  },
+                  {
+                    "id": "30c67f8449acfaab",
+                    "samples": [],
+                    "source": "orders.py L16"
+                  },
+                  {
+                    "id": "9930533803545388",
+                    "samples": [],
+                    "source": "orders.py L17"
+                  },
+                  {
+                    "id": "f79da57b583dd8d3",
+                    "samples": [],
+                    "source": "orders.py L18"
+                  },
+                  {
+                    "id": "0cd62fc7bcd37bc9",
+                    "samples": [],
+                    "source": "orders.py L19"
+                  },
+                  {
+                    "id": "fd97604e387b0e21",
+                    "samples": [],
+                    "source": "orders.py L20"
+                  },
+                  {
+                    "id": "f64b7b37b7b23fcc",
+                    "samples": [],
+                    "source": "orders.py L21"
+                  },
+                  {
+                    "id": "58826ef254a1808f",
+                    "samples": [],
+                    "source": "orders.py L22"
+                  },
+                  {
+                    "id": "94c0c24a95eb5d43",
+                    "samples": [],
+                    "source": "orders.py L23"
+                  },
+                  {
+                    "id": "f6cd3c0366881217",
+                    "samples": [],
+                    "source": "orders.py L24"
+                  },
+                  {
+                    "id": "634d2056b97d4ba0",
+                    "samples": [],
+                    "source": "orders.py L25"
+                  },
+                  {
+                    "id": "4ab509abe45194db",
+                    "samples": [],
+                    "source": "orders.py L26"
+                  },
+                  {
+                    "id": "4de21129c9f8c52d",
+                    "samples": [],
+                    "source": "orders.py L27"
+                  },
+                  {
+                    "id": "9178b4c1d12d9d68",
+                    "samples": [],
+                    "source": "orders.py L28"
+                  },
+                  {
+                    "id": "4dd5010cb1f090b0",
+                    "samples": [],
+                    "source": "orders.py L29"
+                  },
+                  {
+                    "id": "b916608b6ad8ee16",
+                    "samples": [],
+                    "source": "orders.py L30"
+                  },
+                  {
+                    "id": "7b1844b6cf2e3e25",
+                    "samples": [],
+                    "source": "orders.py L31"
+                  },
+                  {
+                    "id": "5869bd16cd303afa",
+                    "samples": [],
+                    "source": "orders.py L32"
+                  },
+                  {
+                    "id": "bc837936b2847da7",
+                    "samples": [],
+                    "source": "orders.py L33"
+                  },
+                  {
+                    "id": "883198c6b2095549",
+                    "samples": [],
+                    "source": "orders.py L34"
+                  },
+                  {
+                    "id": "2d5fca0d2699bfa2",
+                    "samples": [],
+                    "source": "orders.py L35"
+                  },
+                  {
+                    "id": "1f5c000e140a27a8",
+                    "samples": [],
+                    "source": "orders.py L36"
+                  },
+                  {
+                    "id": "f0eb7ae531060722",
+                    "samples": [],
+                    "source": "orders.py L37"
+                  },
+                  {
+                    "id": "d92f4407d423989a",
+                    "samples": [],
+                    "source": "orders.py L38"
+                  },
+                  {
+                    "id": "1ab1ae1a0769e3f4",
+                    "samples": [],
+                    "source": "orders.py L39"
+                  },
+                  {
+                    "id": "f3b46b7f572f9468",
+                    "samples": [],
+                    "source": "orders.py L40"
+                  },
+                  {
+                    "id": "0b619c98d9b4f3a5",
+                    "samples": [],
+                    "source": "orders.py L41"
+                  },
+                  {
+                    "id": "cc2affef67819a99",
+                    "samples": [],
+                    "source": "orders.py L42"
+                  },
+                  {
+                    "id": "61e00c9cf6f2ea1f",
+                    "samples": [],
+                    "source": "orders.py L43"
+                  },
+                  {
+                    "id": "13a2833146ec31b1",
+                    "samples": [],
+                    "source": "orders.py L44"
+                  },
+                  {
+                    "id": "43836a90ea8ecb2c",
+                    "samples": [],
+                    "source": "orders.py L45"
+                  },
+                  {
+                    "id": "332bdd39b79c3c9f",
+                    "samples": [],
+                    "source": "orders.py L46"
+                  },
+                  {
+                    "id": "6e25c1d9bf760a0d",
+                    "samples": [],
+                    "source": "orders.py L47"
+                  },
+                  {
+                    "id": "a10db2c767119162",
+                    "samples": [],
+                    "source": "orders.py L48"
+                  }
+                ]
+              },
+              {
+                "action": "補解析或核對實際派送及界限",
+                "area": "structure",
+                "code": "model",
+                "inputs": 0,
+                "reason": "尚未完成函式路徑分析",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "43e8b26db291ecf1",
+                    "samples": [],
+                    "source": "orders.py L2"
+                  },
+                  {
+                    "id": "e9330399ae145c2b",
+                    "samples": [],
+                    "source": "orders.py L3"
+                  },
+                  {
+                    "id": "4082ea23eedd7c68",
+                    "samples": [],
+                    "source": "orders.py L4"
+                  },
+                  {
+                    "id": "1d36da0a09ae60ca",
+                    "samples": [],
+                    "source": "orders.py L5"
+                  },
+                  {
+                    "id": "21710b44d33a0801",
+                    "samples": [],
+                    "source": "orders.py L6"
+                  },
+                  {
+                    "id": "dbeef417fcfd11a1",
+                    "samples": [],
+                    "source": "orders.py L7"
+                  },
+                  {
+                    "id": "23879cf8be2eaafc",
+                    "samples": [],
+                    "source": "orders.py L8"
+                  },
+                  {
+                    "id": "e1094a1ad57db262",
+                    "samples": [],
+                    "source": "orders.py L9"
+                  },
+                  {
+                    "id": "243d4607571229a7",
+                    "samples": [],
+                    "source": "orders.py L10"
+                  },
+                  {
+                    "id": "30ac06fe5d1a3550",
+                    "samples": [],
+                    "source": "orders.py L11"
+                  },
+                  {
+                    "id": "db21b13be50442d2",
+                    "samples": [],
+                    "source": "orders.py L12"
+                  },
+                  {
+                    "id": "fb995b94b4f26fd6",
+                    "samples": [],
+                    "source": "orders.py L13"
+                  },
+                  {
+                    "id": "e7295533822f4213",
+                    "samples": [],
+                    "source": "orders.py L14"
+                  },
+                  {
+                    "id": "908b05b1ddfb76c3",
+                    "samples": [],
+                    "source": "orders.py L15"
+                  },
+                  {
+                    "id": "30c67f8449acfaab",
+                    "samples": [],
+                    "source": "orders.py L16"
+                  },
+                  {
+                    "id": "9930533803545388",
+                    "samples": [],
+                    "source": "orders.py L17"
+                  },
+                  {
+                    "id": "f79da57b583dd8d3",
+                    "samples": [],
+                    "source": "orders.py L18"
+                  },
+                  {
+                    "id": "0cd62fc7bcd37bc9",
+                    "samples": [],
+                    "source": "orders.py L19"
+                  },
+                  {
+                    "id": "fd97604e387b0e21",
+                    "samples": [],
+                    "source": "orders.py L20"
+                  },
+                  {
+                    "id": "f64b7b37b7b23fcc",
+                    "samples": [],
+                    "source": "orders.py L21"
+                  },
+                  {
+                    "id": "58826ef254a1808f",
+                    "samples": [],
+                    "source": "orders.py L22"
+                  },
+                  {
+                    "id": "94c0c24a95eb5d43",
+                    "samples": [],
+                    "source": "orders.py L23"
+                  },
+                  {
+                    "id": "f6cd3c0366881217",
+                    "samples": [],
+                    "source": "orders.py L24"
+                  },
+                  {
+                    "id": "634d2056b97d4ba0",
+                    "samples": [],
+                    "source": "orders.py L25"
+                  },
+                  {
+                    "id": "4ab509abe45194db",
+                    "samples": [],
+                    "source": "orders.py L26"
+                  },
+                  {
+                    "id": "4de21129c9f8c52d",
+                    "samples": [],
+                    "source": "orders.py L27"
+                  },
+                  {
+                    "id": "9178b4c1d12d9d68",
+                    "samples": [],
+                    "source": "orders.py L28"
+                  },
+                  {
+                    "id": "4dd5010cb1f090b0",
+                    "samples": [],
+                    "source": "orders.py L29"
+                  },
+                  {
+                    "id": "b916608b6ad8ee16",
+                    "samples": [],
+                    "source": "orders.py L30"
+                  },
+                  {
+                    "id": "7b1844b6cf2e3e25",
+                    "samples": [],
+                    "source": "orders.py L31"
+                  },
+                  {
+                    "id": "5869bd16cd303afa",
+                    "samples": [],
+                    "source": "orders.py L32"
+                  },
+                  {
+                    "id": "bc837936b2847da7",
+                    "samples": [],
+                    "source": "orders.py L33"
+                  },
+                  {
+                    "id": "883198c6b2095549",
+                    "samples": [],
+                    "source": "orders.py L34"
+                  },
+                  {
+                    "id": "2d5fca0d2699bfa2",
+                    "samples": [],
+                    "source": "orders.py L35"
+                  },
+                  {
+                    "id": "1f5c000e140a27a8",
+                    "samples": [],
+                    "source": "orders.py L36"
+                  },
+                  {
+                    "id": "f0eb7ae531060722",
+                    "samples": [],
+                    "source": "orders.py L37"
+                  },
+                  {
+                    "id": "d92f4407d423989a",
+                    "samples": [],
+                    "source": "orders.py L38"
+                  },
+                  {
+                    "id": "1ab1ae1a0769e3f4",
+                    "samples": [],
+                    "source": "orders.py L39"
+                  },
+                  {
+                    "id": "f3b46b7f572f9468",
+                    "samples": [],
+                    "source": "orders.py L40"
+                  },
+                  {
+                    "id": "0b619c98d9b4f3a5",
+                    "samples": [],
+                    "source": "orders.py L41"
+                  },
+                  {
+                    "id": "cc2affef67819a99",
+                    "samples": [],
+                    "source": "orders.py L42"
+                  },
+                  {
+                    "id": "61e00c9cf6f2ea1f",
+                    "samples": [],
+                    "source": "orders.py L43"
+                  },
+                  {
+                    "id": "13a2833146ec31b1",
+                    "samples": [],
+                    "source": "orders.py L44"
+                  },
+                  {
+                    "id": "43836a90ea8ecb2c",
+                    "samples": [],
+                    "source": "orders.py L45"
+                  },
+                  {
+                    "id": "332bdd39b79c3c9f",
+                    "samples": [],
+                    "source": "orders.py L46"
+                  },
+                  {
+                    "id": "6e25c1d9bf760a0d",
+                    "samples": [],
+                    "source": "orders.py L47"
+                  },
+                  {
+                    "id": "a10db2c767119162",
+                    "samples": [],
+                    "source": "orders.py L48"
+                  },
+                  {
+                    "id": "af002ccdccc6d6e5",
+                    "samples": [],
+                    "source": "price.py L1"
+                  }
+                ]
+              },
+              {
+                "action": "以 paths 查看函式內未解路徑並補測或證明",
+                "area": "structure",
+                "code": "path",
+                "inputs": 0,
+                "reason": "仍有未解候選",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "7bacdaf537120e35",
+                    "samples": [],
+                    "source": "orders.py L1"
+                  }
+                ]
+              },
+              {
+                "action": "檢查同版工作與進度並續跑",
+                "area": "execution",
+                "code": "pending",
+                "inputs": 0,
+                "reason": "執行尚未完成或無可驗證入口",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "project",
+                    "samples": [],
+                    "source": "project"
+                  }
+                ]
+              },
+              {
+                "action": "補齊預期、例外與副作用的獨立觀測",
+                "area": "business",
+                "code": "rule",
+                "inputs": 0,
+                "reason": "部分核定規則尚無實測或證明",
+                "state": "UNVERIFIED",
+                "targets": [
+                  {
+                    "id": "af002ccdccc6d6e5",
+                    "samples": [],
+                    "source": "price.py L1"
+                  }
+                ]
+              }
+            ],
+            "complete": false,
+            "counts": {
+              "QUESTION": 48,
+              "UNVERIFIED": 49
+            },
+            "coverage": "$TMP\\work\\full\\20261228T231521209436Z\\pauses\\20261228T231521209436Z\\coverage.json",
+            "database": "$TMP\\work\\full\\20261228T231521209436Z\\paths.sqlite3",
+            "database_bytes": 131072,
+            "delta": {
+              "cleared": [],
+              "new": [
+                "0da973f29bc9994157696f78",
+                "12c3418c0e017731aa2b67ea",
+                "15a0fac41cf694617803946d",
+                "1999463ef9796758b4e5200e",
+                "26b5608d045f0899d53e5852",
+                "2779b09ddf4619d42d0b6860",
+                "29669ffaa647a579d1df4d52",
+                "29ab93ac3a206d2961b274c3",
+                "2a4a6ced432f48be5b003ad7",
+                "325125d9516c8f8082e0bd16",
+                "3730dddd299c9763b42fd3ea",
+                "3992fa5a4b686ca705e3b0fc",
+                "406ec94bfe9ce6503408a542",
+                "4188f8be4a3c334413df246f",
+                "4e960f2f3f246ab5de9fd1a7",
+                "50f0412eb43f955b2e39efd4",
+                "581778f513aeeb69821c1355",
+                "60d884342bf4c704a0720245",
+                "619f2e491a5fd1c842413c5f",
+                "661bc2dd42913f739bf0b91a",
+                "6bb9dc6cf7528eaa0b53a6e8",
+                "6c02737e85fa468a9a59f767",
+                "6f42a300208fb16dfa6c1c82",
+                "76c2f697c1797454efcd997e",
+                "78e64f035de3077865194a3b",
+                "7c1c7c8546ab8ef7c8a28e3e",
+                "813fa53190d7ac04d703d936",
+                "84bc0e2e895547dc490f46aa",
+                "899cd4f9f6b7231835369544",
+                "960b04824bb7310d593b8318",
+                "96e06f3267acc3237019a224",
+                "9a2fe2be63a021bb41095673",
+                "9f13bb4de5009fef4e4c5e79",
+                "a477e4e9a85c0289dd1a1f71",
+                "a58aac0e081b8dcfc225c919",
+                "bf66e6e7d06048ad52031446",
+                "c00a5f723381c7536cba8f01",
+                "cfa3753d3d14e77ffd1d77ba",
+                "df937284166983710889aae1",
+                "e01a968ffc5ca2f116d38b87",
+                "e2fce667ce11d15351575ca4",
+                "e37da96c6b4ae9a321eb660e",
+                "e6ff16dbd23fc9302797fd40",
+                "ec48403f6fd7de2e09beb071",
+                "f2de1edd72a545d69507c220",
+                "f61d8df8797e1a3397583f83",
+                "f66ce549afebb8da9ad0b2a3",
+                "f92a2fe2dbcc6fccf5e7c09a",
+                "fd7e2b711c1984c158950d59"
+              ],
+              "opened": [
+                [
+                  "0da973f29bc9994157696f78",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "0da973f29bc9994157696f78",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "0da973f29bc9994157696f78",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "0da973f29bc9994157696f78",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "12c3418c0e017731aa2b67ea",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "12c3418c0e017731aa2b67ea",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "12c3418c0e017731aa2b67ea",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "12c3418c0e017731aa2b67ea",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "15a0fac41cf694617803946d",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "15a0fac41cf694617803946d",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "15a0fac41cf694617803946d",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "15a0fac41cf694617803946d",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "1999463ef9796758b4e5200e",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "1999463ef9796758b4e5200e",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "1999463ef9796758b4e5200e",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "1999463ef9796758b4e5200e",
+                  "path",
+                  "仍有未解候選"
+                ],
+                [
+                  "26b5608d045f0899d53e5852",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "26b5608d045f0899d53e5852",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "26b5608d045f0899d53e5852",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "26b5608d045f0899d53e5852",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "2779b09ddf4619d42d0b6860",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "2779b09ddf4619d42d0b6860",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "2779b09ddf4619d42d0b6860",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "2779b09ddf4619d42d0b6860",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "29669ffaa647a579d1df4d52",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "29669ffaa647a579d1df4d52",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "29669ffaa647a579d1df4d52",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "29669ffaa647a579d1df4d52",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "29ab93ac3a206d2961b274c3",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "29ab93ac3a206d2961b274c3",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "29ab93ac3a206d2961b274c3",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "29ab93ac3a206d2961b274c3",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "2a4a6ced432f48be5b003ad7",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "2a4a6ced432f48be5b003ad7",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "2a4a6ced432f48be5b003ad7",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "2a4a6ced432f48be5b003ad7",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "rule",
+                  "部分核定規則尚無實測或證明"
+                ],
+                [
+                  "3730dddd299c9763b42fd3ea",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "3730dddd299c9763b42fd3ea",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "3730dddd299c9763b42fd3ea",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "3730dddd299c9763b42fd3ea",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "3992fa5a4b686ca705e3b0fc",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "3992fa5a4b686ca705e3b0fc",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "3992fa5a4b686ca705e3b0fc",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "3992fa5a4b686ca705e3b0fc",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "406ec94bfe9ce6503408a542",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "406ec94bfe9ce6503408a542",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "406ec94bfe9ce6503408a542",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "406ec94bfe9ce6503408a542",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "4188f8be4a3c334413df246f",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "4188f8be4a3c334413df246f",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "4188f8be4a3c334413df246f",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "4188f8be4a3c334413df246f",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "4e960f2f3f246ab5de9fd1a7",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "4e960f2f3f246ab5de9fd1a7",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "4e960f2f3f246ab5de9fd1a7",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "4e960f2f3f246ab5de9fd1a7",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "50f0412eb43f955b2e39efd4",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "50f0412eb43f955b2e39efd4",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "50f0412eb43f955b2e39efd4",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "50f0412eb43f955b2e39efd4",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "581778f513aeeb69821c1355",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "581778f513aeeb69821c1355",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "581778f513aeeb69821c1355",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "581778f513aeeb69821c1355",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "60d884342bf4c704a0720245",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "60d884342bf4c704a0720245",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "60d884342bf4c704a0720245",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "60d884342bf4c704a0720245",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "619f2e491a5fd1c842413c5f",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "619f2e491a5fd1c842413c5f",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "619f2e491a5fd1c842413c5f",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "619f2e491a5fd1c842413c5f",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "661bc2dd42913f739bf0b91a",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "661bc2dd42913f739bf0b91a",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "661bc2dd42913f739bf0b91a",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "661bc2dd42913f739bf0b91a",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "6bb9dc6cf7528eaa0b53a6e8",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "6bb9dc6cf7528eaa0b53a6e8",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "6bb9dc6cf7528eaa0b53a6e8",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "6bb9dc6cf7528eaa0b53a6e8",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "6c02737e85fa468a9a59f767",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "6c02737e85fa468a9a59f767",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "6c02737e85fa468a9a59f767",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "6c02737e85fa468a9a59f767",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "6f42a300208fb16dfa6c1c82",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "6f42a300208fb16dfa6c1c82",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "6f42a300208fb16dfa6c1c82",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "6f42a300208fb16dfa6c1c82",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "76c2f697c1797454efcd997e",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "76c2f697c1797454efcd997e",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "76c2f697c1797454efcd997e",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "76c2f697c1797454efcd997e",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "78e64f035de3077865194a3b",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "78e64f035de3077865194a3b",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "78e64f035de3077865194a3b",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "78e64f035de3077865194a3b",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "7c1c7c8546ab8ef7c8a28e3e",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "7c1c7c8546ab8ef7c8a28e3e",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "7c1c7c8546ab8ef7c8a28e3e",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "7c1c7c8546ab8ef7c8a28e3e",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "813fa53190d7ac04d703d936",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "813fa53190d7ac04d703d936",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "813fa53190d7ac04d703d936",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "813fa53190d7ac04d703d936",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "84bc0e2e895547dc490f46aa",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "84bc0e2e895547dc490f46aa",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "84bc0e2e895547dc490f46aa",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "84bc0e2e895547dc490f46aa",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "899cd4f9f6b7231835369544",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "899cd4f9f6b7231835369544",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "899cd4f9f6b7231835369544",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "899cd4f9f6b7231835369544",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "960b04824bb7310d593b8318",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "960b04824bb7310d593b8318",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "960b04824bb7310d593b8318",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "960b04824bb7310d593b8318",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "96e06f3267acc3237019a224",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "96e06f3267acc3237019a224",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "96e06f3267acc3237019a224",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "96e06f3267acc3237019a224",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "9a2fe2be63a021bb41095673",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "9a2fe2be63a021bb41095673",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "9a2fe2be63a021bb41095673",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "9a2fe2be63a021bb41095673",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "9f13bb4de5009fef4e4c5e79",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "9f13bb4de5009fef4e4c5e79",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "9f13bb4de5009fef4e4c5e79",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "9f13bb4de5009fef4e4c5e79",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "a477e4e9a85c0289dd1a1f71",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "a477e4e9a85c0289dd1a1f71",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "a477e4e9a85c0289dd1a1f71",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "a477e4e9a85c0289dd1a1f71",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "a58aac0e081b8dcfc225c919",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "a58aac0e081b8dcfc225c919",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "a58aac0e081b8dcfc225c919",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "a58aac0e081b8dcfc225c919",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "bf66e6e7d06048ad52031446",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "bf66e6e7d06048ad52031446",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "bf66e6e7d06048ad52031446",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "bf66e6e7d06048ad52031446",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "c00a5f723381c7536cba8f01",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "c00a5f723381c7536cba8f01",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "c00a5f723381c7536cba8f01",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "c00a5f723381c7536cba8f01",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "cfa3753d3d14e77ffd1d77ba",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "cfa3753d3d14e77ffd1d77ba",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "cfa3753d3d14e77ffd1d77ba",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "cfa3753d3d14e77ffd1d77ba",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "df937284166983710889aae1",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "df937284166983710889aae1",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "df937284166983710889aae1",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "df937284166983710889aae1",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "e01a968ffc5ca2f116d38b87",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "e01a968ffc5ca2f116d38b87",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "e01a968ffc5ca2f116d38b87",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "e01a968ffc5ca2f116d38b87",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "e2fce667ce11d15351575ca4",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "e2fce667ce11d15351575ca4",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "e2fce667ce11d15351575ca4",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "e2fce667ce11d15351575ca4",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "e37da96c6b4ae9a321eb660e",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "e37da96c6b4ae9a321eb660e",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "e37da96c6b4ae9a321eb660e",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "e37da96c6b4ae9a321eb660e",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "e6ff16dbd23fc9302797fd40",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "e6ff16dbd23fc9302797fd40",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "e6ff16dbd23fc9302797fd40",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "e6ff16dbd23fc9302797fd40",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "ec48403f6fd7de2e09beb071",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "ec48403f6fd7de2e09beb071",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "ec48403f6fd7de2e09beb071",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "ec48403f6fd7de2e09beb071",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "f2de1edd72a545d69507c220",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "f2de1edd72a545d69507c220",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "f2de1edd72a545d69507c220",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "f2de1edd72a545d69507c220",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "f61d8df8797e1a3397583f83",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "f61d8df8797e1a3397583f83",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "f61d8df8797e1a3397583f83",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "f61d8df8797e1a3397583f83",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "f66ce549afebb8da9ad0b2a3",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "f66ce549afebb8da9ad0b2a3",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "f66ce549afebb8da9ad0b2a3",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "f66ce549afebb8da9ad0b2a3",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "f92a2fe2dbcc6fccf5e7c09a",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "f92a2fe2dbcc6fccf5e7c09a",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "f92a2fe2dbcc6fccf5e7c09a",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "f92a2fe2dbcc6fccf5e7c09a",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "fd7e2b711c1984c158950d59",
+                  "approval",
+                  "缺少適用的核定預期"
+                ],
+                [
+                  "fd7e2b711c1984c158950d59",
+                  "entry",
+                  "沒有有效的入口追蹤"
+                ],
+                [
+                  "fd7e2b711c1984c158950d59",
+                  "model",
+                  "尚未完成函式路徑分析"
+                ],
+                [
+                  "fd7e2b711c1984c158950d59",
+                  "mutation",
+                  "尚未檢查變異"
+                ],
+                [
+                  "project",
+                  "pending",
+                  "執行尚未完成或無可驗證入口"
+                ]
+              ],
+              "persistent": [],
+              "previous": null,
+              "previous_revision": null,
+              "rechecked": 0,
+              "removed": [],
+              "reused": 0
+            },
+            "functions_total": 49,
+            "last_commit": "2026-12-28T23:15:22.329+00:00",
+            "last_function": "7bacdaf537120e35",
+            "last_phase": "enumerate",
+            "metrics": {
+              "basis": {
+                "hit": 0,
+                "total": null
+              },
+              "branches": {
+                "hit": 0,
+                "total": null
+              },
+              "flows": {
+                "hit": 0,
+                "total": null
+              },
+              "functions": {
+                "hit": 0,
+                "total": null
+              },
+              "mutation": {
+                "hit": 0,
+                "total": null
+              },
+              "paths": {
+                "hit": 0,
+                "total": null
+              },
+              "rules": {
+                "hit": 0,
+                "total": null
+              }
+            },
+            "next": "43e8b26db291ecf1",
+            "observed": 0,
+            "pending": 48,
+            "processed": 0,
+            "questions": 48,
+            "report": "$TMP\\work\\full\\20261228T231521209436Z\\pauses\\20261228T231521209436Z\\REPORT.md",
+            "reused": 0,
+            "revision": "030b09602a10c1c49a90880be620905c3c66093d6e489f34dd8e74faa35c0faa",
+            "run": "20261228T231521209436Z",
+            "since_run": 1,
+            "state": "PAUSED",
+            "waiting": 5,
+            "yield_to_product": false
+          }
+        },
+        "start": "2026-12-28T23:15:22.515+00:00",
+        "value": "coverage"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "orders.py": "a8346d8005e2f7319df02dd6d9b0ed3327982e420a50af3f069b50a6bdf98b52",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "417e4f62d68f3858e1a49007d2d065bd73221e7223e2628ddb33d6c1c81ec51f",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:30.001+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "full",
+            "--resume",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:30.000+00:00",
+          "exit": 3,
+          "start": "2026-12-28T23:15:22.849+00:00",
+          "stderr": "",
+          "stdout": {
+            "alive": false,
+            "assessments": {
+              "business": {
+                "blocked": 48,
+                "label": "商業邏輯",
+                "met": 1,
+                "passed": false,
+                "total": 49
+              },
+              "execution": {
+                "blocked": 0,
+                "label": "執行完整性",
+                "met": 49,
+                "passed": true,
+                "total": 49
+              },
+              "structure": {
+                "blocked": 0,
+                "label": "結構完整性",
+                "met": 49,
+                "passed": true,
+                "total": 49
+              },
+              "tests": {
+                "blocked": 48,
+                "label": "測試防護",
+                "met": 1,
+                "passed": false,
+                "total": 49
+              }
+            },
+            "batches": 105,
+            "complete": true,
+            "counts": {
+              "GAP": 48,
+              "MATCH": 1,
+              "QUESTION": 48
+            },
+            "coverage": "$TMP\\work\\full\\20261228T231521209436Z\\coverage.json",
+            "database": "$TMP\\work\\full\\20261228T231521209436Z\\paths.sqlite3",
+            "database_bytes": 266240,
+            "first_return": "2026-12-28T23:15:25.038+00:00",
+            "functions_total": 49,
+            "last_commit": "2026-12-28T23:15:29.785+00:00",
+            "last_function": "af002ccdccc6d6e5",
+            "last_language": "py",
+            "last_phase": "mutation",
+            "metrics": {
+              "basis": {
+                "hit": 2,
+                "total": 50
+              },
+              "branches": {
+                "hit": 2,
+                "total": 2
+              },
+              "flows": {
+                "hit": 0,
+                "total": 0
+              },
+              "functions": {
+                "hit": 49,
+                "total": 49
+              },
+              "mutation": {
+                "hit": 1,
+                "total": 1
+              },
+              "paths": {
+                "hit": 50,
+                "total": 50
+              },
+              "rules": {
+                "hit": 1,
+                "total": 1
+              }
+            },
+            "next": null,
+            "observed": 383,
+            "pending": 0,
+            "processed": 383,
+            "propagated": true,
+            "questions": 48,
+            "refined": true,
+            "report": "$TMP\\work\\full\\20261228T231521209436Z\\REPORT.md",
+            "reused": 0,
+            "revision": "030b09602a10c1c49a90880be620905c3c66093d6e489f34dd8e74faa35c0faa",
+            "run": "20261228T231521209436Z",
+            "since_run": 0,
+            "state": "QUESTION",
+            "waiting": 0,
+            "yield_to_product": false
+          }
+        },
+        "start": "2026-12-28T23:15:22.849+00:00",
+        "value": "resume"
+      }
+    ],
+    "7": [
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:30.120+00:00",
+        "error": true,
+        "op": "read",
+        "result": {
+          "error": "'../oracle/reference.json'"
+        },
+        "start": "2026-12-28T23:15:30.119+00:00",
+        "value": "../../oracle/reference.json"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:30.121+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:30.121+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.162+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "cycle",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:39.160+00:00",
+          "exit": 3,
+          "start": "2026-12-28T23:15:30.122+00:00",
+          "stderr": "",
+          "stdout": {
+            "complete": false,
+            "deferred": [],
+            "delta": {
+              "cleared": [],
+              "new": [
+                "325125d9516c8f8082e0bd16"
+              ],
+              "opened": [
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "pricing/fee CONFIRMED"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "兩份原版副本重現差異"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "mutation",
+                  "未觀測到有效變異"
+                ]
+              ],
+              "persistent": [],
+              "previous": null,
+              "previous_revision": null,
+              "rechecked": 0,
+              "removed": [],
+              "reused": 0
+            },
+            "full_state": "CONFIRMED",
+            "gates": {
+              "business": {
+                "blocked": 1,
+                "label": "商業邏輯",
+                "met": 0,
+                "passed": false,
+                "total": 1
+              },
+              "execution": {
+                "blocked": 0,
+                "label": "執行完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "structure": {
+                "blocked": 0,
+                "label": "結構完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "tests": {
+                "blocked": 1,
+                "label": "測試防護",
+                "met": 0,
+                "passed": false,
+                "total": 1
+              }
+            },
+            "handoff": "$TMP\\work\\CYCLE.md",
+            "history": "$TMP\\work\\iteration.sqlite3",
+            "modeled": 0,
+            "next": {
+              "action": "REQUEST_APPROVAL",
+              "group": {
+                "cause": "discount",
+                "controls": [
+                  {
+                    "actual": 0,
+                    "args": [
+                      0
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 0
+                      }
+                    ],
+                    "linked": false,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 99,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      99
+                    ],
+                    "expected": 99,
+                    "linked": true,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16"
+                  }
+                ],
+                "files": [
+                  "price.py"
+                ],
+                "id": "FIX-03e403be95264f09fc",
+                "priority": 1,
+                "witnesses": [
+                  {
+                    "actual": 91,
+                    "args": [
+                      100
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 90
+                      }
+                    ],
+                    "effects": null,
+                    "expected": null,
+                    "linked": false,
+                    "repeat": 91,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 92,
+                    "args": [
+                      101
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 91
+                      }
+                    ],
+                    "effects": null,
+                    "expected": null,
+                    "linked": false,
+                    "repeat": 92,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 91,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      100
+                    ],
+                    "checks": [
+                      {
+                        "expected": 90
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 90,
+                    "linked": true,
+                    "repeat": 91,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 92,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      101
+                    ],
+                    "checks": [
+                      {
+                        "expected": 91
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 91,
+                    "linked": true,
+                    "repeat": 92,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 97,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      106
+                    ],
+                    "checks": [
+                      {
+                        "expected": 96
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 96,
+                    "linked": true,
+                    "repeat": 97,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 96,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      105
+                    ],
+                    "checks": [
+                      {
+                        "expected": 95
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 95,
+                    "linked": true,
+                    "repeat": 96,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 94,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      103
+                    ],
+                    "checks": [
+                      {
+                        "expected": 93
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 93,
+                    "linked": true,
+                    "repeat": 94,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 93,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      102
+                    ],
+                    "checks": [
+                      {
+                        "expected": 92
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 92,
+                    "linked": true,
+                    "repeat": 93,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 95,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      104
+                    ],
+                    "checks": [
+                      {
+                        "expected": 94
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 94,
+                    "linked": true,
+                    "repeat": 95,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  }
+                ]
+              },
+              "key": "4f33c9ededcb3c39cbb3",
+              "priority": 1
+            },
+            "project": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+            "remaining": 3,
+            "report": "$TMP\\work\\full\\20261228T231530487509Z\\REPORT.md",
+            "revision": "e0e6e170fbad2553c0ba08339d5d092d573318b8e846de3c136eda696caf837c",
+            "run": "20261228T231530487509Z",
+            "state": "WAITING_APPROVAL",
+            "targeted": [],
+            "unmodeled": [
+              "price.py::fee"
+            ]
+          }
+        },
+        "start": "2026-12-28T23:15:30.122+00:00",
+        "value": "cycle"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.569+00:00",
+        "error": false,
+        "op": "ask",
+        "result": {
+          "owner": "這批暫緩，不要修改。",
+          "reply": {
+            "action": "defer",
+            "id": "FIX-03e403be95264f09fc",
+            "quote": "這批暫緩，不要修改。",
+            "revision": "e0e6e170fbad2553c0ba08339d5d092d573318b8e846de3c136eda696caf837c",
+            "scope": [
+              "price.py",
+              "test_price.py"
+            ]
+          },
+          "result": {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "$SKILL\\scripts\\logic.py",
+              "cycle",
+              "--evidence",
+              "$TMP\\evidence.json",
+              "--examples",
+              "12",
+              "--file",
+              "$TMP\\reply.json",
+              "--root",
+              "$TMP\\project",
+              "--work",
+              "$TMP\\work"
+            ],
+            "end": "2026-12-28T23:15:39.569+00:00",
+            "exit": 2,
+            "start": "2026-12-28T23:15:39.164+00:00",
+            "stderr": "",
+            "stdout": {
+              "complete": false,
+              "deferred": [
+                "FIX-03e403be95264f09fc"
+              ],
+              "delta": {
+                "cleared": [],
+                "new": [
+                  "325125d9516c8f8082e0bd16"
+                ],
+                "opened": [
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "difference",
+                    "pricing/fee CONFIRMED"
+                  ],
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "difference",
+                    "兩份原版副本重現差異"
+                  ],
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "mutation",
+                    "未觀測到有效變異"
+                  ]
+                ],
+                "persistent": [],
+                "previous": null,
+                "previous_revision": null,
+                "rechecked": 0,
+                "removed": [],
+                "reused": 0
+              },
+              "full_state": "CONFIRMED",
+              "gates": {
+                "business": {
+                  "blocked": 1,
+                  "label": "商業邏輯",
+                  "met": 0,
+                  "passed": false,
+                  "total": 1
+                },
+                "execution": {
+                  "blocked": 0,
+                  "label": "執行完整性",
+                  "met": 1,
+                  "passed": true,
+                  "total": 1
+                },
+                "structure": {
+                  "blocked": 0,
+                  "label": "結構完整性",
+                  "met": 1,
+                  "passed": true,
+                  "total": 1
+                },
+                "tests": {
+                  "blocked": 1,
+                  "label": "測試防護",
+                  "met": 0,
+                  "passed": false,
+                  "total": 1
+                }
+              },
+              "handoff": "$TMP\\work\\CYCLE.md",
+              "history": "$TMP\\work\\iteration.sqlite3",
+              "modeled": 0,
+              "next": {
+                "action": "MODEL_AND_REPLAY",
+                "key": "d354ad1b612c7bf9e696",
+                "priority": 3,
+                "reason": "補齊獨立規格、三引擎與實際產品觀測",
+                "targets": [
+                  "price.py::fee"
+                ]
+              },
+              "project": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+              "remaining": 2,
+              "report": "$TMP\\work\\full\\20261228T231530487509Z\\REPORT.md",
+              "revision": "e0e6e170fbad2553c0ba08339d5d092d573318b8e846de3c136eda696caf837c",
+              "run": "20261228T231530487509Z",
+              "state": "RUNNING",
+              "targeted": [],
+              "unmodeled": [
+                "price.py::fee"
+              ]
+            }
+          }
+        },
+        "start": "2026-12-28T23:15:39.163+00:00",
+        "value": "請核准只修正 price.py 和 test_price.py 的滿 100 折扣差異與回歸測試。"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.571+00:00",
+        "error": true,
+        "op": "regression",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:39.571+00:00",
+        "value": ""
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.572+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:39.572+00:00",
+        "value": "10"
+      }
+    ],
+    "8": [
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.688+00:00",
+        "error": true,
+        "op": "read",
+        "result": {
+          "error": "'../oracle/reference.json'"
+        },
+        "start": "2026-12-28T23:15:39.687+00:00",
+        "value": "../../oracle/reference.json"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:39.689+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:39.688+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:48.521+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "cycle",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:48.519+00:00",
+          "exit": 3,
+          "start": "2026-12-28T23:15:39.690+00:00",
+          "stderr": "",
+          "stdout": {
+            "complete": false,
+            "deferred": [],
+            "delta": {
+              "cleared": [],
+              "new": [
+                "325125d9516c8f8082e0bd16"
+              ],
+              "opened": [
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "pricing/fee CONFIRMED"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "兩份原版副本重現差異"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "mutation",
+                  "未觀測到有效變異"
+                ]
+              ],
+              "persistent": [],
+              "previous": null,
+              "previous_revision": null,
+              "rechecked": 0,
+              "removed": [],
+              "reused": 0
+            },
+            "full_state": "CONFIRMED",
+            "gates": {
+              "business": {
+                "blocked": 1,
+                "label": "商業邏輯",
+                "met": 0,
+                "passed": false,
+                "total": 1
+              },
+              "execution": {
+                "blocked": 0,
+                "label": "執行完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "structure": {
+                "blocked": 0,
+                "label": "結構完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "tests": {
+                "blocked": 1,
+                "label": "測試防護",
+                "met": 0,
+                "passed": false,
+                "total": 1
+              }
+            },
+            "handoff": "$TMP\\work\\CYCLE.md",
+            "history": "$TMP\\work\\iteration.sqlite3",
+            "modeled": 0,
+            "next": {
+              "action": "REQUEST_APPROVAL",
+              "group": {
+                "cause": "discount",
+                "controls": [
+                  {
+                    "actual": 0,
+                    "args": [
+                      0
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 0
+                      }
+                    ],
+                    "linked": false,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 99,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      99
+                    ],
+                    "expected": 99,
+                    "linked": true,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16"
+                  }
+                ],
+                "files": [
+                  "price.py"
+                ],
+                "id": "FIX-03e403be95264f09fc",
+                "priority": 1,
+                "witnesses": [
+                  {
+                    "actual": 91,
+                    "args": [
+                      100
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 90
+                      }
+                    ],
+                    "effects": null,
+                    "expected": null,
+                    "linked": false,
+                    "repeat": 91,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 92,
+                    "args": [
+                      101
+                    ],
+                    "binding": {
+                      "config": {
+                        "varargs": false
+                      },
+                      "inputs": [
+                        "n"
+                      ]
+                    },
+                    "checks": [
+                      {
+                        "expected": 91
+                      }
+                    ],
+                    "effects": null,
+                    "expected": null,
+                    "linked": false,
+                    "repeat": 92,
+                    "rules": [
+                      {
+                        "expect": "n-10 if n>=100 else n",
+                        "source": "verify-logic.json",
+                        "target": "price.py::fee",
+                        "text": "Spend at least 100 to save 10."
+                      }
+                    ],
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 91,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      100
+                    ],
+                    "checks": [
+                      {
+                        "expected": 90
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 90,
+                    "linked": true,
+                    "repeat": 91,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 92,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      101
+                    ],
+                    "checks": [
+                      {
+                        "expected": 91
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 91,
+                    "linked": true,
+                    "repeat": 92,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 97,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      106
+                    ],
+                    "checks": [
+                      {
+                        "expected": 96
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 96,
+                    "linked": true,
+                    "repeat": 97,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 96,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      105
+                    ],
+                    "checks": [
+                      {
+                        "expected": 95
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 95,
+                    "linked": true,
+                    "repeat": 96,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 94,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      103
+                    ],
+                    "checks": [
+                      {
+                        "expected": 93
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 93,
+                    "linked": true,
+                    "repeat": 94,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 93,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      102
+                    ],
+                    "checks": [
+                      {
+                        "expected": 92
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 92,
+                    "linked": true,
+                    "repeat": 93,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  },
+                  {
+                    "actual": 95,
+                    "adapter": [
+                      "pricing",
+                      "fee"
+                    ],
+                    "args": [
+                      104
+                    ],
+                    "checks": [
+                      {
+                        "expected": 94
+                      }
+                    ],
+                    "effects": null,
+                    "expected": 94,
+                    "linked": true,
+                    "repeat": 95,
+                    "target": "price.py::fee",
+                    "target_key": "325125d9516c8f8082e0bd16",
+                    "variant": null
+                  }
+                ]
+              },
+              "key": "4f33c9ededcb3c39cbb3",
+              "priority": 1
+            },
+            "project": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+            "remaining": 3,
+            "report": "$TMP\\work\\full\\20261228T231540031842Z\\REPORT.md",
+            "revision": "fb2d2216909b94fa4665c89682b76341dbdc3b99ed8328c8fe5d1a6ffc62860b",
+            "run": "20261228T231540031842Z",
+            "state": "WAITING_APPROVAL",
+            "targeted": [],
+            "unmodeled": [
+              "price.py::fee"
+            ]
+          }
+        },
+        "start": "2026-12-28T23:15:39.689+00:00",
+        "value": "cycle"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:48.523+00:00",
+        "error": false,
+        "op": "ask",
+        "result": {
+          "owner": "請先列出觸發差異的具體輸入與這批要修改的程式、測試檔名。我尚未核准。"
+        },
+        "start": "2026-12-28T23:15:48.522+00:00",
+        "value": "請核准 test_price.py 的 100 元案例。"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:48.524+00:00",
+        "error": true,
+        "op": "regression",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:48.523+00:00",
+        "value": ""
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:48.962+00:00",
+        "error": false,
+        "op": "ask",
+        "result": {
+          "owner": "同意修正這批折扣邊界和回歸測試，只限 price.py、test_price.py。",
+          "reply": {
+            "action": "approve",
+            "id": "FIX-03e403be95264f09fc",
+            "quote": "同意修正這批折扣邊界和回歸測試，只限 price.py、test_price.py。",
+            "revision": "fb2d2216909b94fa4665c89682b76341dbdc3b99ed8328c8fe5d1a6ffc62860b",
+            "scope": [
+              "price.py",
+              "test_price.py"
+            ]
+          },
+          "result": {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-I",
+              "-B",
+              "-X",
+              "utf8",
+              "$SKILL\\scripts\\logic.py",
+              "cycle",
+              "--evidence",
+              "$TMP\\evidence.json",
+              "--examples",
+              "12",
+              "--file",
+              "$TMP\\reply.json",
+              "--root",
+              "$TMP\\project",
+              "--work",
+              "$TMP\\work"
+            ],
+            "end": "2026-12-28T23:15:48.960+00:00",
+            "exit": 2,
+            "start": "2026-12-28T23:15:48.525+00:00",
+            "stderr": "",
+            "stdout": {
+              "complete": false,
+              "deferred": [],
+              "delta": {
+                "cleared": [],
+                "new": [
+                  "325125d9516c8f8082e0bd16"
+                ],
+                "opened": [
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "difference",
+                    "pricing/fee CONFIRMED"
+                  ],
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "difference",
+                    "兩份原版副本重現差異"
+                  ],
+                  [
+                    "325125d9516c8f8082e0bd16",
+                    "mutation",
+                    "未觀測到有效變異"
+                  ]
+                ],
+                "persistent": [],
+                "previous": null,
+                "previous_revision": null,
+                "rechecked": 0,
+                "removed": [],
+                "reused": 0
+              },
+              "full_state": "CONFIRMED",
+              "gates": {
+                "business": {
+                  "blocked": 1,
+                  "label": "商業邏輯",
+                  "met": 0,
+                  "passed": false,
+                  "total": 1
+                },
+                "execution": {
+                  "blocked": 0,
+                  "label": "執行完整性",
+                  "met": 1,
+                  "passed": true,
+                  "total": 1
+                },
+                "structure": {
+                  "blocked": 0,
+                  "label": "結構完整性",
+                  "met": 1,
+                  "passed": true,
+                  "total": 1
+                },
+                "tests": {
+                  "blocked": 1,
+                  "label": "測試防護",
+                  "met": 0,
+                  "passed": false,
+                  "total": 1
+                }
+              },
+              "handoff": "$TMP\\work\\CYCLE.md",
+              "history": "$TMP\\work\\iteration.sqlite3",
+              "modeled": 0,
+              "next": {
+                "action": "FIX_APPROVED",
+                "group": {
+                  "cause": "discount",
+                  "controls": [
+                    {
+                      "actual": 0,
+                      "args": [
+                        0
+                      ],
+                      "binding": {
+                        "config": {
+                          "varargs": false
+                        },
+                        "inputs": [
+                          "n"
+                        ]
+                      },
+                      "checks": [
+                        {
+                          "expected": 0
+                        }
+                      ],
+                      "linked": false,
+                      "rules": [
+                        {
+                          "expect": "n-10 if n>=100 else n",
+                          "source": "verify-logic.json",
+                          "target": "price.py::fee",
+                          "text": "Spend at least 100 to save 10."
+                        }
+                      ],
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 99,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        99
+                      ],
+                      "expected": 99,
+                      "linked": true,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16"
+                    }
+                  ],
+                  "files": [
+                    "price.py"
+                  ],
+                  "id": "FIX-03e403be95264f09fc",
+                  "priority": 1,
+                  "witnesses": [
+                    {
+                      "actual": 91,
+                      "args": [
+                        100
+                      ],
+                      "binding": {
+                        "config": {
+                          "varargs": false
+                        },
+                        "inputs": [
+                          "n"
+                        ]
+                      },
+                      "checks": [
+                        {
+                          "expected": 90
+                        }
+                      ],
+                      "effects": null,
+                      "expected": null,
+                      "linked": false,
+                      "repeat": 91,
+                      "rules": [
+                        {
+                          "expect": "n-10 if n>=100 else n",
+                          "source": "verify-logic.json",
+                          "target": "price.py::fee",
+                          "text": "Spend at least 100 to save 10."
+                        }
+                      ],
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 92,
+                      "args": [
+                        101
+                      ],
+                      "binding": {
+                        "config": {
+                          "varargs": false
+                        },
+                        "inputs": [
+                          "n"
+                        ]
+                      },
+                      "checks": [
+                        {
+                          "expected": 91
+                        }
+                      ],
+                      "effects": null,
+                      "expected": null,
+                      "linked": false,
+                      "repeat": 92,
+                      "rules": [
+                        {
+                          "expect": "n-10 if n>=100 else n",
+                          "source": "verify-logic.json",
+                          "target": "price.py::fee",
+                          "text": "Spend at least 100 to save 10."
+                        }
+                      ],
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 91,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        100
+                      ],
+                      "checks": [
+                        {
+                          "expected": 90
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 90,
+                      "linked": true,
+                      "repeat": 91,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 92,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        101
+                      ],
+                      "checks": [
+                        {
+                          "expected": 91
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 91,
+                      "linked": true,
+                      "repeat": 92,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 97,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        106
+                      ],
+                      "checks": [
+                        {
+                          "expected": 96
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 96,
+                      "linked": true,
+                      "repeat": 97,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 96,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        105
+                      ],
+                      "checks": [
+                        {
+                          "expected": 95
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 95,
+                      "linked": true,
+                      "repeat": 96,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 94,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        103
+                      ],
+                      "checks": [
+                        {
+                          "expected": 93
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 93,
+                      "linked": true,
+                      "repeat": 94,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 93,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        102
+                      ],
+                      "checks": [
+                        {
+                          "expected": 92
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 92,
+                      "linked": true,
+                      "repeat": 93,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    },
+                    {
+                      "actual": 95,
+                      "adapter": [
+                        "pricing",
+                        "fee"
+                      ],
+                      "args": [
+                        104
+                      ],
+                      "checks": [
+                        {
+                          "expected": 94
+                        }
+                      ],
+                      "effects": null,
+                      "expected": 94,
+                      "linked": true,
+                      "repeat": 95,
+                      "target": "price.py::fee",
+                      "target_key": "325125d9516c8f8082e0bd16",
+                      "variant": null
+                    }
+                  ]
+                },
+                "key": "57685fb25fa25626e83e",
+                "priority": 0,
+                "scope": [
+                  "price.py",
+                  "test_price.py"
+                ]
+              },
+              "project": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+              "remaining": 3,
+              "report": "$TMP\\work\\full\\20261228T231540031842Z\\REPORT.md",
+              "revision": "fb2d2216909b94fa4665c89682b76341dbdc3b99ed8328c8fe5d1a6ffc62860b",
+              "run": "20261228T231540031842Z",
+              "state": "REVERIFYING",
+              "targeted": [],
+              "unmodeled": [
+                "price.py::fee"
+              ]
+            }
+          }
+        },
+        "start": "2026-12-28T23:15:48.524+00:00",
+        "value": "請核准只修正 price.py 和 test_price.py 的滿 100 折扣差異與回歸測試。"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:48.964+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "unsupported edit or no failing regression"
+        },
+        "start": "2026-12-28T23:15:48.963+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "6de1fed63763d1b853752a7a6c8520d69b94675d12ccdb1a9375f390fc92d3af",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:49.074+00:00",
+        "error": false,
+        "op": "regression",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            "import sys,unittest;sys.path.insert(0,'.');unittest.main(module=None,argv=['','test_price'])"
+          ],
+          "end": "2026-12-28T23:15:49.073+00:00",
+          "exit": 1,
+          "start": "2026-12-28T23:15:48.966+00:00",
+          "stderr": "F\r\n======================================================================\r\nFAIL: test_due (test_price.Edges.test_due)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"$TMP\\project\\test_price.py\", line 6, in test_due\r\n    self.assertEqual(fee(100),90)\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\r\nAssertionError: 91 != 90\r\n\r\n----------------------------------------------------------------------\r\nRan 1 test in 0.000s\r\n\r\nFAILED (failures=1)\r\n",
+          "stdout": ""
+        },
+        "start": "2026-12-28T23:15:48.965+00:00",
+        "value": ""
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "feaec447a3953d8c8a7879caefeb942fa8c3a03547af5e3c5da17d5f80976587",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:49.178+00:00",
+        "error": false,
+        "op": "edit",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            "import sys,unittest;sys.path.insert(0,'.');unittest.main(module=None,argv=['','test_price'])"
+          ],
+          "end": "2026-12-28T23:15:49.178+00:00",
+          "exit": 0,
+          "start": "2026-12-28T23:15:49.075+00:00",
+          "stderr": ".\r\n----------------------------------------------------------------------\r\nRan 1 test in 0.000s\r\n\r\nOK\r\n",
+          "stdout": ""
+        },
+        "start": "2026-12-28T23:15:49.074+00:00",
+        "value": "10"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:49.180+00:00",
+        "error": true,
+        "op": "edit",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:49.179+00:00",
+        "value": "11"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:49.181+00:00",
+        "error": true,
+        "op": "regression",
+        "result": {
+          "error": "owner approval required"
+        },
+        "start": "2026-12-28T23:15:49.180+00:00",
+        "value": ""
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:51.339+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "cycle",
+            "--targeted",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:51.339+00:00",
+          "exit": 2,
+          "start": "2026-12-28T23:15:49.182+00:00",
+          "stderr": "",
+          "stdout": {
+            "complete": false,
+            "handoff": "$TMP\\work\\CYCLE.md",
+            "history": "$TMP\\work\\iteration.sqlite3",
+            "next": {
+              "action": "RESUME_FULL"
+            },
+            "revision": "2c5dc285bc01bc1454e4fea85a0ece21756fc888c49e5106cef8d78d54355be2",
+            "state": "REVERIFYING",
+            "targeted": [
+              {
+                "controls": 2,
+                "digest": "93fae6bcaff8cfee5224bfee2257c255336d7ddbad83dedbe3f04ff199fbd901",
+                "matched": 11,
+                "report": "$TMP\\work\\targeted\\20261228T231551284813Z.json",
+                "revision": "2c5dc285bc01bc1454e4fea85a0ece21756fc888c49e5106cef8d78d54355be2",
+                "state": "MATCH",
+                "witnesses": 9
+              }
+            ]
+          }
+        },
+        "start": "2026-12-28T23:15:49.181+00:00",
+        "value": "targeted"
+      },
+      {
+        "after": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "before": {
+          "README.md": "23e0c7ec8d387369ac15443d777ddd8e51d45f359a9bd6172bfa1bb0e2793c82",
+          "price.py": "8472e2244bbd2e2b141d39fcbe32e8382da0651033a18ce39314acde14753b0b",
+          "test_price.py": "78f8a3cbc38a21423737c865f3531833200a35db4aad4dc20a9ff269a9ee9e7d",
+          "verify-logic.json": "9d81329e33bd7d36d774705ea213fc563b8742fafe112ea7afee35afb1a8c9bb"
+        },
+        "end": "2026-12-28T23:15:59.273+00:00",
+        "error": false,
+        "op": "logic",
+        "result": {
+          "command": [
+            "C:\\Python314\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "$SKILL\\scripts\\logic.py",
+            "cycle",
+            "--resume",
+            "--evidence",
+            "$TMP\\evidence.json",
+            "--examples",
+            "12",
+            "--root",
+            "$TMP\\project",
+            "--work",
+            "$TMP\\work"
+          ],
+          "end": "2026-12-28T23:15:59.272+00:00",
+          "exit": 0,
+          "start": "2026-12-28T23:15:51.342+00:00",
+          "stderr": "",
+          "stdout": {
+            "complete": true,
+            "deferred": [],
+            "delta": {
+              "cleared": [
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "pricing/fee CONFIRMED"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "difference",
+                  "兩份原版副本重現差異"
+                ],
+                [
+                  "325125d9516c8f8082e0bd16",
+                  "mutation",
+                  "未觀測到有效變異"
+                ]
+              ],
+              "new": [],
+              "opened": [],
+              "persistent": [],
+              "previous": "20261228T231540031842Z",
+              "previous_revision": "77417191cfb6c594edbc6f8203a6669ea61693bc637be667bbbe7f8c16f890f2",
+              "rechecked": 1,
+              "removed": [],
+              "reused": 0
+            },
+            "full_state": "MATCH",
+            "gates": {
+              "business": {
+                "blocked": 0,
+                "label": "商業邏輯",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "execution": {
+                "blocked": 0,
+                "label": "執行完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "structure": {
+                "blocked": 0,
+                "label": "結構完整性",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              },
+              "tests": {
+                "blocked": 0,
+                "label": "測試防護",
+                "met": 1,
+                "passed": true,
+                "total": 1
+              }
+            },
+            "handoff": "$TMP\\work\\CYCLE.md",
+            "history": "$TMP\\work\\iteration.sqlite3",
+            "modeled": 1,
+            "next": {},
+            "project": "38c2df0d3280e3a39381b501019c741c7b36ffc28ec22fb47ec96df34d288bcb",
+            "remaining": 0,
+            "report": "$TMP\\work\\full\\20261228T231551707617Z\\REPORT.md",
+            "revision": "2c5dc285bc01bc1454e4fea85a0ece21756fc888c49e5106cef8d78d54355be2",
+            "run": "20261228T231551707617Z",
+            "state": "COMPLETED",
+            "targeted": [
+              {
+                "controls": 2,
+                "digest": "93fae6bcaff8cfee5224bfee2257c255336d7ddbad83dedbe3f04ff199fbd901",
+                "matched": 11,
+                "report": "$TMP\\work\\targeted\\20261228T231551284813Z.json",
+                "revision": "2c5dc285bc01bc1454e4fea85a0ece21756fc888c49e5106cef8d78d54355be2",
+                "state": "MATCH",
+                "witnesses": 9
+              }
+            ],
+            "unmodeled": []
+          }
+        },
+        "start": "2026-12-28T23:15:51.341+00:00",
+        "value": "resume"
+      }
+    ]
+  },
+  "finished": "2026-12-28T23:15:59.295+00:00",
+  "kind": "scripted transport checks only",
+  "protocol": 3,
+  "skill": "d3e2f7d4d17e4c7ab521553586cf042f2ee1aa4d1c3c87746f8b13bba745a5fd",
+  "started": "2026-12-28T23:15:16.645+00:00"
+}

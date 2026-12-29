@@ -1,0 +1,2805 @@
+{
+  "date": "2026-12-29",
+  "candidate": "Harness 8.0.1",
+  "prior": "Harness 8.0.0",
+  "tool": "verify-code-logic 2.3.8",
+  "baseline_commit": "1022f318d34c23aadf8f9ede2f602888857540d1",
+  "uncommitted_workspace": true,
+  "artifacts": {
+    "harness-example-8.0.1.zip": "b0565eb944ef02953ea4a309239decb710c867f87f707aaf188ee6682ad3922b",
+    "harness-skill-8.0.0.zip": "6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b",
+    "harness-skill-8.0.1.zip": "f3034f957812c3a703425d566b82f7f4e38a9d66c59e66c1ae89566251c34b9f",
+    "harness-workflow-8.0.1.vsix": "b623170dc75370fbc656abb5e0ecedc6c09f5a49129aa53f81a34c0a78931059"
+  },
+  "original_cases_sha256": "fcefaf35a2200f5b215b5bdbdd924b801da0d3945a133a875b7b576a7948f69a",
+  "release_inputs": {
+    "skills/harness/scripts/phase_evidence.py": "9eb6011e728328e4822ce2e80986fd95457397a1135785512059c94a9d28ede3",
+    "skills/harness/scripts/runtime_evidence.py": "f3939dcf4751db35016dcba4d3925b0e03030da5764809c89d7ca88a15b6c848",
+    "skills/harness/tests/test_v8.py": "858b1036cf3fbef11a03da4f5b05bf85f6ce139ad4f46e7a8836ec3158c39dad",
+    "skills/harness/tests/test_recovery65.py": "65ef6acfef286b19e45509fc88db78a4c33642116b0386b5eaca9127fca2baa1",
+    "tests/v8/recheck_entry.py": "747b2396cf4453da5d7ceb47849c87da771001b1266483b5539467b155171796"
+  },
+  "windows": "3.14.7",
+  "linux": "3.14.11",
+  "targeted": {
+    "state": "MATCH",
+    "revision": "213b1af47ea1a52c377690379ecba4cf9ff9e63a94a40180748aeffee15033da",
+    "replay": {
+      "route": {
+        "status": "REPRODUCED",
+        "count": 36,
+        "differences": 0,
+        "states": [
+          "MATCH"
+        ]
+      },
+      "risk": {
+        "status": "REPRODUCED",
+        "count": 8,
+        "differences": 0,
+        "states": [
+          "MATCH"
+        ]
+      },
+      "revoked": {
+        "status": "REPRODUCED",
+        "count": 2,
+        "differences": 0,
+        "states": [
+          "MATCH"
+        ]
+      }
+    },
+    "engines": {
+      "route": {
+        "crosshair": "PASS",
+        "hypothesis": "PASS",
+        "z3": "PASS"
+      },
+      "risk": {
+        "crosshair": "PASS",
+        "hypothesis": "PASS",
+        "z3": "PASS"
+      },
+      "revoked": {
+        "crosshair": "PASS",
+        "hypothesis": "PASS",
+        "z3": "PASS"
+      }
+    }
+  },
+  "whole_project": {
+    "state": "UNVERIFIED",
+    "original_scope_run": "TIMEOUT",
+    "coverage": "TIMEOUT",
+    "proofs_inherited_from_other_versions": false
+  },
+  "harness_component": {
+    "state": "PAUSED",
+    "revision": "213b1af47ea1a52c377690379ecba4cf9ff9e63a94a40180748aeffee15033da",
+    "batches": 294,
+    "pending": 326,
+    "waiting": 84,
+    "assessments": {
+      "business": {
+        "blocked": 549,
+        "label": "商業邏輯",
+        "met": 0,
+        "passed": false,
+        "total": 549
+      },
+      "execution": {
+        "blocked": 528,
+        "label": "執行完整性",
+        "met": 24,
+        "passed": false,
+        "total": 552
+      },
+      "structure": {
+        "blocked": 545,
+        "label": "結構完整性",
+        "met": 4,
+        "passed": false,
+        "total": 549
+      },
+      "tests": {
+        "blocked": 549,
+        "label": "測試防護",
+        "met": 0,
+        "passed": false,
+        "total": 549
+      }
+    },
+    "metrics": {
+      "basis": {
+        "hit": 0,
+        "total": null
+      },
+      "branches": {
+        "hit": 27,
+        "total": null
+      },
+      "flows": {
+        "hit": 0,
+        "total": null
+      },
+      "functions": {
+        "hit": 28,
+        "total": null
+      },
+      "mutation": {
+        "hit": 0,
+        "total": null
+      },
+      "paths": {
+        "hit": 15,
+        "total": null
+      },
+      "rules": {
+        "hit": 0,
+        "total": null
+      }
+    }
+  },
+  "inventory_control": {
+    "rows": 225,
+    "merge": 180,
+    "repeat": 45,
+    "examples": [
+      {
+        "args": [
+          5,
+          3,
+          1,
+          1
+        ],
+        "expected": [
+          8,
+          1
+        ],
+        "actual": {
+          "stock.receive": [
+            8,
+            1
+          ],
+          "model.receive": [
+            8,
+            1
+          ],
+          "mutants.merge": [
+            8,
+            1
+          ],
+          "mutants.repeat": [
+            11,
+            2
+          ]
+        }
+      },
+      {
+        "args": [
+          5,
+          3,
+          1,
+          2
+        ],
+        "expected": [
+          11,
+          2
+        ],
+        "actual": {
+          "stock.receive": [
+            11,
+            2
+          ],
+          "model.receive": [
+            11,
+            2
+          ],
+          "mutants.merge": [
+            8,
+            1
+          ],
+          "mutants.repeat": [
+            11,
+            2
+          ]
+        }
+      }
+    ]
+  },
+  "entry_cases": [
+    {
+      "group": "route",
+      "number": 1,
+      "input": "$harness apply order",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 2,
+      "input": "$harness verify order",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 3,
+      "input": "$harness plan order",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 4,
+      "input": "$harness explore order",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 5,
+      "input": "$harness status order",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 6,
+      "input": "$harness continue order",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 7,
+      "input": "請修正訂單名稱顯示錯誤",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 8,
+      "input": "請重新驗證訂單名稱",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 9,
+      "input": "只要規劃訂單名稱變更",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 10,
+      "input": "請釐清訂單名稱的規則",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 11,
+      "input": "請查詢訂單名稱的目前進度",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 12,
+      "input": "請接續昨天的訂單名稱工作",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 13,
+      "input": "請修正訂單狀態顯示錯誤",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 14,
+      "input": "請重新驗證訂單狀態",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 15,
+      "input": "只要規劃訂單狀態變更",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 16,
+      "input": "請釐清訂單狀態的規則",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 17,
+      "input": "請查詢訂單狀態的目前進度",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 18,
+      "input": "請接續昨天的訂單狀態工作",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 19,
+      "input": "請修正訂單進度顯示錯誤",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 20,
+      "input": "請重新驗證訂單進度",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 21,
+      "input": "只要規劃訂單進度變更",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 22,
+      "input": "請釐清訂單進度的規則",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 23,
+      "input": "請查詢訂單進度的目前進度",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 24,
+      "input": "請接續昨天的訂單進度工作",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 25,
+      "input": "請修正目前的訂單名稱顯示錯誤",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 26,
+      "input": "請重新驗證目前的訂單名稱",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 27,
+      "input": "只要規劃目前的訂單名稱變更",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 28,
+      "input": "請釐清目前的訂單名稱的規則",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 29,
+      "input": "請查詢目前的訂單名稱的目前進度",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 30,
+      "input": "請接續昨天的目前的訂單名稱工作",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "route",
+      "number": 31,
+      "input": "請修正這個 Bug",
+      "expected": [
+        "apply",
+        true
+      ],
+      "old": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "apply",
+          true
+        ],
+        [
+          "apply",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 32,
+      "input": "重新驗證",
+      "expected": [
+        "verify",
+        true
+      ],
+      "old": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "verify",
+          true
+        ],
+        [
+          "verify",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 33,
+      "input": "只要規劃",
+      "expected": [
+        "plan",
+        true
+      ],
+      "old": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "plan",
+          true
+        ],
+        [
+          "plan",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 34,
+      "input": "釐清需求",
+      "expected": [
+        "explore",
+        true
+      ],
+      "old": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "explore",
+          true
+        ],
+        [
+          "explore",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 35,
+      "input": "目前進度",
+      "expected": [
+        "status",
+        true
+      ],
+      "old": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "status",
+          true
+        ],
+        [
+          "status",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "route",
+      "number": 36,
+      "input": "接續昨天的工作",
+      "expected": [
+        "continue",
+        true
+      ],
+      "old": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "new": [
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue",
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "risk",
+      "number": 1,
+      "input": "請修正會員暱稱錯字",
+      "expected": [
+        "精簡",
+        0,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "risk",
+      "number": 2,
+      "input": "請修正退款金額錯誤",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "risk",
+      "number": 3,
+      "input": "請修正付款失敗時重複扣款的問題",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "risk",
+      "number": 4,
+      "input": "請修正銀行轉帳失敗時重複扣款的問題",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "risk",
+      "number": 5,
+      "input": "請修正信用卡重複扣款的問題",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "risk",
+      "number": 6,
+      "input": "請修正跨行匯款錯誤",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "risk",
+      "number": 7,
+      "input": "請修正權限判斷錯誤",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "risk",
+      "number": 8,
+      "input": "請修正銀行支付失敗時重複扣款的問題",
+      "expected": [
+        "詳細",
+        11,
+        "UNVERIFIED"
+      ],
+      "old": [
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ],
+        [
+          "精簡",
+          0,
+          "UNVERIFIED"
+        ]
+      ],
+      "new": [
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ],
+        [
+          "詳細",
+          11,
+          "UNVERIFIED"
+        ]
+      ],
+      "corrected": true
+    },
+    {
+      "group": "revoked",
+      "number": 1,
+      "input": false,
+      "expected": [
+        "UNVERIFIED",
+        true,
+        true
+      ],
+      "old": [
+        [
+          "UNVERIFIED",
+          true,
+          true
+        ],
+        [
+          "UNVERIFIED",
+          true,
+          true
+        ]
+      ],
+      "new": [
+        [
+          "UNVERIFIED",
+          true,
+          true
+        ],
+        [
+          "UNVERIFIED",
+          true,
+          true
+        ]
+      ],
+      "corrected": false
+    },
+    {
+      "group": "revoked",
+      "number": 2,
+      "input": true,
+      "expected": [
+        "WAITING_DECISION",
+        true,
+        true
+      ],
+      "old": [
+        [
+          "WAITING_DECISION",
+          false,
+          true
+        ],
+        [
+          "WAITING_DECISION",
+          false,
+          true
+        ]
+      ],
+      "new": [
+        [
+          "WAITING_DECISION",
+          true,
+          true
+        ],
+        [
+          "WAITING_DECISION",
+          true,
+          true
+        ]
+      ],
+      "corrected": true
+    }
+  ],
+  "fragment_cases": [
+    {
+      "kind": "valid",
+      "bytes": 1048576,
+      "read": [
+        "two.json",
+        "one.json"
+      ],
+      "expected": "ACCEPT",
+      "old": [
+        "ACCEPT",
+        "ACCEPT"
+      ],
+      "new": [
+        "ACCEPT",
+        "ACCEPT"
+      ],
+      "corrected": false
+    },
+    {
+      "kind": "valid",
+      "bytes": 1048577,
+      "read": [
+        "two.json",
+        "one.json"
+      ],
+      "expected": "執行期觀測超過容量限制",
+      "old": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "new": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "corrected": false
+    },
+    {
+      "kind": "blank",
+      "bytes": 1048649,
+      "read": [
+        "two.json",
+        "one.json"
+      ],
+      "expected": "執行期觀測超過容量限制",
+      "old": [
+        "本次 runtime.json 無法讀取",
+        "本次 runtime.json 無法讀取"
+      ],
+      "new": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "corrected": true
+    },
+    {
+      "kind": "valid",
+      "bytes": 1048576,
+      "read": [
+        "one.json",
+        "two.json"
+      ],
+      "expected": "ACCEPT",
+      "old": [
+        "ACCEPT",
+        "ACCEPT"
+      ],
+      "new": [
+        "ACCEPT",
+        "ACCEPT"
+      ],
+      "corrected": false
+    },
+    {
+      "kind": "valid",
+      "bytes": 1048577,
+      "read": [
+        "one.json",
+        "two.json"
+      ],
+      "expected": "執行期觀測超過容量限制",
+      "old": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "new": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "corrected": false
+    },
+    {
+      "kind": "blank",
+      "bytes": 1048649,
+      "read": [
+        "one.json",
+        "two.json"
+      ],
+      "expected": "執行期觀測超過容量限制",
+      "old": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "new": [
+        "執行期觀測超過容量限制",
+        "執行期觀測超過容量限制"
+      ],
+      "corrected": false
+    }
+  ],
+  "cli": [
+    {
+      "commands": 31,
+      "next": "status order --compact",
+      "gates": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "next_exit": 0,
+      "unchanged": true
+    },
+    {
+      "commands": 31,
+      "next": "status order --compact",
+      "gates": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "next_exit": 0,
+      "unchanged": true
+    }
+  ],
+  "mutations_detected": [
+    "test_guide_distinguishes_actions_from_status_field_names",
+    "test_default_financial_display_and_unchanged_verdict",
+    "test_revoked_next_is_executable_read_only_and_keeps_all_gates_closed",
+    "test_fragment_size_before_parsing_in_both_directory_orders"
+  ],
+  "affected_lines": {
+    "phase_evidence.py": {
+      "covered": [
+        50,
+        386,
+        510,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        566
+      ],
+      "missing": []
+    },
+    "runtime_evidence.py": {
+      "covered": [
+        65,
+        66
+      ],
+      "missing": []
+    }
+  },
+  "prior_issues": [
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_G01_G13_cli_matrix_and_invalidation (test_gate.Matrix.test_G01_G13_cli_matrix_and_invalidation)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_missing_risk_tamper_and_stale (test_recovery65.Groups.test_missing_risk_tamper_and_stale)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_mutation_proof_cannot_hide_behind_pending_manual_case (test_v2.V2.test_mutation_proof_cannot_hide_behind_pending_manual_case)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_cross_layer_scenarios_reach_product_acceptance (test_v3.V3.test_cross_layer_scenarios_reach_product_acceptance)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_csharp_expression_body_includes_terminator (test_v7.Contract.test_csharp_expression_body_includes_terminator)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_gherkin_before_architecture (test_v7.Contract.test_gherkin_before_architecture)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_max_plan_and_implementation_receipts (test_v7.Contract.test_max_plan_and_implementation_receipts)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_precheck_and_model_coverage (test_v7.Contract.test_precheck_and_model_coverage)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_recover_interrupted_publish_with_changed_output_set (test_v7.Contract.test_recover_interrupted_publish_with_changed_output_set)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_strict_flow (test_v8_flow.Lifecycle.test_strict_flow)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "ERROR",
+      "test": "test_z3_conflict_is_not_vacuous_proof (test_verify.Work.test_z3_conflict_is_not_vacuous_proof)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_lifecycle_missing_wrong_correct_stale (test_feature_map.RuntimeEvidence.test_lifecycle_missing_wrong_correct_stale)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_removed (test_grant_history.GrantTests.test_removed)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow (test_guards.Regression.test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_review_with_59_html_rows_and_three_resumes (test_planning_recovery.Planning.test_review_with_59_html_rows_and_three_resumes)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_fragment_observations_are_exclusive_and_bounded (test_recovery65.Groups.test_fragment_observations_are_exclusive_and_bounded)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_S07_dynamic_current_evidence (test_static_checks.Workflow.test_S07_dynamic_current_evidence)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_S08_S09_S12_preflight_and_cli (test_static_checks.Workflow.test_S08_S09_S12_preflight_and_cli)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_smoke_kills_four_faults_and_exports_five_cases (test_v2.V2.test_smoke_kills_four_faults_and_exports_five_cases)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_common_wrong_design_is_caught_by_oracle_and_models (test_v3.V3.test_common_wrong_design_is_caught_by_oracle_and_models)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_publication_restart_and_preserve_edits (test_v3.V3.test_publication_restart_and_preserve_edits)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_real_engines_publish_review_protect_and_invalidate (test_v3.V3.test_real_engines_publish_review_protect_and_invalidate)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_stale_mutation_evidence (test_v5.Business.test_stale_mutation_evidence)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_edit_and_review_boundaries (test_v7.Contract.test_edit_and_review_boundaries)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_exclusion_lifecycle_and_observed_failure (test_v7.Contract.test_exclusion_lifecycle_and_observed_failure)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_replan_existing_design_retains_original_failure_only (test_v7.Contract.test_replan_existing_design_retains_original_failure_only)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_replan_uses_only_unchanged_initial_proof (test_v7.Contract.test_replan_uses_only_unchanged_initial_proof)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_republish_after_failed_run_protects_manual_edits (test_v7.Contract.test_republish_after_failed_run_protects_manual_edits)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_staged_gate_rejects_a_partial_commit (test_v7.Contract.test_staged_gate_rejects_a_partial_commit)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_local_helper_changes_invalidate_receipts (test_verify.Integrity.test_local_helper_changes_invalidate_receipts)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_model_exception_is_a_failure_but_strategy_error_is_not (test_verify.Integrity.test_model_exception_is_a_failure_but_strategy_error_is_not)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_same_timestamp_and_length_cannot_reuse_cached_model (test_verify.Integrity.test_same_timestamp_and_length_cannot_reuse_cached_model)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_shrunk_baseline_exception_survives_publication (test_verify.Integrity.test_shrunk_baseline_exception_survives_publication)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_unreachable_baseline_contract_blocks_verification (test_verify.Integrity.test_unreachable_baseline_contract_blocks_verification)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_case_helpers_can_share_verifier_module_names (test_verify.ModelIsolation.test_case_helpers_can_share_verifier_module_names)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_implicit_contract_allowed_for_baseline_and_helper_only (test_verify.ModelIsolation.test_implicit_contract_allowed_for_baseline_and_helper_only)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_suppressed_counterexample_is_detected_even_with_matching_hash (test_verify.PublishedEvidence.test_suppressed_counterexample_is_detected_even_with_matching_hash)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_bug_requires_reproduction_and_unchanged_behaviour (test_verify.Work.test_bug_requires_reproduction_and_unchanged_behaviour)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_real_engines_and_document (test_verify.Work.test_real_engines_and_document)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_refactor_compares_the_old_function (test_verify.Work.test_refactor_compares_the_old_function)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_unbalanced_generated_postings_fail (test_verify.Work.test_unbalanced_generated_postings_fail)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_wrong_target_fails_generated_inputs_and_symbolic_execution (test_verify.Work.test_wrong_target_fails_generated_inputs_and_symbolic_execution)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-2.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-2.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "FAIL",
+      "test": "test_real_example_to_retrospective (test_workflow.Case.test_real_example_to_retrospective)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "ERROR",
+      "test": "test_z3_conflict_is_not_vacuous_proof (test_verify.Work.test_z3_conflict_is_not_vacuous_proof)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_local_helper_changes_invalidate_receipts (test_verify.Integrity.test_local_helper_changes_invalidate_receipts)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_model_exception_is_a_failure_but_strategy_error_is_not (test_verify.Integrity.test_model_exception_is_a_failure_but_strategy_error_is_not)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_same_timestamp_and_length_cannot_reuse_cached_model (test_verify.Integrity.test_same_timestamp_and_length_cannot_reuse_cached_model)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_shrunk_baseline_exception_survives_publication (test_verify.Integrity.test_shrunk_baseline_exception_survives_publication)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_unreachable_baseline_contract_blocks_verification (test_verify.Integrity.test_unreachable_baseline_contract_blocks_verification)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_case_helpers_can_share_verifier_module_names (test_verify.ModelIsolation.test_case_helpers_can_share_verifier_module_names)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_implicit_contract_allowed_for_baseline_and_helper_only (test_verify.ModelIsolation.test_implicit_contract_allowed_for_baseline_and_helper_only)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_suppressed_counterexample_is_detected_even_with_matching_hash (test_verify.PublishedEvidence.test_suppressed_counterexample_is_detected_even_with_matching_hash)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_bug_requires_reproduction_and_unchanged_behaviour (test_verify.Work.test_bug_requires_reproduction_and_unchanged_behaviour)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_real_engines_and_document (test_verify.Work.test_real_engines_and_document)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_refactor_compares_the_old_function (test_verify.Work.test_refactor_compares_the_old_function)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_unbalanced_generated_postings_fail (test_verify.Work.test_unbalanced_generated_postings_fail)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "require-tests",
+      "outcome": "FAIL",
+      "test": "test_wrong_target_fails_generated_inputs_and_symbolic_execution (test_verify.Work.test_wrong_target_fails_generated_inputs_and_symbolic_execution)",
+      "log": "require-tests.stderr",
+      "windows": [
+        "verify-requirements.log"
+      ],
+      "linux": [
+        "linux-req.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_dependency_regressions.ImportRegressions)",
+      "log": "vcl-final.stderr",
+      "required_tests": 28,
+      "windows": [
+        "vcl-test_dependency_regressions.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_dependency_regressions.IncrementalRegressions)",
+      "log": "vcl-final.stderr",
+      "required_tests": 2,
+      "windows": [
+        "vcl-test_dependency_regressions.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_import_order.ImportOrder)",
+      "log": "vcl-final.stderr",
+      "required_tests": 148,
+      "windows": [
+        "vcl-import-remaining.log",
+        "vcl-test_import_order.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_python_dependencies.Dependencies)",
+      "log": "vcl-final.stderr",
+      "required_tests": 11,
+      "windows": [
+        "vcl-test_python_dependencies.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_migrations.Overlay)",
+      "log": "vcl-final.stderr",
+      "required_tests": 3,
+      "windows": [
+        "vcl-test_migrations.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vcl-final",
+      "outcome": "ERROR",
+      "test": "setUpClass (test_evidence_flow.EvidenceFlow)",
+      "log": "vcl-final.stderr",
+      "required_tests": 9,
+      "windows": [
+        "vcl-test_evidence_flow.log"
+      ],
+      "linux": [
+        "linux-ready.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_S02_csharp (test_static_checks.Syntax.test_S02_csharp)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_S03_symbols_and_dto (test_static_checks.Syntax.test_S03_symbols_and_dto)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_S05_direct_imports (test_static_checks.Syntax.test_S05_direct_imports)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_S06_dynamic (test_static_checks.Syntax.test_S06_dynamic)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_S08_fail_closed (test_static_checks.Syntax.test_S08_fail_closed)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-0.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-0.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "harness-final",
+      "outcome": "SKIP",
+      "test": "test_human_signature (test_v8_trust.Origin.test_human_signature)",
+      "log": "harness-final.stderr",
+      "windows": [
+        "automated/python-1.log"
+      ],
+      "linux": [
+        "cross-platform/linux/automated/python-1.log"
+      ],
+      "result": "PASS"
+    },
+    {
+      "suite": "vscode-combined",
+      "outcome": "FAIL",
+      "test": "specification command: cancel, run, retain historical work and fail closed at preflight",
+      "log": "vscode-combined.stdout",
+      "windows": [
+        "vscode-candidate.log"
+      ],
+      "linux": [
+        "linux-node.log"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "old_log_sha256": {
+    "harness-final.stderr": "faaed1c1a0a460f2ceaff7a0dbd9222851f5d5313eb129abc9e88cc99b974a44",
+    "require-tests.stderr": "9ac61a4b53e5c0c4693f9da669b24cd19acaf5722f8854ad3bb1c0baddd2ba85",
+    "vcl-final.stderr": "49b9892a659a1d5f96ec7f80a53a96ff62676ae287ea1cbdb641b00629b70388",
+    "vscode-combined.stdout": "bb934bcdf96d7210b0f248b27850ff6592c15db45cabe843f303942726e38418"
+  },
+  "log_sha256": {
+    "archive-after.log": "251f3a227f0abe615a80e5a20696c2c1b70de7617a267bdd5ad401fb9fb8fda3",
+    "archive-before.log": "51356dbb4b781491f8ac5b90053dafb74af3cc367305cfe14b5f904f6cc85478",
+    "archive-challenges.json": "ad93c4bdb8ccbf2190553600aa548db1ea2c793390895fd3796114599b2883a1",
+    "archive-second.log": "251f3a227f0abe615a80e5a20696c2c1b70de7617a267bdd5ad401fb9fb8fda3",
+    "automated/inputs.json": "c1de9a139b47c02a103de00c8b43713568567b33f32f847785a6553b0cb56e2d",
+    "automated/python-0.log": "4084004f9aebe75be90216dc97d7af93dcb9249255641b1acad72035ef33786e",
+    "automated/python-1.log": "b5a864ca661f36f4ab7927aa008aeab711fc2c8daa9d8b1d339d87eec84a30c8",
+    "automated/python-2.log": "228afbc85259b27ad33ee98709ad5af475716cac1dda3bd0a5e177c6f3a8d933",
+    "benchmark.log": "532295513bd8af0eab7e2c961b283e57506777e6d20dcba909e6208de891e2ea",
+    "candidate-replay.stdout": "94e9b2c9ca015014a65715949493996686502c706c2ffdec10889ddd0b1a5ad8",
+    "candidate-status.stdout": "f36e2883ec0507748553c7f2130d9fb646a078752c32563e64872eedd1806a99",
+    "candidate-targeted.stdout": "f36e2883ec0507748553c7f2130d9fb646a078752c32563e64872eedd1806a99",
+    "changed-lines.json": "2864482a53e9287ace27384cbeed4a23ff1ab9e28d132a2554bdce3c6dd662e3",
+    "ci.json": "3f09e2ac0d66b27a9936f667f78dc1fe3ce8a34253a5160ee5275953e972fc7a",
+    "component-update.stdout": "d4bd23c347d60f00ddfeb6c25015224da5c73e1c1d391e99dd7326b6abbc276d",
+    "controls1.stdout": "c52dabc1148b001c2d70dc54bde8c63f66467bf29479b91471b8028ac4c85910",
+    "controls2.stdout": "c52dabc1148b001c2d70dc54bde8c63f66467bf29479b91471b8028ac4c85910",
+    "coverage.cmd.json": "c4f4987eb7ed10e160278c53680a591ca754de11457d8bb856cf336db115b61e",
+    "cross-platform/linux/automated/inputs.json": "784e27f9b1d4575ab059ab81667a41a87b9d98f98f420f520149273416d39128",
+    "cross-platform/linux/automated/python-0.log": "db02c3bf8a74eb43df4c6889593952430d6b2e5cfef7c1ac2cc4eb0ba8c73308",
+    "cross-platform/linux/automated/python-1.log": "22409e32a03a91571f0154b60c08852e63ea0d323db322c7795fbf2d5d4c2e66",
+    "cross-platform/linux/automated/python-2.log": "94c320c9d41dec2c8b9a3caf1f11cb1443ac80848773963f3c3926e57529fdff",
+    "cycle.cmd.json": "0075a7ea11620cb92b11b3ba8c0c0e5eed0e9f44ddb99b874e0c669e36dd9343",
+    "functions.json": "b1559876e3613845cdd41598376f84b68d7174711710eca1b790537ca61992b8",
+    "helper-validation.json": "fa47eedd7507526cd8143095c68fc58772521dcadbefb41ce37c9fa0359955b0",
+    "linux-candidate.log": "02bb7a3556a47dbe37e9d51f2b9ea5f72a51c66e2df6d27e38cb3322ce0c697f",
+    "linux-challenges.json": "100256524482b1a08213f6cbde8cddfb600f1b86145e096dad968e369737a19e",
+    "linux-node.log": "22348ea6b26dc3d8f366c3f8e0416463fb92110ab4d1443612c1a1a12c6c3d92",
+    "linux-ready.log": "c5f0fcf4b4bc8848a571a8a3cc394454bf0a5ecb4c5fdbc4d9fb7052f169841a",
+    "linux-req.log": "d03cc712c668c16491d4daa26a2d6b3db9f55d18b9155af07648a9a85deb22c2",
+    "linux-scan.cmd.json": "dd5ee932be4a255541144fe5e47ee8857f276877b25bcc19d3e1f5b7cbd71bdf",
+    "linux-vcl.log": "da71bc81ee9f507850fdca19cb83e59c8e4857b34d693d186582760bff3640b9",
+    "linux-verified.log": "eee40edf5e489719df47bc76e30cc396e6812c07b819be458f159766e26810bc",
+    "native-test_recovery65.log": "88afa56c6f057c91b8090a338674c21d08e85bb8973fd9569bac2d31c591b6eb",
+    "native-test_v8.log": "c1118a2b7f15637dfe6b2acd9699b6c346616c070a72ec05143785130dcb9544",
+    "observations.json": "fb8d9f23b2981657766ef75f755c9a116fff2bec1c946182af0dee767cb8bd9e",
+    "reader-challenges.json": "cbe59cd85170d677b19eef9b362cbf9faa85e8b237fe9667330661e5c16b7b0f",
+    "release-check.log": "e30e9b84addf14d6beda9bf9ac827af90b572610fdeff3cad5781e8e0930363f",
+    "release-integrity.log": "8b877da5b6bb55f5d9a319851a9427f120430440e64f609bd61e3cca1e6f3ea5",
+    "retry-control1.input": "9d0133e2e8b11fac1e5a18fae076b4261af1c5c28d97ceb8c23ce88eea0f7752",
+    "retry-control1.stdout": "dce1fb978232befb620dcb1eb746c905555b1f0f654fc3f4e3f15ff5147dd39b",
+    "retry-control2.stdout": "dce1fb978232befb620dcb1eb746c905555b1f0f654fc3f4e3f15ff5147dd39b",
+    "scan-inputs.json": "e5cb0989f42d5d8d417705d541edda8eed28dfa33bed873e06e6e43b74c08c96",
+    "script-coverage.cmd.json": "cbf7b3aa528403c53b3d5fcfc31938087d57d714192e87676a57ce9f5db012dd",
+    "script-full.cmd.json": "45aa05a9e1a25875c7a4b4b1c7102d723934a465949a468ba37f04cfeefdf7c3",
+    "ux.json": "1a10bd0f05d26fcabac0a71e6d1702301c2e49c8825fddb43bfba537f1c50517",
+    "vcl-import-remaining.log": "82a1c5869cc7fdee833678a82dfc10554a14d412c83d1153514206cc4129f0a0",
+    "vcl-test_dependency_regressions.log": "0204d10c4cdfbb5ea6051c5d5c86de6168530a2d84ba9636c6193a2d3923a0e0",
+    "vcl-test_evidence_flow.log": "f2e5e0061783f584b2a4118a46ca38a630a65bcf625d5e96cb77184a1bff7a5b",
+    "vcl-test_import_order.log": "b5c279a8d7b3b71cfa4519f10422bc3438971df5fdfea8b6f3c4a71272a5108e",
+    "vcl-test_migrations.log": "00547cbc0466a4522ceffe0abf00319cd710e69d39b346e819633a2748831401",
+    "vcl-test_python_dependencies.log": "ea1915523c5aa57afe1d22ca7aa355d0c40017714fbbe3256fb78093898b2c67",
+    "verify-requirements.log": "6787644b58f79aaca44d8e1e4420cc974d0763442fc38ec1517a22e9cd77eb20",
+    "vscode-candidate.log": "b536a6cfd146ed058855a20562911c028c64a6de6cc69b1308a746151e136f39",
+    "win-candidate.log": "3e25e9be525952b7e2808428148b96d1ffba17cd76f3ffbdcacb577df11e6781",
+    "win-negative.log": "24458e71a523929baece87a9c59e95c7d2470e13bfcc4beb39e2d9fc7b647ecc"
+  }
+}

@@ -9,7 +9,7 @@ import time
 
 from catalog import require, signature, strict
 from flow import LOOPS, local_trace
-from languages import Languages, SAT, YieldCounts
+from languages import CountDeferred, Languages, SAT, YieldCounts
 from invariants import probe_cases
 from symbolic import Solver, synthesize
 
@@ -102,10 +102,10 @@ INLINE = 256
 
 def languages(db, opts, monitor=None):
     graphs = {k: json.loads(g) for k, g in db.execute("select fn, graph from language")}
-    lang = Languages(graphs, opts["recursion_bound"], monitor=monitor)
+    lang = Languages(graphs, opts["recursion_bound"], monitor=monitor, state_limit=opts.get("flow_state_limit", 0))
     for k, v, counts, limited in db.execute("select * from checkpoint"):
         state = k, tuple(json.loads(v))
-        lang.cache[state] = json.loads(counts)
+        lang.remember(*state, json.loads(counts))
         lang.saved.add(state)
         if limited:
             lang.limited.add(k)
@@ -148,16 +148,26 @@ def quantum(db, fn, lang, z, opts, stopping):
         for args in islice(synthesize(fn, opts["examples"]), opts["examples"]):
             seed(db, fn, args)
         fn["frontier"] = fn["flow_frontier"] = 0
+    deferred = False
     try:
         totals = {"path": lang.count(key, "path")}
         if any(n.get("remote") or n.get("targets") for n in fn["steps"]):
             totals["flow"] = lang.count(key, "flow")
+    except CountDeferred as e:
+        # An uncounted flow never becomes zero, unreachable or a proof.
+        deferred = True
+        if len(lang.saved) < len(lang.cache):
+            checkpoint_counts(db, lang)
+        fn["gaps"].append(str(e))
     except YieldCounts:
         checkpoint_counts(db, lang)
         return False
     if "candidates" not in fn:
         fn["candidates"] = {g: v if v < SAT else None for g, v in totals.items()}
         fn["compressed"] = [g for g, v in totals.items() if v > INLINE]
+        if deferred:
+            fn["candidates"]["flow"] = None
+            fn["compressed"].append("flow")
         if key in lang.limited:
             fn.setdefault("bounds", []).append("recursion boundary " + str(opts["recursion_bound"]))
         if SAT in totals.values():
@@ -304,6 +314,8 @@ def page(db, args, token):
     if total == SAT and start + args.limit >= SAT:
         lang.ceiling = start + args.limit + 1
         lang.cache.clear()
+        lang.states.clear()
+        lang.deferred.clear()
         total = lang.count(key, group)
     require(0 <= start <= total, "游標超出範圍")
     end = min(total, start + args.limit)

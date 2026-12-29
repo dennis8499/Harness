@@ -54,13 +54,16 @@ def collect(check, directory, info):
     else:
         paths,parent = [path],directory
         require(not folder.exists(), "不可混用觀測分檔")
-    rows=[]
+    # Check the entire set before decoding any fragment. Directory order
+    # must not decide whether a too-large batch fails as malformed JSON.
     size=0
     for part in paths:
         require(part.is_file() and not part.is_symlink() and part.resolve().parent==parent.resolve(),
                 "缺少本次 runtime.json，或檔案無效")
         size+=part.stat().st_size
         require(size<=1024*1024,"執行期觀測超過容量限制")
+    rows=[]
+    for part in paths:
         try:
             batch=read_json(part)
         except (OSError, ValueError, RecursionError) as exc:

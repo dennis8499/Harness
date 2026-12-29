@@ -44,6 +44,24 @@ class Entry(unittest.TestCase):
         self.assertEqual(self.op("gate",target="plan")["exit_code"],3)
         self.assertRaises(ValueError,self.op,"authorize",revision="old",source="request")
 
+    def test_revoked_next_is_executable_read_only_and_keeps_all_gates_closed(self):
+        import shlex
+        self.op("revoke",quote="先停下來")
+        before={p:p.read_bytes() for p in self.work.rglob("*") if p.is_file()}
+        audit=self.op("audit")
+        guide=self.op("guide",message="$harness status order",view=None)
+        self.assertEqual(guide["next"],audit["next"])
+        self.assertEqual(audit["verdict"],"WAITING_DECISION")
+        args=shlex.split(audit["next"])
+        self.assertEqual(args,["status","order","--compact"])
+        step=subprocess.run([sys.executable,"-I","-B","-X","utf8",SCRIPTS/"workflow.py",*args],
+                            cwd=self.root,capture_output=True)
+        self.assertEqual(step.returncode,0,step.stderr)
+        self.assertEqual(json.loads(step.stdout)["state"],"WAITING_DECISION")
+        for gate in ("plan","verify","accept","complete"):
+            self.assertEqual(self.op("gate",target=gate)["exit_code"],3)
+        self.assertEqual(before,{p:p.read_bytes() for p in self.work.rglob("*") if p.is_file()})
+
     def test_replay_preserves_exclusions(self):
         import isolated_replay as replay
         omissions=[dict(case="A",reason="必須以實機操作")]
@@ -108,6 +126,40 @@ class Entry(unittest.TestCase):
         self.assertEqual(choose(None)["presentation"],"詳細")
         wf.workflow(self.root,argparse.Namespace(command="init",work="other",title="修正標題",kind="bugfix"))
         self.assertEqual({c["work"] for c in choose(None)["choices"]},{"order","other"})
+
+    def test_guide_distinguishes_actions_from_status_field_names(self):
+        before={p:p.read_bytes() for p in self.work.rglob("*") if p.is_file()}
+        for noun in ("訂單名稱","訂單狀態","訂單進度","目前的訂單名稱"):
+            for template,intent in (("請修正{}顯示錯誤","apply"),("請重新驗證{}","verify"),
+                                    ("只要規劃{}變更","plan"),("請釐清{}的規則","explore"),
+                                    ("請查詢{}的目前進度","status"),("請接續昨天的{}工作","continue")):
+                message=template.format(noun)
+                with self.subTest(message=message):
+                    self.assertEqual(self.op("guide",message=message,view=None)["intent"],intent)
+        self.assertEqual(self.op("guide",message="請重新驗證訂單查詢狀態",view=None)["intent"],"verify")
+        for query in ("請查詢重新驗證的進度","請問目前修正進度如何？","釐清需求的進度如何？","只想看重新驗證進度",
+                      "目前尚未驗證的有哪些？","請只查詢規劃的進度","請修正訂單狀態嗎？"):
+            with self.subTest(query=query):
+                self.assertEqual(self.op("guide",message=query,view=None)["intent"],"status")
+        self.assertEqual(before,{p:p.read_bytes() for p in self.work.rglob("*") if p.is_file()})
+
+    def test_default_financial_display_and_unchanged_verdict(self):
+        for i,issue in enumerate(("退款金額錯誤","付款失敗時重複扣款的問題","銀行轉帳失敗時重複扣款的問題",
+                                  "信用卡重複扣款的問題","跨行匯款錯誤","權限判斷錯誤",
+                                  "銀行支付失敗時重複扣款的問題","銀行轉帳失敗","支付失敗","會員暱稱錯字")):
+            work=f"case{i}"
+            def run(command,**kwargs):
+                return wf.workflow(self.root,argparse.Namespace(command=command,work=work,**kwargs))
+            run("init",title="請修正"+issue,kind="bugfix")
+            info=run("guide",message="$harness status",view=None)
+            small=issue=="會員暱稱錯字"
+            with self.subTest(issue=issue):
+                self.assertEqual(info["presentation"],"精簡" if small else "詳細")
+                self.assertEqual(len(info.get("phases",[])),0 if small else 11)
+                self.assertEqual(info["verdict"],"UNVERIFIED")
+                compact=run("guide",message="$harness status",view="精簡")
+                for key in ("next","reason","verdict"):
+                    self.assertEqual(info[key],compact[key])
 
     def test_runtime_denominator(self):
         from phase_evidence import runtime_plan

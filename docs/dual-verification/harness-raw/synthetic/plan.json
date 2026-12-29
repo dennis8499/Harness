@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "work": "demo",
+  "target": "plan",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "phase": "retrospective",
+  "state": "COMPLETE",
+  "revision": "35d46de8783825cc4718800af05bb1c0fd4efcf63e67af8397062db20cc78881",
+  "subject": "016b64fa34f2e517bfb9721e418ae988dfd6b1d9a8bca528d690c83613d24cdc",
+  "reasons": [],
+  "next": null
+}

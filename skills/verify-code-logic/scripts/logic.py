@@ -295,6 +295,8 @@ def main():
             mode.add_argument("--incremental", action="store_true")
             p.add_argument("--loop-bound", type=int, default=3)
             p.add_argument("--recursion-bound", type=int, default=3)
+            p.add_argument("--flow-state-limit", type=int, default=4096,
+                           help="每個遞迴群組的跨函式計數狀態上限，0 表示不限。超限保留圖及未驗證原因")
             p.add_argument("--batch-size", type=int, default=128)
             p.add_argument("--max-batches", type=int)
             p.add_argument("--examples", type=int, default=100)

@@ -1,4 +1,53 @@
-# Verify Code Logic 2.3.4
+# Verify Code Logic 2.3.10
+
+## 第一次使用
+
+準備 Python 3.11 至 3.14、Codex 與可啟動的 Docker。從這份原始碼的根目錄執行一次，請替換引號內的專案路徑。這只在該專案安裝技能。
+
+```powershell
+python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專案根目錄>"
+```
+
+在該專案開一個 Codex 新對話，貼上這句話。
+
+```text
+$verify-code-logic 請幫我驗證這個專案的邏輯
+```
+
+不必先寫設定或學命令。遇到同名個人版，確認載入的是專案內 `.agents/skills/verify-code-logic`。若環境缺件，請先看缺少哪個執行器或套件。可先啟動 Docker 或補齊該語言的工具，再說「從剛才的進度續跑」。如需下載，先確認下載範圍。未實跑的項目保留為未驗證。
+
+| 想做的事 | 接著說 |
+|---|---|
+| 了解操作 | 怎麼開始？請先說明會檢查什麼。 |
+| 選擇範圍 | 驗證整個 src/orders 子目錄。或說「只驗證重複收貨流程」。 |
+| 查看結果 | 只診斷，不修改。或說「只查進度與剩餘問題」。 |
+| 暫停及恢復 | 請暫停，等確認已暫停再回報。之後說「續跑原範圍」。 |
+| 複查一案 | 只重放剛才那筆反例，保留全案進度。 |
+| 決定是否修改 | 只核准這一批列出的程式與回歸測試，修正後重驗原範圍。也可說「暫緩」。 |
+
+例如在獨立練習專案中，規則為滿 100 折 10，程式卻折 9。診斷應列出輸入 100、預期 90、兩次觀測各 91，以及多收 1 的影響。核准該批後，先讓測試重現差異，修正後重測 99、100、101，再查原範圍。可用 `python benchmarks/verify_code_logic/bench.py reproduce --case C01` 在暫存目錄跑這個例子。單一案例通過不代表全案通過。
+
+[2.3.10 安裝包](../dist/verify-code-logic-2.3.10.zip) · [SHA-256](../dist/verify-code-logic-2.3.10.sha256) · [全案計時與逐項重驗](verify-code-logic-2.3.10-full.md)
+
+2.3.10 在 Windows 上會將大型 Python 測試副本打包後送進 Docker，以減少逐檔複製的時間。每次仍使用新的隔離副本。原始碼、參數或版本有變動時，請分開檢視前後兩次的證據。
+
+[2.3.9 安裝包](../dist/verify-code-logic-2.3.9.zip) · [SHA-256](../dist/verify-code-logic-2.3.9.sha256) · [2.3.9 離線收據](verify-code-logic-benchmark/2.3.9/evidence.zip)
+
+2.3.9 改善大型專案的匯入分析、規則比對和重複插樁。預設每個遞迴群組最多使用 4,096 個遞迴計數狀態。跨函式總數未知時，單一函式仍可進行路徑分析及實測。調整方式與結果限制見[全案操作手冊](../skills/verify-code-logic/references/full.md)。
+
+[2.3.8 安裝包](../dist/verify-code-logic-2.3.8.zip) · [SHA-256](../dist/verify-code-logic-2.3.8.sha256) · [逐項驗收](verify-code-logic-benchmark/README.md) · [獨立基準與限制](../benchmarks/verify_code_logic/README.md)
+
+一般驗證遇到待核准的差異時，先交付證據，再請你決定是否修正這一批。你若只想收報告，請加上「只診斷」，此時略過修正請示。兩種方式都不會把提問本身當成核准。
+
+同時要求診斷、查詢與重放時保留診斷階段編號，沿用原單案或全案的證據。找不到時交代缺口。暫停後以原命令接續並核對任務代號。
+
+2.3.8 的開場範例補明第 05 階段的交付物與後續確認。若你說「暫不選定，先列出各選項的影響」，本輪就保留未決事項並直接交付比較，無須再回答同一題。執行程式與 2.3.7 相同，各版本分開驗收。
+
+[2.3.7 安裝包](../dist/verify-code-logic-2.3.7.zip) · [2.3.7 完整驗收](verify-code-logic-benchmark/2.3.7/README.md)
+
+[2.3.6 安裝包](../dist/verify-code-logic-2.3.6.zip) · [2.3.6 完整驗收](verify-code-logic-benchmark/2.3.6/README.md)
+
+[2.3.5 安裝包](../dist/verify-code-logic-2.3.5.zip) · [2.3.5 原始驗收](verify-code-logic-benchmark/2.3.5/README.md)
 
 用現行程式碼、測試斷言和已生效的規則做雙向對帳。適合剛接手缺少規格的專案，也能檢查既有測試遺漏的行為。可獨立使用，無須安裝 Harness、VS Code 擴充功能或建立開發計畫。
 

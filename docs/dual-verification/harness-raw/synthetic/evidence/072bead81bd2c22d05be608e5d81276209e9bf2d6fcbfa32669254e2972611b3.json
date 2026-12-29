@@ -1,0 +1,48 @@
+{
+  "schema": 8,
+  "work": "demo",
+  "run": "90a5fdcbf64a4a7bb35372ddf4cd0cc0",
+  "operation": "phase-proof",
+  "environment": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "tools": {
+      "python": "3.14.7",
+      "uv": "0.13.1",
+      "z3-solver": "5.5.0.0",
+      "hypothesis": "6.173.3",
+      "crosshair-tool": "0.0.118",
+      "gherkin-official": "43.1.1",
+      "pypdf": "7.4.0"
+    },
+    "seed": 0,
+    "lock": "583eaba1400a40adac37ba6a3e006467d1eed6bf8752d069f087bbf652c292a4"
+  },
+  "operator": "local",
+  "evidence": {
+    "fact": {
+      "phase": "11",
+      "name": "回顧改善",
+      "inputs": {
+        "event": "c98089d44c88ec7cce0103bd9a1146d7b5f617da5a71e459a4114db74832aab2",
+        "actions": "evidence/2dfb512fc93f6dcec4870ceb6836ffcc327f01d0dd3fddb00694eb03abbe4b76.json"
+      },
+      "expected": {
+        "回顧": "9b5167890126c486c521c7b9839ed64821f49d5c52bd92223877cc78b9b00928"
+      },
+      "observed": {
+        "回顧": "9b5167890126c486c521c7b9839ed64821f49d5c52bd92223877cc78b9b00928"
+      },
+      "counterexample": {
+        "fault": "更換回顧內容",
+        "assertion": "回顧",
+        "mutated": {
+          "回顧": "changed"
+        },
+        "result": "REJECTED"
+      },
+      "control": "PASS"
+    },
+    "previous_phase": "evidence/839f3adfcd7490bda2f97881766e3399b6e19b41eabb963fd06b5d8ef1abf583.json"
+  }
+}

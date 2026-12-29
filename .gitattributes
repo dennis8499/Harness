@@ -1,4 +1,23 @@
 # Preserve the bytes verified by package checks and the versioned example receipts.
+/README.md text eol=lf
+docs/verify-code-logic.md text eol=lf
+benchmarks/verify_code_logic/** text=auto eol=lf
+# The benchmark's original mixed line endings are pinned by its evidence bundles.
+benchmarks/verify_code_logic/fixtures.py -text !eol whitespace=cr-at-eol
+benchmarks/dual_verification/** text=auto eol=lf
+tests/dual_verification/** text=auto eol=lf
+docs/dual-verification.md text eol=lf
+docs/dual-verification-checks.json text eol=lf
+docs/dual-verification-offline.zip -text
+# Retain original line endings in byte-checked Windows and Linux receipts.
+docs/dual-verification/** -text whitespace=cr-at-eol
+docs/verify-code-logic-benchmark/** -text whitespace=cr-at-eol
+docs/verify-code-logic-2.3.10-continuation/** -text whitespace=cr-at-eol
+# unittest writes "... " before the next line of a failed subtest.
+docs/verify-code-logic-benchmark/**/dialogue.txt whitespace=cr-at-eol,-blank-at-eol
+dist/verify-code-logic-*.sha256 text eol=lf
+tests/verify_code_logic/** text=auto eol=lf
+docs/harness-8.0.1-evidence.json text eol=lf
 tests/v8/** text=auto eol=lf
 docs/example-v8.0/** text=auto eol=lf
 docs/acceptance-v8/** -text
@@ -6,8 +25,10 @@ docs/acceptance-v8-local/** -text
 docs/receipt-skips/** -text
 docs/verification-v8.0.md text eol=lf
 docs/replay-v8.0.json text eol=lf
+docs/replay-v8.0.0.json text eol=lf
 docs/language-demo-v8.0.md text eol=lf
 docs/ci-gate-v8.0.yml text eol=lf
+docs/ci-gate-v8.0.0.yml text eol=lf
 skills/harness/** text=auto eol=lf
 vscode-extension/** text=auto eol=lf
 docs/example-v4/** text=auto eol=lf

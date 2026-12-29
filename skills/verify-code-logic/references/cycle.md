@@ -37,13 +37,13 @@
 
 ## 執行、核准與續作
 
-執行 `cycle --evidence evidence.json`。每次查 CYCLE.md 及回傳的 `next`。原始證據留在 full/執行代號/。歷史和核准保存在 iteration.sqlite3。`cycle --pause` 在輪次間暫停，執行中的排程用 `pause --evidence evidence.json`。`cycle --resume` 會接續同版工作，來源變更時增量重驗。調查問題後主動推進，不要為每批處理詢問是否繼續。
+執行 `cycle --evidence evidence.json`。每次查 CYCLE.md 及回傳的 `next`。原始證據留在 full/執行代號/。歷史和核准保存在 iteration.sqlite3。`cycle --pause` 在輪次間暫停，執行中的排程用 `pause --evidence evidence.json`。`cycle --resume` 會接續同版工作，來源變更時增量重驗。直接以 `full` 啟動的排程用 `full --resume`，核對續跑與暫停的 run 相同。調查問題後主動推進，不要為每批處理詢問是否繼續。
 
 | 狀態或動作 | 要做的工作 |
 |---|---|
 | RUNNING | ALIGN 先補詞彙與證據清單。MODEL_AND_REPLAY 建立缺少的模型與對應。INVESTIGATE 依 blocker 的 action 排除環境、路徑或測試缺口 |
 | WAITING_DECISION | 按影響核對詞彙、規格或規則。用 resolve 明列目標，預覽再登錄。保持其他流程可獨立進行 |
-| WAITING_APPROVAL | 用下方格式逐根因確認。暫緩時記 defer，仍保留未結差異 |
+| WAITING_APPROVAL | 一般驗證立即用提問工具逐根因確認，讀取答覆再處理。明說只診斷時略過核准，保留待辦。收到暫緩才記 defer，仍保留未結差異 |
 | REVERIFYING | FIX_APPROVED 只在批准範圍先新增失敗回歸、修正、重驗。REPLAY_ORIGINAL 補回消失的舊輸入與預期，勿僅從新報告找不到反例就結案 |
 | BLOCKED 或 PAUSED | 查缺口、必要依賴與續跑條件，修復後續跑。無法取得新的證據時保存阻擋，避免無限重試 |
 | COMPLETED | 僅在原範圍四項全過、所有必需證據到齊且無未決缺口時使用。列版本、界限與剩餘風險 |

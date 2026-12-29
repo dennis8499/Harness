@@ -47,7 +47,8 @@ def mode(work):
 def presentation(plan, ledger):
     if (len(plan["repos"])>1 or len(plan["tasks"])>5
             or any(c["risk"]!="standard" for c in ledger["claims"])
-            or re.search(r"退款|金額|權限|交易|金流|遷移|刪除|不可逆|付款|授權|permission|payment|migration",
+            or re.search(r"退款|金額|權限|交易|金流|遷移|刪除|不可逆|付款|授權|支付|扣款|匯款|轉[帳賬]|"
+                         r"收款|撥款|扣費|permission|payment|migration|refund|bank transfer|remittance",
                          plan["request"],re.I)):
         return "詳細"
     return "精簡" if ledger["kind"] in ("bugfix","refactor") and len(plan["tasks"])<=1 else "標準"
@@ -380,7 +381,9 @@ def inspect(work, *, limit=11, save=False, final=True, status=None):
         action = "gate "+work.name+" --target complete"
     if strict and limit>6 and paused(work):
         verdict="WAITING_DECISION"
-        action=f"authorize {work.name} --source reply"
+        # A revocation can precede the first plan. No revision or new quote
+        # is available yet, so only offer a read-only command.
+        action=f"status {work.name} --compact"
         error="使用者已撤銷授權，需本版明確實作指示"
     return dict(schema=8,work=work.name,state=verdict,verdict=verdict,
                 revision=status.get("revision"),subject=status.get("subject"),through=limit,
@@ -504,9 +507,31 @@ def capture(work,args,data):
     return data
 
 
+def _message_intent(work, message):
+    """Classify the requested action before falling back to words in its object."""
+    import intake
+    status = re.search("進度|目前|狀態|尚未驗證", message)
+    request = re.sub(r"^(?:請(?:你|幫我|協助|先)?|麻煩(?:你)?|我想|幫我)?\s*(?:只(?:想|要|是)?)?", "", message)
+    if status and (re.match(r"查詢|查看|查進度|看|確認|知道|告訴我|問", request)
+                   or re.search(r"(?:進度|狀態)(?:如何|怎麼樣)|[嗎呢？?]\s*$", message)):
+        return "status"
+    if re.search("只.*規劃|擬定計畫|產生計畫|計畫書",message):
+        return "plan"
+    if re.search("重跑|重新驗證|重新查驗",message):
+        return "verify"
+    if re.search("探索|釐清",message):
+        return "explore"
+    try:
+        intake.implementation_instruction(work,"reply",message)
+    except ValueError:
+        if status and not re.search("接續|續接|繼續", message):
+            return "status"
+        return "continue"
+    return "apply"
+
+
 def guide(root,args):
     """Read-only routing. Quote and authorize later using the unmodified user message."""
-    import intake
     from layout import SPECS
     from workspace import identifier
     message=args.message.strip()
@@ -538,20 +563,7 @@ def guide(root,args):
     work=child(base,identifier(target))
     require(work.is_dir(),"找不到指定工作")
     if action is None:
-        if re.search("進度|目前|狀態|尚未驗證",message):
-            action="status"
-        elif re.search("重跑|重新驗證|重新查驗",message):
-            action="verify"
-        elif re.search("只.*規劃|擬定計畫|產生計畫|計畫書",message):
-            action="plan"
-        elif re.search("探索|釐清",message):
-            action="explore"
-        else:
-            try:
-                intake.implementation_instruction(work,"reply",message)
-                action="apply"
-            except ValueError:
-                action="continue"
+        action=_message_intent(work,message)
     view=inspect(work)
     n=int(view["next_phase"] or 11)
     size=args.view or view["presentation"]

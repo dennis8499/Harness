@@ -468,6 +468,81 @@ class AnalysisCost(Project):
         report = self.bounded_walk(4 * count)
         self.assertEqual(support_files(self.root, report), modules)
 
+    def bounded_imports(self, limit):
+        """Count resolved statements, including cache hits within a single visitor."""
+        resolver = catalog._resolver
+        calls = 0
+
+        def instrument(*args):
+            references, resolve, paths = resolver(*args)
+            def checked(*args):
+                nonlocal calls
+                calls += 1
+                self.assertLessEqual(calls, limit)
+                return references(*args)
+            return checked, resolve, paths
+
+        with patch.object(catalog, "_resolver", instrument):
+            report = catalog.inspect_tree(self.root)
+            return support_files(self.root, report)
+
+    def test_slice_store_does_not_force_replaying_all_deferred_calls(self):
+        # A captured empty slice from the caller's insertion is not a published path.
+        self.put("app.py", "import sys\nsys.path[:0]=['.agents/a']\nimport relay\n")
+        self.put(FIRST, RATES[FIRST])
+        self.put(SECOND, RATES[SECOND])
+        self.put("relay.py", "import rates\n" + "".join(
+            f"def f{i}():\n    f{i+1}()\n    f{i+1}()\n" for i in range(10))
+            + "def f10():\n    import rates\n    return rates.RATE\n")
+        self.assertEqual(self.bounded_imports(150), [FIRST])
+
+    def test_foreign_file_spec_does_not_replay_a_separate_closed_graph(self):
+        self.put("app.py", "import importlib.util as u\n"
+                 "def load():\n    s=u.spec_from_file_location('extra','.agents/a/rates.py')\n"
+                 "    mod=u.module_from_spec(s)\n    s.loader.exec_module(mod)\n    return mod\n"
+                 "extra=load()\nimport relay\n")
+        self.put(FIRST, RATES[FIRST])
+        self.put("data.py", "value=1\n")
+        self.put("relay.py", "import data\n" + "".join(
+            f"def f{i}():\n    f{i+1}()\n    f{i+1}()\n" for i in range(10))
+            + "def f10():\n    import data\n    return data.value\n")
+        self.assertEqual(self.bounded_imports(150), [FIRST])
+
+    def test_guarded_literal_insert_in_cycle_with_other_installed_copies(self):
+        self.put("app.py", ADD + "import m0\n")
+        count = 8
+        modules = [f".agents/a/m{i}.py" for i in range(count)]
+        for i, name in enumerate(modules):
+            self.put(name, "import sys\nfrom pathlib import Path\n"
+                     "here=Path(__file__).resolve().parent\n"
+                     "if str(here) not in sys.path:\n    sys.path.insert(0,str(here))\n"
+                     "def show(entry):return Path(entry.path)\n" + "".join(
+                         f"def f{j}():\n    import m{(i+j)%count}\n    return m{(i+j)%count}.f{j}()\n"
+                         for j in (1, 2)))
+        self.put(".agents/other/m1.py", "raise AssertionError()\n")
+        report = self.bounded_walk(5 * count)
+        self.assertEqual(support_files(self.root, report), modules)
+
+    def test_guarded_insert_keeps_a_path_edit_through_a_forwarded_module(self):
+        self.put(FIRST, RATES[FIRST])
+        self.put(SECOND, RATES[SECOND])
+        self.put("a.py", ADD + "import rates\n")
+        self.put("b.py", ADD + "import relay\n")
+        self.put("relay.py", "import sys, cfg\n"
+                 "if '.agents/a' not in sys.path:\n    sys.path.insert(0,'.agents/a')\n"
+                 "def work():\n    cfg.choose(sys)\n    import rates\n")
+        self.put("cfg.py", "def choose(runtime):runtime.path.insert(0,'.agents/b')\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [FIRST, SECOND])
+
+    def test_slice_insert_does_not_hide_an_exported_path(self):
+        self.put(SECOND, RATES[SECOND])
+        self.put("cfg.py", "path=[]\n")
+        self.put("app.py", "import sys, cfg\nsys.path[:0]=['.agents/a']\n"
+                 "cfg.path=sys.path\nimport relay\n")
+        self.put("relay.py", "import cfg\ndef work():\n"
+                 "    cfg.path.insert(0,'.agents/b')\n    import rates\n")
+        self.assertEqual(support_files(self.root, catalog.inspect_tree(self.root)), [SECOND])
+
     def test_covered_imports_still_check_other_search_roots(self):
         self.put(FIRST, RATES[FIRST])
         self.put(SECOND, RATES[SECOND])

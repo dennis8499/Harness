@@ -190,6 +190,9 @@ def run(ctx, db, z, control):
         size = product_size(opts, ready[0]) if ready else opts["batch_size"]
         # Coalesce tiny functions into language batches. A heavy slice yields to
         # already available observations even when the product batch is not full.
+        # For explicitly large batches, amortize replica creation over more
+        # small entries. Keep the first return and heavy-slice priorities.
+        coalesce = max(32, min(128, size // 8))
         if ready and (
             not queue
             or (
@@ -197,7 +200,7 @@ def run(ctx, db, z, control):
                 and (
                     not p.get("last_language")
                     or ready[1] >= size
-                    or p.get("since_run", 0) >= 32
+                    or p.get("since_run", 0) >= coalesce
                     or p.get("yield_to_product")
                 )
             )

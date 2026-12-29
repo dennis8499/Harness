@@ -3,7 +3,7 @@ name: harness
 description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試，交付含使用情境與 C1～C3 架構的計畫、前端、後端、資料表開發文件、JSON 和 Gherkin。明確要求實作時接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
 ---
 
-# Harness 8.0.0
+# Harness 8.0.1
 
 **先讀[8.0 操作與查驗](references/release-8.md)。** 一句自然語言或 `$harness` 即可開始。支援 explore、plan、apply、continue、status、verify 六個短指令。使用 `workflow.py guide [工作代號]` 定位與提示，只有明確指定或唯一未完成工作才可續接。有多個候選時列出標題與進度。新需求從原話以 init --request-stdin 建立，不要求使用者編輯流程檔。補件用 supplement。沿用[規格及行為驗證流程](references/release-7.md)的模型、Gherkin、C1～C4、TDD 與觀測契約，審查來源、重跑與交付規則以 8.0 為準。
 

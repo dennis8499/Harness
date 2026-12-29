@@ -78,6 +78,27 @@ def signature(data):
     return digest(encode(data).encode())
 
 
+def encoded_row(value):
+    """An item inside a list in a top-level array, in encode()'s exact format."""
+    return ("    " + encode(value).removesuffix("\n").replace("\n", "\n    ")).encode()
+
+
+def signature_with_rows(fields, *groups):
+    """Equivalent to signature([*fields, *lists]) with reusable, ordered JSON rows."""
+    if not fields:
+        raise ValueError("missing signature prefix")
+    h = hashlib.sha256(encode(fields).removesuffix("\n]\n").encode())
+    for rows in groups:
+        if rows:
+            h.update(b",\n  [\n")
+            h.update(rows)
+            h.update(b"\n  ]")
+        else:
+            h.update(b",\n  []")
+    h.update(b"\n]\n")
+    return h.hexdigest()
+
+
 def local(base, name):
     require(isinstance(name, str) and name and not any(c in name for c in (":", "\\", "\0"))
             and all(p and p not in (".", "..") and p.rstrip(" .") == p
@@ -2135,16 +2156,27 @@ def _fixed_spec(tree, source, call):
         return _file_location(call, "spec_from_file_location", source.variables, source.aliases)
 
 
-_ImportBound = namedtuple("_ImportBound", "names directories")
+_ImportBound = namedtuple("_ImportBound", "names directories passes_sys reads_path")
+_SYS_DATA = frozenset(("stdin", "stdout", "stderr", "argv", "executable", "prefix", "_base_executable",
+                       "version_info", "dont_write_bytecode", "exit"))
 
 
 def _import_names(tree, source):
     """Overestimate possible module basenames without assuming a search order."""
     names, specs = set(), {}
     directories, known = set(), set()
-    # A literal insertion at module scope can only add this directory.
-    # A path passed around or edited inside a function needs all roots.
+    # An initializer may guard a literal insertion with a membership test.
+    # Both outcomes are bounded by the same set of possible search roots.
+    safe_sys = set()
+    passes_sys = reads_path = False
     for stmt in tree.body:
+        if (isinstance(stmt, ast.If) and isinstance(stmt.test, ast.Compare)
+                and len(stmt.test.ops) == 1 and isinstance(stmt.test.ops[0], ast.NotIn)
+                and isinstance(stmt.test.comparators[0], ast.Attribute)
+                and python_name(stmt.test.comparators[0], source.aliases) == "sys.path"
+                and len(stmt.body) == 1):
+            known.add(stmt.test.comparators[0])
+            stmt = stmt.body[0]
         if not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
             continue
         call = stmt.value
@@ -2164,20 +2196,35 @@ def _import_names(tree, source):
             names.update(node.module.split("."))
         elif isinstance(node, ast.alias):
             names.update(node.name.split("."))
+            if node.name == "sys" and node.asname:
+                passes_sys = True
         elif isinstance(node, (ast.Attribute, ast.Name)):
             word = node.attr if isinstance(node, ast.Attribute) else node.id
             if word in unknown or isinstance(node, ast.Attribute) and word == "modules":
                 return
             if isinstance(node, ast.Attribute):
+                if word == "sys":
+                    passes_sys = True
                 if word == "path" and node not in known:
-                    directories = None
+                    if python_name(node, source.aliases) == "sys.path":
+                        directories = None
+                    reads_path = True
+                elif node in known or word in _SYS_DATA:
+                    safe_sys.add(node.value)
                 elif word in ("abspath", "basename", "dirname", "ismount", "join", "lexists",
                               "normcase", "normpath", "realpath") and python_name(node.value, source.aliases) == "os.path":
                     known.add(node.value)
+            if isinstance(node, ast.Name) and node not in safe_sys and python_name(node, source.aliases) == "sys":
+                passes_sys = True
             if word == "spec_from_file_location":
                 if node not in specs:
                     return
                 names.add(specs[node])
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr"
+              and len(node.args) in (2, 3) and isinstance(node.args[0], ast.Name)
+              and isinstance(node.args[1], ast.Constant) and node.args[1].value in _SYS_DATA
+              and python_name(node.func, source.aliases) in ("getattr", "builtins.getattr")):
+            safe_sys.add(node.args[0])
         elif isinstance(node, ast.Call) and (loader := python_loader(node, source.aliases)):
             if loader != "spec_from_file_location":
                 return
@@ -2185,10 +2232,14 @@ def _import_names(tree, source):
             if location is None:
                 return
             specs[node.func] = Path(location.file).stem
+            # A file spec bypasses sys.path. Only use a root-restricted
+            # proof if that file's parent is included in the search.
+            if directories is not None:
+                directories.add(Path(location.file).parent)
     if not names.intersection(unknown | {"modules", "spec_from_file_location"}):
-        if specs or "path" in names:
+        if "path" in names:
             directories = None
-        return _ImportBound({word.casefold() for word in names}, directories)
+        return _ImportBound({word.casefold() for word in names}, directories, passes_sys, reads_path)
 
 
 def _covered_imports(candidates, bounds, referenced):
@@ -2208,6 +2259,7 @@ def _covered_imports(candidates, bounds, referenced):
         if key in checked and checked[key][0] == version:
             return checked[key][1]
         pending, seen = [name], set()
+        passes_sys = reads_path = False
         while pending:
             file = pending.pop()
             if file in seen:
@@ -2216,6 +2268,14 @@ def _covered_imports(candidates, bounds, referenced):
             bound = bounds.get(file)
             if bound is None or roots is not None and (
                     bound.directories is None or not bound.directories.issubset(roots)):
+                checked[key] = version, False
+                return False
+            # A generic object.path can be sys.path if any provider in
+            # this closure forwards sys. Consider the whole graph, not
+            # just the file containing the attribute read.
+            passes_sys |= bound.passes_sys
+            reads_path |= bound.reads_path
+            if roots is not None and passes_sys and reads_path:
                 checked[key] = version, False
                 return False
             for word in bound.names:
@@ -2231,8 +2291,9 @@ def _covered_imports(candidates, bounds, referenced):
                         return False
                     if target not in seen:
                         pending.append(target)
-        checked[key] = version, True
-        return True
+        closure = frozenset(seen)
+        checked[key] = version, closure
+        return closure
 
     return covered
 
@@ -2240,7 +2301,7 @@ def _covered_imports(candidates, bounds, referenced):
 def python_references(root, files, sources, *, discover=False, candidates=None):
     """Discover eligible .agents helpers or follow only files in a reviewed index."""
     parsed, helpers, referenced = {}, {}, set()
-    bounds = {}
+    bounds, call_owner = {}, {}
     covered = None
     if not discover or candidates is not None:
         covered = _covered_imports(chain(files, candidates or ()), bounds, referenced)
@@ -2475,6 +2536,7 @@ def python_references(root, files, sources, *, discover=False, candidates=None):
             parsed[name] = compile_source()
             if covered:
                 bounds[name] = _import_names(tree, parsed[name])
+                call_owner.update((node, name) for node in ast.walk(tree) if isinstance(node, ast.Call))
             for key, bindings in parsed[name].aliases.variants.items():
                 versions[name, key] = compile_source(bindings)
         return parsed[name]
@@ -3233,16 +3295,30 @@ def python_references(root, files, sources, *, discover=False, candidates=None):
             nonlocal roots
             if not covered:
                 return False
-            if not covered(name):
+            closure = covered(name)
+            if not closure:
                 # An earlier caller can publish sys.path as an ordinary
                 # attribute, with no visible reference to sys in this file.
-                if module_lists:
+                for key, value in module_lists.items():
+                    # A store like sys.path[:0] = roots also records the
+                    # empty slice it replaced. That AST target cannot be
+                    # read as a published list by a different function.
+                    if (not value and value is not initial and isinstance(key, ast.Subscript)
+                            and isinstance(key.ctx, ast.Store) and isinstance(key.slice, ast.Slice)):
+                        continue
                     return False
                 if roots is None:
                     roots = _prior_roots(imported).union(_roots(initial))
-                if not covered(name, roots):
+                closure = covered(name, roots)
+                if not closure:
                     return False
-            return not _redirects(imported) and not _redirects(module_inputs)
+            # An unexported file-spec result keyed by an unrelated call
+            # site cannot be read from this closure. Retain all published
+            # bindings, field aliases and inputs of unknown origin.
+            return not _redirects(imported) and all(
+                key in call_owner and call_owner[key] not in closure and isinstance(ref.receiver, _FileSource)
+                for key, ref in _redirects(module_inputs).items()
+            )
 
         # The fixed-path walker already visits each file at most once.
         track = not fixed and len(source.groups) > 1

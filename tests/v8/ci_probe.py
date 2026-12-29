@@ -12,8 +12,9 @@ import textwrap
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
+VERSION=json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
 TEMPLATE=ROOT/"docs/ci-gate-v8.0.yml"
-ZIP=ROOT/"dist/harness-skill-8.0.0.zip"
+ZIP=ROOT/f"dist/harness-skill-{VERSION}.zip"
 
 
 def sha(path):

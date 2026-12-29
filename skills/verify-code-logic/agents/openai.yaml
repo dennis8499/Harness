@@ -1,4 +1,4 @@
 interface:
   display_name: "現行程式邏輯驗證"
-  short_description: "先對齊領域語言，逐批對帳、實測，按根因核准修正後自動重驗原範圍"
-  default_prompt: "用 $verify-code-logic 驗證這個專案。先對齊領域語言，依雙帳與三引擎驗證並重放到產品。每批修正先請我確認，核准後先回報定向結果，再自動重驗全案，直到四項都通過或列明阻擋。"
+  short_description: "檢查現有程式與測試，列出可重現的差異。每批修正先問你，再自動重驗原範圍"
+  default_prompt: "$verify-code-logic 請幫我驗證這個專案的邏輯"

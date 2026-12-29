@@ -22,9 +22,8 @@ ERRORS = (KeyError, IndexError, TypeError, AttributeError, OSError, ValueError, 
 
 def invoke(argv, root, timeout, payload=None):
     if ISOLATION.get() == "docker":
-        from executor import docker_prefix, ENVIRONMENT, RUNTIME, IMAGES
+        from executor import docker_input, docker_prefix, ENVIRONMENT, RUNTIME, IMAGES
 
-        prefix, name = docker_prefix(root)
         args = ["python" if a == "{python}" else a for a in argv]
         build = ["python" if a == "{python}" else a for a in BUILD.get()]
         lang = {"node": "js", "dotnet": "cs", "java": "java", "javac": "java"}.get((build or args)[0], "py")
@@ -33,35 +32,36 @@ def invoke(argv, root, timeout, payload=None):
             if lang == "py"
             else IMAGES[lang]
         )
-        action = "mkdir /tmp/work && cp -R /src/. /tmp/work && cd /tmp/work && "
-        if build:
-            # The container's tmpfs is per invocation. Build in the same copy as the adapter.
-            action += shlex.join(build) + " </dev/null >&2 && "
-        action += 'exec "$@"'
-        try:
-            return subprocess.run(
-                [
-                    *prefix,
-                    "-i",
-                    "-e",
-                    "HOME=/tmp",
-                    "--entrypoint",
-                    "/bin/sh",
-                    image,
-                    "-ec",
-                    action,
-                    "adapter",
-                    *args,
-                ],
-                timeout=timeout,
-                capture_output=True,
-                input=encode(payload) if payload is not None else "",
-                text=True,
-                encoding="utf8",
-            )
-        except subprocess.TimeoutExpired:
-            subprocess.run([prefix[0], "rm", "-f", name], capture_output=True, timeout=15)
-            raise
+        with docker_input(root, lang) as (source, action):
+            prefix, name = docker_prefix(source)
+            if build:
+                # The container's tmpfs is per invocation. Build in the same copy as the adapter.
+                action += shlex.join(build) + " </dev/null >&2 && "
+            action += 'exec "$@"'
+            try:
+                return subprocess.run(
+                    [
+                        *prefix,
+                        "-i",
+                        "-e",
+                        "HOME=/tmp",
+                        "--entrypoint",
+                        "/bin/sh",
+                        image,
+                        "-ec",
+                        action,
+                        "adapter",
+                        *args,
+                    ],
+                    timeout=timeout,
+                    capture_output=True,
+                    input=encode(payload) if payload is not None else "",
+                    text=True,
+                    encoding="utf8",
+                )
+            except subprocess.TimeoutExpired:
+                subprocess.run([prefix[0], "rm", "-f", name], capture_output=True, timeout=15)
+                raise
     cmd = [sys.executable if a == "{python}" else a for a in argv]
     env = {
         k: v

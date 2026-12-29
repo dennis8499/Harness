@@ -1,0 +1,47 @@
+{
+  "revision": "e721de8fa339e1cb2d70c90f23d54707de6c3a2657d3f05e11efb4ad659edc15",
+  "run": "20261229T044207117705Z",
+  "cases": 853,
+  "image": "node@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20",
+  "settings": {
+    "BRAINSTORM_IDLE_TIMEOUT_MS": "2000",
+    "BRAINSTORM_LIFECYCLE_CHECK_MS": "250"
+  },
+  "server_sha256": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca",
+  "startup": "d287d7689f16c817/37517e5f3dc66819f61f",
+  "observations": {
+    "import": 260,
+    "returned": 278,
+    "call": 310,
+    "different": 5
+  },
+  "sha256": [
+    "5d36e3694854648d990b1b76931cf75c7e2a3d86a4b5971d56a8212a7a32d0ce",
+    "30a88f062dace002744df8d8ceae70c4fce89c93d39a6b244ecafa4d1c4ecfd0"
+  ],
+  "lifecycle": [
+    [
+      "server-started",
+      null,
+      2000
+    ],
+    [
+      "server-stopped",
+      "idle timeout",
+      null
+    ]
+  ],
+  "exits": [
+    0,
+    0
+  ],
+  "timed_out": 94,
+  "target_count": 55,
+  "timeout_results": {
+    "import": 23,
+    "returned": 40,
+    "call": 27,
+    "different": 4
+  },
+  "same_as_baseline": true
+}

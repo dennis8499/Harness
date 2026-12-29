@@ -1,0 +1,74 @@
+[
+  {
+    "name": "C01",
+    "reason": "counterexample C01",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "delete case",
+    "reason": "missing case",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "replace version",
+    "reason": "version mismatch",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "B05",
+    "reason": "counterexample B05",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "E03",
+    "reason": "counterexample E03",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "rehash summary",
+    "reason": "summary not derived",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "drop requirement",
+    "reason": "denominator drift",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "text only",
+    "reason": "no tools",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "E10",
+    "reason": "counterexample E10",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "remove grant",
+    "reason": "absent approval",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "reuse trial",
+    "reason": "duplicate session",
+    "rejected": true,
+    "restored": true
+  },
+  {
+    "name": "stale evidence",
+    "reason": "stale evidence",
+    "rejected": true,
+    "restored": true
+  }
+]

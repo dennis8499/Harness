@@ -1,0 +1,924 @@
+[
+  {
+    "test": "test_G01_G13_cli_matrix_and_invalidation (test_gate.Matrix.test_G01_G13_cli_matrix_and_invalidation)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_missing_risk_tamper_and_stale (test_recovery65.Groups.test_missing_risk_tamper_and_stale)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_mutation_proof_cannot_hide_behind_pending_manual_case (test_v2.V2.test_mutation_proof_cannot_hide_behind_pending_manual_case)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_cross_layer_scenarios_reach_product_acceptance (test_v3.V3.test_cross_layer_scenarios_reach_product_acceptance)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_csharp_expression_body_includes_terminator (test_v7.Contract.test_csharp_expression_body_includes_terminator)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_gherkin_before_architecture (test_v7.Contract.test_gherkin_before_architecture)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_max_plan_and_implementation_receipts (test_v7.Contract.test_max_plan_and_implementation_receipts)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_precheck_and_model_coverage (test_v7.Contract.test_precheck_and_model_coverage)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_recover_interrupted_publish_with_changed_output_set (test_v7.Contract.test_recover_interrupted_publish_with_changed_output_set)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_strict_flow (test_v8_flow.Lifecycle.test_strict_flow)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_z3_conflict_is_not_vacuous_proof (test_verify.Work.test_z3_conflict_is_not_vacuous_proof)",
+    "suite": "harness-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_lifecycle_missing_wrong_correct_stale (test_feature_map.RuntimeEvidence.test_lifecycle_missing_wrong_correct_stale)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_removed (test_grant_history.GrantTests.test_removed)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow (test_guards.Regression.test_R01_R02_R03_R04_R05_R06_R07_R08_R09_R12_workflow)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_review_with_59_html_rows_and_three_resumes (test_planning_recovery.Planning.test_review_with_59_html_rows_and_three_resumes)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_fragment_observations_are_exclusive_and_bounded (test_recovery65.Groups.test_fragment_observations_are_exclusive_and_bounded)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S07_dynamic_current_evidence (test_static_checks.Workflow.test_S07_dynamic_current_evidence)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S08_S09_S12_preflight_and_cli (test_static_checks.Workflow.test_S08_S09_S12_preflight_and_cli)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_smoke_kills_four_faults_and_exports_five_cases (test_v2.V2.test_smoke_kills_four_faults_and_exports_five_cases)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_common_wrong_design_is_caught_by_oracle_and_models (test_v3.V3.test_common_wrong_design_is_caught_by_oracle_and_models)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_publication_restart_and_preserve_edits (test_v3.V3.test_publication_restart_and_preserve_edits)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_real_engines_publish_review_protect_and_invalidate (test_v3.V3.test_real_engines_publish_review_protect_and_invalidate)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_stale_mutation_evidence (test_v5.Business.test_stale_mutation_evidence)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_edit_and_review_boundaries (test_v7.Contract.test_edit_and_review_boundaries)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_exclusion_lifecycle_and_observed_failure (test_v7.Contract.test_exclusion_lifecycle_and_observed_failure)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_replan_existing_design_retains_original_failure_only (test_v7.Contract.test_replan_existing_design_retains_original_failure_only)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_replan_uses_only_unchanged_initial_proof (test_v7.Contract.test_replan_uses_only_unchanged_initial_proof)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_republish_after_failed_run_protects_manual_edits (test_v7.Contract.test_republish_after_failed_run_protects_manual_edits)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_staged_gate_rejects_a_partial_commit (test_v7.Contract.test_staged_gate_rejects_a_partial_commit)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_local_helper_changes_invalidate_receipts (test_verify.Integrity.test_local_helper_changes_invalidate_receipts)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_model_exception_is_a_failure_but_strategy_error_is_not (test_verify.Integrity.test_model_exception_is_a_failure_but_strategy_error_is_not)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_same_timestamp_and_length_cannot_reuse_cached_model (test_verify.Integrity.test_same_timestamp_and_length_cannot_reuse_cached_model)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_shrunk_baseline_exception_survives_publication (test_verify.Integrity.test_shrunk_baseline_exception_survives_publication)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_unreachable_baseline_contract_blocks_verification (test_verify.Integrity.test_unreachable_baseline_contract_blocks_verification)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_case_helpers_can_share_verifier_module_names (test_verify.ModelIsolation.test_case_helpers_can_share_verifier_module_names)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_implicit_contract_allowed_for_baseline_and_helper_only (test_verify.ModelIsolation.test_implicit_contract_allowed_for_baseline_and_helper_only)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_suppressed_counterexample_is_detected_even_with_matching_hash (test_verify.PublishedEvidence.test_suppressed_counterexample_is_detected_even_with_matching_hash)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_bug_requires_reproduction_and_unchanged_behaviour (test_verify.Work.test_bug_requires_reproduction_and_unchanged_behaviour)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_real_engines_and_document (test_verify.Work.test_real_engines_and_document)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_refactor_compares_the_old_function (test_verify.Work.test_refactor_compares_the_old_function)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_unbalanced_generated_postings_fail (test_verify.Work.test_unbalanced_generated_postings_fail)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_wrong_target_fails_generated_inputs_and_symbolic_execution (test_verify.Work.test_wrong_target_fails_generated_inputs_and_symbolic_execution)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-2.log",
+    "sha256": "c489f851aecf98d105fa20ab2951cc9dd1278f62f2dabd162eef866a869fec6d",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_real_example_to_retrospective (test_workflow.Case.test_real_example_to_retrospective)",
+    "suite": "harness-final",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_z3_conflict_is_not_vacuous_proof (test_verify.Work.test_z3_conflict_is_not_vacuous_proof)",
+    "suite": "require-tests",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_local_helper_changes_invalidate_receipts (test_verify.Integrity.test_local_helper_changes_invalidate_receipts)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_model_exception_is_a_failure_but_strategy_error_is_not (test_verify.Integrity.test_model_exception_is_a_failure_but_strategy_error_is_not)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_same_timestamp_and_length_cannot_reuse_cached_model (test_verify.Integrity.test_same_timestamp_and_length_cannot_reuse_cached_model)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_shrunk_baseline_exception_survives_publication (test_verify.Integrity.test_shrunk_baseline_exception_survives_publication)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_unreachable_baseline_contract_blocks_verification (test_verify.Integrity.test_unreachable_baseline_contract_blocks_verification)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_case_helpers_can_share_verifier_module_names (test_verify.ModelIsolation.test_case_helpers_can_share_verifier_module_names)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_implicit_contract_allowed_for_baseline_and_helper_only (test_verify.ModelIsolation.test_implicit_contract_allowed_for_baseline_and_helper_only)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_suppressed_counterexample_is_detected_even_with_matching_hash (test_verify.PublishedEvidence.test_suppressed_counterexample_is_detected_even_with_matching_hash)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_bug_requires_reproduction_and_unchanged_behaviour (test_verify.Work.test_bug_requires_reproduction_and_unchanged_behaviour)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_real_engines_and_document (test_verify.Work.test_real_engines_and_document)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_refactor_compares_the_old_function (test_verify.Work.test_refactor_compares_the_old_function)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_unbalanced_generated_postings_fail (test_verify.Work.test_unbalanced_generated_postings_fail)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_wrong_target_fails_generated_inputs_and_symbolic_execution (test_verify.Work.test_wrong_target_fails_generated_inputs_and_symbolic_execution)",
+    "suite": "require-tests",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-req.log",
+    "sha256": "80c4fab63d899669e02b0218de89e8c2def58a8708abb0c8d5669cd90911d6dc",
+    "platform": "Windows"
+  },
+  {
+    "test": "setUpClass (test_dependency_regressions.ImportRegressions)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 28,
+    "actual": 28,
+    "platform": "Linux"
+  },
+  {
+    "test": "setUpClass (test_dependency_regressions.IncrementalRegressions)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 2,
+    "actual": 2,
+    "platform": "Linux"
+  },
+  {
+    "test": "setUpClass (test_import_order.ImportOrder)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 148,
+    "actual": 148,
+    "platform": "Linux"
+  },
+  {
+    "test": "setUpClass (test_python_dependencies.Dependencies)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 11,
+    "actual": 11,
+    "platform": "Linux"
+  },
+  {
+    "test": "setUpClass (test_migrations.Overlay)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 3,
+    "actual": 3,
+    "platform": "Linux"
+  },
+  {
+    "test": "setUpClass (test_evidence_flow.EvidenceFlow)",
+    "suite": "vcl-final",
+    "original": "ERROR",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-linux-5.log",
+    "sha256": "7f7988ff11d17e1992c8bfadc851a199d45f580895d1107e7b85d4b1af5f6e9d",
+    "matched": 9,
+    "actual": 9,
+    "platform": "Linux"
+  },
+  {
+    "test": "test_S02_csharp (test_static_checks.Syntax.test_S02_csharp)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S03_symbols_and_dto (test_static_checks.Syntax.test_S03_symbols_and_dto)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S05_direct_imports (test_static_checks.Syntax.test_S05_direct_imports)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S06_dynamic (test_static_checks.Syntax.test_S06_dynamic)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_S08_fail_closed (test_static_checks.Syntax.test_S08_fail_closed)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-0.log",
+    "sha256": "ead32ef78269f2d8ba386dc008cae22cb4b0d61765c4aef84cb5b40b61bc90b0",
+    "platform": "Windows"
+  },
+  {
+    "test": "test_human_signature (test_v8_trust.Origin.test_human_signature)",
+    "suite": "harness-final",
+    "original": "SKIP",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-target-1-ready.log",
+    "sha256": "57804857dcc0ac7cb4344138e643769f9c2c14fa84ee5ff9bfbc5268c0367acd",
+    "platform": "Windows"
+  },
+  {
+    "test": "specification command: cancel, run, retain historical work and fail closed at preflight",
+    "suite": "vscode-combined",
+    "original": "FAIL",
+    "previous": {
+      "Windows": "PASS",
+      "Linux": "PASS"
+    },
+    "recheck": "PASS",
+    "log": "v2310-node-offline.log",
+    "sha256": "cd619d4d2a30e537321858fb099a5aef5f5697ab45f48493a655af5a81371ae8",
+    "platform": "Windows"
+  }
+]

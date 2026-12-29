@@ -47,10 +47,14 @@ def expected_packets(skills, data):
         if sha(ROOT / path) == skills[name]:
             packets.update({key: packet(key, data[key]) for key in keys})
             continue
-        if name != "harness":
+        sources = {
+            "harness": "dist/harness-skill-7.0.0.zip",
+            "verify-code-logic": "docs/verify-code-logic-benchmark/2.3.5/evidence.zip",
+        }
+        if name not in sources:
             raise ValueError("技能版本不符")
-        # The 7.0 trial used the first release. Read only its Markdown, never run archived code.
-        with zipfile.ZipFile(ROOT / "dist/harness-skill-7.0.0.zip") as archive:
+        # Read only the exact Markdown covered by the frozen trial manifest.
+        with zipfile.ZipFile(ROOT / sources[name]) as archive:
             original = zipfile.Path(archive)
             if sha(original / path) != skills[name]:
                 raise ValueError("技能版本不符")

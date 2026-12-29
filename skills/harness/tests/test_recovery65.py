@@ -308,6 +308,32 @@ class Groups(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"混用"):
             runtime.collect(check,directory,{})
 
+    def test_fragment_size_before_parsing_in_both_directory_orders(self):
+        from unittest.mock import patch
+        import runtime_evidence as runtime
+        directory=self.root/"boundary"
+        folder=directory/runtime.PARTS
+        folder.mkdir(parents=True)
+        check=dict(kind="auto",case_tests={"CASE-1":["one","two"]},runtime_mode="fragments",
+                   runtime=[dict(test=k,channel="count",expected=1) for k in ("one","two")])
+        one,two=folder/"one.json",folder/"two.json"
+        write(one,encode([dict(test="one",channel="count",observed=1)]))
+        valid=encode([dict(test="two",channel="count",observed=1)])
+        remaining=1024*1024-one.stat().st_size
+        for order in ((one,two),(two,one)):
+            with self.subTest(first=order[0].name),patch.object(type(folder),"iterdir",return_value=order):
+                write(two,valid.ljust(remaining,b" "))
+                proof={}
+                runtime.collect(check,directory,proof)
+                runtime.confirm(check,proof)
+                for raw in (valid.ljust(remaining+1,b" "),b" "*(1024*1024)):
+                    write(two,raw)
+                    with self.assertRaisesRegex(ValueError,"容量"):
+                        runtime.collect(check,directory,{})
+                write(two,b" ")
+                with self.assertRaisesRegex(ValueError,"無法讀取"):
+                    runtime.collect(check,directory,{})
+
     def test_python_assertion_digest_is_portable(self):
         import test_protection as protection
         from workspace import hash_object

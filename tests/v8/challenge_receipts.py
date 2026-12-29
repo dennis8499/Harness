@@ -12,12 +12,13 @@ HERE=Path(__file__).resolve().parent
 
 def run(source,out):
     results=[]
+    history=["--historical"] if source.resolve()==(HERE.parents[1]/"docs/acceptance-v8/automated").resolve() else []
     with tempfile.TemporaryDirectory(prefix="challenge-v8-") as directory:
         sample=Path(directory).resolve()/"copy"
         shutil.copytree(source,sample)
         def probe(name,code,reason):
             response=subprocess.run([sys.executable,"-I","-B","-X","utf8",HERE/"check_receipts.py",
-                                     "--automated",sample],capture_output=True,timeout=60)
+                                     "--automated",sample,*history],capture_output=True,timeout=60)
             message=(response.stdout+response.stderr).decode("utf8").strip()
             if response.returncode!=code or reason not in message:
                 raise ValueError((name,response.returncode,message))

@@ -1,0 +1,57 @@
+{
+  "integrity": "VERIFIED",
+  "status": "OFFLINE_PASS",
+  "metrics": {
+    "classification": {
+      "truths": 29,
+      "TP": 15,
+      "FP": 0,
+      "TN": 14,
+      "FN": 0,
+      "unknown": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "FPR": 0.0,
+      "FNR": 0.0
+    },
+    "features": {
+      "PASS": 43
+    },
+    "ux": {
+      "UNVERIFIED": 9,
+      "PASS": 3
+    },
+    "plan": {
+      "PASS": 10,
+      "UNVERIFIED": 2
+    },
+    "trials": {
+      "UNVERIFIED": 24
+    },
+    "repeat": [
+      45,
+      45
+    ],
+    "cold_replay": [
+      45,
+      45
+    ],
+    "evidence": [
+      56,
+      91
+    ],
+    "repairs": [
+      1,
+      4
+    ],
+    "missing": 35,
+    "controls": [
+      45,
+      45
+    ],
+    "challenges": [
+      12,
+      12
+    ]
+  }
+}

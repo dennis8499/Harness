@@ -9,9 +9,10 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[2]
 IMAGE="python@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0"
-PACKAGE="dist/harness-skill-8.0.0.zip"
+PACKAGE="dist/harness-skill-8.0.1.zip"
+PACKAGE_SHA="f3034f957812c3a703425d566b82f7f4e38a9d66c59e66c1ae89566251c34b9f"
 FOCUSED="""cd /tmp
-python -m zipfile -e /input/dist/harness-skill-8.0.0.zip .
+python -m zipfile -e /input/dist/harness-skill-8.0.1.zip .
 sha256sum /input/dist/*.zip
 python -V
 cd skills/harness/tests
@@ -43,16 +44,21 @@ python -I -B -X utf8 tests/v8/ux_probe.py --out /output/ux.json
 
 
 def run(out,focused,transfer):
-    if hashlib.sha256((ROOT/PACKAGE).read_bytes()).hexdigest()!="6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b":
+    # The saved transfer is tied to the original 8.0.0 candidate.
+    package = "dist/harness-skill-8.0.0.zip" if transfer else PACKAGE
+    expected = ("6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b"
+                if transfer else PACKAGE_SHA)
+    if hashlib.sha256((ROOT/package).read_bytes()).hexdigest()!=expected:
         raise ValueError("Different candidate")
     out.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="v8-linux-") as temp:
         source=Path(temp).resolve()
-        files=[PACKAGE]
+        files=[package]
         if transfer:
             files.extend(["docs/acceptance-v8-local/stock-demo.zip","tests/v8/replay_transfer.py"])
         elif not focused:
-            files.extend(["skills/harness","tests/v8","docs/example-v7.0","docs/example-v8.0"])
+            files.extend(["skills/harness","tests/v8","docs/example-v7.0","docs/example-v8.0",
+                          "vscode-extension/package.json"])
         for name in files:
             target=source/name
             target.parent.mkdir(exist_ok=True,parents=True)

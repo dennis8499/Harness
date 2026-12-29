@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[2]
+VERSION=json.loads((ROOT/"vscode-extension/package.json").read_bytes())["version"]
 PLAN=Path(__file__).with_name("requirements.json")
 PIN="bec28035c74ea730c3c8a0636c7a54f88bfbae2b026a40981f10945a5ad82cbe"
 GATES=["3333","2222","1111","0333","0222","0111","0222","0022","0011","0022","0002","0000","2222"]
@@ -50,7 +51,7 @@ def run(out,source,workers):
         if source:
             shutil.copytree(skill,test,ignore=shutil.ignore_patterns("__pycache__"))
         else:
-            bundle=ROOT/"dist/harness-skill-8.0.0.zip"
+            bundle=ROOT/f"dist/harness-skill-{VERSION}.zip"
             result["zip"]=sha(bundle.read_bytes())
             with ZipFile(bundle) as z:
                 check(set(z.namelist())=={"skills/harness/"+k for k in expected}

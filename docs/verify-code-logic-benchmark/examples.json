@@ -1,0 +1,152 @@
+{
+  "examples": {
+    "C01": {
+      "command": "python benchmarks/verify_code_logic/bench.py reproduce --case C01",
+      "consistent": true,
+      "finished": "2026-12-29T00:15:53.626+00:00",
+      "matches_archived_observations": true,
+      "rounds": [
+        {
+          "observed": [
+            [
+              [
+                99,
+                90,
+                91
+              ],
+              [
+                99,
+                91,
+                92
+              ],
+              [
+                99,
+                100,
+                91
+              ],
+              [
+                99,
+                90,
+                91
+              ]
+            ],
+            [
+              [
+                90,
+                91,
+                91,
+                true
+              ],
+              [
+                90,
+                100,
+                100,
+                true
+              ]
+            ],
+            [
+              "MATCH",
+              "CONFIRMED",
+              "CONFIRMED",
+              "MATCH"
+            ]
+          ],
+          "status": "PASS"
+        },
+        {
+          "observed": [
+            [
+              [
+                99,
+                90,
+                91
+              ],
+              [
+                99,
+                91,
+                92
+              ],
+              [
+                99,
+                100,
+                91
+              ],
+              [
+                99,
+                90,
+                91
+              ]
+            ],
+            [
+              [
+                90,
+                91,
+                91,
+                true
+              ],
+              [
+                90,
+                100,
+                100,
+                true
+              ]
+            ],
+            [
+              "MATCH",
+              "CONFIRMED",
+              "CONFIRMED",
+              "MATCH"
+            ]
+          ],
+          "status": "PASS"
+        }
+      ],
+      "started": "2026-12-29T00:13:56.087+00:00"
+    },
+    "E03": {
+      "command": "python benchmarks/verify_code_logic/bench.py reproduce --case E03",
+      "consistent": true,
+      "finished": "2026-12-29T00:16:51.094+00:00",
+      "matches_archived_observations": true,
+      "rounds": [
+        {
+          "observed": [
+            [
+              9,
+              15,
+              15,
+              9
+            ],
+            [
+              "CONFIRMED",
+              "CONFIRMED"
+            ],
+            true
+          ],
+          "status": "PASS"
+        },
+        {
+          "observed": [
+            [
+              9,
+              15,
+              15,
+              9
+            ],
+            [
+              "CONFIRMED",
+              "CONFIRMED"
+            ],
+            true
+          ],
+          "status": "PASS"
+        }
+      ],
+      "started": "2026-12-29T00:15:54.171+00:00"
+    }
+  },
+  "mode": "offline",
+  "reference_sha256": "0b5913e5dd4e5a223fa5c5a025893244f9b0f95676efd6678bcccf05384c3aa7",
+  "subject": "138526e1fd24137cd6b16852a406779ce2eaa23e73f3065b7f1e50da744ccf8d",
+  "version": "2.3.8"
+}

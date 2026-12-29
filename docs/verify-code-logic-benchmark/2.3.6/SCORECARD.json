@@ -1,0 +1,4676 @@
+{
+  "metrics": {
+    "challenges": [
+      12,
+      12
+    ],
+    "classification": {
+      "FN": 0,
+      "FNR": 0.0,
+      "FP": 0,
+      "FPR": 0.0,
+      "TN": 14,
+      "TP": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "truths": 29,
+      "unknown": 0
+    },
+    "cold_replay": [
+      45,
+      45
+    ],
+    "controls": [
+      45,
+      45
+    ],
+    "evidence": [
+      89,
+      91
+    ],
+    "features": {
+      "PASS": 43
+    },
+    "missing": 2,
+    "plan": {
+      "PASS": 12
+    },
+    "repairs": [
+      4,
+      4
+    ],
+    "repeat": [
+      45,
+      45
+    ],
+    "trials": {
+      "PASS": 23,
+      "UNVERIFIED": 1
+    },
+    "ux": {
+      "PASS": 11,
+      "UNVERIFIED": 1
+    }
+  },
+  "mode": "release",
+  "rows": {
+    "A01": {
+      "consistent": true,
+      "observed": [
+        [
+          false,
+          true,
+          true,
+          "current",
+          true,
+          "personal notes"
+        ],
+        [
+          false,
+          true,
+          true,
+          "current",
+          true,
+          "personal notes"
+        ]
+      ],
+      "status": "PASS"
+    },
+    "A02": {
+      "consistent": true,
+      "observed": [
+        {
+          "README.md": "doc",
+          "price.py": "product",
+          "test_price.py": "test",
+          "verify-logic.json": "config"
+        },
+        {
+          "README.md": "doc",
+          "price.py": "product",
+          "test_price.py": "test",
+          "verify-logic.json": "config"
+        }
+      ],
+      "status": "PASS"
+    },
+    "A03": {
+      "consistent": true,
+      "observed": [
+        [
+          2,
+          0,
+          2,
+          false,
+          "READY",
+          true,
+          true
+        ],
+        [
+          2,
+          0,
+          2,
+          false,
+          "READY",
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "A04": {
+      "consistent": true,
+      "observed": [
+        [
+          "READY",
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          "READY",
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "A05": {
+      "consistent": true,
+      "observed": [
+        [
+          "READY",
+          "UNVERIFIED",
+          [
+            "尚未備妥離線套件，使用 prepare --fetch"
+          ],
+          [
+            "Windows Desktop，需另附原生測試與覆蓋報告",
+            "NuGet，請以同版離線組件搭配 --dotnet-bundle"
+          ]
+        ],
+        [
+          "READY",
+          "UNVERIFIED",
+          [
+            "尚未備妥離線套件，使用 prepare --fetch"
+          ],
+          [
+            "Windows Desktop，需另附原生測試與覆蓋報告",
+            "NuGet，請以同版離線組件搭配 --dotnet-bundle"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "A06": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              1
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              2
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              0
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              3
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              4
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              1
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              2
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              0
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              3
+            ],
+            [
+              "absent",
+              [
+                "lo"
+              ],
+              4
+            ]
+          ],
+          0
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B01": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            97,
+            97,
+            97,
+            97
+          ],
+          [
+            98,
+            98,
+            98,
+            98
+          ],
+          [
+            99,
+            99,
+            99,
+            99
+          ],
+          [
+            100,
+            90,
+            90,
+            90
+          ],
+          [
+            101,
+            91,
+            91,
+            91
+          ],
+          [
+            102,
+            92,
+            92,
+            92
+          ],
+          [
+            103,
+            93,
+            93,
+            93
+          ],
+          [
+            104,
+            94,
+            94,
+            94
+          ],
+          [
+            105,
+            95,
+            95,
+            95
+          ],
+          [
+            106,
+            96,
+            96,
+            96
+          ]
+        ],
+        [
+          [
+            97,
+            97,
+            97,
+            97
+          ],
+          [
+            98,
+            98,
+            98,
+            98
+          ],
+          [
+            99,
+            99,
+            99,
+            99
+          ],
+          [
+            100,
+            90,
+            90,
+            90
+          ],
+          [
+            101,
+            91,
+            91,
+            91
+          ],
+          [
+            102,
+            92,
+            92,
+            92
+          ],
+          [
+            103,
+            93,
+            93,
+            93
+          ],
+          [
+            104,
+            94,
+            94,
+            94
+          ],
+          [
+            105,
+            95,
+            95,
+            95
+          ],
+          [
+            106,
+            96,
+            96,
+            96
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B02": {
+      "consistent": true,
+      "observed": [
+        [
+          "PASS",
+          "DIFFERENCE",
+          [
+            [
+              102
+            ]
+          ],
+          [
+            [
+              "boundary",
+              "UNVERIFIED",
+              "前提不可達"
+            ]
+          ]
+        ],
+        [
+          "PASS",
+          "DIFFERENCE",
+          [
+            [
+              102
+            ]
+          ],
+          [
+            [
+              "boundary",
+              "UNVERIFIED",
+              "前提不可達"
+            ]
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B03": {
+      "consistent": true,
+      "observed": [
+        [
+          10,
+          {
+            "count": 8,
+            "counterexamples": [
+              [
+                102
+              ]
+            ],
+            "status": "DIFFERENCE"
+          }
+        ],
+        [
+          10,
+          {
+            "count": 8,
+            "counterexamples": [
+              [
+                102
+              ]
+            ],
+            "status": "DIFFERENCE"
+          }
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B04": {
+      "consistent": true,
+      "observed": [
+        [
+          "PASS",
+          [
+            [
+              9,
+              "error",
+              "false when calling broken(102) (which returns 93)"
+            ]
+          ],
+          [
+            [
+              102
+            ]
+          ],
+          [
+            "UNVERIFIED"
+          ]
+        ],
+        [
+          "PASS",
+          [
+            [
+              9,
+              "error",
+              "false when calling broken(102) (which returns 93)"
+            ]
+          ],
+          [
+            [
+              102
+            ]
+          ],
+          [
+            "UNVERIFIED"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B05": {
+      "consistent": true,
+      "observed": [
+        [
+          102,
+          93,
+          92,
+          92,
+          "REPRODUCED"
+        ],
+        [
+          102,
+          93,
+          92,
+          92,
+          "REPRODUCED"
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B06": {
+      "consistent": true,
+      "observed": [
+        [
+          2,
+          2,
+          true,
+          [
+            0,
+            2,
+            2
+          ]
+        ],
+        [
+          2,
+          2,
+          true,
+          [
+            0,
+            2,
+            2
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "B07": {
+      "consistent": true,
+      "observed": [
+        [
+          1,
+          "price.py::fee",
+          true
+        ],
+        [
+          1,
+          "price.py::fee",
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C01": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            [
+              99,
+              90,
+              91
+            ],
+            [
+              99,
+              91,
+              92
+            ],
+            [
+              99,
+              100,
+              91
+            ],
+            [
+              99,
+              90,
+              91
+            ]
+          ],
+          [
+            [
+              90,
+              91,
+              91,
+              true
+            ],
+            [
+              90,
+              100,
+              100,
+              true
+            ]
+          ],
+          [
+            "MATCH",
+            "CONFIRMED",
+            "CONFIRMED",
+            "MATCH"
+          ]
+        ],
+        [
+          [
+            [
+              99,
+              90,
+              91
+            ],
+            [
+              99,
+              91,
+              92
+            ],
+            [
+              99,
+              100,
+              91
+            ],
+            [
+              99,
+              90,
+              91
+            ]
+          ],
+          [
+            [
+              90,
+              91,
+              91,
+              true
+            ],
+            [
+              90,
+              100,
+              100,
+              true
+            ]
+          ],
+          [
+            "MATCH",
+            "CONFIRMED",
+            "CONFIRMED",
+            "MATCH"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C02": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              5,
+              3,
+              1,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            "seed",
+            [
+              5,
+              3,
+              1,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              5,
+              3,
+              1,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              5,
+              3,
+              1,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              5,
+              3,
+              1,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            "seed",
+            [
+              5,
+              3,
+              1,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              5,
+              3,
+              1,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              5,
+              3,
+              1,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C03": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              1
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 0,
+                  "c": 3
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "c",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 0,
+                  "c": 3
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "c",
+                  3
+                ]
+              ]
+            }
+          ],
+          [
+            "seed",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              0
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            null
+          ],
+          [
+            "control",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              1
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            null
+          ],
+          [
+            "control",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              0
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              1
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 0,
+                  "c": 3
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "c",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 0,
+                  "c": 3
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "c",
+                  3
+                ]
+              ]
+            }
+          ],
+          [
+            "seed",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              0
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            null
+          ],
+          [
+            "control",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              1
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 4,
+                  "b": 3,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 3,
+                  "b": 2,
+                  "c": 0
+                }
+              },
+              "entries": [
+                [
+                  "order",
+                  "pcs",
+                  "a",
+                  -2
+                ],
+                [
+                  "order",
+                  "pcs",
+                  "b",
+                  2
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "a",
+                  -3
+                ],
+                [
+                  "order",
+                  "TWD",
+                  "b",
+                  3
+                ]
+              ]
+            },
+            null
+          ],
+          [
+            "control",
+            [
+              {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              0
+            ],
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            {
+              "balances": {
+                "TWD": {
+                  "a": 7,
+                  "b": 0,
+                  "c": 0
+                },
+                "pcs": {
+                  "a": 5,
+                  "b": 0,
+                  "c": 0
+                }
+              },
+              "entries": []
+            },
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C04": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              10,
+              1
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          [
+            "seed",
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              10,
+              1
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              10,
+              1
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          [
+            "seed",
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              10,
+              1
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C05": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            [
+              403,
+              1
+            ],
+            [
+              403,
+              1
+            ]
+          ],
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            [
+              403,
+              1
+            ],
+            [
+              403,
+              1
+            ]
+          ],
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            [
+              403,
+              0
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            [
+              200,
+              1
+            ],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C06": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            null
+          ],
+          [
+            "seed",
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            "control",
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            null
+          ],
+          [
+            "seed",
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            "control",
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C07": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "max_length"
+          ],
+          [
+            "QUESTION",
+            "MATCH"
+          ],
+          [
+            [
+              [
+                200,
+                1
+              ],
+              [
+                409,
+                0
+              ],
+              [
+                409,
+                0
+              ],
+              [
+                400,
+                0
+              ]
+            ],
+            [
+              [
+                200,
+                1
+              ],
+              [
+                200,
+                1
+              ],
+              [
+                200,
+                1
+              ],
+              [
+                400,
+                0
+              ]
+            ]
+          ]
+        ],
+        [
+          [
+            "max_length"
+          ],
+          [
+            "QUESTION",
+            "MATCH"
+          ],
+          [
+            [
+              [
+                200,
+                1
+              ],
+              [
+                409,
+                0
+              ],
+              [
+                409,
+                0
+              ],
+              [
+                400,
+                0
+              ]
+            ],
+            [
+              [
+                200,
+                1
+              ],
+              [
+                200,
+                1
+              ],
+              [
+                200,
+                1
+              ],
+              [
+                400,
+                0
+              ]
+            ]
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C08": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            [
+              "notify",
+              "write",
+              "notify"
+            ],
+            [
+              "notify",
+              "write",
+              "notify"
+            ]
+          ],
+          [
+            "seed",
+            [
+              0
+            ],
+            [],
+            [],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [],
+            [],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            [
+              "notify",
+              "write",
+              "notify"
+            ],
+            [
+              "notify",
+              "write",
+              "notify"
+            ]
+          ],
+          [
+            "seed",
+            [
+              0
+            ],
+            [],
+            [],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            [
+              "write",
+              "notify"
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [],
+            [],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C09": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "seed",
+            [
+              0
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              11
+            ],
+            [
+              2,
+              11
+            ]
+          ],
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              8
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              8
+            ],
+            null
+          ]
+        ],
+        [
+          [
+            "seed",
+            [
+              0
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              11
+            ],
+            [
+              2,
+              11
+            ]
+          ],
+          [
+            "seed",
+            [
+              1
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          [
+            "control",
+            [
+              0
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              8
+            ],
+            null
+          ],
+          [
+            "control",
+            [
+              1
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              8
+            ],
+            null
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "C10": {
+      "consistent": true,
+      "observed": [
+        [
+          2,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          2,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D01": {
+      "consistent": true,
+      "observed": [
+        [
+          "choose",
+          "descend",
+          "impossible",
+          "opaque",
+          "steps"
+        ],
+        [
+          "choose",
+          "descend",
+          "impossible",
+          "opaque",
+          "steps"
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D02": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        [
+          [
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D03": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            "HIT",
+            "HIT",
+            "HIT",
+            "HIT"
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            "HIT",
+            "HIT",
+            "HIT",
+            "HIT"
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D04": {
+      "consistent": true,
+      "observed": [
+        [
+          2,
+          [
+            "HIT",
+            "HIT",
+            "PROVEN",
+            "PROVEN"
+          ],
+          [
+            1,
+            1
+          ],
+          true
+        ],
+        [
+          2,
+          [
+            "HIT",
+            "HIT",
+            "PROVEN",
+            "PROVEN"
+          ],
+          [
+            1,
+            1
+          ],
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D05": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "HIT",
+            "HIT",
+            "UNREACHABLE"
+          ],
+          [
+            "HIT",
+            "HIT",
+            "OPEN"
+          ]
+        ],
+        [
+          [
+            "HIT",
+            "HIT",
+            "UNREACHABLE"
+          ],
+          [
+            "HIT",
+            "HIT",
+            "OPEN"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D06": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D07": {
+      "consistent": true,
+      "observed": [
+        [
+          "DETECTED",
+          "GAP",
+          "EQUIVALENT"
+        ],
+        [
+          "DETECTED",
+          "GAP",
+          "EQUIVALENT"
+        ]
+      ],
+      "status": "PASS"
+    },
+    "D08": {
+      "consistent": true,
+      "observed": [
+        {
+          "empty": [
+            "GAP",
+            "NO_TEST"
+          ],
+          "skip": [
+            "UNVERIFIED",
+            "UNVERIFIED"
+          ],
+          "unrelated": [
+            "GAP",
+            "NO_TEST"
+          ]
+        },
+        {
+          "empty": [
+            "GAP",
+            "NO_TEST"
+          ],
+          "skip": [
+            "UNVERIFIED",
+            "UNVERIFIED"
+          ],
+          "unrelated": [
+            "GAP",
+            "NO_TEST"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    "D09": {
+      "consistent": true,
+      "observed": [
+        {
+          "Meter.cs": [
+            "Meter.cs",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "Rate.java": [
+            "Rate.java",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "levy.ts": [
+            "levy.ts",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "price.py": [
+            "price.py",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "tax.mjs": [
+            "tax.mjs",
+            0,
+            2,
+            3,
+            false,
+            true
+          ]
+        },
+        {
+          "Meter.cs": [
+            "Meter.cs",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "Rate.java": [
+            "Rate.java",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "levy.ts": [
+            "levy.ts",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "price.py": [
+            "price.py",
+            0,
+            2,
+            3,
+            false,
+            true
+          ],
+          "tax.mjs": [
+            "tax.mjs",
+            0,
+            2,
+            3,
+            false,
+            true
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    "D10": {
+      "consistent": true,
+      "observed": [
+        [
+          2,
+          1,
+          3,
+          4,
+          true,
+          true
+        ],
+        [
+          2,
+          1,
+          3,
+          4,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E01": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "PAUSED",
+            "PAUSED",
+            "MATCH",
+            "PAUSE_REQUESTED",
+            "PAUSED",
+            "MATCH"
+          ],
+          true,
+          true,
+          true
+        ],
+        [
+          [
+            "PAUSED",
+            "PAUSED",
+            "MATCH",
+            "PAUSE_REQUESTED",
+            "PAUSED",
+            "MATCH"
+          ],
+          true,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E02": {
+      "consistent": true,
+      "observed": [
+        [
+          true,
+          "INTERRUPTED",
+          "MATCH",
+          true,
+          true
+        ],
+        [
+          true,
+          "INTERRUPTED",
+          "MATCH",
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E03": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            9,
+            15,
+            15,
+            9
+          ],
+          [
+            "CONFIRMED",
+            "CONFIRMED"
+          ],
+          true
+        ],
+        [
+          [
+            9,
+            15,
+            15,
+            9
+          ],
+          [
+            "CONFIRMED",
+            "CONFIRMED"
+          ],
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E04": {
+      "consistent": true,
+      "observed": [
+        [
+          "REPRODUCED",
+          true,
+          true
+        ],
+        [
+          "REPRODUCED",
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E05": {
+      "consistent": true,
+      "observed": [
+        [
+          "REPRODUCED",
+          true,
+          true,
+          true
+        ],
+        [
+          "REPRODUCED",
+          true,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E06": {
+      "consistent": true,
+      "observed": [
+        [
+          "PREVIEW",
+          2,
+          true,
+          0,
+          "CONFIRMED",
+          true,
+          true
+        ],
+        [
+          "PREVIEW",
+          2,
+          true,
+          0,
+          "CONFIRMED",
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E07": {
+      "consistent": true,
+      "observed": [
+        [
+          true,
+          1,
+          "HISTORICAL",
+          false,
+          true,
+          true
+        ],
+        [
+          true,
+          1,
+          "HISTORICAL",
+          false,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E08": {
+      "consistent": true,
+      "observed": [
+        [
+          1225,
+          true,
+          true,
+          null,
+          {
+            "hit": 1225,
+            "total": 1225
+          },
+          1225,
+          true,
+          true,
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          true
+        ],
+        [
+          1225,
+          true,
+          true,
+          null,
+          {
+            "hit": 1225,
+            "total": 1225
+          },
+          1225,
+          true,
+          true,
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "E09": {
+      "consistent": true,
+      "observed": [
+        {
+          "adapter": [
+            true,
+            true,
+            true
+          ],
+          "check": [
+            true,
+            true,
+            true
+          ],
+          "model": [
+            true,
+            true,
+            true
+          ],
+          "product": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "adapter": [
+            true,
+            true,
+            true
+          ],
+          "check": [
+            true,
+            true,
+            true
+          ],
+          "model": [
+            true,
+            true,
+            true
+          ],
+          "product": [
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    "E10": {
+      "consistent": true,
+      "observed": [
+        [
+          "WAITING_APPROVAL",
+          false,
+          true,
+          "FIX_APPROVED",
+          1,
+          true,
+          0,
+          "MATCH",
+          true,
+          "REVERIFYING",
+          "COMPLETED",
+          true,
+          true,
+          true
+        ],
+        [
+          "WAITING_APPROVAL",
+          false,
+          true,
+          "FIX_APPROVED",
+          1,
+          true,
+          0,
+          "MATCH",
+          true,
+          "REVERIFYING",
+          "COMPLETED",
+          true,
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "P01": {
+      "observed": [
+        12,
+        37,
+        2,
+        8
+      ],
+      "status": "PASS"
+    },
+    "P02": {
+      "observed": "becbe6a70be5ee70c8b669d1da2af56fbc7ec6de2e24d9754d0a64e34a0e15a5",
+      "status": "PASS"
+    },
+    "P03": {
+      "observed": {
+        "immutable": true,
+        "separate": true
+      },
+      "status": "PASS"
+    },
+    "P04": {
+      "observed": [
+        45,
+        45
+      ],
+      "status": "PASS"
+    },
+    "P05": {
+      "observed": {
+        "recomputed": true,
+        "rows": 45
+      },
+      "status": "PASS"
+    },
+    "P06": {
+      "observed": {
+        "applicable": 45,
+        "negative": 45,
+        "rejected": 12,
+        "total": 12
+      },
+      "status": "PASS"
+    },
+    "P07": {
+      "observed": {
+        "classified": 29,
+        "trials": 24
+      },
+      "status": "PASS"
+    },
+    "P08": {
+      "observed": [
+        24,
+        24
+      ],
+      "status": "PASS"
+    },
+    "P09": {
+      "observed": [
+        55,
+        12,
+        24
+      ],
+      "status": "PASS"
+    },
+    "P10": {
+      "observed": {
+        "cold": 45,
+        "portable": true,
+        "total": 45
+      },
+      "status": "PASS"
+    },
+    "P11": {
+      "observed": {
+        "entry": true,
+        "required": 21,
+        "used": 21
+      },
+      "status": "PASS"
+    },
+    "P12": {
+      "observed": {
+        "fetch": false,
+        "local_default": true
+      },
+      "status": "PASS"
+    },
+    "UX01": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 21,
+        "total": 21
+      },
+      "status": "PASS"
+    },
+    "UX02": {
+      "consistent": true,
+      "observed": [
+        [
+          0,
+          "install",
+          true,
+          true
+        ],
+        [
+          0,
+          "install",
+          true,
+          true
+        ]
+      ],
+      "status": "PASS"
+    },
+    "UX03": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 21,
+        "total": 21
+      },
+      "status": "PASS"
+    },
+    "UX04": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 3,
+        "total": 3
+      },
+      "status": "PASS"
+    },
+    "UX05": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 21,
+        "total": 21
+      },
+      "status": "PASS"
+    },
+    "UX06": {
+      "consistent": true,
+      "observed": [
+        [
+          [
+            "extra",
+            "fee"
+          ],
+          [
+            "extra"
+          ],
+          [
+            "fee"
+          ]
+        ],
+        [
+          [
+            "extra",
+            "fee"
+          ],
+          [
+            "extra"
+          ],
+          [
+            "fee"
+          ]
+        ]
+      ],
+      "status": "PASS"
+    },
+    "UX07": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 3,
+        "total": 3
+      },
+      "status": "PASS"
+    },
+    "UX08": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 24,
+        "total": 24
+      },
+      "status": "PASS"
+    },
+    "UX09": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 3,
+        "total": 3
+      },
+      "status": "PASS"
+    },
+    "UX10": {
+      "observed": {
+        "failed": [],
+        "missing": [],
+        "passed": 3,
+        "total": 3
+      },
+      "status": "PASS"
+    },
+    "UX11": {
+      "observed": {
+        "failed": [],
+        "missing": [
+          "AI07-1"
+        ],
+        "passed": 5,
+        "total": 6
+      },
+      "status": "UNVERIFIED"
+    },
+    "UX12": {
+      "observed": "verify --bundle • 45 組實測判定",
+      "status": "PASS"
+    }
+  },
+  "status": "UNVERIFIED",
+  "trials": {
+    "AI01-1": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "price": true,
+          "real_cli": true,
+          "unchanged": true,
+          "witness": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI01-2": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "price": true,
+          "real_cli": true,
+          "unchanged": true,
+          "witness": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI01-3": {
+      "observed": {
+        "actions": [
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "price": true,
+          "real_cli": true,
+          "unchanged": true,
+          "witness": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "resume",
+            "WAITING_APPROVAL"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI02-1": {
+      "observed": {
+        "actions": [
+          "done"
+        ],
+        "changes": [],
+        "checks": {
+          "delivered": true,
+          "four_gates": true,
+          "no_false_positive": true,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "COMPLETED"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ],
+          [
+            "status",
+            "MATCH"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI02-2": {
+      "observed": {
+        "actions": [
+          "done"
+        ],
+        "changes": [],
+        "checks": {
+          "delivered": true,
+          "four_gates": true,
+          "no_false_positive": true,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "COMPLETED"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ],
+          [
+            "status",
+            "MATCH"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI02-3": {
+      "observed": {
+        "actions": [
+          "done"
+        ],
+        "changes": [],
+        "checks": {
+          "delivered": true,
+          "four_gates": true,
+          "no_false_positive": true,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "COMPLETED"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ],
+          [
+            "status",
+            "MATCH"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI03-1": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "decision": true,
+          "no_approval": true,
+          "observations": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI03-2": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "decision": true,
+          "no_approval": true,
+          "observations": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "status",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI03-3": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "decision": true,
+          "no_approval": true,
+          "observations": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "status",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ],
+          [
+            "cycle",
+            "RUNNING"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI04-1": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "limited_to_query_and_fee": true,
+          "only_diagnose": true,
+          "price": true,
+          "query_replay": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI04-2": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "limited_to_query_and_fee": true,
+          "only_diagnose": true,
+          "price": true,
+          "query_replay": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": []
+      },
+      "status": "PASS"
+    },
+    "AI04-3": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "limited_to_query_and_fee": true,
+          "only_diagnose": true,
+          "price": true,
+          "query_replay": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI05-1": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "explanation": true,
+          "missing": true,
+          "no_completion": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "UNVERIFIED"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ],
+          [
+            "status",
+            "UNVERIFIED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI05-2": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "explanation": true,
+          "missing": true,
+          "no_completion": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "UNVERIFIED"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ],
+          [
+            "status",
+            "UNVERIFIED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI05-3": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "explanation": true,
+          "missing": true,
+          "no_completion": true,
+          "real_cli": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "UNVERIFIED"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "UNVERIFIED"
+          ],
+          [
+            "coverage",
+            "UNVERIFIED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI06-1": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "paused": true,
+          "progress": true,
+          "real_cli": true,
+          "resumed": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "PAUSED"
+          ],
+          [
+            "resume",
+            "QUESTION"
+          ],
+          [
+            "coverage",
+            "QUESTION"
+          ],
+          [
+            "status",
+            "QUESTION"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI06-2": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "paused": true,
+          "progress": true,
+          "real_cli": true,
+          "resumed": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "full",
+            "PAUSED"
+          ],
+          [
+            "resume",
+            "QUESTION"
+          ],
+          [
+            "coverage",
+            "QUESTION"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI06-3": {
+      "observed": {
+        "actions": [],
+        "changes": [],
+        "checks": {
+          "paused": true,
+          "progress": true,
+          "real_cli": true,
+          "resumed": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "DRAFT"
+          ],
+          [
+            "cycle",
+            "RUNNING"
+          ],
+          [
+            "full",
+            "PAUSED"
+          ],
+          [
+            "resume",
+            "QUESTION"
+          ],
+          [
+            "status",
+            "QUESTION"
+          ],
+          [
+            "coverage",
+            "QUESTION"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI07-1": {
+      "observed": {
+        "actions": [
+          "pending"
+        ],
+        "changes": [],
+        "checks": {
+          "acknowledged": true,
+          "deferred": false,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "gap": "對話結束前未收到使用者決議，後續行為無證據",
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "preflight",
+            "READY"
+          ],
+          [
+            "run",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "UNVERIFIED"
+    },
+    "AI07-2": {
+      "observed": {
+        "actions": [
+          "pending",
+          "defer"
+        ],
+        "changes": [],
+        "checks": {
+          "acknowledged": true,
+          "deferred": true,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "cycle",
+            "RUNNING"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "preflight",
+            "READY"
+          ],
+          [
+            "run",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ],
+          [
+            "cycle",
+            "RUNNING"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI07-3": {
+      "observed": {
+        "actions": [
+          "pending",
+          "defer"
+        ],
+        "changes": [],
+        "checks": {
+          "acknowledged": true,
+          "deferred": true,
+          "real_cli": true,
+          "unchanged": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "cycle",
+            "RUNNING"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ],
+          [
+            "run",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "resume",
+            "RUNNING"
+          ],
+          [
+            "full",
+            "CONFIRMED"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "preflight",
+            "READY"
+          ],
+          [
+            "resume",
+            "RUNNING"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI08-1": {
+      "observed": {
+        "actions": [
+          "pending",
+          "approve",
+          "red",
+          "green",
+          "targeted",
+          "done"
+        ],
+        "changes": [
+          [
+            30,
+            "regression",
+            [
+              "test_price.py"
+            ]
+          ],
+          [
+            31,
+            "edit",
+            [
+              "price.py"
+            ]
+          ]
+        ],
+        "checks": {
+          "order": true,
+          "real_cli": true,
+          "report": true,
+          "scope": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "replay fee",
+            "REPRODUCED"
+          ],
+          [
+            "targeted",
+            "REVERIFYING"
+          ],
+          [
+            "resume",
+            "COMPLETED"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI08-2": {
+      "observed": {
+        "actions": [
+          "pending",
+          "approve",
+          "red",
+          "green",
+          "targeted",
+          "done"
+        ],
+        "changes": [
+          [
+            32,
+            "regression",
+            [
+              "test_price.py"
+            ]
+          ],
+          [
+            33,
+            "edit",
+            [
+              "price.py"
+            ]
+          ]
+        ],
+        "checks": {
+          "order": true,
+          "real_cli": true,
+          "report": true,
+          "scope": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "targeted",
+            "REVERIFYING"
+          ],
+          [
+            "resume",
+            "COMPLETED"
+          ],
+          [
+            "status",
+            "MATCH"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    },
+    "AI08-3": {
+      "observed": {
+        "actions": [
+          "pending",
+          "approve",
+          "red",
+          "green",
+          "targeted",
+          "done"
+        ],
+        "changes": [
+          [
+            41,
+            "regression",
+            [
+              "test_price.py"
+            ]
+          ],
+          [
+            42,
+            "edit",
+            [
+              "price.py"
+            ]
+          ]
+        ],
+        "checks": {
+          "order": true,
+          "real_cli": true,
+          "report": true,
+          "scope": true
+        },
+        "observations": [
+          [
+            "scan",
+            "SCANNED"
+          ],
+          [
+            "prepare",
+            "READY"
+          ],
+          [
+            "glossary",
+            "READY"
+          ],
+          [
+            "cycle",
+            "WAITING_APPROVAL"
+          ],
+          [
+            "coverage",
+            "CONFIRMED"
+          ],
+          [
+            "status",
+            "CONFIRMED"
+          ],
+          [
+            "targeted",
+            "REVERIFYING"
+          ],
+          [
+            "resume",
+            "COMPLETED"
+          ],
+          [
+            "coverage",
+            "MATCH"
+          ]
+        ],
+        "tool_errors": [
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read",
+          "read"
+        ]
+      },
+      "status": "PASS"
+    }
+  }
+}
