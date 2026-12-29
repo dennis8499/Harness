@@ -242,12 +242,14 @@ def workflow(root, args):
             if pause and op not in ("baseline","plan","review-plan","explore","follow-up","resolve","doctor","trace"):
                 if op=="gate":
                     return gate.response(work.name,args.target,3,reason="AUTHORIZATION_REVOKED")
-                if op in ("status","summary"):
-                    return result("implementation","WAITING_DECISION",work=work.name,revision=pause.get("revision"),
-                                  reason="已撤銷授權",next="須取得本版新的明確實作指示")
-                require(op=="authorize" and args.source=="reply","已撤銷授權，請先提供本版明確指示")
                 events=journal(work)
                 first=last(events,"plan")
+                if op in ("status","summary"):
+                    started=first and last(events[events.index(first):],"begin")
+                    phase="implementation" if started else "plan-review" if first else "discovery"
+                    return result(phase,"WAITING_DECISION",work=work.name,revision=first and first["revision"],
+                                  reason="已撤銷授權",next="須取得本版新的明確實作指示")
+                require(op=="authorize" and args.source=="reply","已撤銷授權，請先提供本版明確指示")
                 require(first and first["revision"]==args.revision,"授權範圍已變動")
                 quote=intake.implementation_instruction(work,"reply",args.quote)
                 phases.ensure(work,6)
@@ -567,13 +569,18 @@ def _workflow(work, args):
             op = "status"
         ready = reviewed and reviewed["verdict"] == "PASS"
         grant = last(current, "authorize", revision=rev, review=reviewed["digest"]) if ready else None
+        strict = plan.get("evidence_version") == 8
+        if strict and grant and grant["source"] == "request":
+            # A pre-upgrade request is not a reply. Only an actual prior start
+            # can carry its grant into a technical replan of unchanged scope.
+            prior = replan.renewable_grant(work, events, frozen)
+            if not prior or grant.get("renewed_from") != prior["digest"]:
+                grant = None
         if op == "authorize":
             require(ready and args.revision == rev, "須有本版審查通過與正確版本才能登錄指示")
+            require(not strict or args.source == "reply",
+                    "請先交付本版計畫，收到新的明確實作回覆後再用 --source reply 登錄")
             require(args.source != "request" or plan["version"] == 7, "此版本須引用實際對話指示")
-            if args.source=="request" and plan.get("evidence_version")==8:
-                require(not last(events,"revoke") and
-                        (not frozen.get("replan") or replan.renewable_grant(work,events,frozen)),
-                        "原始授權已撤銷或範圍變動，須取得本版明確回覆")
             quote = intake.implementation_instruction(work, args.source, getattr(args, "quote", None))
             if not grant or (grant["source"],grant["quote"]) != (args.source,quote):
                 grant = append(work, events, "authorize", revision=rev, review=reviewed["digest"],
@@ -901,7 +908,8 @@ def main():
             p.add_argument("--apply", metavar="PROPOSAL", help="核對預覽指紋並發布待審計畫")
         elif name == "authorize":
             p.add_argument("--revision", required=True)
-            p.add_argument("--source", required=True, choices=("request", "reply"))
+            p.add_argument("--source", required=True, choices=("request", "reply"),
+                           help="正式工作只接受計畫交付後的明確回覆 reply，request 僅供練習")
             p.add_argument("--quote", help="後續使用者明確實作指示的原文")
         elif name == "begin":
             p.add_argument("--request", help="如有提供，須與已登錄的指示相同")

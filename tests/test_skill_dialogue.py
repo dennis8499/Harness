@@ -7,7 +7,8 @@ import unittest
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 HARNESS = SKILLS / "harness"
 LOGIC = SKILLS / "verify-code-logic"
-EXAMPLE = re.compile(r"^> \*\*【([^｜\n]+)｜([^｜\n]+)｜([^】\n]+)】\*\*\n(?:>\n)?((?:> .+\n?)+)", re.M)
+# A quoted blank line separates paragraphs in the same handoff.
+EXAMPLE = re.compile(r"^> \*\*【([^｜\n]+)｜([^｜\n]+)｜([^】\n]+)】\*\*\n(?:>\n)?((?:^> .+\n?|^>\n)+)", re.M)
 OWNER = re.compile(r"我(?!的|們)|執行器(?:會|將|負責)|由執行器")
 
 
@@ -143,6 +144,12 @@ class StageDialogue(unittest.TestCase):
                     for name, title, state, _ in examples(path) if name == "Harness"}
         self.assertTrue({("01", "待確認"), ("02", "待確認"), ("03", "重新執行"),
                          ("06", "已完成"), ("08", "受阻"), ("11", "已完成")} <= handoffs)
+
+    def test_harness_plan_handoff_requests_a_new_instruction(self):
+        handoff, = [msg for name, phase, state, msg in examples(HARNESS / "references/diagnostics.md")
+                    if (name, phase, state) == ("Harness", "06 計畫審查", "已完成")]
+        self.assertRegex(handoff, r"計畫書.*審查.*重跑.*尚未修改")
+        self.assertIn("如要開始實作，請回覆「請開始實作」", handoff)
 
     def test_status_and_replay_have_their_own_unphased_handoffs(self):
         titles = {title for name, title, state, _ in examples(LOGIC / "references/execution.md")

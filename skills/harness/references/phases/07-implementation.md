@@ -14,9 +14,10 @@
 
 依[逐項承諾與實測](../consistency.md)核對本階段的必備資料。
 
-1. 核對 `status` 與實際對話。首次開工須有本版 `READY` 及使用者直接要求修改產品的指示。例如「我想要實作一個功能」之後只回覆「CTS 推送版本通知」，交付計畫後停止。已開工時沿用原始紀錄，不再執行 `begin`。
-2. 已有明確指示且 `can_begin=false` 時，在同一範圍沿用真實原話。原始輸入就是明確指示時用 `workflow.py authorize <id> --revision <revision> --source request`，僅讀直接輸入的文字。後續明確回覆「請實作」時用 `workflow.py authorize <id> --revision <revision> --source reply --quote "請實作"`，逐字引用該次指示。保留限制和否定語意。缺指示或超出已授權範圍就停在計畫。
-3. `can_begin=true` 後執行 `workflow.py begin <id> --revision <revision>`。收到 `STARTED` 才依任務修改產品，保護原有差異。授權與審查版本綁定。CLI 能核對已登錄的來源和文字，無法驗證發言人身分。不得改寫、推測或代替使用者授權。
+1. 核對 `status`、工作代號、範圍及實際對話。已開工時沿用本版紀錄，不再執行 `begin`。新增需求或修改範圍變更時，重新規劃、審查、交付並停止。只有已開工且範圍不變的技術修訂可由工具續接原授權。
+2. 本版 `READY` 且 `can_begin=false` 時，只接受計畫交付後使用者另行要求實作本版的回覆，例如「請開始實作」「請依計畫實作」或 `$harness apply <id>`。工作唯一時可用 `$harness apply`。「好」「繼續」「請開始執行」、問句、補件、引用、附件與只交付計畫的限制均不授權。提前收到的指示不保留到交付後使用。
+3. 例如使用者新回覆「請開始實作」，執行 `workflow.py authorize <id> --revision <revision> --source reply --quote "請開始實作"`。逐字引用該次完整指示，保留限制和否定語意。正式工作拒絕 `--source request`。CLI 無法驗證發言人與對話先後，Agent 須核對新回覆，禁止把首句或自行編寫的文字當成回覆。
+4. `can_begin=true` 後執行 `workflow.py begin <id> --revision <revision>`。收到 `STARTED` 才依任務修改產品，保護原有差異。授權與審查版本綁定。
 
 動手前按任務執行 `preflight <id> --task TASK-1 --path src/File.cs`，每個預計編輯的檔案各給一個 `--path`。若 `outside` 非空，先核對範圍。環境有變動用 `preflight <id> --environment`。預檢不能授權開工。
 

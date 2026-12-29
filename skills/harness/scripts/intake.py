@@ -305,6 +305,11 @@ def validate(request, plan, root):
 _APPROVAL = r"(?:確認|核准|批准|同意|審核|核可|授權|許可|簽核|認可|允許|准許)"
 _REFERENCE = r"(?:計[畫劃]書?|規格|建議|需求|問題|指示|清單|方案|設計|文件|決議|內容|附件|步驟|共識)"
 _ACTION = r"(?:實作|實現|修正|修好|修復|重構|開工|修改程式)"
+_PLAN_END = r"(?:(?:一份)?(?:開發|實作)?計[畫劃]書?|規劃|第(?:0?6|六)階段)"
+_PLAN_LIMIT = re.compile(
+    r"(?:僅|只)(?:限|要|需要?|能|想要?)?(?:做|進行|執行)?(?:到|至)?"
+    rf"(?:產出|產生|輸出|寫出|出|提交|交付|提供|撰寫|完成)?{_PLAN_END}"
+    rf"|{_PLAN_END}(?:為止|就好|即可|(?:之?後)?(?:就|即)?(?:停止|停下來|結束))")
 _PROHIBITION = (r"(?:禁止|停止|嚴禁|拒絕|不予|不准|不允許|不得|不能|不同意|不可(?:以)?|不許|無權(?:限)?|沒有?權限|勿|"
                 r"(?<![性個特類差分識辨區級])別)")
 _PLANNING = (r"(?:評估|討論|規[劃畫]|分析|計[畫劃]|審查|檢視|檢查|參考|說明|清單|列表|"
@@ -530,6 +535,11 @@ def _restricted(tail, *, combined=False, reference=False):
     return _denies_work(text) or _pending_approval(text, reference=reference) or _planning_only(text, combined)
 
 
+def plan_only(message):
+    """Apply the same explicit stopping point to guidance and authorization."""
+    return bool(_PLAN_LIMIT.search(re.sub(r"\s+", "", message)))
+
+
 def implementation_instruction(work, source, quote):
     """Check a direct instruction, never the contents of an imported attachment."""
     if source == "request":
@@ -549,6 +559,7 @@ def implementation_instruction(work, source, quote):
         return original
     require(not re.match(r"^\$harness\s+(?:apply|plan|continue|explore|status|verify)\b", quote),
             "缺少明確實作指示，請核對工作代號與範圍")
+    require(not plan_only(quote), "缺少明確實作指示。本次只交付計畫，請等待新回覆")
     # Only complete code spans are data. Preserve the original text in the grant.
     quote = re.sub(r"(?ms)^[ \t]{0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*$", "", quote)
     inline = r"(?<!\x60)\x60([^\x60\n]+)\x60(?!\x60)"
@@ -650,8 +661,8 @@ def implementation_instruction(work, source, quote):
             r"(?:計[畫劃]|文件|說明|報告|清單|草稿)", tail)
         direct = not (purpose or planning or planning_issue or hold or approval_hold or planning_request)
     deferred = re.search(r"[?？]|等我|待確認|先確認|是否實作|實作前先|實作計畫(?:書)?[。！]?$|"
-                         r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
-                         r"先不要|不要實作|請勿|暫停|暫時不|延後開工|(?:僅|只)(?:做|要|交付)?(?:規劃|計畫)|do not|plan only", quote, re.I)
+                         r"(?:修正|修好|修復|修改|重構|please\s+fix)\s*(?:(?:本版|這份)\s*)?(?:(?:開發)?計[畫劃]|(?:需求)?規格|草稿|PLAN\.md\b)|"
+                         r"先不要|不要實作|請勿|暫停|暫時不|延後開工|do not|plan only", quote, re.I)
     require(direct and not deferred, "缺少明確實作指示。需求、選項回覆和計畫通過均維持規劃終點")
     return original
 

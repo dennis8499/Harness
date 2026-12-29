@@ -14,7 +14,9 @@ python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專�
 
 ## 使用 Harness 規劃與開發
 
-在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`，或用 `$harness status` 看目前進度。只做規劃用 `$harness plan`，授權實作用 `$harness apply`。可選 `explore`、`continue`、`verify` 釐清、續作或重驗。
+在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`。**本庫新版原始碼的所有新需求都會先停在第 06 階段**，交付經獨立審查與重跑驗證的開發計畫書，產品尚未修改。交付後另行回覆「請開始實作」或 `$harness apply` 才會開工。需求或修改範圍改變時，再交付新版計畫並等待新指示。
+
+用 `$harness status` 查進度、`$harness plan` 規劃、`$harness explore` 釐清、`$harness continue` 續作或 `$harness verify` 重驗。「好」「繼續」和 `continue` 都不新增授權。
 
 閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.1.zip)、[VSIX](dist/harness-workflow-8.0.1.vsix) 或[隔離練習](dist/harness-example-8.0.1.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
 
@@ -56,7 +58,7 @@ if ($LASTEXITCODE -ne 0 -or $ready -notmatch '^READY (.+)$') { throw '舊版驗�
 
 說「幫我產生計畫書」就會以第 06 階段審查通過為終點。Agent 依據現有資料補齊可處理的缺件，只有需要決策或無法取得必要證據才請你介入。業務詞和別名可一次確認，技術名稱由 Agent 查證。既有核定項目在內容不變時沿用。詳見[規劃續作與 UAT 對照](skills/harness/references/planning-recovery.md)。
 
-需要直接修正時，可以說「請幫我透過 @harness 將登入問題也一起修正」或「請幫我透過 @harness 來修正登入問題」。計畫審查通過後，Harness 才能依原話登錄開工指示。問句、暫緩要求和附件中的範例不會授權開工。
+使用本庫新版原始碼時，「請幫我透過 @harness 來修正登入問題」會先產生計畫書。交付後可回覆「請依計畫實作」。問句、暫緩要求和附件中的範例不會授權開工。
 
 7.0 使用 v7 計畫與需求帳。6.x 工作保留原件，請用原版續作，或另建工作重驗。匯入時 SQL 與 XLSX 僅供工作區參考，系統記錄檔案版本，內容另由 Agent 核對。
 
@@ -190,7 +192,7 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 ### 開工與驗收
 
-預設交付經審查的計畫。即使所有需求問題已答覆，仍要有使用者明確的實作指示才能開工。新版本會把指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。
+首次開工須先交付經審查的計畫，再取得使用者對本版的明確實作回覆。指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。已開工且範圍不變的技術修訂可沿用原授權。
 
 Git 子目錄依所屬版本庫的忽略規則建立快照。開工後需要擴大範圍時，先用 `workflow.py replan <id>` [預覽差異](skills/harness/references/workflow.md)，逐檔確認並發布新版重審。v7 自動驗收依 [CASE 測試報告](skills/harness/references/product-results.md)逐項比對實際的 TRX、unittest 或 JSON 結果。既有工作升級前保留原工具和證據，舊版的測試總數無法代替新版的逐例紀錄。
 

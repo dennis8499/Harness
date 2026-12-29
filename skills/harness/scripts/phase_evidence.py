@@ -323,6 +323,7 @@ def inspect(work, *, limit=11, save=False, final=True, status=None):
     phases,links,runs = [],[],{}
     error = None
     replay_failed = False
+    start_instruction = None
     try:
         strict = mode(work)=="strict"
         if not strict:
@@ -334,6 +335,12 @@ def inspect(work, *, limit=11, save=False, final=True, status=None):
         row = dict(phase=f"{n:02d}",name=name,state="PENDING")
         phases.append(row)
         if n>limit or error:
+            continue
+        # Phase 07 has no product evidence to evaluate until begin. Keep its
+        # row pending and distinguish the plan handoff from a failed check.
+        if n==7 and status.get("phase")=="plan-review" and status["state"]=="READY":
+            start_instruction = status.get("start_instruction")
+            error = insights.next_step(status) if start_instruction else "本版已登錄實作指示，尚未開工"
             continue
         try:
             if n==6 and status is None:
@@ -368,12 +375,19 @@ def inspect(work, *, limit=11, save=False, final=True, status=None):
             status = {}
     failed = (status.get("state") in ("FAILED","FAIL") and
               (limit>=9 or (limit>=8 and status.get("phase")!="implementation-review")))
-    waiting = status.get("state")=="WAITING_DECISION"
+    waiting = status.get("state")=="WAITING_DECISION" or bool(start_instruction)
     exclusions=status.get("exclusions",[])
     verdict = ("FAIL" if failed or replay_failed else "WAITING_DECISION" if waiting else "UNVERIFIED" if error else
                "PASS_WITH_EXCLUSIONS" if exclusions else "PASS")
     nxt = next((row for row in phases if row["state"]!="PASS"),None)
-    if nxt and nxt["state"]=="REPLAY_REQUIRED":
+    if nxt and nxt["phase"]=="07" and status.get("phase")=="plan-review":
+        if "6" not in runs:
+            action=f"replay {work.name} --through 06"
+        elif limit>6 and status.get("can_begin"):
+            action=f'begin {work.name} --revision {status["revision"]}'
+        else:
+            action=f"gate {work.name} --target plan"
+    elif nxt and nxt["state"]=="REPLAY_REQUIRED":
         action = "replay "+work.name+(" --through " if nxt["phase"] in ("06","11") else " --phase ")+nxt["phase"]
     elif nxt:
         action = "checkpoint "+work.name+" --phase "+nxt["phase"]
@@ -381,11 +395,23 @@ def inspect(work, *, limit=11, save=False, final=True, status=None):
         action = "gate "+work.name+" --target complete"
     if strict and limit>6 and paused(work):
         verdict="WAITING_DECISION"
+        start_instruction=None
         # A revocation can precede the first plan. No revision or new quote
         # is available yet, so only offer a read-only command.
         action=f"status {work.name} --compact"
         error="使用者已撤銷授權，需本版明確實作指示"
-    return dict(schema=8,work=work.name,state=verdict,verdict=verdict,
+    progress = {}
+    if nxt:
+        available = "6" in runs and verdict!="WAITING_DECISION"
+        target = status.get("target","plan")
+        if status.get("phase")=="plan-review" and not available:
+            target = "plan"
+        progress.update(target=target,
+                        can_begin=available and status.get("can_begin",False),
+                        can_edit=available and status.get("can_edit",False))
+    if start_instruction:
+        progress["start_instruction"]=start_instruction
+    return dict(schema=8,work=work.name,state=verdict,verdict=verdict,**progress,
                 revision=status.get("revision"),subject=status.get("subject"),through=limit,
                 presentation=presentation(plan,ledger),phases=phases,replays=runs,exclusions=exclusions,
                 next_phase=nxt["phase"] if nxt else None,next=action,
@@ -401,11 +427,16 @@ def ensure(work, limit, *, save=False, final=True):
     return data
 
 
+def display_phase(view):
+    # next_phase identifies the first missing proof, not permission to start it.
+    return 6 if view.get("start_instruction") else int(view["next_phase"] or 11)
+
+
 def render(work, data):
     def esc(value):
         return str(value).replace("|","\\|").replace("\n"," ").replace("\r"," ")
     title = f'{work.name} ・ {data["message"]}'
-    phase = int(data["next_phase"] or 11)
+    phase = display_phase(data)
     activity = ("釐清需求","規劃方案","開發與驗證","驗收與交付")[(phase-1)//3]
     summary = [title,"",f'活動　{activity}　／　{data["presentation"]}呈現',
                f'計畫版本　{data["revision"] or "未建立"}',
@@ -496,11 +527,18 @@ def capture(work,args,data):
     if op in ("summary","status","review-plan","review-implementation","accept","retro","trace","plan","audit","preflight"):
         view = inspect(work)
         data["audit"]={k:view[k] for k in ("verdict","presentation","next","next_phase","reason","replays")}
+        if view.get("start_instruction") and data.get("phase")=="plan-review":
+            data["next"]=view["reason"]
         if view["next_phase"]:
             limit=int(view["next_phase"])
             if limit<=6:
                 data.update(can_begin=False,can_edit=False)
-            if (limit<=6 and data.get("state")=="READY") or data.get("state")=="COMPLETE":
+                data.pop("start_instruction",None)
+                if data.get("phase")=="plan-review":
+                    data["target"]="plan"
+                if data.get("workflow_state")=="READY":
+                    data["workflow_state"]="UNVERIFIED"
+            if (limit<=6 and data.get("state") in ("READY","PLAN READY")) or data.get("state")=="COMPLETE":
                 data.update(state="UNVERIFIED",next=view["next"],message=view["reason"])
             if data.get("verdict") in ("PASS","PASS_WITH_EXCLUSIONS") and (limit<=10 or op=="retro" or data.get("state")=="UNVERIFIED"):
                 data.update(verdict=view["verdict"],message=view["reason"])
@@ -515,7 +553,7 @@ def _message_intent(work, message):
     if status and (re.match(r"查詢|查看|查進度|看|確認|知道|告訴我|問", request)
                    or re.search(r"(?:進度|狀態)(?:如何|怎麼樣)|[嗎呢？?]\s*$", message)):
         return "status"
-    if re.search("只.*規劃|擬定計畫|產生計畫|計畫書",message):
+    if intake.plan_only(message) or re.search("只.*規劃|擬定計畫|產生計畫",message):
         return "plan"
     if re.search("重跑|重新驗證|重新查驗",message):
         return "verify"
@@ -524,6 +562,8 @@ def _message_intent(work, message):
     try:
         intake.implementation_instruction(work,"reply",message)
     except ValueError:
+        if re.search("計[畫劃]書",message):
+            return "plan"
         if status and not re.search("接續|續接|繼續", message):
             return "status"
         return "continue"
@@ -553,25 +593,34 @@ def guide(root,args):
                 plan=read_json(child(work,"plan.json"))
                 state=inspect(work)
                 if state["next_phase"]:
-                    choices.append(dict(work=entry.name,title=plan["request"][:80],phase=state["next_phase"]))
+                    choices.append(dict(work=entry.name,title=plan["request"][:80],phase=f"{display_phase(state):02d}"))
             except ERRORS:
                 choices.append(dict(work=entry.name,title="需核對工作資料",phase="受阻"))
         if len(choices)!=1:
-            return dict(state="SELECT" if choices else "NEW",choices=choices,
-                        next="選擇工作" if choices else "說明想完成的工作",can_begin=False)
+            return dict(state="SELECT" if choices else "NEW",choices=choices,target="plan",
+                        next="選擇工作" if choices else "說明想完成的工作",can_begin=False,can_edit=False)
         target=choices[0]["work"]
     work=child(base,identifier(target))
     require(work.is_dir(),"找不到指定工作")
     if action is None:
         action=_message_intent(work,message)
     view=inspect(work)
-    n=int(view["next_phase"] or 11)
+    # Limit this turn without changing an existing grant in the journal.
+    planning = action=="plan" and view.get("can_begin")
+    n=6 if planning else display_phase(view)
     size=args.view or view["presentation"]
     group=(n-1)//3
     result=dict(work=target,state="GUIDE",intent=action,presentation=size,
+                target=view.get("target","implementation"),can_begin=view.get("can_begin",False),
+                can_edit=view.get("can_edit",False),
                 activity=("釐清需求","規劃方案","開發與驗證","驗收與交付")[group],
                 phase=f"{n:02d}",next=view["next"],reason=view["reason"],verdict=view["verdict"],
                 evidence=f"audit {target} --explain",exclusions=view["exclusions"])
+    if view.get("start_instruction"):
+        result["start_instruction"]=view["start_instruction"]
+    if planning:
+        result.update(target="plan",can_begin=False,can_edit=False,
+                      next=f"gate {target} --target plan",reason="本次只交付計畫，確認本版計畫後停止")
     if action=="verify":
         high=max((int(r["phase"]) for r in view["phases"] if r.get("proof")),default=0)
         flag="--through" if high in (6,11) else "--phase"

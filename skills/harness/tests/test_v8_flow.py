@@ -9,11 +9,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import test_workflow as tw
+import intake
 import phase_evidence as pe
 import review_trust
 import release_check
 from copy import deepcopy
-from delivery import archive,archived,journal,last
+from delivery import append,archive,archived,journal,last
 from report import encode,write
 from workspace import hash_object
 
@@ -49,6 +50,79 @@ class Lifecycle(unittest.TestCase):
         with self.log.open("a",encoding="utf8") as out:
             out.write(json.dumps(review_trust.statement(f.work,saved,stage))+"\n")
         return f.review(info,impl,by=by,delegation=d)
+
+    def test_explicit_request_stops_at_reviewed_plan_until_new_reply(self):
+        f=self.f
+        # Use a real imperative in the initial text, so parsing alone would grant it.
+        request=f.plan["request"].replace("設計","請實作",1)
+        f.plan["request"]=request
+        for item in (f.plan["source_map"][0],f.ledger["rules"][0]):
+            item["quote"]=item["quote"].replace("設計","請實作",1)
+        original=intake.collect(f.root,request,[])
+        policy=tw.read_json(f.work/pe.POLICY)
+        policy["request_sha256"]=hash_object(original)
+        write(f.work/"request.json",encode(original))
+        write(f.work/pe.POLICY,encode(policy))
+        self.assertEqual(intake.implementation_instruction(f.work,"request",None),request)
+        info=f.prepare()
+        revision=info["revision"]
+        self.approve(info)
+        for op in ("status","summary"):
+            with self.subTest(op=op,step="before replay"):
+                pending=f.op(op)
+                self.assertEqual(pending["state"],"UNVERIFIED")
+                self.assertNotIn("start_instruction",pending)
+                self.assertEqual(pending["next"],"replay demo --through 06")
+        self.assertRaises(ValueError,f.op,"authorize",revision=revision,source="reply",quote="請開始實作")
+        self.assertEqual(f.op("replay",through="06")["verdict"],"PASS")
+        self.assertEqual(f.op("gate",target="plan")["verdict"],"PASS")
+        f.op("trace",write=True)
+        audit=f.op("audit",write=True)
+        with self.subTest(step="original request"):
+            with self.assertRaisesRegex(ValueError,"交付"):
+                f.op("authorize",revision=revision,source="request")
+        self.assertIsNone(last(journal(f.work),"authorize"))
+        self.assertRaises(ValueError,f.op,"begin",revision=revision)
+        self.assertEqual(f.op("gate",target="verify")["reasons"][0]["code"],"AUTHORIZATION_REQUIRED")
+        self.assertEqual(audit["verdict"],"WAITING_DECISION")
+        self.assertEqual(audit["phases"][6]["state"],"PENDING")
+        self.assertEqual(audit["next"],"gate demo --target plan")
+        self.assertIn("請開始實作",(f.work/"OVERVIEW.md").read_text("utf8"))
+        for status in (f.op("status"),f.op("status",compact=True),f.op("summary")):
+            self.assertEqual(status["target"],"plan")
+            self.assertFalse(status["can_begin"] or status["can_edit"])
+            self.assertEqual(status["start_instruction"],"請開始實作")
+            self.assertIn("請開始實作",status["next"])
+            self.assertEqual(status["audit"]["next"],audit["next"])
+        self.assertEqual(f.op("summary")["state"],"PLAN READY")
+        for message in ("好","繼續","請開始執行","$harness continue","$harness plan","$harness apply other"):
+            with self.subTest(message=message):
+                self.assertRaises(ValueError,f.op,"authorize",revision=revision,source="reply",quote=message)
+        for message in ("$harness continue","$harness status",request,"$harness apply demo"):
+            guide=f.op("guide",message=message,view=None)
+            self.assertEqual((guide["phase"],guide["target"],guide["next"]),("06","plan",audit["next"]))
+            self.assertEqual(guide["start_instruction"],"請開始實作")
+        self.assertIsNone(last(journal(f.work),"begin"))
+        self.assertFalse((f.root/"stock.py").exists())
+        self.assertFalse((f.root/"test_stock.py").exists())
+
+        # A previously recorded request on an unstarted revision must not bypass the pause.
+        events=journal(f.work)
+        append(f.work,events,"authorize",revision=revision,review=last(events,"plan-review")["digest"],
+               source="request",quote=request)
+        self.assertFalse(f.op("status")["can_begin"])
+        self.assertRaises(ValueError,f.op,"begin",revision=revision)
+        self.assertRaises(ValueError,f.op,"authorize",revision="old",source="reply",quote="請開始實作")
+        grant=f.op("authorize",revision=revision,source="reply",quote="請依計畫書實作")
+        self.assertTrue(grant["can_begin"])
+        self.assertEqual(grant["authorization"]["source"],"reply")
+        for message in ("$harness plan","只到出開發計畫書為止"):
+            guide=f.op("guide",message=message,view=None)
+            self.assertEqual((guide["phase"],guide["target"],guide["next"]),("06","plan",audit["next"]))
+            self.assertFalse(guide["can_begin"])
+        self.assertEqual(f.op("guide",message="$harness continue",view=None)["next"],
+                         f"begin demo --revision {revision}")
+        self.assertEqual(f.op("begin",revision=revision)["state"],"STARTED")
 
     def test_strict_flow(self):
         f=self.f
