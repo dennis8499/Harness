@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 BMAD = "Reference/BMAD/skills/core-tools/bmad/scripts"
+REQUIREMENTS = "legacy/verify-requirements/scripts"
 GROUPS = {
     BMAD: r'''
 import knowledge as mod, validate_manifests as rules
@@ -59,7 +60,7 @@ for fixed in [True, False]:
     assert visits == (list("ab") if fixed else list("abba"))
     print("_walk_imports", fixed, visits)
 ''',
-    "verify-requirements/scripts": r'''
+    REQUIREMENTS: r'''
 import bootstrap
 value = bootstrap.run("fixture", sys.executable, "-I", "-B", "-c", "print(7)")
 assert value.strip() == b"7"
@@ -101,6 +102,9 @@ def check(args):
     require(re.fullmatch("sha256:[0-9a-f]{64}", image), "unpinned image")
     receipts = {}
     for folder, program in GROUPS.items():
+        # Replay pre-move snapshots under the paths in their original inventory.
+        if folder == REQUIREMENTS and f"{folder}/bootstrap.py" not in index["files"]:
+            folder = "verify-requirements/scripts"
         with tempfile.TemporaryDirectory(prefix="formal-arguments-") as tmp:
             root = Path(tmp).resolve()
             for name, doc in index["files"].items():

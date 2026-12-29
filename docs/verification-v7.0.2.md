@@ -145,7 +145,7 @@ python -I -B -X utf8 tests/check_reference_paths.py
 python -I -B -X utf8 tests/replay_planning_recovery.py
 python -I -B -X utf8 tests/replay_review65.py
 python -I -B -X utf8 -m unittest discover -s tests -v
-python -I -B -X utf8 -m unittest discover -s verify-requirements/tests -v
+python -I -B -X utf8 -m unittest discover -s legacy/verify-requirements/tests -v
 python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -v
 python -I -B -X utf8 tests/verify_code_logic/csharp_regression.py
 python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check --smoke

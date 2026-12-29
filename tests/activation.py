@@ -67,7 +67,7 @@ def run(arm, case):
         options=['{name="verify-requirements",enabled=false}','{name="harness",enabled=false}']
         marker=None
         if arm!="none":
-            source = ROOT/("verify-requirements" if arm=="old" else "skills/harness")
+            source = ROOT/("legacy/verify-requirements" if arm=="old" else "skills/harness")
             shutil.copytree(source,target/source.name)
             # A named skill may already be in the CLI context, with no MCP read.
             # Instrument only disposable named controls. Never add the token to the prompt.

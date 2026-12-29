@@ -18,8 +18,8 @@ description: 新增功能、修改既有行為、重構、修正 Bug 或檢查�
 在目標專案根目錄操作。以下以本儲存庫根目錄為例。其他目標專案請使用本技能腳本的絕對路徑，並將 `order-cancel` 改為工作代號。透過 Harness 安裝器部署時，使用 `.agents/skills/harness/scripts/bootstrap.py`。先確認工作區外可信 Python 的版本，依平台檢查 `python`、`py -3.14` 或 `python3`。選擇 3.11～3.14，優先 3.14。無合適 Python 或啟動失敗時，讀[安裝步驟與排錯](references/installation.md)。只有 uv 時，用 `uv run --no-project --python 3.14 python` 取代下方指令的 `python`。兩者皆缺就提供對應平台的 Python 安裝步驟。
 
 ```sh
-python -I -B verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
-python -I -B verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
+python -I -B legacy/verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
+python -I -B legacy/verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
 ```
 
 第一條會在使用者家目錄的 `.harness/environments/<hash>` 下準備 uv 和鎖定套件再驗證。`--setup-only` 會輸出 `READY` 及實際直譯器路徑。工作區內的舊環境會保留且不會執行。第二條只查既有證據，限用已安裝的直譯器，不下載或安裝。僅準備環境時，將第一條的工作目錄換成 `--setup-only`。若宿主僅允許讀取，在對話中保留可交接的草稿與缺口。未執行的檢查仍屬未驗證。

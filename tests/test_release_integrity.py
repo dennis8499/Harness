@@ -43,7 +43,7 @@ class ReleaseIntegrity(unittest.TestCase):
     def test_bootstrap_lock_matches_both_standalone_installers(self):
         root = verify_release.ROOT
         lock = (root / "skills/harness/scripts/uv-bootstrap.lock").read_bytes()
-        self.assertEqual(lock, (root / "verify-requirements/scripts/uv-bootstrap.lock").read_bytes())
+        self.assertEqual(lock, (root / "legacy/verify-requirements/scripts/uv-bootstrap.lock").read_bytes())
         names = re.findall(rb"^# (uv-\S+\.whl)$", lock, re.M)
         hashes = re.findall(rb"--hash=sha256:([0-9a-f]{64})\b", lock)
         self.assertEqual(len(names), len(set(hashes)))

@@ -97,9 +97,9 @@ if ($LASTEXITCODE -ne 0 -or $h -notmatch '^READY (.+)$') { throw $h }
 $hpy = $h.Substring(6)
 & $hpy -I -B -X utf8 tests/verify_release.py
 & $hpy -I -B -X utf8 tests/v8/ci_probe.py --out "$out/ci.json"
-$r = python -I -B -X utf8 verify-requirements/scripts/bootstrap.py --setup-only
+$r = python -I -B -X utf8 legacy/verify-requirements/scripts/bootstrap.py --setup-only
 if ($LASTEXITCODE -ne 0 -or $r -notmatch '^READY (.+)$') { throw $r }
-& ($r.Substring(6)) -I -B -X utf8 -m unittest discover -s verify-requirements/tests -v
+& ($r.Substring(6)) -I -B -X utf8 -m unittest discover -s legacy/verify-requirements/tests -v
 foreach ($name in 'dependency_regressions','import_order','python_dependencies','migrations','evidence_flow') {
     python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -p "test_$name.py" -v
     if ($LASTEXITCODE -ne 0) { throw $name }

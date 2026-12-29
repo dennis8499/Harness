@@ -37,7 +37,11 @@ def main(source, report, previous, out):
     keys = defaultdict(list)
     for fid, entry in funcs.items():
         keys[entry["path"], entry["line"], entry["name"]].append(fid)
-    harness, req = "skills/harness", "verify-requirements"
+    harness = "skills/harness"
+    # Join against the snapshot's keys, including runs made before the move.
+    req = "legacy/verify-requirements"
+    if f"{req}/scripts/bootstrap.py" not in files:
+        req = "verify-requirements"
     attempts, originals, logs, traces = defaultdict(list), set(), {}, Counter()
     groups = [
         ("h0", "trace-h0", harness, True), ("h1", "trace-h1", harness, True),

@@ -1,6 +1,6 @@
 # 自動安裝與修復
 
-在**目標專案根目錄**啟動。先確認技能所在位置，用該目錄內的 `scripts/bootstrap.py`。以下範例使用本儲存庫的 `verify-requirements`。其他目標專案請改用實際的絕對路徑，保留目標專案作為目前目錄。透過 Harness 安裝器部署時，使用 `.agents/skills/harness/scripts/bootstrap.py`。
+在**目標專案根目錄**啟動。先確認技能所在位置，用該目錄內的 `scripts/bootstrap.py`。以下範例使用本儲存庫的 `legacy/verify-requirements`。其他目標專案請改用實際的絕對路徑，保留目標專案作為目前目錄。透過 Harness 安裝器部署時，使用 `.agents/skills/harness/scripts/bootstrap.py`。
 
 ## 選擇直譯器
 
@@ -15,7 +15,7 @@
 若沒有相容的 Python 但 `uv --version` 可用，讓 [uv 取得 Python](https://docs.astral.sh/uv/guides/install-python/)。以下只在準備環境或執行驗證時使用。可將 `--setup-only` 換為工作目錄。
 
 ```sh
-uv run --no-project --python 3.14 python -I -B verify-requirements/scripts/bootstrap.py --setup-only
+uv run --no-project --python 3.14 python -I -B legacy/verify-requirements/scripts/bootstrap.py --setup-only
 ```
 
 若 Python 和 uv 都無法啟動，提供上表中符合當前平台的安裝步驟。保留未完成的工作，待使用者安裝 Python 後自動續接。唯讀查詢限用已有 Python，不下載直譯器。
@@ -25,14 +25,14 @@ uv run --no-project --python 3.14 python -I -B verify-requirements/scripts/boots
 一般驗證只需要一條指令。以下假設 `python` 是已確認可用的直譯器，可改成 `py -3.14` 或 `python3`。不必啟用環境。把 `order-cancel` 改成實際工作代號。
 
 ```sh
-python -I -B verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
+python -I -B legacy/verify-requirements/scripts/bootstrap.py docs/specs/order-cancel
 ```
 
 只準備環境時使用第一條，第二條唯讀檢查已保存的驗證結果。`--status` 不安裝套件、不建立目錄，也不執行任何模型。`--timeout` 以秒設定每套引擎的執行上限。
 
 ```sh
-python -I -B verify-requirements/scripts/bootstrap.py --setup-only
-python -I -B verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
+python -I -B legacy/verify-requirements/scripts/bootstrap.py --setup-only
+python -I -B legacy/verify-requirements/scripts/bootstrap.py --status docs/specs/order-cancel
 ```
 
 首次啟動使用標準庫 `venv` 在使用者家目錄的 `.harness/environments` 下建立專用環境，在其中以 pip 安裝指定版本 uv。環境依專案、Python 與鎖定檔區分。啟動程式以 `uv export --locked` 讀取 `verify.py.lock`，把帶有雜湊的完整清單交給 `uv pip install --require-hashes`。工作區內的舊環境會保留且不會執行。技能更新時保留完整鎖定檔，不複製虛擬環境。

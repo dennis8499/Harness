@@ -46,8 +46,8 @@ def supports(parent, files, source):
         check(scenarios and len({c["id"] for c in scenarios}) == len(scenarios), "invalid example table")
         generated["vlc_scenarios.json"] = json.dumps(dict(scenarios=scenarios)).encode()
         setup = "mv vlc_scenarios.json /tmp/scenarios.json && "
-    elif parent == "verify-requirements/scripts":
-        additions["model.py"] = "verify-requirements/assets/model-template.py"
+    elif parent in ("legacy/verify-requirements/scripts", "verify-requirements/scripts"):
+        additions["model.py"] = (Path(parent).parent / "assets/model-template.py").as_posix()
     elif parent == "vscode-extension":
         additions["package.json"] = "vscode-extension/package.json"
     elif parent.endswith("/shapes/script-utility/assets"):

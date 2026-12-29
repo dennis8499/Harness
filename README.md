@@ -20,6 +20,18 @@ python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專�
 
 [8.0.0 補充驗收紀錄](docs/verification-v8.0-local.md)保留當時的宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和查驗指令。8.0.1 的結果另列於[逐項重驗報告](docs/harness-8.0.1-recheck.md)。
 
+## 舊版需求驗證與回歸測試
+
+[舊版 `verify-requirements`](legacy/verify-requirements/SKILL.md) 保留給歷史案例重跑與新舊版比較。新工作請使用 [Harness](skills/harness/SKILL.md)。下列 PowerShell 指令可從儲存庫根目錄執行舊版完整測試。
+
+~~~powershell
+$ready = python -I -B -X utf8 legacy/verify-requirements/scripts/bootstrap.py --setup-only
+if ($LASTEXITCODE -ne 0 -or $ready -notmatch '^READY (.+)$') { throw '舊版驗證環境未就緒' }
+& ($ready.Substring(6)) -I -B -X utf8 -m unittest discover -s legacy/verify-requirements/tests -v
+~~~
+
+歷史驗證紀錄保留當時的路徑。在目前版本重跑舊指令時，將 `verify-requirements/scripts/` 改為 `legacy/verify-requirements/scripts/`。`.verify-requirements/` 是本機工作目錄，位置不變。
+
 ## 7.0 系列歷史說明
 
 從使用者原話與需求書探索規則，核定業務詞彙並雙向對帳。先用實跑的驗證案例產生 Gherkin，再從 C1 系統情境、C2 容器追到 C3 元件。計畫通過驗證與審查後，收到開工指示才進入實作。實作審查將 C4 程式位置、直接相依、變更與同版測試收據寫入追溯報告。

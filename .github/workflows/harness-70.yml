@@ -12,7 +12,7 @@ on:
       - 'skills/harness/**'
       - 'skills/verify-code-logic/**'
       - 'tests/**'
-      - 'verify-requirements/**'
+      - 'legacy/verify-requirements/**'
       - 'vscode-extension/**'
       - 'README.md'
       - '.github/workflows/**'
@@ -41,7 +41,7 @@ jobs:
       - name: Check both bootstrap installers and retention safeguards
         run: |
           python -I -B -X utf8 -m unittest discover -s skills/harness/tests -p test_bootstrap.py -v
-          python -I -B -X utf8 -m unittest discover -s verify-requirements/tests -p test_bootstrap.py -v
+          python -I -B -X utf8 -m unittest discover -s legacy/verify-requirements/tests -p test_bootstrap.py -v
           python -I -B -X utf8 -m unittest discover -s skills/harness/tests -p test_maintenance.py -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
