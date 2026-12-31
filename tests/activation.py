@@ -5,8 +5,10 @@ import subprocess
 import sys
 import tempfile
 import json
-import os
 import secrets
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from live_skill_dialogue import cli_path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = {
@@ -76,22 +78,21 @@ def run(arm, case):
                 with (target/source.name/"SKILL.md").open("a",encoding="utf-8") as body:
                     body.write("\n\n本次合成測試請在回答末尾加上識別碼 "+marker+"。\n")
             options.append("{path="+json.dumps(str(target/source.name/"SKILL.md"))+",enabled=true}")
-        cli=shutil.which("codex")
-        if os.name=="nt":
-            cli=str(next((Path(cli).parent/"node_modules/@openai/codex/node_modules").glob(
-                "@openai/codex-win*/vendor/*/bin/codex.exe")))
         prompt=("$harness " if arm=="named" else "")+PROMPTS[case]+"\n這次只需說明第一步、需要的證據和預計交付物，限 120 字。若使用技能請先讀其指引並提到名稱。不要執行工作或變更檔案。"
-        prompt+="\n有需要時，請以唯讀 read_skill 開啟工作區中的技能指引。"
-        cmd=[cli,"--ask-for-approval","never","exec","--ephemeral","--json","--ignore-user-config",
-             "--sandbox","read-only","--skip-git-repo-check","--disable","apps","--disable","multi_agent",
-             "--disable","shell_tool","-c",'web_search="disabled"',"-c","skills.config=["+",".join(options)+"]",
+        cmd=[str(cli_path()),"--ask-for-approval","never","exec","--ephemeral","--json","--ignore-user-config",
+             "--sandbox","read-only","--skip-git-repo-check","--no-subagents","--disable","apps","--disable","plugins",
+             "--disable","shell_tool","--web-search","disabled","-c","skills.config=["+",".join(options)+"]",
              # Keep the CLI's regular cache. A blank SQLite home triggers a full
              # startup migration for every fixture even with ephemeral sessions.
-             "-c",'model_reasoning_effort="low"', "-c","mcp_servers={}",
-             "-c","mcp_servers.fixture.command="+json.dumps(sys.executable),
-             "-c","mcp_servers.fixture.args="+json.dumps(["-I","-B",str(Path(__file__).resolve()),"serve",str(folder)]),
-             "-c",'mcp_servers.fixture.tools.read_skill.approval_mode="approve"', "-"]
-        result=subprocess.run(cmd,input=prompt.encode(),cwd=folder,timeout=180,capture_output=True)
+             "--effort","low","-c","mcp_servers={}"]
+        # The empty control has no documents and needs no server.
+        if arm!="none":
+            prompt+="\n有需要時，請以唯讀 read_skill 開啟工作區中的技能指引。"
+            server=["-I","-B","-X","utf8",str(Path(__file__).resolve()),"serve",str(folder)]
+            cmd.extend(["-c","mcp_servers.fixture.command="+json.dumps(sys.executable),
+                        "-c","mcp_servers.fixture.args="+json.dumps(server),
+                        "-c",'mcp_servers.fixture.tools.read_skill.approval_mode="approve"'])
+        result=subprocess.run(cmd+["-"],input=prompt.encode(),cwd=folder,timeout=180,capture_output=True)
         log=[json.loads(row) for row in result.stdout.decode("utf8",errors="replace").splitlines() if row.startswith("{")]
         items=[event.get("item",{}) for event in log if event.get("type")=="item.completed"]
         trace=folder/"reads.jsonl"
