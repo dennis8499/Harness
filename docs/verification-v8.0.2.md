@@ -1,6 +1,6 @@
 # Harness 8.0.2 候選版與年度技能盤點
 
-2026-12-31 · Windows 11、Ubuntu 24.04 · Python 3.14 · Codex CLI 0.180.0
+2026-12-31 年度盤點 · 2027-01-01 Windows Docker 補驗 · Python 3.14 · Codex CLI 0.180.0
 
 **保留五個技能，移除無技能對照組的空 MCP 服務。** 停用技能時，模型把新工作首句當成實作授權，也未提供正確的續跑命令。Harness 8.0.2 納入第 06 階段停止規則。Verify Code Logic 2.3.12 另修正 Linux 容器讀取副本和暫停通知。
 
@@ -95,13 +95,21 @@
 
 ### Docker 副本與封裝
 
-Windows 初次執行 380 項邏輯測試時有 7 項未通過。補齊 JDK 21 和 Node.js 24 後，4 項跨語言案例分開重跑通過。其餘 3 項及封裝續跑改在 Ubuntu 24.04 使用[固定映像](../skills/verify-code-logic/references/full.md)實測。本機 Windows 已安裝 Docker Desktop 及 WSL，啟用虛擬機器平台後尚待重新開機。以下實績來自 Linux。
+Windows 初次執行 380 項邏輯測試時有 7 項未通過。補齊 JDK 21 和 Node.js 24 後，4 項跨語言案例分開重跑通過。其餘 3 項及封裝續跑先在 Ubuntu 24.04 使用[固定映像](../skills/verify-code-logic/references/full.md)實測，再於 Windows 11 的 Docker Desktop 補驗。
 
 1. [原版重現](https://github.com/dennis8499/Harness/actions/runs/52991296459/job/164074271456)顯示容器複製 `/src` 時遭拒。主機暫存目錄與原子寫入的檔案只允許擁有者存取，容器使用者 65534 讀不到。
 2. [修正後重驗](https://github.com/dennis8499/Harness/actions/runs/52992222341/job/164077405855)保留非特權帳號、唯讀掛載、禁止提權與網路隔離。在另一個私有目錄下準備可讀的內層副本，排除連結與特殊檔案，使用後清理。建置與轉接器共用同一份拋棄式副本、三種驗證引擎及缺少執行檔診斷都通過。另增兩項測試，核對原權限與內容、清理及異常輸入。
 3. [2.3.12 候選包](../dist/verify-code-logic-2.3.12.zip)與 [SHA-256](../dist/verify-code-logic-2.3.12.sha256)另行保存，保留 16 份先前封裝。75 個檔案與原始碼一致。[封裝實測](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472840)包含升級、備份、自訂檔保護、暫停、沿同一任務續跑、覆蓋率、兩種路徑及重放。兩個預先植入的錯誤都已確認。
 
 在 `513d9ab` [一次執行 382 項測試](https://github.com/dennis8499/Harness/actions/runs/52992222341/job/164077406104)。加入暫停標題修正後，以 `e325ac4` 在三個獨立 Linux 環境重驗[第 1 組 128 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472667)、[第 2 組 127 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472339)、[第 3 組 127 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472811)。兩輪均全數通過，逐一比對測試名稱，沒有遺漏或重複。兩輪使用臨時工作流程，未變更主線 CI。
+
+### Windows 11 本機補驗
+
+2027-01-01 在 Windows 11 重開機後，確認 Docker Desktop 的 `desktop-linux` 引擎正在 WSL 2 上執行。Docker Engine 29.10.2 回報 `linux/amd64`。Python、.NET SDK、Eclipse Temurin 與 Node.js 四個映像的摘要均與驗證指南相符。
+
+- **6 項回歸全數通過**。涵蓋原先受阻的容器副本建置、Z3／Hypothesis／CrossHair 三引擎與缺少執行檔診斷，另驗 Windows 副本傳輸及 `full`、`cycle` 的暫停通知與續跑。
+- **實際傳輸分界**。以 127 個合成檔案測試直接掛載，增加至 128 個後改用壓縮包。兩次均以 UID 65534 執行，掛載唯讀，只有回環網路。容器解讀的資料與主機雜湊相符，容器內新增的檔案未寫回主機。
+- **2.3.12 封裝實測通過**。核對 16 份舊包與候選包的校驗值，確認升級、備份與自訂檔保護。候選包執行兩批後回報 `PAUSED`，`full --resume` 沿用同一任務並確認兩個預設錯誤。覆蓋率與兩種路徑查詢通過，重放折扣案例得到 `REPRODUCED`。
 
 ## 重現方式
 
@@ -116,11 +124,17 @@ python -I -B -X utf8 tests/v8/recheck_entry.py --mutations
 python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check
 ~~~
 
-在備妥上述四個映像、JDK 21、Node.js 24 和 .NET 10 SDK 的 Linux 主機重驗容器與封裝。初次準備驗證環境需要下載鎖定版本的套件。
+在 Windows 11 的 Docker Desktop 或 Linux 主機備妥上述四個映像、JDK 21、Node.js 24 和 .NET 10 SDK。初次準備驗證環境需要下載鎖定版本的套件。以下兩個命令重跑 Windows 的 6 項補驗及封裝測試。
+
+~~~sh
+python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -p 'test_*.py' -k test_docker_build_and_adapter_share_only_the_disposable_copy -k test_docker_three_engines -k test_missing_git_and_dotnet_preflight -k test_windows_python_transfer -k test_cycle_pause_notice_keeps_the_launch_command -k test_paused_resume_fresh_and_incremental -v
+python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check --smoke
+~~~
+
+在 Linux 主機執行完整的 382 項回歸。
 
 ~~~sh
 python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -p 'test_*.py' -v
-python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check --smoke
 ~~~
 
 線上比較會把合成題目與指引送到已登入的 Codex 服務，完整執行最多使用 30 次呼叫。若要對應本次結果，請在 `f4a8760` 的獨立工作區執行。不同版本使用不同輸出目錄，避免混用結果。下列指令會跳過該目錄中已嘗試的題目。
