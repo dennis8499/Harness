@@ -1,47 +1,17 @@
 ---
 name: benchmark-loop
-description: Repeatable process for benchmarking skill behavior across models
-metadata:
-  tags: benchmark, evals, metrics, deltas, models
+description: Paired comparisons with explicit controls and a fixed budget
 ---
 
-# Benchmark loop
+# Compare like with like
 
-## Minimum matrix
+- Set the budget and reserve a slot for each condition on each prompt. For 30 calls on one model, use ten prompts with no skill, the original, and the candidate. For cross-model claims, repeat the same matrix on each target model and report each separately.
+- Cover core capabilities, an easy-to-miss requirement, a nearby negative control and a noisy request. Freeze the prompts, criteria and model settings. Use synthetic data and a clean project for each run.
+- For discovery, leave the skill unnamed and record selection evidence. For instruction quality, supply the text directly and vary only the text. For a tool dependency, hold the skill constant while changing tool availability.
+- Save the revision or digest, date, model, scenario, condition, outcome, and observed usage. Mark failed or missing runs separately. Compare matched runs only.
 
-For each scenario, evaluate:
-- Model A/B/C
-- Without skill
-- With skill
+| Model and criterion | No skill | Original | Candidate | Candidate − original |
+|---|---|---|---|---|
+| Example, approval requested | 4/4 | 4/4 | 2/4 | −2/4 |
 
-Capture:
-- overall score
-- per-scenario score
-- per-criterion pass/fail
-- delta (`with - without`)
-
-## Required scenarios
-
-- One scenario per core capability the skill claims to teach
-- One scenario that stresses omission-prone footers/checklists
-- One scenario with noisy context to test retrieval under pressure
-
-## Readout structure
-
-Use this format:
-
-```md
-| Model | Without | With | Delta |
-|------|---------|------|-------|
-| ...  | ...     | ...  | ...   |
-
-Universal failures (0% with skill): ...
-Regressions (negative deltas): ...
-```
-
-## Interpretation
-
-- **High baseline + tiny delta**: model already knows it; reduce verbosity or specialize edge-cases
-- **Low baseline + high delta**: skill adds strong value; preserve and refine
-- **Low baseline + low skill-on**: skill content is weak or unclear
-- **Negative delta**: skill introduces confusion; patch immediately
+Report lost and gained cases separately. If every condition fails, check the fixture and rubric before rewriting the skill. A single small comparison can identify a regression but cannot establish that a rule is universally redundant.

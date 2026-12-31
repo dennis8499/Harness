@@ -6,10 +6,11 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from catalog import require, save
+from docker_mount import readable_source
 from frontends import tool
 from instrument import PY_TRACE
 
@@ -91,7 +92,7 @@ def linked(ctx, folder, trace, mode, timeout, stage, prefix, image):
     if not routes:
         yield None
         return
-    with tempfile.TemporaryDirectory(prefix="vlc-route-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="vlc-route-") as tmp, ExitStack() as mounts:
         runner = Path(tmp).resolve()
         stage(runner, root, index, funcs, {}, "py", trace)
         save(runner / "vlc_routes.json", routes)
@@ -102,7 +103,7 @@ def linked(ctx, folder, trace, mode, timeout, stage, prefix, image):
         process = None
         try:
             if mode == "docker":
-                command, service = prefix(runner)
+                command, service = prefix(mounts.enter_context(readable_source(runner)))
                 p = subprocess.run(
                     command
                     + [

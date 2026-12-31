@@ -170,10 +170,12 @@ def constraints_fee():
         self.setup_price()
         paused = self.cycle("--max-batches", "1")
         self.assertEqual(paused["state"], "PAUSED")
+        self.assertEqual(paused["progress_notice"].splitlines()[0], "【Verify Code Logic｜04 實跑｜已暫停】")
         self.assertIn("cycle --resume", paused["progress_notice"])
         self.assertNotIn("full --resume", paused["progress_notice"])
         resumed = self.cycle("--resume")
         self.assertEqual(resumed["run"], paused["run"])
+        self.assertNotIn("｜已暫停】", resumed["progress_notice"])
         self.assertIn("續跑", resumed["progress_notice"])
         self.assertNotIn("progress_notice", self.cycle("--resume"))
 

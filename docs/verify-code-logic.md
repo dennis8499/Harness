@@ -27,6 +27,10 @@ $verify-code-logic 請幫我驗證這個專案的邏輯
 
 例如在獨立練習專案中，規則為滿 100 折 10，程式卻折 9。診斷應列出輸入 100、預期 90、兩次觀測各 91，以及多收 1 的影響。核准該批後，先讓測試重現差異，修正後重測 99、100、101，再查原範圍。可用 `python benchmarks/verify_code_logic/bench.py reproduce --case C01` 在暫存目錄跑這個例子。單一案例通過不代表全案通過。
 
+[2.3.12 候選包](../dist/verify-code-logic-2.3.12.zip) · [SHA-256](../dist/verify-code-logic-2.3.12.sha256) · [容器與續跑驗證](verification-v8.0.2.md)
+
+2.3.12 修正 Linux 上容器讀不到私有測試副本的問題。容器仍使用非特權帳號，唯讀掛載額外建立的副本。收到 `PAUSED` 時，`full` 和 `cycle` 的 `progress_notice` 都以「已暫停」為標題。收到續跑要求後，依原命令使用 `full --resume` 或 `cycle --resume`。
+
 [2.3.11 安裝包](../dist/verify-code-logic-2.3.11.zip) · [SHA-256](../dist/verify-code-logic-2.3.11.sha256) · [對話修正與重驗](verify-code-logic-2.3.11.md)
 
 2.3.11 在待確認差異中提供檔案、函式及對應的重放指令。實際暫停和續跑時，`progress_notice` 帶出原命令、任務代號及保存進度。單純查詢不會新增續跑紀錄。

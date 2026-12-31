@@ -656,6 +656,7 @@ def execute_full(args, root, work, index, subject, decisions, pending, answers):
         saved = f"已保存 {progress['batches']} 批，累計 {progress['observed']} 筆產品觀測。"
         if not complete:
             notice = (
+                "【Verify Code Logic｜04 實跑｜已暫停】\n"
                 f"{command} 任務 {token} {'續跑後再次暫停' if resume else '已暫停'}。{saved}"
                 f"請先向使用者回報此次暫停與進度。收到續跑要求後，沿用原參數執行 {command} --resume。"
             )

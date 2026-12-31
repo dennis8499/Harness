@@ -17,7 +17,7 @@
 - 根據範本 `policy` 查宿主可用模型及推理強度。計畫重視需求推理及架構，實作重視程式與測試，需看畫面時選擇能讀圖的模型。一般計畫建議 medium，實作 high。涉及高風險承諾、修錯、多庫或動態相依時建議 xhigh。依實際能力挑選並寫明原因。
 - 計畫、實作及分組審查的 `delegation.effort` 可記錄 `low`、`medium`、`high`、`xhigh` 或 `max`。例如獨立審查者使用 GPT-6 Luna MAX 時，填 `model="gpt-6-luna"` 和 `effort="max"`。繼承設定且已知實際強度時也照實填寫。不能只憑主代理的設定推定審查者用了 MAX。
 - 每次及每批均用 `mode=independent`，保留 `delegation.stage` 與 `subject`，填入宿主派工識別 `dispatch_id`、`agent_id`（同 `by`）、`rationale`。能指定時用 `selection=selected` 和實際 `model`、`effort`。若宿主無法指定，仍要派獨立 Agent，用 `selection=host_default`，模型可填 `host_default`，強度未揭露填 `unknown`，在 `limitation` 說明限制。CLI 核對紀錄、作者與版本，模型啟動及身分查證由宿主負責。
-- 依[審查格式](workflow.md#審查輸入)提交 `review-plan`，通過後取得本版使用者實作指示並 `begin`。`preflight <id> --task TASK-1 --path src/File.cs` 的 `can_edit` 須為 true。只想規劃時停在 READY。
+- 依[審查格式](workflow.md#審查輸入)提交 `review-plan`，再按[本版交付規則](release-8.md#逐階段查驗)重跑及交付。首次開工須等交付後的新指示。`begin` 成功後，`preflight <id> --task TASK-1 --path src/File.cs` 的 `can_edit` 須為 true。
 - 實作階段核對每個 C4 程式位置、直接相依、實際差異及舊測試保護。從未分組的範本取得 `case_review`，即使[分批覆核](group-review.md)也要提交完整逐例結果。保留每個 CASE 的 `digest` 及 `result`，在 `judgment` 說明 Gherkin 的條件、步驟、預期與禁止事項如何對應本版具名測試與讀值，未實測的說明原因。執行 `review-implementation`。修改產品後重取同版證據，重做實作審查。
 
 ## 用專案的測試框架保存紅綠燈

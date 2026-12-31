@@ -1,6 +1,6 @@
 ---
 name: html-presentation-design
-description: 設計、製作或修改 HTML 簡報（HTML presentation）。適用於簡報設計諮詢、製作可離線播放的單檔簡報，以及調整既有簡報的版面、導覽與逐步動畫。
+description: 規劃、製作或修改離線 HTML 簡報，包含翻頁、捲動、分支導覽與逐步動畫。一般網頁或 HTML 需求原型不啟動此流程。
 ---
 
 # HTML 簡報設計
@@ -15,7 +15,7 @@ description: 設計、製作或修改 HTML 簡報（HTML presentation）。適�
 
 ## 製作翻頁式簡報
 
-1. 從技能的安裝目錄複製[播放器範本](assets/deck-template.html)。例如載入 `.agents/skills/html-presentation-design/SKILL.md` 時，複製的來源就是 `.agents/skills/html-presentation-design/assets/deck-template.html`。其他安裝位置沿用成功讀取技能的完整父目錄。遇到找不到檔案時，以該目錄下的 `assets/deck-template.html` 重試。
+1. 以本份 SKILL.md 所在目錄為基準，複製[播放器範本](assets/deck-template.html)。例如讀到 `.agents/skills/html-presentation-design/SKILL.md`，來源就是 `.agents/skills/html-presentation-design/assets/deck-template.html`。找不到檔案時，以實際讀到的 SKILL.md 絕對父目錄加上 `assets/deck-template.html` 重試。
 2. 在副本的 `<!-- BEGIN SLIDES -->` 與 `<!-- END SLIDES -->` 之間換入投影片，填寫章節與標題並重算頁腳。先讓每頁標題說明結論，再選用架構圖、流程、並排比較或附錄。依主題調整範本配色。
 3. 依講述順序編排步驟提示。用逐步揭示交代先後，用描邊聚焦當前節點或比較欄，並用沿箭頭移動的圓點表示資料傳遞。完整畫面應能單獨讀懂，靜態頁可直接呈現全部資訊。
 

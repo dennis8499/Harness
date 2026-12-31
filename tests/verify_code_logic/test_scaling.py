@@ -77,8 +77,54 @@ class RuleLookupCost(unittest.TestCase):
                     self.assertEqual(actual, {p.name: p.read_bytes() for p in root.iterdir()})
                 self.assertFalse(source.exists())
             platform.name = "posix"
+            with executor.docker_input(root, "py") as (source, command):
+                self.assertNotIn("tar", command)
+                self.assertEqual((source / ".hidden").read_bytes(), b"changed")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX bind mounts")
+    def test_docker_bind_preserves_private_source_and_cleans_up(self):
+        import executor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            save(root / "nested" / "case.json", {"count": 3})
+            (root / "nested").chmod(0o700)
+            tool = root / "tool"
+            tool.write_bytes(b"demo")
+            tool.chmod(0o700)
+            def snapshot():
+                return {p: (p.stat().st_mode, p.read_bytes() if p.is_file() else None)
+                        for p in (root, *root.rglob("*"))}
+            before = snapshot()
             with executor.docker_input(root, "py") as (source, _):
-                self.assertEqual(source, root)
+                self.assertNotEqual(source, root)
+                self.assertEqual(source.parent.stat().st_mode & 0o077, 0)
+                for path in (source, source / "nested", source / "tool"):
+                    self.assertEqual(path.stat().st_mode & 0o007, 0o005)
+                self.assertEqual((source / "nested/case.json").stat().st_mode & 0o007, 0o004)
+                self.assertEqual(read(source / "nested/case.json"), {"count": 3})
+                args, _ = executor.docker_prefix(source)
+                self.assertIn("--user=65534:65534", args)
+                self.assertIn(f"type=bind,src={source},dst=/src,readonly", args)
+                self.assertIn("--cap-drop=ALL", args)
+            self.assertFalse(source.parent.exists())
+            self.assertEqual(before, snapshot())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX bind mounts")
+    def test_docker_bind_refuses_links_and_special_files(self):
+        from docker_mount import readable_source
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            target = root / "original"
+            target.write_bytes(b"private")
+            entry = root / "alias"
+            entry.symlink_to(target)
+            for kind in ("link", "fifo"):
+                with self.subTest(kind=kind), self.assertRaises(ValueError), readable_source(root):
+                    self.fail("Unsupported file was shared")
+                entry.unlink()
+                if kind == "link":
+                    os.mkfifo(entry)
 
     def test_fingerprint_rows_are_byte_equivalent_and_expire_with_the_input(self):
         import catalog

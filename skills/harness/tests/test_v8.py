@@ -39,7 +39,8 @@ class Entry(unittest.TestCase):
 
     def test_fresh_project_and_early_revocation(self):
         args=argparse.Namespace(command="guide",work=None,message="$harness",view=None)
-        self.assertEqual(wf.workflow(self.root/"fresh",args)["state"],"NEW")
+        fresh=wf.workflow(self.root/"fresh",args)
+        self.assertEqual((fresh["state"],fresh["target"],fresh["can_begin"]),("NEW","plan",False))
         self.assertEqual(self.op("revoke",quote="先停下來")["state"],"WAITING_DECISION")
         self.assertEqual(self.op("gate",target="plan")["exit_code"],3)
         self.assertRaises(ValueError,self.op,"authorize",revision="old",source="request")
@@ -57,7 +58,9 @@ class Entry(unittest.TestCase):
         step=subprocess.run([sys.executable,"-I","-B","-X","utf8",SCRIPTS/"workflow.py",*args],
                             cwd=self.root,capture_output=True)
         self.assertEqual(step.returncode,0,step.stderr)
-        self.assertEqual(json.loads(step.stdout)["state"],"WAITING_DECISION")
+        state=json.loads(step.stdout)
+        self.assertEqual(state["state"],"WAITING_DECISION")
+        self.assertEqual((state["target"],guide["target"],audit["target"]),("plan",)*3)
         for gate in ("plan","verify","accept","complete"):
             self.assertEqual(self.op("gate",target=gate)["exit_code"],3)
         self.assertEqual(before,{p:p.read_bytes() for p in self.work.rglob("*") if p.is_file()})
@@ -110,12 +113,37 @@ class Entry(unittest.TestCase):
             info=self.op("guide",message="$harness "+intent,view=None)
             self.assertEqual(info["intent"],intent)
             self.assertEqual(info["work"],"order")
+            self.assertEqual(info["target"],"plan")
+            self.assertFalse(info["can_begin"])
         for text,action in (("請修正這個 Bug","apply"),("只要規劃","plan"),("目前進度","status"),
                             ("重新驗證","verify"),("釐清需求","explore"),("接續昨天的工作","continue")):
             self.assertEqual(self.op("guide",message=text,view=None)["intent"],action)
         self.assertFalse((self.work/"progress.jsonl").exists())
         with self.assertRaises(ValueError):
             self.op("guide",message="$harness apply another",view=None)
+
+    def test_plan_limit_overrides_an_implementation_verb(self):
+        for message in ("請實作登入，這次只到出開發計畫書為止", "請修正退款錯誤，只產出開發計畫書",
+                        "請重構登入，僅交付開發計劃書", "請實作登入，先只做到第 06 階段",
+                        "請實作登入，只輸出開發計畫書", "請實作登入，到開發計畫書為止",
+                        "請實作登入，這次只到出 開發計畫書為止", "請實作登入，這次只執行到第 06 階段",
+                        "請實作登入，出開發計畫書就好", "請修正退款錯誤，交付計畫書後就停止"):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError,"缺少明確實作指示"):
+                    implementation_instruction(self.work,"reply",message)
+                self.assertEqual(self.op("guide",message=message,view=None)["intent"],"plan")
+        for message in ("請依計畫書實作","請依這份開發計畫書實作"):
+            self.assertEqual(implementation_instruction(self.work,"reply",message),message)
+            self.assertEqual(self.op("guide",message=message,view=None)["intent"],"apply")
+
+    def test_new_requests_are_planned_even_when_the_intent_is_apply(self):
+        for message in ("請實作會員管理功能", "請修正登入問題", "請重構這個模組並完成驗收"):
+            with self.subTest(message=message):
+                guide=self.op("guide",message=message,view=None)
+                self.assertEqual((guide["intent"],guide["target"]),("apply","plan"))
+                self.assertFalse(guide["can_begin"] or guide["can_edit"])
+                self.assertNotIn("start_instruction",guide)
+        self.assertFalse((self.work/"progress.jsonl").exists())
 
     def test_resume_and_view_equivalence(self):
         def choose(view):

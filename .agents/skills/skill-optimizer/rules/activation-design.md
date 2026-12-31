@@ -9,7 +9,7 @@ metadata:
 
 ## Make triggers explicit
 
-List concrete user/task signals near the top of the skill:
+Check the target client’s discovery behavior first. Codex CLI may show only names and locations initially. Use a task-specific name and list concrete signals in the description and entry point.
 - domain nouns (e.g. CSV, OAuth callback, Fastify plugin)
 - failure cues (timeouts, backpressure, flaky tests)
 - output shape cues (commit footer, schema, endpoint)

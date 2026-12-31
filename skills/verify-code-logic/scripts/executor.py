@@ -21,6 +21,7 @@ from pathlib import Path
 
 from catalog import signature, digest, local, require, save, strict
 from dotnet_bundle import WINDOWS_DESKTOP, assembly_for, checked_bytes
+from docker_mount import readable_source
 from frontends import EXT, native, tool
 from instrument import CS_TRACE, JAVA_TRACE, JS_TRACE, PY_TRACE, trace_source
 from ledger import same
@@ -86,7 +87,11 @@ def docker_prefix(folder, network=None):
 def docker_input(folder, lang):
     """Batch large Windows-to-Linux Python copies without sharing a writable tree."""
     start = "mkdir /tmp/work && cd /tmp/work && "
-    if os.name != "nt" or lang != "py" or next(islice(folder.rglob("*"), 127, 128), None) is None:
+    if os.name == "posix":
+        with readable_source(folder) as source:
+            yield source, start + "cp -R /src/. . && "
+        return
+    if lang != "py" or next(islice(folder.rglob("*"), 127, 128), None) is None:
         yield folder, start + "cp -R /src/. . && "
         return
 

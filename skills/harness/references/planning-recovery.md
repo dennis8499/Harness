@@ -1,6 +1,6 @@
 # 產生計畫書與中斷續作
 
-除非指定唯讀或草稿，預設做到第 06 階段。每次恢復先查當版，依 [階段索引](../SKILL.md) 使用對應的繁中階段標題。工作目錄、原始需求、最新決議和證據留在原工作下。禁止用新代號或重做初始化繞過問題。
+新需求和範圍變更在第 06 階段交付後停止。指定探索、唯讀或草稿時依指定範圍處理。每次恢復先查當版，依 [階段索引](../SKILL.md) 使用對應的繁中階段標題。工作目錄、原始需求、最新決議和證據留在原工作下。禁止用新代號或重做初始化繞過問題。
 
 ## 先辨認誰能處理
 
@@ -24,4 +24,4 @@
 
 1. 修正診斷後跑完整 `preflight <id>`。核對現況及可執行的命令，依[驗收方法](acceptance.md)取得 `baseline`、實跑模型、獨立性質、約束及變異驗證。環境、產品與模型結果分開回報。
 2. 執行 `plan <id>`、`review-template <id> --groups`，依[計畫審查](phases/06-plan-review.md)逐項取得審查證據，再送 `review-plan <id> --file plan-review.json`。針對駁回內容回到相應階段，補正後重驗，按[分組覆核](group-review.md)重審受影響與高風險情境。不得以範例或自動產生的 PASS 代替審查。
-3. 同版 `summary <id>` 顯示 `PLAN READY` 才交付。核對 `trace <id> --write` 的 UAT、決議、情境及文件版本，附 PLAN、三層開發文件、GLOSSARY、JSON、Gherkin 與 TRACEABILITY。未獲授權時請提示「如要開始實作，請回覆『請開始實作』。」勿代為登錄或開工。
+3. 依[逐階段查驗](release-8.md#逐階段查驗)完成同版 06 重跑及計畫 Gate，確認 `summary <id>` 顯示 `PLAN READY`。核對 UAT、決議、情境及文件版本，附 PLAN、三層開發文件、GLOSSARY、JSON、Gherkin、TRACEABILITY 與查驗報告。若 `can_begin=false`，交付並提示「如要開始實作，請回覆『請開始實作』。」規劃完成後即使 `questions=[]` 也停在此處。

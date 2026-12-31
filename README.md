@@ -1,4 +1,17 @@
-# Harness 8.0.1 候選版
+# Harness 8.0.2 候選版
+
+## 選擇入口
+
+| 要做的事 | 使用方式 |
+|---|---|
+| 從需求、Bug 或重構規劃到驗收 | `$harness` 先交付第 06 階段計畫。收到對本版的新指示才實作。 |
+| 檢查既有程式的商業邏輯，重現差異或續跑驗證 | `$verify-code-logic`。只看報告可加「只診斷」。 |
+| 製作或修改離線 HTML 簡報 | [html-presentation-design](skills/html-presentation-design/SKILL.md) 含播放器範本及導覽指南。 |
+| 一般 PR 審查或純解說 | 直接說明要檢查或解釋的內容。 |
+
+產品技能原始碼在 `skills/`，要在目標專案使用時才安裝。本庫 `.agents/skills/` 中的 `writing-for-agents` 用來撰寫指引，`skill-optimizer` 用來比較修訂效果。兩者不隨 Harness 安裝。
+
+[8.0.2 技能盤點與驗證](docs/verification-v8.0.2.md)列出第 06 階段的指令對照、測試用 MCP、封裝結果與尚未驗證的項目。
 
 ## 想檢查現有專案的邏輯？
 
@@ -10,13 +23,15 @@ python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專�
 
 在目標專案開啟 Codex 新對話，貼上 `$verify-code-logic 請幫我驗證這個專案的邏輯`。預設檢查全案，修改前會分批請你核准。只想看問題就加上「只診斷」。
 
-[上手與完整範例](docs/verify-code-logic.md) · [2.3.11 對話修正與重驗](docs/verify-code-logic-2.3.11.md) · [歷史驗收報告](docs/verify-code-logic-benchmark/README.md) · [獨立驗證與重跑方式](benchmarks/verify_code_logic/README.md)
+[上手與完整範例](docs/verify-code-logic.md) · [2.3.12 候選包](dist/verify-code-logic-2.3.12.zip) · [SHA-256](dist/verify-code-logic-2.3.12.sha256) · [歷史驗收報告](docs/verify-code-logic-benchmark/README.md) · [獨立驗證與重跑方式](benchmarks/verify_code_logic/README.md)
 
 ## 使用 Harness 規劃與開發
 
-在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`，或用 `$harness status` 看目前進度。只做規劃用 `$harness plan`，授權實作用 `$harness apply`。可選 `explore`、`continue`、`verify` 釐清、續作或重驗。
+在 Codex 輸入 `$harness 幫我修正會員名稱無法儲存的問題`。**本庫新版原始碼的所有新需求都會先停在第 06 階段**，交付經獨立審查與重跑驗證的開發計畫書，產品尚未修改。交付後另行回覆「請開始實作」或 `$harness apply` 才會開工。需求或修改範圍改變時，再交付新版計畫並等待新指示。
 
-閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.1.zip)、[VSIX](dist/harness-workflow-8.0.1.vsix) 或[隔離練習](dist/harness-example-8.0.1.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
+用 `$harness status` 查進度、`$harness plan` 規劃、`$harness explore` 釐清、`$harness continue` 續作或 `$harness verify` 重驗。「好」「繼續」和 `continue` 都不新增授權。
+
+閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 8.0.2 候選版 [Skill](dist/harness-skill-8.0.2.zip)、[VSIX](dist/harness-workflow-8.0.2.vsix) 或[隔離練習](dist/harness-example-8.0.2.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
 
 [8.0.0 補充驗收紀錄](docs/verification-v8.0-local.md)保留當時的宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和查驗指令。8.0.1 的結果另列於[逐項重驗報告](docs/harness-8.0.1-recheck.md)。
 
@@ -56,7 +71,7 @@ if ($LASTEXITCODE -ne 0 -or $ready -notmatch '^READY (.+)$') { throw '舊版驗�
 
 說「幫我產生計畫書」就會以第 06 階段審查通過為終點。Agent 依據現有資料補齊可處理的缺件，只有需要決策或無法取得必要證據才請你介入。業務詞和別名可一次確認，技術名稱由 Agent 查證。既有核定項目在內容不變時沿用。詳見[規劃續作與 UAT 對照](skills/harness/references/planning-recovery.md)。
 
-需要直接修正時，可以說「請幫我透過 @harness 將登入問題也一起修正」或「請幫我透過 @harness 來修正登入問題」。計畫審查通過後，Harness 才能依原話登錄開工指示。問句、暫緩要求和附件中的範例不會授權開工。
+使用本庫新版原始碼時，「請幫我透過 @harness 來修正登入問題」會先產生計畫書。交付後可回覆「請依計畫實作」。問句、暫緩要求和附件中的範例不會授權開工。
 
 7.0 使用 v7 計畫與需求帳。6.x 工作保留原件，請用原版續作，或另建工作重驗。匯入時 SQL 與 XLSX 僅供工作區參考，系統記錄檔案版本，內容另由 Agent 核對。
 
@@ -190,7 +205,7 @@ python -I -B -X utf8 skills/harness/scripts/install.py --target "<專案根目�
 
 ### 開工與驗收
 
-預設交付經審查的計畫。即使所有需求問題已答覆，仍要有使用者明確的實作指示才能開工。新版本會把指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。
+首次開工須先交付經審查的計畫，再取得使用者對本版的明確實作回覆。指示與審查版本一起保存，`status` 顯示 `target` 及 `can_begin`。已開工且範圍不變的技術修訂可沿用原授權。
 
 Git 子目錄依所屬版本庫的忽略規則建立快照。開工後需要擴大範圍時，先用 `workflow.py replan <id>` [預覽差異](skills/harness/references/workflow.md)，逐檔確認並發布新版重審。v7 自動驗收依 [CASE 測試報告](skills/harness/references/product-results.md)逐項比對實際的 TRX、unittest 或 JSON 結果。既有工作升級前保留原工具和證據，舊版的測試總數無法代替新版的逐例紀錄。
 
@@ -216,7 +231,7 @@ python -I -B -X utf8 .agents/skills/harness/scripts/workflow.py summary member-d
 
 ## 重跑測試及打包
 
-本專案的驗收只採計自動化測試與可查證的 AI 驗證。[2.3.11 對話修正與重驗](docs/verify-code-logic-2.3.11.md)記錄本版結果。[2.3.10 AI 補驗報告](docs/dual-verification-ai.md)保留修正前的 24 場 Codex 盲測、獨立審查及實機操作。
+本專案的驗收只採計自動化測試與可查證的 AI 驗證。[2.3.12 候選版驗證](docs/verification-v8.0.2.md)說明 Docker 副本與暫停通知的修正。[2.3.11 對話修正與重驗](docs/verify-code-logic-2.3.11.md)及 [2.3.10 AI 補驗報告](docs/dual-verification-ai.md)保留各自的歷史結果。
 
 在新版工作區重算[原四階段離線報告](docs/dual-verification.md)時，以下指令會核對封存包的雜湊，在暫存目錄使用 2.3.10 的讀取程式及技能，不會啟動模型。
 
