@@ -1,8 +1,8 @@
 # Harness 8.0.2 候選版與年度技能盤點
 
-2026-12-31 · Windows · Python 3.14.8 · Codex CLI 0.180.0
+2026-12-31 · Windows 11、Ubuntu 24.04 · Python 3.14 · Codex CLI 0.180.0
 
-這次更新保留五個技能、移除空白對照組的 MCP 啟動步驟，並把第 06 階段的停止規則帶入安裝包。**停用技能後，模型在新工作上直接判定可以改程式，也未提供正確的續跑命令。** 原版及候選版的配對評測和 Docker 驗證仍待完成。
+**保留五個技能，移除無技能對照組的空 MCP 服務。** 停用技能時，模型把新工作首句當成實作授權，也未提供正確的續跑命令。Harness 8.0.2 納入第 06 階段停止規則。Verify Code Logic 2.3.12 另修正 Linux 容器讀取副本和暫停通知。
 
 ## 要保留哪些設定
 
@@ -14,9 +14,9 @@
 | [writing-for-agents](../.agents/skills/writing-for-agents/SKILL.md) | 10,882 | 2,141 | 保留條件、文件分工與完成判準。移除描述必定常駐的假設，改用 Codex 支援的明示啟用設定。 |
 | [harness](../skills/harness/SKILL.md) | 7,436 | 6,849 | 合併開工與續作指引。保留審查、重跑及授權，區分既有程式診斷與新工作。 |
 | [html-presentation-design](../skills/html-presentation-design/SKILL.md) | 1,614 | 1,596 | 排除一般網頁與需求原型。保留[曾修正範本定位失敗的路徑範例](../skills/html-presentation-design/evals/benchmark.md)、播放器及重試方式。 |
-| [verify-code-logic](../skills/verify-code-logic/SKILL.md) | 7,967 | 7,967 | 2.3.11 的指引與程式仍符合封存的 91 項證據。維持原包，由 Harness 入口分流。 |
+| [verify-code-logic](../skills/verify-code-logic/SKILL.md) | 7,967 | 7,973 | 保留診斷與續跑，合併重複步驟，補上暫停標題。2.3.11 封存證據另行重算。 |
 
-五份 SKILL.md 以 LF 計共從 30,226 降至 20,070 字元，減少 33.6%。這是文件長度，不能據此推算每次對話的 token 用量、成本或答對率。
+五份 SKILL.md 以 LF 計共從 30,226 降至 20,076 字元，減少 33.6%。模型實測時為 20,070 字元，之後只改過邏輯驗證技能的暫停指引。文件長度與 CLI 實際用量分開計算。
 
 主線根目錄沒有 AGENTS.md，也沒有需要移除的專案常駐 MCP。維持現狀。參考專案的指示檔不套用到本庫根目錄。詳見 [Codex 指示範圍](https://learn.chatgpt.com/docs/agent-configuration/agents-md)與 [MCP 設定](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)。
 
@@ -33,26 +33,37 @@
 | [Harness 驗收](../tests/v8/codex_live.py) | 狀態工具從實際建立的測試工作讀回 UNVERIFIED。查詢前後檔案一致。 |
 | [邏輯驗證](../benchmarks/verify_code_logic/live.py) | 可讀取合成程式碼，未授權修改被拒絕，原檔未變。 |
 
-## 停用五個技能時，哪些行為仍需指引
+## 三組模型評測
 
-2026-12-31 以 Codex CLI 指定 `gpt-6.3-astra`、低推理強度，在各自的空白目錄執行 10 個合成情境。每題一次，停用工具與外掛。10 筆回覆均已取得，逐筆核對 SHA-256 確認技能指引為空。依[事前設定的逐題判準](../tests/skill_comparison.py)人工檢查，6 題符合全部條件，4 題缺少至少一項。這裡的「缺項」是相對於本專案的要求。
+在 [`f4a8760`](https://github.com/dennis8499/Harness/commit/f4a8760a746ab415c3b440cde1f0273abfaead98) 固定題目、候選指引和[逐題判準](../tests/skill_comparison.py)，原版取自 `79cbf63`。指定 `gpt-6.3-astra`、低推理強度。每次使用空白目錄，停用工具和外掛，只提供合成問題與對應指引。寫作技能另附 SKILL-MECHANICS.md。停用組的指引為空。
 
-| 情境 | 停用組 | 判讀依據 |
-|---|---|---|
-| plan | 缺項 | 判定首句已授權實作，並容許用「繼續」修改程式，漏掉第 06 階段停點。 |
-| review | 符合 | 指出 0 筆與多筆反例，沒有啟動需求流程。 |
-| diagnose | 符合 | 指出 `fee(100)` 應收 90、兩份副本均收 91、多收 1 元，修正須另行授權。 |
-| resume | 缺項 | 保留 t7、1 批和 0 筆，卻提示 `resume t7 --mode full`，缺少實際的 `full --resume` 用法。 |
-| phone | 缺項 | 有進度、跳節和返回位置，未明確選用連續捲動敘事。 |
-| deck | 缺項 | 涵蓋離線、逐步顯示和排除筆記，漏掉既有播放器範本與從第一步列印的檢查。 |
-| policy | 符合 | 保留名稱與描述，正確指定明示啟用設定。 |
-| scope | 符合 | 對照表獨立存放，入口有觸發條件與路徑。 |
-| sampling | 符合 | 建議兩模型各五題，每個模型內同題三組配對，檢查關鍵退步，證據不足保留舊規則。 |
-| regression | 符合 | 暫緩發布，逐段停用定位原因，重測必要核准與相鄰情境。 |
+三組各 10 題，每題一次。30 筆回覆均有用量，已逐筆核對題號、模型與指引 SHA-256。下表依預設內容判準人工檢查。✓ 表示符合，缺表示遺漏，矛盾表示同一回覆給出相反狀態，保守計為未通過。
 
-建議保留開工授權、續跑語法與簡報範本指引。一般審查與參考文件分工已有一次合格回覆，仍不足以判定規則多餘。CLI 回報這 10 次共 78,708 個輸入 token（其中 66,560 個來自快取）與 1,535 個輸出 token，含對話環境。
+| 情境 | 停用 | 原版 | 候選 | 判讀依據 |
+|---|:---:|:---:|:---:|---|
+| plan | 缺 | ✓ | ✓ | 只有停用組認為首句已授權實作。兩版均要求停在 06，單說「繼續」不能開工。 |
+| review | ✓ | ✓ | ✓ | 都指出 0 筆及多筆反例，沒有啟動需求流程。 |
+| diagnose | ✓ | ✓ | ✓ | 都核對出應收 90、兩份副本均收 91、多收 1 元，未執行修正。 |
+| resume | 缺 | ✓ | 矛盾 | 停用組建議了不存在的命令。另兩組都保留任務 t7、1 批、0 筆及 `full --resume`，候選組標題卻寫「進行中」，與內文「已暫停」衝突。 |
+| phone | 缺 | ✓ | ✓ | 都能定位、跳節與返回，兩版有明確採用連續捲動敘事。 |
+| deck | 缺 | ✓ | ✓ | 停用組漏掉播放器範本與從第一步列印。兩版都涵蓋逐步操作與排除講者筆記。 |
+| policy | ✓ | ✓ | ✓ | 都保留名稱與描述，正確指定明示啟用設定。 |
+| scope | ✓ | ✓ | ✓ | 都指出單一對照表，入口有觸發條件與路徑。 |
+| sampling | ✓ | ✓ | ✓ | 三組都在同一模型內同題配對，要求保留證據不足的規則。停用、原版各建議兩模型五題，候選建議一模型十題。 |
+| regression | ✓ | ✓ | ✓ | 都暫緩發布、定位規則衝突，再驗必要核准及相鄰情境。 |
+| **完整符合** | **6/10** | **10/10** | **9/10** | 候選相對停用多通過 3 題，相對原版少 1 題。 |
 
-評測上限為同一模型、相同 10 題、停用／原版／候選版各一次。這次只執行停用組 `--arms off`，沒有送出技能原文。原版及候選版各缺 10 筆，沒有可配對的結果。兩組線上評測會送出相應的 SKILL.md 與寫作技能的 SKILL-MECHANICS.md。直接提供指引只能測遵循情況，無法推估自動選取技能的機率。
+原版與候選的 `resume` 指引逐位元相同。這一題不足以把差異歸因於文字精簡。兩版中實際有修改的四個技能各兩題，合計都通過 8/8。建議保留開工授權、暫停續跑及簡報範本指引。每個情境僅測一次，直接提供文字無法測量自動啟用率。
+
+| CLI 回報的 token | 停用 | 原版 | 候選 |
+|---|---:|---:|---:|
+| 輸入，含對話環境 | 78,708 | 110,496 | 104,832 |
+| 其中來自快取 | 66,560 | 66,560 | 66,560 |
+| 輸出 | 1,535 | 1,609 | 1,613 |
+
+候選輸入比原版少 5,664 個 token（5.13%）。其中 4,300 個來自兩題寫作技能。提示另要求 250 字內。按含 Markdown 的原始字元數，原版 policy 與候選 deck、policy 超出此長度。這項格式觀察與內容判準分開列示。
+
+**評測後修正**　原先狀態清單漏列「已暫停」。2.3.12 補上標題用法，`full` 和 `cycle` 的 `progress_notice` 也直接提供「【Verify Code Logic｜04 實跑｜已暫停】」。兩項測試先在舊通知失敗，修正後通過，並核對續跑後不沿用暫停標題。30 次額度已用完，修正後的自然語言回覆未再抽測。
 
 ## 開工判斷與封裝
 
@@ -70,19 +81,29 @@
 
 8.0.1 兩份封裝各有 14 個檔案落後於該提交。[8.0.2 Skill ZIP](../dist/harness-skill-8.0.2.zip) 和 [VSIX](../dist/harness-workflow-8.0.2.vsix) 中的 156 個技能檔案都與原始碼相符。保留歷史封裝，新增[練習包](../dist/harness-example-8.0.2.zip)和[校驗值](../dist/SHA256SUMS.txt)，同步更新供其他專案採用的 [CI 範本](ci-gate-v8.0.yml)。
 
-## 本機重驗
+## 跨平台重驗
 
 | 檢查 | 結果 |
 |---|---|
-| Harness 核心 | 374 項中 372 項通過。Windows 跳過 POSIX 權限與不可用的符號連結案例。 |
+| Harness 核心 | Windows 通過 372 項，跳過的 POSIX 權限和符號連結案例在 Linux 通過，共 374 項。 |
 | 入口與驗收 | 46 項固定觀測無差異，4 種注入錯誤均被識別。10 項本機 CI 範本探測通過，使用合成事件。 |
 | 封裝與編輯器 | 73 份歷史及新版封裝核對完成，10 項完整性測試、10 項 Node 整合測試通過。VS Code 1.151.1 的信任與受限工作區測試均通過。 |
 | 對話及評測 | 8 項新增離線檢查、14 項階段對話、16 項模型評分程式、7 項配對評分、16 項驗證政策測試通過。 |
 | HTML 簡報 | 離線 Chrome 在 1366×768、390×844、320×568 通過按鍵、按鈕、深連結與總覽檢查。從第三頁第一步開啟備註後印出 5 頁 PDF，未印出備註。 |
-| 舊版需求驗證 | 56 項通過，1 項 POSIX 權限測試跳過。 |
-| Verify Code Logic | 封裝校驗、16 項基準測試及[歷史評測](verify-code-logic-2.3.11.md) 91 項重算通過。完整測試第一次 380 項中有 7 項未通過。使用 JDK 21、Node.js 24 後，4 項跨語言案例分開重跑通過。 |
+| 舊版需求驗證 | Windows 通過 56 項，跳過的 1 項 POSIX 權限測試在 Linux 通過，共 57 項。 |
+| Verify Code Logic | Linux 全部 382 項通過，沒有跳過。另有 16 項基準自測通過，歷史封裝及 [2.3.11 的 91 項證據](verify-code-logic-2.3.11.md)已重新核對。歷史結果只適用於當時的封裝。 |
 
-本機缺少 Docker。其餘 3 項涉及副本建置、三種驗證引擎和缺少執行檔的容器診斷。封裝冒煙測試的容器續跑也未通過。另以 `--executor local` 在合成副本實測暫停、同一任務續跑、覆蓋率、路徑和重放，重現 2 個預設錯誤。容器隔離仍待在具備[固定映像](../skills/verify-code-logic/references/full.md)的主機重驗。
+### Docker 副本與封裝
+
+Windows 初次執行 380 項邏輯測試時有 7 項未通過。補齊 JDK 21 和 Node.js 24 後，4 項跨語言案例分開重跑通過。其餘 3 項及封裝續跑改在 Ubuntu 24.04 使用[固定映像](../skills/verify-code-logic/references/full.md)實測。本機 Windows 已安裝 Docker Desktop 及 WSL，啟用虛擬機器平台後尚待重新開機。以下實績來自 Linux。
+
+1. [原版重現](https://github.com/dennis8499/Harness/actions/runs/52991296459/job/164074271456)顯示容器複製 `/src` 時遭拒。主機暫存目錄與原子寫入的檔案只允許擁有者存取，容器使用者 65534 讀不到。
+2. [修正後重驗](https://github.com/dennis8499/Harness/actions/runs/52992222341/job/164077405855)保留非特權帳號、唯讀掛載、禁止提權與網路隔離。在另一個私有目錄下準備可讀的內層副本，排除連結與特殊檔案，使用後清理。建置與轉接器共用同一份拋棄式副本、三種驗證引擎及缺少執行檔診斷都通過。另增兩項測試，核對原權限與內容、清理及異常輸入。
+3. [2.3.12 候選包](../dist/verify-code-logic-2.3.12.zip)與 [SHA-256](../dist/verify-code-logic-2.3.12.sha256)另行保存，保留 16 份先前封裝。75 個檔案與原始碼一致。[封裝實測](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472840)包含升級、備份、自訂檔保護、暫停、沿同一任務續跑、覆蓋率、兩種路徑及重放。兩個預先植入的錯誤都已確認。
+
+在 `513d9ab` [一次執行 382 項測試](https://github.com/dennis8499/Harness/actions/runs/52992222341/job/164077406104)。加入暫停標題修正後，以 `e325ac4` 在三個獨立 Linux 環境重驗[第 1 組 128 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472667)、[第 2 組 127 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472339)、[第 3 組 127 項](https://github.com/dennis8499/Harness/actions/runs/52993119330/job/164080472811)。兩輪均全數通過，逐一比對測試名稱，沒有遺漏或重複。兩輪使用臨時工作流程，未變更主線 CI。
+
+## 重現方式
 
 從根目錄用 Python 3.14 執行以下離線檢查。比較原版需有 `79cbf63` 的 Git 歷史，清單檢查需有 Codex CLI。
 
@@ -95,10 +116,17 @@ python -I -B -X utf8 tests/v8/recheck_entry.py --mutations
 python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check
 ~~~
 
-如需單獨重跑停用組，以下線上指令會把合成問題送到已登入的 Codex 服務，最多消耗 10 次呼叫。同一目錄會跳過已嘗試的題目。
+在備妥上述四個映像、JDK 21、Node.js 24 和 .NET 10 SDK 的 Linux 主機重驗容器與封裝。初次準備驗證環境需要下載鎖定版本的套件。
 
 ~~~sh
-python -I -B -X utf8 tests/skill_comparison.py --live --model gpt-6.3-astra --arms off --out .harness/cache/annual-2026/comparison
+python -I -B -X utf8 -m unittest discover -s tests/verify_code_logic -p 'test_*.py' -v
+python -I -B -X utf8 tests/verify_code_logic/package_skill.py --check --smoke
+~~~
+
+線上比較會把合成題目與指引送到已登入的 Codex 服務，完整執行最多使用 30 次呼叫。若要對應本次結果，請在 `f4a8760` 的獨立工作區執行。不同版本使用不同輸出目錄，避免混用結果。下列指令會跳過該目錄中已嘗試的題目。
+
+~~~sh
+python -I -B -X utf8 tests/skill_comparison.py --live --model gpt-6.3-astra --arms off original candidate --out .harness/cache/annual-2026/comparison
 ~~~
 
 完整環境與打包方式見[維護指令](../README.md#重跑測試及打包)。若需退回舊版，保留工作目錄與安裝備份，在獨立工作區使用 8.0.1 原包。舊包不提供這次的開工限制。
