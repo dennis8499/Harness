@@ -1,8 +1,8 @@
-# Harness 8.0.1｜從需求到可重現驗收
+# Harness 8.0.2｜從需求到可重現驗收
 
 新工作預設顯示目前活動、待確認事項、Codex 續作、繁中報告與重跑入口。展開進階操作可逐項處理。計畫審查後須乾淨重跑至 06，回顧後重跑至 11。查驗前依 `.agents/skills/harness/references/release-8.md` 設定可信審查來源。僅在可信任工作區執行已核對的測試。
 
-產生計畫書預設完成第 06 階段審查。接續工作時可在工作區執行 `workflow.py status <id> --compact` 及 `workflow.py doctor <id> --compact`，依各類缺口補齊規格。`scaffold <id> --write` 僅另存比對草案。詞彙可同批逐項回覆，核定後只追蹤變更及未答項。舊版工作升級前請保留原始證據，用新版重新驗證後再審查。
+即使首句要求實作，新需求也在第 06 階段交付審查過的計畫後停止。收到對本版新的明確實作指示才開工。「繼續」只沿用既有授權。接續工作時可在工作區執行 `workflow.py status <id> --compact` 及 `workflow.py doctor <id> --compact`，依各類缺口補齊規格。`scaffold <id> --write` 僅另存比對草案。詞彙可同批逐項回覆，核定後只追蹤變更及未答項。舊版工作升級前請保留原始證據，用新版重新驗證後再審查。
 
 計畫先列出使用者情境，再展開 C1 系統情境、C2 容器與 C3 元件。計畫審查要核對每項代表情境與架構層級，完成審查才可進入 READY。開工後再用 C4 對照實際程式、變更與測試收據，寫入 TRACEABILITY.md。填寫方式見 `.agents/skills/harness/references/architecture.md`。
 

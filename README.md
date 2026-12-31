@@ -1,4 +1,17 @@
-# Harness 8.0.1 候選版
+# Harness 8.0.2 候選版
+
+## 選擇入口
+
+| 要做的事 | 使用方式 |
+|---|---|
+| 從需求、Bug 或重構規劃到驗收 | `$harness` 先交付第 06 階段計畫。收到對本版的新指示才實作。 |
+| 檢查既有程式的商業邏輯，重現差異或續跑驗證 | `$verify-code-logic`。只看報告可加「只診斷」。 |
+| 製作或修改離線 HTML 簡報 | [html-presentation-design](skills/html-presentation-design/SKILL.md) 含播放器範本及導覽指南。 |
+| 一般 PR 審查或純解說 | 直接說明要檢查或解釋的內容。 |
+
+產品技能原始碼在 `skills/`，要在目標專案使用時才安裝。本庫 `.agents/skills/` 中的 `writing-for-agents` 用來撰寫指引，`skill-optimizer` 用來比較修訂效果。兩者不隨 Harness 安裝。
+
+[8.0.2 技能盤點與驗證](docs/verification-v8.0.2.md)列出第 06 階段的指令對照、測試用 MCP、封裝結果與尚未驗證的項目。
 
 ## 想檢查現有專案的邏輯？
 
@@ -18,7 +31,7 @@ python -I -B -X utf8 skills/verify-code-logic/scripts/install.py --target "<專�
 
 用 `$harness status` 查進度、`$harness plan` 規劃、`$harness explore` 釐清、`$harness continue` 續作或 `$harness verify` 重驗。「好」「繼續」和 `continue` 都不新增授權。
 
-閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 [Skill](dist/harness-skill-8.0.1.zip)、[VSIX](dist/harness-workflow-8.0.1.vsix) 或[隔離練習](dist/harness-example-8.0.1.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
+閱讀[8.0 使用與查驗](skills/harness/references/release-8.md)、[8.0.0 初次驗收紀錄](docs/verification-v8.0.md)及 [8.0.1 修正與重驗](docs/harness-8.0.1-recheck.md)。下載本機產出的 8.0.2 候選版 [Skill](dist/harness-skill-8.0.2.zip)、[VSIX](dist/harness-workflow-8.0.2.vsix) 或[隔離練習](dist/harness-example-8.0.2.zip)。新工作使用 8.0 證據規則，保留第 7 版需求帳格式。舊工作不補造證據。
 
 [8.0.0 補充驗收紀錄](docs/verification-v8.0-local.md)保留當時的宿主審查、Windows 與 Linux 同版重跑、Codex 隔離情境和查驗指令。8.0.1 的結果另列於[逐項重驗報告](docs/harness-8.0.1-recheck.md)。
 
