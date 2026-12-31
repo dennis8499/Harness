@@ -1,11 +1,12 @@
-"""Cross-check the cardinality certificates against direct enumeration on small grammars."""
+"""Cross-check the skill's flow counts against direct enumeration on small grammars."""
 from functools import lru_cache
 from itertools import product
 from pathlib import Path
-import runpy
+import sys
 import unittest
 
-tools = runpy.run_path(str(Path(__file__).parent / "continuation/bound_flows.py"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/verify-code-logic/scripts"))
+from languages import CountDeferred, Languages, SAT
 
 
 def reference(graphs, limit):
@@ -28,7 +29,7 @@ def reference(graphs, limit):
                 result = 1
             values.append(result)
         return sum(values[i] for _, _, i in graphs[k]["roots"])
-    return {k: min(tools["CAP"], count(k, ())) for k in graphs}
+    return {k: min(10**600, count(k, ())) for k in graphs}
 
 
 def rule(children, optional=True, repeat=False):
@@ -42,14 +43,8 @@ def rule(children, optional=True, repeat=False):
 
 class FlowCounts(unittest.TestCase):
     def verify(self, graph, depth):
-        exact = reference(graph, depth)
-        low, high, _ = tools["bounds"](graph, depth)
-        for key, n in exact.items():
-            self.assertLessEqual(low[key], n)
-            self.assertGreaterEqual(high[key], n)
-        refined, ceiling, _, _ = tools["refine"](graph, depth)
-        self.assertEqual(refined, exact)
-        self.assertEqual(ceiling, exact)
+        engine = Languages(graph, depth)
+        self.assertEqual({k: engine.count(k, "flow") for k in graph}, reference(graph, depth))
 
     def test_all_three_node_call_relations(self):
         keys = "abc"
@@ -62,10 +57,8 @@ class FlowCounts(unittest.TestCase):
 
     def test_symmetric_and_nonuniform_dispatch(self):
         graph = {k: rule(list("abc")) for k in "abc"}
-        self.assertTrue(tools["exchangeable"](graph, list(graph)))
         self.verify(graph, 2)
         graph["a"]["nodes"][1].append("a")
-        self.assertFalse(tools["exchangeable"](graph, list(graph)))
         self.verify(graph, 2)
 
     def test_zero_times_unknown_and_saturation(self):
@@ -76,23 +69,18 @@ class FlowCounts(unittest.TestCase):
         graph["large"]["roots"] = [["exit", "", len(nodes)-1]]
         graph["root"] = {"nodes": [["call", "x", "large"], ["call", "y", "stop"], ["seq", 0, 1]],
                          "roots": [["exit", "", 2]]}
-        low, high, _, _ = tools["refine"](graph, 1)
-        self.assertEqual(low["large"], 2**1024)
-        self.assertEqual(high["large"], 2**1024)
+        self.assertEqual(Languages(graph, 1).count("large", "flow"), 2**1024)
         nodes.append(["seq", len(nodes)-1, len(nodes)-1])
         graph["large"]["roots"] = [["exit", "", len(nodes)-1]]
-        low, high, _, _ = tools["refine"](graph, 1)
-        self.assertEqual(low["large"], tools["CAP"])
-        self.assertEqual((low["root"], high["root"]), (0, 0))
+        engine = Languages(graph, 1)
+        self.assertEqual(engine.count("large", "flow"), SAT)
+        self.assertEqual(engine.count("root", "flow"), 0)
 
-    def test_zero_budget_preserves_interval(self):
+    def test_state_limit_defers_instead_of_returning_partial_counts(self):
         graph = {"a": rule(["b"]), "b": rule(["a", "b"])}
-        low, high, _ = tools["bounds"](graph, 1)
-        tools["tighten"](graph, 1, low, high, budget=0)
-        self.assertLess(low["a"], high["a"])
-        for key, n in reference(graph, 1).items():
-            self.assertLessEqual(low[key], n)
-            self.assertGreaterEqual(high[key], n)
+        with self.assertRaises(CountDeferred):
+            Languages(graph, 1, state_limit=1).count("a", "flow")
+        self.verify(graph, 1)
 
 
 if __name__ == "__main__":

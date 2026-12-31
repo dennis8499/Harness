@@ -61,10 +61,8 @@ def package():
             for name, data in sorted(files.items()):
                 if name.startswith("skills/"):
                     z.writestr(name, data)
-    # Keep earlier runnable releases and the independently verified example in the index.
-    artifacts = sorted(f for f in DIST.glob("harness-*") if f.suffix in (".zip", ".vsix") and f.is_file())
-    hashes = "".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in artifacts)
-    (DIST/"SHA256SUMS.txt").write_text(hashes,encoding="ascii")
+    hashes = "".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in (archive, output))
+    (DIST/"SHA256SUMS.txt").write_text(hashes, encoding="ascii", newline="\n")
     print(hashes)
 
 

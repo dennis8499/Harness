@@ -105,15 +105,12 @@ def challenge(skill):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline", action="store_true", help="8.0.0 should produce 20 differences and exit 1")
     parser.add_argument("--mutations", action="store_true", help="challenge four candidate regression tests")
     args = parser.parse_args()
-    if args.baseline and args.mutations:
-        parser.error("The new regression tests are available in the candidate only")
     data = CASES.read_bytes().replace(b"\r\n", b"\n")
     if sha(data) != PIN:
         raise ValueError("Original checks have changed")
-    version = "8.0.0" if args.baseline else json.loads((ROOT / "vscode-extension/package.json").read_bytes())["version"]
+    version = json.loads((ROOT / "vscode-extension/package.json").read_bytes())["version"]
     archive = ROOT / "dist" / f"harness-skill-{version}.zip"
     checksum = sha(archive.read_bytes())
     if f"{checksum}  {archive.name}" not in (archive.parent / "SHA256SUMS.txt").read_text().splitlines():

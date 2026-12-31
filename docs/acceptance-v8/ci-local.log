@@ -1,5 +1,0 @@
-isolated 06 PASS evidence/03559eab6d87baa45072362f3d6038a6ac845add0eada93a39b604db5a670845.json
-isolated 11 PASS evidence/4adcb317718694d8c2fa630b301b561e5a5eadab3c61fa82278f3b03fe8e2e82.json
-11 x 6 phase checks: 66
-independent validator rejected 14 faults
-10 local probes PASS, synthetic host events

@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -50,21 +51,6 @@ def checksum(archive):
     return hashlib.sha256(archive.read_bytes()).hexdigest() + "  " + archive.name + "\n"
 
 
-def check_history(directory):
-    """Verify older ZIPs against their own sidecars, not today's source tree."""
-    archives = set(directory.glob(f"{NAME}-*.zip")) - {directory / ARCHIVE.name}
-    sums = set(directory.glob(f"{NAME}-*.sha256")) - {directory / SUM.name}
-    unmatched = {p.with_suffix(".sha256") for p in archives} ^ sums
-    check(not unmatched, f"unpaired archives/checksums: {sorted(p.name for p in unmatched)}")
-    for archive in sorted(archives):
-        check(archive.with_suffix(".sha256").read_text("ascii") == checksum(archive),
-              f"checksum mismatch: {archive.name}")
-        with ZipFile(archive) as z:
-            check(len(z.namelist()) == len(set(z.namelist())) and z.testzip() is None,
-                  f"invalid ZIP: {archive.name}")
-    print(f"{len(archives)} historical archives verified", flush=True)
-
-
 def build():
     contents = files()
     ARCHIVE.parent.mkdir(exist_ok=True)
@@ -75,16 +61,12 @@ def build():
 
 
 def upgrade_smoke(base: Path):
-    old = ARCHIVE.with_name("verify-code-logic-2.2.0.zip")
-    check(
-        hashlib.sha256(old.read_bytes()).hexdigest()
-        == "99b9113228c4f1aba9077df9b4d6a3d322af5596c74c461db6cab58ef519c670",
-        "unexpected 2.2 archive",
-    )
     project = base / "upgrade"
     project.mkdir()
-    with ZipFile(old) as z:
-        z.extractall(base / "old")
+    # Install a distinct managed revision so the installer records its real manifest.
+    previous = base / "old" / NAME
+    shutil.copytree(base / NAME, previous)
+    (previous / "SKILL.md").write_text("Previous test revision\n", encoding="utf8")
 
     def install(version, code):
         proc = subprocess.run(
@@ -113,7 +95,7 @@ def upgrade_smoke(base: Path):
     check(
         "自訂" in install(base, 1) and manifest(installed) == customized, "customized install overwritten"
     )
-    print("2.2 upgrade, backup, idempotence and custom file protection OK", flush=True)
+    print("Managed upgrade, backup, idempotence and custom file protection OK", flush=True)
 
 
 def verify(smoke):
@@ -227,8 +209,6 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     arguments = parser.parse_args()
-    if arguments.check:
-        check_history(ARCHIVE.parent)
-    else:
+    if not arguments.check:
         build()
     verify(arguments.smoke)

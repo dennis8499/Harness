@@ -1,0 +1,11 @@
+/dist/
+/.harness/
+/.verify-requirements/
+/Reference/
+
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.hypothesis/
+node_modules/

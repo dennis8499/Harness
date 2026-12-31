@@ -1,9 +1,0 @@
-6d16fdf282a33d0f29362de76a67ea502604b2969cdad725cc2d78d9176bbc4b  /input/dist/harness-skill-8.0.0.zip
-Python 3.14.11
-test_shared_cache_directory_is_rejected (test_bootstrap.Setup.test_shared_cache_directory_is_rejected) ... ok
-test_R12_symlink (test_guards.Regression.test_R12_symlink) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.005s
-
-OK

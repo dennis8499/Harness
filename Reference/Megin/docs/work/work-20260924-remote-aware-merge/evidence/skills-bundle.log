@@ -1,3 +1,0 @@
-Command: python -X utf8 -B .agents/skills/megin/scripts/validate_skills.py --archive megin-skills.zip
-Exit code: 0
-validated 12 Megin Skills

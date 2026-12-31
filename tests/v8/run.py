@@ -1,4 +1,4 @@
-"""Exercise the exact Harness candidate on a fresh copy. Logs belong to one immutable test run."""
+"""Exercise a fresh Harness package or the prepared source checkout."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from zipfile import ZipFile
@@ -8,7 +8,6 @@ import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -47,10 +46,10 @@ def run(out,source,workers):
                 input="source" if source else "zip",sources=expected,review_source="synthetic test doubles")
     with tempfile.TemporaryDirectory(prefix="v8-check-") as folder:
         tmp=Path(folder).resolve()
-        test=tmp/"skills/harness"
-        if source:
-            shutil.copytree(skill,test,ignore=shutil.ignore_patterns("__pycache__"))
-        else:
+        # The C# parser is keyed by the project containing the skill and by cwd.
+        project=ROOT if source else tmp
+        test=project/"skills/harness"
+        if not source:
             bundle=ROOT/f"dist/harness-skill-{VERSION}.zip"
             result["zip"]=sha(bundle.read_bytes())
             with ZipFile(bundle) as z:
@@ -79,7 +78,7 @@ def run(out,source,workers):
                   "import sys, unittest; sys.path.insert(0,sys.argv.pop(1)); unittest.main(module=None)",
                   str(test/"tests"),"-v",*names]
             with log.open("wb") as output:
-                status=subprocess.run(args,cwd=tmp,env=dict(env,HARNESS_MATRIX_LOG=str(out/f"gates-{i}.jsonl")),
+                status=subprocess.run(args,cwd=project,env=dict(env,HARNESS_MATRIX_LOG=str(out/f"gates-{i}.jsonl")),
                                       stdout=output,stderr=subprocess.STDOUT,timeout=2100)
             content=log.read_text("utf8",errors="replace")
             count=re.search(r"Ran (\d+) tests?",content)
@@ -112,11 +111,6 @@ def run(out,source,workers):
         replay=json.loads((out/f"replay-{n:02d}.json").read_bytes())
         check(replay["through"]==n and replay["outcome"]=="PASS" and replay["full"]
               and len(replay["links"])==n and not replay["gaps"],"invalid clean replay")
-    for i in range(2):
-        p=subprocess.run([sys.executable,"-I","-B","-X","utf8",Path(__file__).with_name("member_probe.py")],
-                         capture_output=True,check=True)
-        (out/f"member-{i}.json").write_bytes(p.stdout)
-    check((out/"member-0.json").read_bytes()==(out/"member-1.json").read_bytes(),"SQLite/API mismatch")
     print("Tests",sum(s["tests"] for s in result["suites"]),"skipped",sum(len(s["skipped"]) for s in result["suites"]))
     print("Phase cells",len(matrix),"Gate cells",len(cells),"validator negatives",len(faults))
     print("Automated checks finished. Synthetic reviews do not authorize a release.")

@@ -37,8 +37,8 @@ test('restricted workspaces block every workflow command before running Python o
 test('specification command: cancel, run, retain historical work and fail closed at preflight',
      {timeout:600000},async t=>{
   const root = await fs.mkdtemp(path.join(os.tmpdir(),'Harness commands '));
-  const sourceRoot=path.resolve(__dirname,'../..');
-  const home = await fs.mkdtemp(path.join(sourceRoot,'.test-home-'));
+  // Leave room for pip's nested license files under the hashed environment directory on Windows.
+  const home = await fs.mkdtemp(path.join(os.tmpdir(),'h-'));
   const keys=['HOME','USERPROFILE','UV_CACHE_DIR','PIP_CACHE_DIR'];
   const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
   Object.assign(process.env,{HOME:home,USERPROFILE:home,UV_CACHE_DIR:path.join(home,'uv-cache'),
@@ -53,8 +53,8 @@ test('specification command: cancel, run, retain historical work and fail closed
     assert.ok(path.basename(dir).startsWith('Harness commands '));
     await fs.rm(dir,{recursive:true,force:true});
     const homeDir=await fs.realpath(home);
-    assert.equal(path.dirname(homeDir),await fs.realpath(sourceRoot));
-    assert.ok(path.basename(homeDir).startsWith('.test-home-'));
+    assert.equal(path.dirname(homeDir),await fs.realpath(os.tmpdir()));
+    assert.equal(path.basename(homeDir),path.basename(home));
     await fs.rm(homeDir,{recursive:true,force:true});
   });
   const base = process.env.HARNESS_INSTALLED || path.resolve(__dirname,'..');
