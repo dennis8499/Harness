@@ -7,6 +7,7 @@ This tests decisions with the text supplied, not native CLI discovery or tool ex
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -43,12 +44,12 @@ CASES = {
 }
 
 
-def guide(skill, arm):
+def guide(skill, arm, *, entry_only=False):
     if arm == "off":
         return ""
     folder = ".agents/skills" if skill in ("skill-optimizer", "writing-for-agents") else "skills"
     files = ["SKILL.md"]
-    if skill == "writing-for-agents":
+    if skill == "writing-for-agents" and not entry_only:
         files.append("SKILL-MECHANICS.md")
     pages = []
     for name in files:
@@ -63,6 +64,43 @@ def preview():
     print("skill", *ARMS, "(characters, LF)")
     for skill in dict.fromkeys(case[0] for case in CASES.values()):
         print(skill, *(len(guide(skill, arm)) for arm in ARMS))
+
+
+def discovery():
+    """Render the local CLI list without authentication, tool calls or inference."""
+    skills = sorted({case[0] for case in CASES.values()})
+    for arm in ARMS:
+        with tempfile.TemporaryDirectory(prefix="skill-discovery-") as tmp:
+            home = Path(tmp).resolve() / "home"
+            project = home.parent / "project"
+            home.mkdir()
+            project.mkdir()
+            env = dict(os.environ, CODEX_HOME=str(home), HOME=str(home), USERPROFILE=str(home))
+            for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+                env.pop(key, None)
+            expected = {}
+            if arm != "off":
+                for skill in skills:
+                    page = guide(skill, arm, entry_only=True)
+                    dest = project / ".agents/skills" / skill / "SKILL.md"
+                    dest.parent.mkdir(parents=True)
+                    dest.write_text(page, encoding="utf8", newline="\n")
+                    expected[skill] = page.splitlines()[2].removeprefix("description: ").strip('"')
+            for mode in ("default", "descriptions"):
+                cmd = [str(cli_path()), "debug", "prompt-input", "--disable", "plugins", "--disable", "apps",
+                       "-c", "skills.bundled.enabled=false", "-c", "mcp_servers={}"]
+                if mode == "descriptions":
+                    cmd.extend(["--disable", "omit_skill_descriptions"])
+                result = subprocess.run(cmd, cwd=project, env=env, timeout=60, capture_output=True, check=True)
+                chunks = [part.get("text", "") for row in json.loads(result.stdout)
+                          for part in row.get("content", []) if isinstance(part, dict)]
+                lines = [line for chunk in chunks for line in chunk.splitlines()
+                         if any(line.startswith("- " + skill + ":") for skill in skills)]
+                found = {line[2:].split(":", 1)[0] for line in lines}
+                shown = sum(any(description in line for line in lines) for description in expected.values())
+                print(arm, mode, "listed", len(lines), "descriptions", shown)
+                if found != set(expected) or len(lines) != len(expected) or (mode == "descriptions" and shown != len(lines)):
+                    raise ValueError(f"Unexpected CLI list for {arm} ({mode})")
 
 
 def run(out, model, key, arm):
@@ -102,12 +140,17 @@ def run(out, model, key, arm):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--live", action="store_true",
-                   help="Send synthetic prompts and skill texts to the signed-in Codex service and spend quota")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true",
+                      help="Send synthetic prompts and skill texts to the signed-in Codex service and spend quota")
+    mode.add_argument("--discovery", action="store_true", help="Check local Codex CLI lists without model calls")
     p.add_argument("--out", type=Path)
     p.add_argument("--model")
     p.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     args = p.parse_args()
+    if args.discovery:
+        discovery()
+        return
     if not args.live:
         preview()
         return
