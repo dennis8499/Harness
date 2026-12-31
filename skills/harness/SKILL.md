@@ -1,29 +1,29 @@
 ---
 name: harness
-description: 新需求、新功能、行為變更、Bug 回報與修正、重構、驗收判斷、測試全綠仍有漏驗、需求缺漏、歧義、統一領域語言（Ubiquitous Language）、異名同義、同名異義、詞彙核定、反例驗證、是否反問需求單位或規格與實作雙向一致性查核時主動使用。接收文字、需求檔案與 HTML 原型，從原話與程式碼獨立推導驗收，實跑 Z3、Hypothesis、CrossHair 與變異測試。新需求一律交付經審查的開發計畫書後停止，附使用情境、C1～C3 架構、前端、後端、資料表開發文件、JSON 和 Gherkin。交付後收到新的明確實作指示才接續 BDD／TDD、C4 程式碼追溯、審查、驗收與回顧。支援 $harness 指定工作、階段或續作，以及交回 FOLLOW-UP.md 或依事項編號回覆後修訂計畫。純解說、現況查詢及一般 PR 審查除外。
+description: 使用 $harness 規劃新功能、修正 Bug、重構、釐清需求與領域用語，或對照規格和實作驗收。新工作在第 06 階段交付計畫後停止。單獨診斷現有程式邏輯用 verify-code-logic。純解說與一般 PR 審查略過本流程。
 ---
 
-# Harness 8.0.1
+# Harness 8.0.2
 
-**先讀[8.0 操作與查驗](references/release-8.md)。** 一句自然語言或 `$harness` 即可開始。支援 explore、plan、apply、continue、status、verify 六個短指令。使用 `workflow.py guide [工作代號]` 定位與提示，只有明確指定或唯一未完成工作才可續接。有多個候選時列出標題與進度。新需求從原話以 init --request-stdin 建立，不要求使用者編輯流程檔。補件用 supplement。沿用[規格及行為驗證流程](references/release-7.md)的模型、Gherkin、C1～C4、TDD 與觀測契約，審查來源、重跑與交付規則以 8.0 為準。
+**先選工作。** 讀[8.0 操作與查驗](references/release-8.md)，用 `workflow.py guide [工作代號] --message "<原話>"` 辨識 explore、plan、apply、continue、status、verify。只有明確指定或唯一未完成工作才可續接，多個候選時列出標題與進度。新需求從 01 開始，以 `init <id> --request-stdin` 保存原話，補件用 `supplement`。接受文字、需求檔與 HTML 原型，不要求使用者編輯流程檔。
 
-**四個活動。** 釐清需求 01～03、規劃方案 04～06、開發與驗證 07～09、驗收與交付 10～11。依 guide 顯示精簡、標準或詳細內容。只在有結果、風險或決策時回報，預設顯示當前活動、成果與下一步。必要證據與風險反例不可隨呈現規模減少。
+**先確認終點。** 新需求與範圍變更都以 `target=plan` 在第 06 階段交付後停止。即使首句要求「請實作」「請修正」或 `$harness apply` 也適用。指定探索、唯讀或草稿時依指定範圍停止。唯讀只查既有資料，列出未實跑項目。計畫交付後須收到對本版新的明確實作指示。「好」「繼續」與 `continue` 都不新增授權。依[開工規則](references/phases/07-implementation.md)登錄回覆，確認 `can_begin=true` 且 `begin` 成功才改產品。已開工的同範圍工作沿用授權紀錄。
 
 **逐階段查驗。** 完成每階段使用 checkpoint，缺證僅可補證或交付草稿。計畫交付或開工前必須先 replay --through 06，結案前 replay --through 11。重跑需在核對過的環境執行。交付前 audit --write 並查目標 gate。依 verdict 與 exclusions 判讀，完整結案另執行 release_check.py。第 06、09 先查可信宿主事件，無法核對時由獨立真人具名簽署，禁止自行產生可信來源或使用練習資料。舊工作唯讀，請另建新代號。
 
 **兩次都派獨立 Review Agent。** 第 06、09 階段依任務風險選擇可用模型與推理強度，記錄實際派工。無法指定時沿用宿主並揭露限制。沒有獨立審查只能交草稿。實作審查以 `case_review` 逐例比對 Gherkin、測試、實際讀值與 C4。僅限事前明列的真人、實機畫面或外部服務觀測可留待驗證。其餘通過才可結案，逐項列出原因並顯示「可驗證範圍通過，另有 N 項未驗證」，禁止宣稱全部通過。
 
-**新需求做到 06 計畫審查，交付後結束本輪。** 首句即使要求「請實作」「請修正」或「請重構並完成驗收」，本輪也只交付計畫。明示探索、草稿或唯讀時依指定範圍停止。答覆或上下文壓縮後先查 `status <id> --compact`、`doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從未完成處接手。規劃中 `questions=[]` 時不要重問或請示是否繼續。遇到已答仍 pending 的題目，核對原話、登錄決議、補回歸。能自行修補的來源、案例、模型、設計與測試直接補齊，重驗到同版通過。用 `doctor <id> --item DESIGN_MISSING` 等查具體差異。`scaffold <id> --write` 只產生比對草案。
+**續接。** 收到答覆或上下文壓縮後，先查 `status <id> --compact`及 `doctor <id> --compact`，依[規劃續作](references/planning-recovery.md)從最早未完成或失效的階段接手。要看決議與阻擋明細用 `status <id> --brief`，版本變更用 `status <id> --explain` 核對。`recheck` 先報 **【Harness｜版本核對｜受阻】**。交回 FOLLOW-UP.md 或按編號回覆時依[清單回填](references/questioning.md)核對未結項目。`questions=[]` 時不重問，已答仍 pending 則核對原話、登錄決議、補回歸。能自行補齊的來源、案例、模型、設計與測試直接修補重驗。
 
 **核定看業務含義。** 需求書或業務邏輯中的新詞、別名及變更定義需確認。架構、型別、函式與純實作名稱如 RunSettings、normalizePositiveSafeInteger 由 Agent 查證並登錄 TECH，不送核定。只為驗證後仍缺規則、會改變驗收結果的決策提問。先找現有證據，外部實測缺件要說明限制。一次列出可答項，逐題保存原話。同版已展示的業務詞彙可依[整批核定](references/questioning.md)一次回答。只再問未答、新增或變更項。範圍排除用 scope，行為選擇用 behavior 並加回歸。UAT 逐列連結規則與案例或排除決議。
 
 **按情境覆核。** 大型計畫與實作依[分組覆核](references/group-review.md)用 `review-template <id> --groups`、`--group` 查來源。逐組寫判斷，逐 ID 核對具體證據，高風險項各寫獨立判斷。用 `review-save` 存進度、`review-check` 查缺漏，最後才送正式審查。修訂只沿用未受影響且證據不變的普通計畫情境。高風險、受影響項與實作證據重審。保留原測試，逾時先查環境與篩選條件，禁止刪除斷言換取通過或改產品製造紅燈。人工實測須同版重做，不可替換 subject 沿用舊證據。
 
-**交付 READY。** 確認 `review-plan` 與 `replay <id> --through 06` 成功，執行 `trace <id> --write`、`audit <id> --write`，核對 `gate <id> --target plan` 放行。首次交付或範圍變更時附同版文件，明說本版尚未開工，提示「如要開始實作，請回覆『請開始實作』。」到此停止。
+**計畫交付。** 確認 `review-plan` 與 `replay <id> --through 06` 成功，執行 `trace <id> --write`、`audit <id> --write`，核對 `gate <id> --target plan` 放行。附下方交付清單的同版文件，明說尚未開工，提示「如要開始實作，請回覆『請開始實作』。」到此停止。
 
 ## 階段對話
 
-每次回報以 **【Harness｜02 上下文工程｜進行中】** 這樣的標題開頭，依下表選用實際階段的編號與名稱，狀態擇一。標題後用 2～4 句白話說明，點出本次功能、行為或案例。各階段的引言是示例，請依本次證據改寫。
+按活動回報需求（01～03）、規劃（04～06）、開發驗證（07～09）與驗收交付（10～11）。依 `guide` 選擇精簡、標準或詳細內容。呈現規模不影響證據與風險反例。每次回報以 **【Harness｜02 上下文工程｜進行中】** 這樣的標題開頭，依下表選用實際階段的編號與名稱，狀態擇一。標題後用 2～4 句白話說明，點出本次功能、行為或案例。各階段的引言是示例，請依本次證據改寫。
 
 **所有狀態都先辨認分工。** 分清已做、正在做和待做。本人直接操作才說「我」執行或重試，不虛構工具或協作者。只收到紀錄且不知道操作者時，直接寫觀測與缺口。若中途換人，區分原操作與新分工。
 
@@ -57,13 +57,9 @@ description: 新需求、新功能、行為變更、Bug 回報與修正、重構
 
 **從原話驗證。** 先看[反例探索](references/exploration.md)，以 `workflow.py explore <id>` 找出需求、模型和測試可能一起遺漏的情境。例如對照空字串、單一空格及同長度可見名稱，核對回應與實際寫入。原文明定空格算空值時直接補測。行為問題在查無規則且答案影響驗收時用 `follow-up <id> --write` 批次反問需求單位，回填後用 `resolve` 記錄決議來源並補回歸證據。探索結果不能當成實跑結果。
 
-**雙向核對。** 只處理 v7 工作。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。
+**雙向核對。** 8.0 證據沿用 [v7 需求帳](references/release-7.md)。依[承諾與差異規則](references/consistency.md)把每項行為拆成 CLAIM，連到可定位的測試斷言或人工實證。涉及操作路徑、畫面、API、寫入或重送時，依[使用者功能地圖](references/product-results.md#使用者功能地圖與執行期證據)將步驟、預期與執行期讀值綁定 CASE。審查時由 `trace` 逐例核對同版收據。實作後逐段反查 CHANGE，追查額外行為、呼叫端及保留規則，關鍵承諾實跑產品反例。缺少必要證據就不能宣稱驗收完成。
 
 讀取[工作與交接](references/workflow.md)。僅從本套件載入當前階段所需的資料，有舊版 verify-requirements 時不要重複執行兩套流程。使用者語言優先，文件預設繁體中文。
-
-**決定終點。** 首次開工前維持 `target=plan`，直到交付後使用者另行明確要求實作本版。每次續接先查 `status`。依[開工規則](references/phases/07-implementation.md)登錄新回覆，本版 `can_begin=true` 且 `begin` 成功才可修改產品。已開工的同範圍工作沿用紀錄。需求或修改範圍變更時重新交付，等待新指示。唯讀模式僅查證既有資料，在對話交付草稿並註明未實跑項目。
-
-**進入或續接。** 新工作從第一階段開始。既有工作或上下文壓縮後，先執行 `workflow.py status <id> --brief`。依 `phase`、`state` 和 `next` 回報已保留的成果與尚缺的部分，從最早未完成或失效的階段續作。若出現阻擋、版本失效或需要修改規格，用 `--explain` 核對差異和缺件。`recheck` 時先用 **【Harness｜版本核對｜受阻】** 說明原因，查明後再報階段。遇到 `FOLLOW-UP.md`、回填或按編號回覆，依[清單回填](references/questioning.md)核對未結項目。沿用既有決議，避免重問。
 
 **回歸與交付。** 先依[回歸規則、靜態檢查與 CI](references/guards.md)查 `guard` 及 `preflight`。改動後用 `lint` 解決違規，核對動態項目的同版實證。以 `gate` 檢查指定里程碑。回顧補齊必要處置，發布到專案另取本次同意。6.x 工作留給原工具續作。
 

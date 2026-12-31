@@ -1,22 +1,26 @@
-# Skill mechanics
+# Codex skill invocation
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+For the layout and supported settings see the [Codex skill guide](https://learn.chatgpt.com/docs/build-skills).
 
-## Invocation
+## Choose who starts the workflow
 
-Two choices, trading the two loads:
+Every SKILL.md requires a name and description. Choose a stable, task-specific name. Describe when to use the skill and its nearest exclusion.
 
-- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
-- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+By default, Codex can select a skill implicitly. Users can also name it explicitly. To require an explicit request in Codex, put this in the skill's agents/openai.yaml file, preserving existing fields.
 
-Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
+```yaml
+policy:
+  allow_implicit_invocation: false
+```
 
-Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
+For example, an optional release checklist could require a direct `$release-check` request. Test both a routine review and a named request in fresh sessions. A failed read or missing file is a setup problem, so verify installation before interpreting non-selection.
 
-## Splitting by invocation
+## Know what the model receives
 
-The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
+Codex CLI 0.176.0 and later omit descriptions from the initial skill list by default. Names and locations still matter. The picker can display descriptions, and clients or settings can differ. Check the target client before attributing an activation change to a description.
 
-## Router skills
+A repository skill belongs in `.agents/skills/<name>/SKILL.md` along the path from the project root to the working directory. A distribution under `skills/` needs installation before testing discovery. Check for duplicate installations, especially when comparing revisions.
 
-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+## Decide whether to split
+
+Give a branch its own skill when it has an independent trigger and useful outcome. Otherwise link to a reference at the decision point. Keep shared procedures available in each independently installed package. A router can suggest a named skill to the user when explicit invocation is required.
