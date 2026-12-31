@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 import re
 import sys
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "benchmarks/verify_code_logic")]
 from audit import require
 from bundle import read, strict, verify
-from common import SKILL, tree
+from common import sha
 from recheck_benchmark import inspect
 
 OLD = ROOT / "docs/dual-verification-ai/verifier.zip"
@@ -73,7 +74,13 @@ def compare(anchor):
     after, b, current = cohort(new, "2.3.11")
     require({key for key in a if a[key] != "PASS"} == set(FOCUS) and set(a) == set(b), "baseline drift")
     require(not (past & current), "reused session")
-    require(strict(new["MANIFEST.json"])["lock"]["skill"] == tree(SKILL), "candidate differs")
+    # This cohort describes the shipped 2.3.11 ZIP, even after the working tree advances.
+    with ZipFile(ROOT / "dist/verify-code-logic-2.3.11.zip") as package:
+        expected = strict(new["MANIFEST.json"])["lock"]["skill"]
+        require(sorted(package.namelist()) == sorted("verify-code-logic/" + p for p in expected),
+                "2.3.11 archive inventory differs")
+        for name, digest in expected.items():
+            require(sha(package.read("verify-code-logic/" + name)) == digest, "2.3.11 differs: " + name)
     for name in ("live.py", "audit.py", "dialogue.py", "score.py", "oracle.py", "registry.py", "fixtures.py"):
         key = "benchmarks/verify_code_logic/" + name
         require(new[key] == old[key], "protocol changed: " + name)
